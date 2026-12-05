@@ -640,6 +640,11 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
         <div class="owner-bank-row"><span>Account Number</span><span id="ownerBankNumber">—</span></div>
         <p class="owner-bank-instruction">Transfer the exact deposit amount to this account, then upload your payment receipt.</p>
     </div>
+    <div class="payment-field" id="ftCodeField">
+        <label for="ftTransactionCode">FT TRANSACTION CODE</label>
+        <input type="text" id="ftTransactionCode" maxlength="80" autocomplete="off" placeholder="Enter your FT code">
+        <div class="task-file-hint">Enter your bank or mobile transfer FT transaction reference code.</div>
+    </div>
     <div class="payment-field" id="receiptUploadField">
         <label for="depositReceipt">PAYMENT RECEIPT (JPG, PNG OR WEBP)</label>
         <input type="file" id="depositReceipt" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
@@ -848,10 +853,23 @@ const MIN_WITHDRAWAL=400;
 const MIN_DEPOSIT=500;
 const DEFAULT_CEO_TELEGRAM_URL="https://t.me/AlexanderBHCEO";
 
+// Level 8 upgrade cost: 75,000 ETB (from 153,000 ETB -> 78,000 ETB)
+const LEVEL_PRICES = {
+    1: 0,
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0,
+    6: 0,
+    7: 0,
+    8: 75000
+};
+
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null;
 let bankAccountChannel=null;
 let paymentSyncChannel=null;
+let memberSyncChannel=null;
 let memberAnnouncementReadIds=new Set();
 let currentReferralCode="";
 let currentReferralLink="";
@@ -871,7 +889,8 @@ function showPage(pageId,button){
     page.classList.add("active");
     if(button)button.classList.add("active");
     window.scrollTo(0,0);
-    if(pageId==="home")loadAccountBalance();
+    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile")syncMemberProfileAndBalance();
+    if(pageId==="profile")loadProfilePhoto();
     if(pageId==="bank"||pageId==="account")loadBankAccount();
     if(pageId==="invitation")loadInvitationCenter();
     if(pageId==="tasks")loadTasks();
@@ -1209,19 +1228,19 @@ async function loadTasks(){
     try{
         const {data:tasks,error:taskError}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,created_at,published_at").eq("status","PUBLISHED").order("published_at",{ascending:false});
         if(taskError)throw taskError;
-        const publishedTasks=tasks||[];
-        taskListCache=publishedTasks;
-        if(!publishedTasks.length){
-            count.textContent="0 published tasks";
-            list.innerHTML='<div class="task-empty"><div class="task-empty-icon">📋</div><h3>No Published Tasks Yet</h3><p>There are currently no tasks published for members.<br>Please check again later.</p></div>';
+        const activeTasks=(tasks||[]).filter(task=>!isTaskExpired(task));
+        taskListCache=activeTasks;
+        if(!activeTasks.length){
+            count.textContent="0 active tasks";
+            list.innerHTML='<div class="task-empty"><div class="task-empty-icon">📋</div><h3>No Active Tasks Available</h3><p>There are currently no active tasks available for members.<br>New tasks will appear here once posted.</p></div>';
             return;
         }
-        const taskIds=publishedTasks.map(task=>task.id);
+        const taskIds=activeTasks.map(task=>task.id);
         const {data:submissions,error:submissionError}=await supabaseClient.from("task_submissions").select("id,task_id,user_id,screenshot_path,video_seen,confirmation,status,reviewer_note,submitted_at,reviewed_at").eq("user_id",currentUser.id).in("task_id",taskIds);
         if(submissionError)throw submissionError;
         const submissionMap=new Map((submissions||[]).map(item=>[String(item.task_id),item]));
-        count.textContent=publishedTasks.length+" published task"+(publishedTasks.length===1?"":"s");
-        list.innerHTML=publishedTasks.map((task,index)=>renderTaskCard(task,submissionMap.get(String(task.id)),index)).join("");
+        count.textContent=activeTasks.length+" active task"+(activeTasks.length===1?"":"s");
+        list.innerHTML=activeTasks.map((task,index)=>renderTaskCard(task,submissionMap.get(String(task.id)),index)).join("");
     }catch(error){
         console.error("Task loading error:",error);
         count.textContent="Unable to load tasks";
@@ -1340,11 +1359,15 @@ function selectPaymentType(type){
     amountInput.placeholder=isDeposit?("Minimum "+MIN_DEPOSIT+" ETB"):("Minimum "+MIN_WITHDRAWAL+" ETB");
     document.getElementById("depositMethodField").style.display=isDeposit?"block":"none";
     document.getElementById("ownerPaymentDetails").style.display="none";
+    const ftField=document.getElementById("ftCodeField");
+    if(ftField)ftField.style.display=isDeposit?"block":"none";
     document.getElementById("receiptUploadField").style.display=isDeposit?"block":"none";
     if(!isDeposit){
         const methodSelect=document.getElementById("depositPaymentMethod");
         methodSelect.value="";
         methodSelect.dispatchEvent(new Event("change"));
+        const ftInput=document.getElementById("ftTransactionCode");
+        if(ftInput)ftInput.value="";
         document.getElementById("depositReceipt").value="";
         document.getElementById("receiptPreview").textContent="";
     }else{loadOwnerPaymentDetails()}
@@ -1394,12 +1417,14 @@ async function submitPaymentRequest(){
     const type=document.getElementById("paymentType").value;
     const amount=Number(document.getElementById("paymentAmount").value);
     const method=type==="Deposit"?document.getElementById("depositPaymentMethod").value:null;
+    const ftCode=type==="Deposit"?(document.getElementById("ftTransactionCode")?.value.trim()||""):null;
     const receipt=type==="Deposit"?document.getElementById("depositReceipt").files[0]:null;
     if(!currentUser){showPaymentMessage("error","Your login session has expired. Please sign in again.");return}
     if(!Number.isFinite(amount)||amount<=0){showPaymentMessage("error","Please enter a valid amount.");return}
     if(type==="Deposit"&&amount<MIN_DEPOSIT){showPaymentMessage("error","The minimum deposit request is "+MIN_DEPOSIT+" ETB.");return}
     if(type==="Withdrawal"&&amount<MIN_WITHDRAWAL){showPaymentMessage("error","The minimum withdrawal request is "+MIN_WITHDRAWAL+" ETB.");return}
     if(type==="Deposit"&&!method){showPaymentMessage("error","Please select a deposit payment method.");return}
+    if(type==="Deposit"&&!ftCode){showPaymentMessage("error","Please enter your FT transaction code.");return}
     if(type==="Deposit"){const issue=validateReceiptFile(receipt);if(issue){showPaymentMessage("error",issue);return}}
     const fee=type==="Withdrawal"?Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2)):0;
     const net=Number((amount-fee).toFixed(2));
@@ -1416,11 +1441,22 @@ async function submitPaymentRequest(){
         }
         paymentStage="request insert";
         const request={member_id:currentUser.id,user_id:currentUser.id,request_type:type,amount,withdrawal_fee:fee,net_amount:net,status:"PENDING"};
-        if(type==="Deposit"){request.payment_method=method;request.receipt_path=receiptPath}
-        const {error}=await supabaseClient.from("payment_requests").insert(request);
+        if(type==="Deposit"){request.payment_method=method;request.ft_transaction_code=ftCode;request.receipt_path=receiptPath}
+        let {error}=await supabaseClient.from("payment_requests").insert(request);
+        if(error&&/ft_transaction_code/i.test(error.message||"")){
+            const fallbackRequest={...request};
+            delete fallbackRequest.ft_transaction_code;
+            const retry=await supabaseClient.from("payment_requests").insert(fallbackRequest);
+            error=retry.error;
+        }
         if(error)throw error;
         document.getElementById("paymentAmount").value="";
-        if(type==="Deposit"){document.getElementById("depositReceipt").value="";document.getElementById("receiptPreview").textContent=""}
+        if(type==="Deposit"){
+            const ftInput=document.getElementById("ftTransactionCode");
+            if(ftInput)ftInput.value="";
+            document.getElementById("depositReceipt").value="";
+            document.getElementById("receiptPreview").textContent="";
+        }
         updatePaymentSummary();
         showPaymentMessage("success",type==="Deposit"?"✓ Your "+method+" deposit request for "+formatETB(amount)+" was submitted. Status: PENDING, pending owner review.":"✓ Your withdrawal request for "+formatETB(amount)+" was submitted. Fee: "+formatETB(fee)+". Net payout: "+formatETB(net)+". Status: PENDING.");
         await Promise.allSettled([loadPaymentHistory(),loadAccountBalance()]);
@@ -1572,6 +1608,79 @@ function subscribeToPaymentUpdates(){
     }
 }
 
+function subscribeToMemberProfileUpdates(){
+    if(!currentUser||!currentUser.id)return;
+    try{
+        if(memberSyncChannel){
+            supabaseClient.removeChannel(memberSyncChannel);
+            memberSyncChannel=null;
+        }
+        memberSyncChannel=supabaseClient
+            .channel("member-profile-sync-"+currentUser.id)
+            .on(
+                "postgres_changes",
+                {
+                    event:"*",
+                    schema:"public",
+                    table:"Members",
+                    filter:"id=eq."+currentUser.id
+                },
+                payload=>{
+                    if(payload.new){
+                        applyMemberProfileUI(payload.new);
+                        loadAccountBalance(payload.new);
+                    }
+                }
+            )
+            .subscribe();
+    }catch(error){
+        console.warn("Member profile realtime sync unavailable:",error);
+    }
+}
+
+function applyMemberProfileUI(member){
+    if(!member)return;
+    const fullName=member["Full name"]||member.full_name||"Member";
+    const membershipLevel=member.membership_level??0;
+    const accountStatus=member.account_status??"Pending";
+    const phone=currentUser?.phone||member.phone||"Not available";
+    const memberID=currentUser?.id||member.id||"Loading...";
+
+    document.getElementById("welcomeName").textContent=fullName;
+    document.getElementById("homeFullName").textContent=fullName;
+    document.getElementById("accountFullName").textContent=fullName;
+    document.getElementById("profileFullName").textContent=fullName;
+    document.getElementById("topPhone").textContent=phone;
+    document.getElementById("homePhone").textContent=phone;
+    document.getElementById("homeID").textContent=memberID;
+    applyAllPurchasedLevelsToDOM(getStoredOwnedLevels(currentUser?.id || member?.id, membershipLevel), membershipLevel);
+    document.getElementById("homeStatus").textContent=accountStatus;
+    document.getElementById("homeMembership").textContent="Level "+membershipLevel;
+    document.getElementById("accountPhone").textContent=phone;
+    document.getElementById("accountID").textContent=memberID;
+    document.getElementById("accountStatus").textContent=accountStatus;
+    document.getElementById("accountLevel").textContent="Level "+membershipLevel;
+    document.getElementById("membershipLevel").textContent="Level "+membershipLevel;
+    document.getElementById("membershipStatus").textContent=accountStatus;
+    document.getElementById("profilePhone").textContent=phone;
+    document.getElementById("profileID").textContent=memberID;
+    document.getElementById("profileLevel").textContent="Level "+membershipLevel;
+    document.getElementById("membershipHeroLevel").textContent="Level "+membershipLevel;
+    document.getElementById("profilePhotoInitial").textContent=(fullName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("")||"BH").toUpperCase();
+}
+
+async function syncMemberProfileAndBalance(){
+    if(!currentUser)return;
+    try{
+        const {data:member,error}=await supabaseClient.from("Members").select("*").eq("id",currentUser.id).maybeSingle();
+        if(error)console.warn("Member sync error:",error);
+        if(member)applyMemberProfileUI(member);
+        await loadAccountBalance(member||null);
+    }catch(err){
+        console.warn("Member sync failed:",err);
+    }
+}
+
 async function loadDashboard(){
     try{
         const {data:authData,error:authError}=await supabaseClient.auth.getUser();
@@ -1579,38 +1688,21 @@ async function loadDashboard(){
         currentUser=authData.user;
         const role=String(currentUser.app_metadata?.role||"").toLowerCase();
         if(["owner","supervisor","admin"].includes(role)){const managementNav=document.getElementById("managementNav");if(managementNav)managementNav.style.display="block"}
-        const phone=currentUser.phone||"Not available";
-        const memberID=currentUser.id;
         let fullName="Member",membershipLevel=0,accountStatus="Pending";
-        const {data:member,error:memberError}=await supabaseClient.from("Members").select("*").eq("id",memberID).maybeSingle();
+        const {data:member,error:memberError}=await supabaseClient.from("Members").select("*").eq("id",currentUser.id).maybeSingle();
         if(memberError)console.error("Member information error:",memberError);
-        if(member){fullName=member["Full name"]||"Member";membershipLevel=member.membership_level??0;accountStatus=member.account_status??"Pending"}
-        document.getElementById("welcomeName").textContent=fullName;
-        document.getElementById("homeFullName").textContent=fullName;
-        document.getElementById("accountFullName").textContent=fullName;
-        document.getElementById("profileFullName").textContent=fullName;
-        document.getElementById("topPhone").textContent=phone;
-        document.getElementById("homePhone").textContent=phone;
-        document.getElementById("homeID").textContent=memberID;
-        document.getElementById("homeLevel").textContent="Level "+membershipLevel;
-        document.getElementById("homeStatus").textContent=accountStatus;
-        document.getElementById("homeMembership").textContent="Level "+membershipLevel;
-        document.getElementById("accountPhone").textContent=phone;
-        document.getElementById("accountID").textContent=memberID;
-        document.getElementById("accountStatus").textContent=accountStatus;
-        document.getElementById("accountLevel").textContent="Level "+membershipLevel;
-        document.getElementById("membershipLevel").textContent="Level "+membershipLevel;
-        document.getElementById("membershipStatus").textContent=accountStatus;
-        document.getElementById("profilePhone").textContent=phone;
-        document.getElementById("profileID").textContent=memberID;
-        document.getElementById("profileLevel").textContent="Level "+membershipLevel;
+        if(member){
+            fullName=member["Full name"]||member.full_name||"Member";
+            membershipLevel=member.membership_level??0;
+            accountStatus=member.account_status??"Pending";
+        }
+        applyMemberProfileUI(member||{id:currentUser.id,"Full name":fullName,membership_level:membershipLevel,account_status:accountStatus});
 
-        document.getElementById("membershipHeroLevel").textContent="Level "+membershipLevel;
-        document.getElementById("profilePhotoInitial").textContent=(fullName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("")||"BH").toUpperCase();
         document.getElementById("loading").style.display="none";
         document.getElementById("dashboardContent").style.display="block";
         subscribeToBankAccountChanges();
         subscribeToPaymentUpdates();
+        subscribeToMemberProfileUpdates();
         Promise.allSettled([loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadProfilePhoto(),loadAccountBalance(member),loadMemberNotifications(),loadMemberAnnouncements()]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
@@ -1886,6 +1978,98 @@ function extractBalanceValue(memberRow){
     return null;
 }
 
+
+function formatPurchasedLevelsLabel(levelsArr, fallbackLevel) {
+  const clean = Array.from(new Set(
+    (Array.isArray(levelsArr) ? levelsArr : [])
+      .map(Number)
+      .filter(n => Number.isInteger(n) && n >= 1 && n <= 8)
+  )).sort((a, b) => a - b);
+
+  if (!clean.length) {
+    const fb = Number(fallbackLevel || 0);
+    if (Number.isInteger(fb) && fb >= 1 && fb <= 8) return "Level " + fb;
+    return "Level 0";
+  }
+  if (clean.length === 1) return "Level " + clean[0];
+  return clean.slice(0, -1).map(n => "Level " + n).join(", ") + " & Level " + clean[clean.length - 1];
+}
+
+function getStoredOwnedLevels(userId, fallbackLevel) {
+  const set = new Set();
+  const fb = Number(fallbackLevel || 0);
+  if (Number.isInteger(fb) && fb >= 1 && fb <= 8) set.add(fb);
+  if (userId) {
+    try {
+      const raw = localStorage.getItem("bh_owned_levels_" + userId);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(n => {
+            const num = Number(n);
+            if (Number.isInteger(num) && num >= 1 && num <= 8) set.add(num);
+          });
+        }
+      }
+    } catch (_e) {}
+  }
+  return Array.from(set).sort((a, b) => a - b);
+}
+
+async function fetchAllPurchasedLevels(userId, fallbackLevel) {
+  const set = new Set(getStoredOwnedLevels(userId, fallbackLevel));
+  if (!userId) return Array.from(set).sort((a, b) => a - b);
+
+  try {
+    const { data: purchases } = await supabaseClient
+      .from("member_membership_purchases")
+      .select("level")
+      .eq("user_id", userId);
+    if (Array.isArray(purchases)) {
+      purchases.forEach(row => {
+        const num = Number(row.level);
+        if (Number.isInteger(num) && num >= 1 && num <= 8) set.add(num);
+      });
+    }
+  } catch (_e) {}
+
+  try {
+    const { data: subs } = await supabaseClient
+      .from("member_memberships")
+      .select("level")
+      .eq("user_id", userId);
+    if (Array.isArray(subs)) {
+      subs.forEach(row => {
+        const num = Number(row.level);
+        if (Number.isInteger(num) && num >= 1 && num <= 8) set.add(num);
+      });
+    }
+  } catch (_e) {}
+
+  const sorted = Array.from(set).sort((a, b) => a - b);
+  if (sorted.length > 0) {
+    try {
+      localStorage.setItem("bh_owned_levels_" + userId, JSON.stringify(sorted));
+    } catch (_e) {}
+  }
+  return sorted;
+}
+
+function applyAllPurchasedLevelsToDOM(levelsArr, fallbackLevel) {
+  const labelText = formatPurchasedLevelsLabel(levelsArr, fallbackLevel);
+  const ids = ["homeLevel", "homeMembership", "accountLevel", "membershipLevel", "membershipHeroLevel", "profileLevel"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = labelText;
+  });
+}
+
+async function renderPurchasedLevelsOnDashboard(userId, currentLvl) {
+  const levels = await fetchAllPurchasedLevels(userId, currentLvl);
+  applyAllPurchasedLevelsToDOM(levels, currentLvl);
+  return levels;
+}
+
 async function loadAccountBalance(initialMember=null){
     if(!currentUser)return;
     const target=document.getElementById("homeBalance");
@@ -1902,7 +2086,49 @@ async function loadAccountBalance(initialMember=null){
             if(error)throw error;
             memberRow=data;
         }
-        const level=memberRow?.membership_level??0;
+        if(memberRow){
+            applyMemberProfileUI(memberRow);
+        }
+        let level=Number(memberRow?.membership_level??0);
+        if(!Number.isInteger(level)||level<1||level>8){
+            try{
+                const {data:activeSub}=await supabaseClient
+                    .from("member_memberships")
+                    .select("level")
+                    .eq("user_id",currentUser.id)
+                    .maybeSingle();
+                const subLvl=Number(activeSub?.level);
+                if(Number.isInteger(subLvl)&&subLvl>=1&&subLvl<=8)level=subLvl;
+            }catch(_e){}
+        }
+        if(!Number.isInteger(level)||level<1||level>8){
+            try{
+                const {data:lastPur}=await supabaseClient
+                    .from("member_membership_purchases")
+                    .select("level")
+                    .eq("user_id",currentUser.id)
+                    .order("purchased_at",{ascending:false})
+                    .limit(1)
+                    .maybeSingle();
+                const purLvl=Number(lastPur?.level);
+                if(Number.isInteger(purLvl)&&purLvl>=1&&purLvl<=8)level=purLvl;
+            }catch(_e){}
+        }
+        try{
+            const savedLvl=Number(localStorage.getItem("bh_active_level_"+currentUser.id)||0);
+            if(Number.isInteger(savedLvl)&&savedLvl>=1&&savedLvl<=8&&level<savedLvl){
+                level=savedLvl;
+            }
+        }catch(_e){}
+        if(level>=1&&level<=8&&memberRow){
+            memberRow={
+                ...memberRow,
+                membership_level:level,
+                account_status:(memberRow.account_status&&String(memberRow.account_status).toLowerCase()!=="pending")?memberRow.account_status:"Active"
+            };
+            applyMemberProfileUI(memberRow);
+        }
+
         let balanceAmount=extractBalanceValue(memberRow);
         const {data:approvedDeposits,error:depErr}=await supabaseClient
             .from("payment_requests")
@@ -1920,6 +2146,17 @@ async function loadAccountBalance(initialMember=null){
             balanceAmount=approvedTotal;
         }
 
+        try{
+            const localKey="bh_deducted_"+currentUser.id;
+            const baselineKey="bh_pre_deduct_bal_"+currentUser.id;
+            const savedDeducted=Number(localStorage.getItem(localKey)||0);
+            const preBal=Number(localStorage.getItem(baselineKey));
+            if(savedDeducted>0&&Number.isFinite(preBal)&&balanceAmount>=preBal){
+                balanceAmount=Math.min(balanceAmount,preBal-savedDeducted);
+            }
+        }catch(_e){}
+
+        balanceAmount=Math.max(0,Number(balanceAmount.toFixed(2)));
         target.textContent=formatETB(balanceAmount);
 
         const {data:pendingDeposits}=await supabaseClient
@@ -1930,11 +2167,13 @@ async function loadAccountBalance(initialMember=null){
             .ilike("status","pending");
         const pendingTotal=(pendingDeposits||[]).reduce((sum,row)=>sum+Number(row.net_amount??row.amount??0),0);
 
+        const allOwned = await renderPurchasedLevelsOnDashboard(currentUser.id, level);
+        const lvlSummaryText = formatPurchasedLevelsLabel(allOwned, level);
         if(caption){
             if(pendingTotal>0){
-                caption.textContent="Level "+level+" credited balance · "+formatETB(pendingTotal)+" pending approval";
+                caption.textContent=lvlSummaryText+" credited balance · "+formatETB(pendingTotal)+" pending approval";
             }else{
-                caption.textContent="Level "+level+" available account balance";
+                caption.textContent=lvlSummaryText+" available account balance";
             }
         }
     }catch(error){
@@ -2214,7 +2453,7 @@ async function loadAdminAnnouncementHistory(){
 
 async function loadAdminPaymentRequests(){
     const box=document.getElementById("adminPaymentRequests");if(!box)return;box.textContent="Loading...";
-    try{const {data,error}=await supabaseClient.from("payment_requests").select("id,member_id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,receipt_path").order("created_at",{ascending:false}).limit(100);if(error)throw error;
+    try{const {data,error}=await supabaseClient.from("payment_requests").select("*").order("created_at",{ascending:false}).limit(100);if(error)throw error;
         paymentRequestsCache=new Map((data||[]).map(row=>[Number(row.id),row]));
         if(!data||!data.length){box.textContent="No payment requests.";return}
         const cards=await Promise.all(data.map(async x=>{
@@ -2253,6 +2492,9 @@ async function reviewPaymentRequest(id,status){
                         .from("Members")
                         .update({balance:nextBalance})
                         .eq("id",targetMemberId);
+                    await supabaseClient
+                        .from("member_balances")
+                        .upsert({user_id:targetMemberId,balance:nextBalance,updated_at:new Date().toISOString()},{onConflict:"user_id"});
                 }
             }
         }
@@ -2372,6 +2614,10 @@ async function confirmLogout(){
         if(paymentSyncChannel){
             await supabaseClient.removeChannel(paymentSyncChannel);
             paymentSyncChannel=null;
+        }
+        if(memberSyncChannel){
+            await supabaseClient.removeChannel(memberSyncChannel);
+            memberSyncChannel=null;
         }
         const {error}=await supabaseClient.auth.signOut();
         if(error)throw error;
