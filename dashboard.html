@@ -48,10 +48,14 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
 .overview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 16px}
 .overview-heading h2{color:var(--navy-dark);font-size:19px;font-weight:800}
 .overview-heading p{color:var(--muted);font-size:12px;margin-top:4px}
-.overview-actions{display:flex;align-items:center;gap:8px}
-.overview-live{color:#8c6519;background:#fbf5e6;border:1px solid #e7d6a8;padding:8px 12px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.6px}
-.overview-refresh-btn{background:var(--surface);color:var(--navy);border:1px solid var(--border);padding:8px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;transition:.18s}
-.overview-refresh-btn:hover{border-color:var(--gold);background:#fffdf7}
+.overview-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.overview-live{color:#8c6519;background:linear-gradient(135deg,#fffdf7,#f9f0d7);border:1px solid #e2ca8c;padding:8px 13px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.7px;box-shadow:0 3px 10px rgba(177,139,64,.08)}
+.overview-refresh-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ffffff,#f7faff);color:var(--navy-dark);border:1px solid rgba(212,182,107,.65);padding:8px 14px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.3px;cursor:pointer;box-shadow:0 6px 16px rgba(12,33,66,.08);transition:all .2s ease}
+.overview-refresh-btn:hover{border-color:var(--gold-bright);background:linear-gradient(135deg,#fffdf8,#f3ead0);transform:translateY(-1px);box-shadow:0 8px 20px rgba(177,139,64,.16)}
+.overview-refresh-btn:active{transform:scale(.97)}
+.overview-refresh-btn .sync-spin{display:inline-block;transition:transform .3s ease}
+.overview-refresh-btn.syncing .sync-spin{animation:bhSpin .75s linear infinite}
+@keyframes bhSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .premium-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .premium-stat-card{background:var(--surface);border:1px solid #eadfc7;border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(16,36,71,.05);min-width:0;transition:transform .2s ease,box-shadow .2s ease}
 .premium-stat-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(16,36,71,.08)}
@@ -59,9 +63,22 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
 .premium-stat-icon{color:#b18b40;font-size:20px}
 .premium-stat-card h2{color:var(--navy-dark);font-size:24px;margin:16px 0 7px;overflow-wrap:anywhere;font-weight:800}
 .premium-stat-card p{color:var(--muted);font-size:11px;line-height:1.5}
-.balance-card{background:linear-gradient(145deg,#0c2142,#19467c);border-color:var(--gold)}
-.balance-card .premium-stat-top,.balance-card h2,.balance-card p{color:white}
+.balance-card{position:relative;overflow:hidden;background:linear-gradient(140deg,#061327 0%,#0f2952 52%,#1c4c87 100%);border:1px solid rgba(232,203,131,.72);box-shadow:0 14px 32px rgba(7,21,43,.22),inset 0 1px 0 rgba(255,255,255,.16)}
+.balance-card::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(232,203,131,.18),transparent 70%);right:-55px;top:-65px;pointer-events:none}
+.balance-card .premium-stat-top,.balance-card h2,.balance-card p{color:white;position:relative;z-index:1}
+.balance-card .premium-stat-top span:first-child{color:#f3dea0;letter-spacing:1.1px}
 .balance-card .premium-stat-icon{color:var(--gold-bright)}
+.balance-card h2{font-size:26px;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.22)}
+.balance-card p{color:#d6e4f7}
+.balance-card-actions{display:flex;align-items:center;gap:6px}
+.balance-toggle-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(232,203,131,.55);background:rgba(255,255,255,.12);backdrop-filter:blur(6px);color:#fff6dc;font-size:10px;font-weight:800;letter-spacing:.5px;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .15s ease,box-shadow .18s ease}
+.balance-toggle-btn:hover{background:rgba(232,203,131,.26);border-color:var(--gold-bright);color:#ffffff;box-shadow:0 0 14px rgba(232,203,131,.24)}
+.balance-toggle-btn:active{transform:scale(.95)}
+.balance-toggle-btn.is-hidden{background:rgba(212,182,107,.24);border-color:var(--gold-bright);color:#ffe8a3}
+.balance-toggle-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.balance-sync-pill{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;border:1px solid rgba(232,203,131,.42);background:rgba(255,255,255,.08);color:#fff3d1;font-size:13px;cursor:pointer;transition:all .18s ease}
+.balance-sync-pill:hover{background:rgba(232,203,131,.24);border-color:var(--gold-bright);color:#fff}
+.balance-sync-pill.syncing span{display:inline-block;animation:bhSpin .75s linear infinite}
 .quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .quick-actions button{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:18px 12px;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 4px 16px rgba(16,36,71,.035)}
 .quick-actions button:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 22px rgba(16,36,71,.08)}
@@ -497,16 +514,16 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
         <div class="welcome-bottom"><span>CONNECTING MARKETS.</span><span>DELIVERING TRUST.</span></div>
     </div>
     <div class="overview-heading">
-        <div><h2>Account Overview</h2><p>Your membership at a glance</p></div>
+        <div><h2>Account Overview</h2><p>Your membership, real-time balance &amp; privacy controls</p></div>
         <div class="overview-actions">
-            <button type="button" class="overview-refresh-btn" onclick="loadAccountBalance()">↻ Sync Balance</button>
-            <span class="overview-live">● ACCOUNT</span>
+            <button type="button" class="overview-refresh-btn" id="overviewSyncBtn" onclick="syncBalanceNow()"><span class="sync-spin">↻</span><span>Sync Balance</span></button>
+            <span class="overview-live">✦ PREMIUM VAULT</span>
         </div>
     </div>
     <div class="premium-stats">
         <div class="premium-stat-card"><div class="premium-stat-top"><span>MEMBERSHIP LEVEL</span><span class="premium-stat-icon">♛</span></div><h2 id="homeLevel">Level 0</h2><p>Your current membership</p></div>
         <div class="premium-stat-card"><div class="premium-stat-top"><span>ACCOUNT STATUS</span><span class="premium-stat-icon">✓</span></div><h2 id="homeStatus">Pending</h2><p>Your account verification status</p></div>
-        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><span class="premium-stat-icon">◇</span></div><h2 id="homeBalance">0.00 ETB</h2><p id="homeBalanceCaption">Available account balance</p></div>
+        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>↻</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">◇</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Available account balance</p></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Number(c.balance||0);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":b.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
     </div>
     <div class="overview-heading"><div><h2>Quick Actions</h2><p>Access your member services</p></div></div>
     <div class="quick-actions">
@@ -660,7 +677,7 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
     <button type="button" class="payment-submit" id="paymentSubmitButton" onclick="submitPaymentRequest()">SUBMIT PAYMENT REQUEST →</button>
     <div class="payment-message" id="paymentMessage" role="status"></div>
     <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer">✈ CONTACT OFFICIAL CUSTOMER SERVICE</a>
-    <div class="payment-disclaimer"><strong>Important:</strong> Submitting a request records it for review; it does not automatically transfer or process money. The owner controls request approvals and status updates. A 15% platform withdrawal fee is deducted from the requested withdrawal amount. The estimated net payout is 85% of the requested amount.</div>
+    <div class="payment-disclaimer"><strong>Important:</strong> Submitting a withdrawal immediately deducts the requested amount from your balance so it cannot be spent twice; if declined by management, the amount is refunded. A 15% platform withdrawal fee is deducted from the requested withdrawal amount. The estimated net payout is 85% of the requested amount.</div>
 </div>
 
 <div class="payment-panel">
@@ -794,7 +811,7 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
   </div>
 
   <div class="management-panel"><h3>Task Submissions Review</h3><p>Check whether members ticked "I seen the video", view their submitted screenshots, and approve or reject submissions.</p><div id="adminTaskSubmissions">Loading task submissions...</div></div>
-  <div class="management-panel"><h3>Deposit & Withdrawal Requests</h3><p>Approve or decline member requests. Approving a deposit credits the member's balance automatically.</p><div id="adminPaymentRequests">Loading payment requests...</div></div>
+  <div class="management-panel"><h3>Deposit & Withdrawal Requests</h3><p>Approve or decline member requests. Approving a deposit credits the member's balance automatically; withdrawals deduct immediately on submission and refund if declined.</p><div id="adminPaymentRequests">Loading payment requests...</div></div>
   <div class="management-panel"><h3>Bank Account Change Requests</h3><p>When a request is approved, the member's saved bank account will be updated automatically by the database.</p><div id="adminBankRequests">Loading bank change requests...</div></div>
   <div class="management-panel"><h3>Member Complaints</h3><p>Review private complaints and update their status.</p><div id="adminComplaints">Loading complaints...</div></div>
   <div class="management-panel"><h3>Member Profile Photos</h3><p>View profile photos uploaded by members.</p><div id="adminProfilePhotos">Loading member profile photos...</div></div>
@@ -1401,7 +1418,7 @@ function updatePaymentSummary(){
     const amountDisplay=document.getElementById("paymentSummaryAmount");
     const detail=document.getElementById("paymentSummaryType");
     if(type==="Withdrawal"){
-        if(amount>0){const result=calculateWithdrawal(amount);amountDisplay.textContent=formatETB(result.net);detail.innerHTML="Requested amount: <strong>"+formatETB(result.requested)+"</strong><br>Platform withdrawal fee (15%): <strong>"+formatETB(result.fee)+"</strong><br>Estimated net payout (85%): <strong>"+formatETB(result.net)+"</strong><br>"+(amount<MIN_WITHDRAWAL?'<strong style="color:#b42318">Minimum withdrawal is '+MIN_WITHDRAWAL+' ETB.</strong>':"")}
+        if(amount>0){const result=calculateWithdrawal(amount);amountDisplay.textContent=formatETB(result.net);detail.innerHTML="Requested deduction: <strong>"+formatETB(result.requested)+"</strong><br>Platform withdrawal fee (15%): <strong>"+formatETB(result.fee)+"</strong><br>Estimated net payout (85%): <strong>"+formatETB(result.net)+"</strong><br>"+(amount<MIN_WITHDRAWAL?'<strong style="color:#b42318">Minimum withdrawal is '+MIN_WITHDRAWAL+' ETB.</strong>':"")}
         else{amountDisplay.textContent="0.00 ETB";detail.textContent="Minimum withdrawal: "+MIN_WITHDRAWAL+" ETB. Enter an amount to calculate the fee and estimated net payout."}
     }else{amountDisplay.textContent=formatETB(Math.max(0,amount));detail.innerHTML="Deposit request · No withdrawal fee<br>Minimum deposit: <strong>"+MIN_DEPOSIT+" ETB</strong>"+(amount>0&&amount<MIN_DEPOSIT?'<br><strong style="color:#b42318">Minimum deposit is '+MIN_DEPOSIT+' ETB.</strong>':"")}
 }
@@ -1432,6 +1449,26 @@ async function submitPaymentRequest(){
     let receiptPath=null;
     let paymentStage="request";
     try{
+        if(type==="Withdrawal"){
+            paymentStage="withdrawal deduction rpc";
+            const {data:rpcData,error:rpcError}=await supabaseClient.rpc("submit_member_withdrawal",{
+                p_amount:amount,
+                p_payment_method:"Registered bank account"
+            });
+            if(rpcError)throw rpcError;
+            document.getElementById("paymentAmount").value="";
+            updatePaymentSummary();
+            const newBalText=rpcData&&rpcData.new_balance!==undefined&&rpcData.new_balance!==null
+                ?" Remaining balance: "+formatETB(rpcData.new_balance)+"."
+                :"";
+            showPaymentMessage(
+                "success",
+                "✓ Your withdrawal request for "+formatETB(amount)+" has been deducted from your balance immediately."+newBalText+" Estimated net payout: "+formatETB(net)+". Status: PENDING."
+            );
+            await Promise.allSettled([loadAccountBalance(),loadPaymentHistory()]);
+            return;
+        }
+
         if(type==="Deposit"){
             const filename=receipt.name.replace(/[^a-zA-Z0-9._-]/g,"_");
             receiptPath=currentUser.id+"/"+Date.now()+"_"+filename;
@@ -1458,7 +1495,7 @@ async function submitPaymentRequest(){
             document.getElementById("receiptPreview").textContent="";
         }
         updatePaymentSummary();
-        showPaymentMessage("success",type==="Deposit"?"✓ Your "+method+" deposit request for "+formatETB(amount)+" was submitted. Status: PENDING, pending owner review.":"✓ Your withdrawal request for "+formatETB(amount)+" was submitted. Fee: "+formatETB(fee)+". Net payout: "+formatETB(net)+". Status: PENDING.");
+        showPaymentMessage("success","✓ Your "+method+" deposit request for "+formatETB(amount)+" was submitted. Status: PENDING, pending owner review.");
         await Promise.allSettled([loadPaymentHistory(),loadAccountBalance()]);
     }catch(error){
         console.error("Payment request submission error ("+paymentStage+"):",error);
@@ -1667,6 +1704,10 @@ function applyMemberProfileUI(member){
     document.getElementById("profileLevel").textContent="Level "+membershipLevel;
     document.getElementById("membershipHeroLevel").textContent="Level "+membershipLevel;
     document.getElementById("profilePhotoInitial").textContent=(fullName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("")||"BH").toUpperCase();
+    const immediateBalance=extractBalanceValue(member);
+    if(immediateBalance!==null){
+        setDisplayedBalance(Math.max(0,Number(immediateBalance.toFixed(2))));
+    }
 }
 
 async function syncMemberProfileAndBalance(){
@@ -1683,27 +1724,82 @@ async function syncMemberProfileAndBalance(){
 
 async function loadDashboard(){
     try{
-        const {data:authData,error:authError}=await supabaseClient.auth.getUser();
-        if(authError||!authData.user){window.location.replace(REGISTRATION_URL);return}
-        currentUser=authData.user;
+        // 1. Instant local session check (0ms network wait) so cached balance renders immediately on refresh
+        const {data:sessionData}=await supabaseClient.auth.getSession();
+        const sessionUser=sessionData?.session?.user||null;
+        if(sessionUser){
+            currentUser=sessionUser;
+            const role=String(currentUser.app_metadata?.role||"").toLowerCase();
+            if(["owner","supervisor","admin"].includes(role)){
+                const managementNav=document.getElementById("managementNav");
+                if(managementNav)managementNav.style.display="block";
+            }
+            const cached=hydrateFromInstantCache(currentUser.id);
+            updateBalanceToggleButton(isBalanceHidden());
+            if(cached){
+                document.getElementById("loading").style.display="none";
+                document.getElementById("dashboardContent").style.display="block";
+            }
+        }
+
+        // 2. Verify user & fetch live balance + profile in parallel (single round-trip)
+        const targetId=sessionUser?.id||null;
+        const authPromise=supabaseClient.auth.getUser();
+        const memberPromise=targetId
+            ? supabaseClient.from("Members").select("*").eq("id",targetId).maybeSingle()
+            : Promise.resolve({data:null,error:null});
+        const balancePromise=targetId
+            ? supabaseClient.from("member_balances").select("balance").eq("user_id",targetId).maybeSingle()
+            : Promise.resolve({data:null,error:null});
+
+        const [authRes,memberRes,balanceRes]=await Promise.all([authPromise,memberPromise,balancePromise]);
+        if(authRes.error||!authRes.data?.user){
+            try{localStorage.removeItem("bh_instant_profile_cache")}catch(_e){}
+            window.location.replace(REGISTRATION_URL);
+            return;
+        }
+        currentUser=authRes.data.user;
         const role=String(currentUser.app_metadata?.role||"").toLowerCase();
         if(["owner","supervisor","admin"].includes(role)){const managementNav=document.getElementById("managementNav");if(managementNav)managementNav.style.display="block"}
-        let fullName="Member",membershipLevel=0,accountStatus="Pending";
-        const {data:member,error:memberError}=await supabaseClient.from("Members").select("*").eq("id",currentUser.id).maybeSingle();
-        if(memberError)console.error("Member information error:",memberError);
-        if(member){
-            fullName=member["Full name"]||member.full_name||"Member";
-            membershipLevel=member.membership_level??0;
-            accountStatus=member.account_status??"Pending";
+
+        let member=memberRes.data;
+        let fallbackBalRow=balanceRes.data;
+        if(!targetId||targetId!==currentUser.id){
+            const [m2,b2]=await Promise.all([
+                supabaseClient.from("Members").select("*").eq("id",currentUser.id).maybeSingle(),
+                supabaseClient.from("member_balances").select("balance").eq("user_id",currentUser.id).maybeSingle()
+            ]);
+            member=m2.data;
+            fallbackBalRow=b2.data;
         }
-        applyMemberProfileUI(member||{id:currentUser.id,"Full name":fullName,membership_level:membershipLevel,account_status:accountStatus});
+        if(memberRes.error)console.error("Member information error:",memberRes.error);
+
+        let fullName="Member",membershipLevel=0,accountStatus="Pending";
+        const mergedMember=member
+            ? {...member, balance: extractBalanceValue(member) ?? extractBalanceValue(fallbackBalRow) ?? 0}
+            : (fallbackBalRow ? {id:currentUser.id, balance: extractBalanceValue(fallbackBalRow) ?? 0} : null);
+        if(mergedMember){
+            fullName=mergedMember["Full name"]||mergedMember.full_name||"Member";
+            membershipLevel=mergedMember.membership_level??0;
+            accountStatus=mergedMember.account_status??"Pending";
+        }
+        applyMemberProfileUI(mergedMember||{id:currentUser.id,"Full name":fullName,membership_level:membershipLevel,account_status:accountStatus,balance:0});
+        saveInstantProfileCache({
+            userId:currentUser.id,
+            fullName,
+            status:accountStatus,
+            balance:extractBalanceValue(mergedMember)??0
+        });
 
         document.getElementById("loading").style.display="none";
         document.getElementById("dashboardContent").style.display="block";
+
+        // Refresh live balance + levels + pending deposits immediately in parallel (non-blocking for UI)
+        loadAccountBalance(mergedMember);
         subscribeToBankAccountChanges();
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
-        Promise.allSettled([loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadProfilePhoto(),loadAccountBalance(member),loadMemberNotifications(),loadMemberAnnouncements()]).then(results=>{
+        Promise.allSettled([loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadProfilePhoto(),loadMemberNotifications(),loadMemberAnnouncements()]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
     }catch(error){
@@ -1962,20 +2058,189 @@ document.getElementById("bankChangeForm").addEventListener("submit",async functi
     finally{button.disabled=false;button.textContent="SUBMIT FOR APPROVAL"}
 });
 
+let latestKnownBalance=0;
+
+function isBalanceHidden(){
+    try{
+        const key=currentUser?.id ? ("bh_hide_balance_"+currentUser.id) : "bh_hide_balance_guest";
+        return localStorage.getItem(key)==="1";
+    }catch(_e){
+        return false;
+    }
+}
+
+function setBalanceSyncingState(isSyncing){
+    const topBtn=document.getElementById("overviewSyncBtn");
+    const cardBtn=document.getElementById("cardSyncBtn");
+    if(topBtn){
+        topBtn.classList.toggle("syncing",Boolean(isSyncing));
+        topBtn.disabled=Boolean(isSyncing);
+        const txt=topBtn.querySelector("span:last-child");
+        if(txt)txt.textContent=isSyncing?"Syncing...":"Sync Balance";
+    }
+    if(cardBtn){
+        cardBtn.classList.toggle("syncing",Boolean(isSyncing));
+        cardBtn.disabled=Boolean(isSyncing);
+    }
+}
+
+async function syncBalanceNow(){
+    setBalanceSyncingState(true);
+    try{
+        await loadAccountBalance(null);
+    }finally{
+        setBalanceSyncingState(false);
+    }
+}
+
+function updateBalanceToggleButton(hidden){
+    const btn=document.getElementById("balanceToggleBtn");
+    const icon=document.getElementById("balanceToggleIcon");
+    const label=document.getElementById("balanceToggleLabel");
+    if(!btn||!icon||!label)return;
+    btn.setAttribute("aria-pressed",hidden?"true":"false");
+    btn.classList.toggle("is-hidden",Boolean(hidden));
+    if(hidden){
+        label.textContent="Show";
+        btn.title="Show account balance";
+        icon.innerHTML='<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    }else{
+        label.textContent="Hide";
+        btn.title="Hide account balance";
+        icon.innerHTML='<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    }
+}
+
+function saveInstantProfileCache(patch){
+    try{
+        const prev=JSON.parse(localStorage.getItem("bh_instant_profile_cache")||"{}")||{};
+        const next={...prev,...patch,updatedAt:Date.now()};
+        localStorage.setItem("bh_instant_profile_cache",JSON.stringify(next));
+    }catch(_e){}
+}
+
+function hydrateFromInstantCache(expectedUserId=null){
+    try{
+        const raw=localStorage.getItem("bh_instant_profile_cache");
+        if(!raw)return null;
+        const cached=JSON.parse(raw);
+        if(!cached||typeof cached!=="object")return null;
+        if(expectedUserId&&cached.userId&&String(cached.userId)!==String(expectedUserId))return null;
+        if(cached.balance!==undefined&&cached.balance!==null){
+            setDisplayedBalance(Number(cached.balance)||0,false);
+        }
+        if(cached.caption){
+            const cap=document.getElementById("homeBalanceCaption");
+            if(cap)cap.textContent=cached.caption;
+        }
+        if(cached.fullName){
+            const wn=document.getElementById("welcomeName");
+            if(wn)wn.textContent=cached.fullName;
+        }
+        if(cached.status){
+            const hs=document.getElementById("homeStatus");
+            if(hs)hs.textContent=cached.status;
+        }
+        if(cached.levelsLabel){
+            const hl=document.getElementById("homeLevel");
+            if(hl)hl.textContent=cached.levelsLabel;
+        }
+        return cached;
+    }catch(_e){
+        return null;
+    }
+}
+
+function setDisplayedBalance(amount,persist=true){
+    const numeric=Math.max(0,Number((Number(amount)||0).toFixed(2)));
+    latestKnownBalance=numeric;
+    const target=document.getElementById("homeBalance");
+    if(!target)return;
+    target.dataset.rawBalance=String(numeric);
+    const hidden=isBalanceHidden();
+    updateBalanceToggleButton(hidden);
+    target.textContent=hidden?"******":formatETB(numeric);
+    if(persist){
+        if(currentUser?.id)savePersistentUserBalance(currentUser.id,numeric);
+        saveInstantProfileCache({
+            userId:currentUser?.id||undefined,
+            balance:numeric
+        });
+    }
+}
+
+function toggleBalanceVisibility(){
+    const currentlyHidden=isBalanceHidden();
+    const nextHidden=!currentlyHidden;
+    try{
+        const key=currentUser?.id ? ("bh_hide_balance_"+currentUser.id) : "bh_hide_balance_guest";
+        localStorage.setItem(key,nextHidden?"1":"0");
+    }catch(_e){}
+    setDisplayedBalance(latestKnownBalance);
+}
+
 function extractBalanceValue(memberRow){
     if(!memberRow||typeof memberRow!=="object")return null;
-    const candidates=[
-        memberRow.balance,
-        memberRow.wallet_balance,
-        memberRow.available_balance,
-        memberRow.account_balance
+    const keys=[
+        "balance",
+        "wallet_balance",
+        "available_balance",
+        "account_balance",
+        "current_balance",
+        "etb_balance",
+        "total_balance",
+        "amount"
     ];
-    for(const val of candidates){
-        if(val!==undefined&&val!==null&&val!==""&&Number.isFinite(Number(val))){
-            return Number(val);
+    for(const key of keys){
+        if(Object.prototype.hasOwnProperty.call(memberRow,key)){
+            const val=memberRow[key];
+            if(val!==undefined&&val!==null&&val!==""&&Number.isFinite(Number(val))){
+                return Number(val);
+            }
         }
     }
     return null;
+}
+
+function scanLocalStorageBalance(userId){
+    let best=0;
+    try{
+        const directKeys=[
+            userId?("bh_confirmed_balance_"+userId):null,
+            userId?("bh_balance_"+userId):null,
+            userId?("bh_wallet_balance_"+userId):null,
+            "bh_available_balance",
+            "bh_wallet_balance",
+            "bh_balance"
+        ].filter(Boolean);
+        for(const k of directKeys){
+            const raw=localStorage.getItem(k);
+            if(raw!==null&&raw!==""&&Number.isFinite(Number(raw))){
+                best=Math.max(best,Number(raw));
+            }
+        }
+        for(let i=0;i<localStorage.length;i++){
+            const k=localStorage.key(i)||"";
+            if(/balance|wallet|etb/i.test(k)&&(!userId||k.includes(userId)||!k.includes("_"))){
+                const raw=localStorage.getItem(k);
+                if(raw!==null&&raw!==""&&Number.isFinite(Number(raw))){
+                    best=Math.max(best,Number(raw));
+                }
+            }
+        }
+    }catch(_e){}
+    return best;
+}
+
+function getPersistentUserBalance(userId){
+    return Math.max(0,scanLocalStorageBalance(userId));
+}
+
+function savePersistentUserBalance(userId,amount){
+    if(!userId||!Number.isFinite(Number(amount)))return;
+    try{
+        localStorage.setItem("bh_confirmed_balance_"+userId,String(Math.max(0,Number(amount))));
+    }catch(_e){}
 }
 
 
@@ -2075,111 +2340,113 @@ async function loadAccountBalance(initialMember=null){
     const target=document.getElementById("homeBalance");
     const caption=document.getElementById("homeBalanceCaption");
     if(!target)return;
+
+    const priorKnown=Math.max(
+        0,
+        Number(latestKnownBalance||0),
+        Number(getPersistentUserBalance(currentUser.id)??0)
+    );
+    if(priorKnown>0&&(!target.dataset.rawBalance||Number(target.dataset.rawBalance)===0)){
+        setDisplayedBalance(priorKnown);
+    }
+
     try{
-        let memberRow=initialMember;
-        if(!memberRow){
-            const {data,error}=await supabaseClient
-                .from("Members")
-                .select("*")
-                .eq("id",currentUser.id)
-                .maybeSingle();
-            if(error)throw error;
-            memberRow=data;
+        // Fast parallel fetch across Members, member_balances, and payment_requests ledger
+        const [memberRes,balResByUser,balResById,paymentsRes]=await Promise.all([
+            supabaseClient.from("Members").select("*").eq("id",currentUser.id).maybeSingle(),
+            supabaseClient.from("member_balances").select("*").eq("user_id",currentUser.id).maybeSingle(),
+            supabaseClient.from("member_balances").select("*").eq("id",currentUser.id).maybeSingle(),
+            supabaseClient
+                .from("payment_requests")
+                .select("request_type,amount,net_amount,status")
+                .or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
+        ]);
+
+        const memberRow=memberRes.data||initialMember||null;
+        const balRow=balResByUser.data||balResById.data||null;
+
+        const memberVal=extractBalanceValue(memberRow);
+        const balVal=extractBalanceValue(balRow);
+
+        const candidates=[memberVal,balVal].filter(v=>v!==null&&Number.isFinite(Number(v))).map(Number);
+        const positiveCandidates=candidates.filter(v=>v>0);
+
+        let resolvedBalance=null;
+        if(positiveCandidates.length){
+            // Prefer non-zero balance when available (avoids zeroed/unpopulated mirror column)
+            resolvedBalance=positiveCandidates[0];
+        }else if(candidates.length){
+            resolvedBalance=candidates[0];
         }
-        if(memberRow){
-            applyMemberProfileUI(memberRow);
+
+        // Compute ledger fallback from payment_requests if available
+        let ledgerBalance=null;
+        if(!paymentsRes.error&&Array.isArray(paymentsRes.data)){
+            let depSum=0;
+            let wdrSum=0;
+            for(const row of paymentsRes.data){
+                const rType=String(row.request_type||"").toLowerCase();
+                const rStatus=String(row.status||"").toUpperCase();
+                if(rType.includes("deposit")&&rStatus==="APPROVED"){
+                    depSum+=Number(row.net_amount??row.amount??0);
+                }else if(rType.includes("withdraw")&&(rStatus==="APPROVED"||rStatus==="PENDING")){
+                    wdrSum+=Number(row.amount??0);
+                }
+            }
+            ledgerBalance=Math.max(0,Number((depSum-wdrSum).toFixed(2)));
         }
+
+        if((resolvedBalance===null||resolvedBalance===0)&&(ledgerBalance!==null&&ledgerBalance>0)){
+            resolvedBalance=ledgerBalance;
+        }
+        if((resolvedBalance===null||resolvedBalance===0)&&priorKnown>0){
+            resolvedBalance=priorKnown;
+        }
+
+        const balanceAmount=Math.max(0,Number((resolvedBalance??priorKnown??0).toFixed(2)));
+        setDisplayedBalance(balanceAmount);
+
         let level=Number(memberRow?.membership_level??0);
-        if(!Number.isInteger(level)||level<1||level>8){
-            try{
-                const {data:activeSub}=await supabaseClient
-                    .from("member_memberships")
-                    .select("level")
-                    .eq("user_id",currentUser.id)
-                    .maybeSingle();
-                const subLvl=Number(activeSub?.level);
-                if(Number.isInteger(subLvl)&&subLvl>=1&&subLvl<=8)level=subLvl;
-            }catch(_e){}
-        }
-        if(!Number.isInteger(level)||level<1||level>8){
-            try{
-                const {data:lastPur}=await supabaseClient
-                    .from("member_membership_purchases")
-                    .select("level")
-                    .eq("user_id",currentUser.id)
-                    .order("purchased_at",{ascending:false})
-                    .limit(1)
-                    .maybeSingle();
-                const purLvl=Number(lastPur?.level);
-                if(Number.isInteger(purLvl)&&purLvl>=1&&purLvl<=8)level=purLvl;
-            }catch(_e){}
-        }
         try{
             const savedLvl=Number(localStorage.getItem("bh_active_level_"+currentUser.id)||0);
             if(Number.isInteger(savedLvl)&&savedLvl>=1&&savedLvl<=8&&level<savedLvl){
                 level=savedLvl;
             }
         }catch(_e){}
-        if(level>=1&&level<=8&&memberRow){
-            memberRow={
+
+        const resolvedStatus=(level>=1&&level<=8)
+            ? ((memberRow?.account_status&&String(memberRow.account_status).toLowerCase()!=="pending")?memberRow.account_status:"Active")
+            : (memberRow?.account_status??"Pending");
+
+        if(memberRow){
+            applyMemberProfileUI({
                 ...memberRow,
                 membership_level:level,
-                account_status:(memberRow.account_status&&String(memberRow.account_status).toLowerCase()!=="pending")?memberRow.account_status:"Active"
-            };
-            applyMemberProfileUI(memberRow);
+                account_status:resolvedStatus,
+                balance:balanceAmount
+            });
         }
 
-        let balanceAmount=extractBalanceValue(memberRow);
-        const {data:approvedDeposits,error:depErr}=await supabaseClient
-            .from("payment_requests")
-            .select("amount,net_amount,request_type,status")
-            .or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
-            .ilike("request_type","%deposit%")
-            .ilike("status","approved");
-        const approvedTotal=(!depErr&&Array.isArray(approvedDeposits))
-            ? approvedDeposits.reduce((sum,row)=>sum+Number(row.net_amount??row.amount??0),0)
-            : 0;
+        const ownedLevels=getStoredOwnedLevels(currentUser.id,level);
+        const mergedLevels=Array.from(new Set([...ownedLevels,...(level>=1&&level<=8?[level]:[])])).sort((a,b)=>a-b);
+        applyAllPurchasedLevelsToDOM(mergedLevels,level);
+        const lvlSummaryText=formatPurchasedLevelsLabel(mergedLevels,level);
+        const captionText=lvlSummaryText+" · Synced live balance";
+        if(caption)caption.textContent=captionText;
 
-        if(balanceAmount===null){
-            balanceAmount=approvedTotal;
-        }else if(balanceAmount===0&&approvedTotal>0){
-            balanceAmount=approvedTotal;
-        }
-
-        try{
-            const localKey="bh_deducted_"+currentUser.id;
-            const baselineKey="bh_pre_deduct_bal_"+currentUser.id;
-            const savedDeducted=Number(localStorage.getItem(localKey)||0);
-            const preBal=Number(localStorage.getItem(baselineKey));
-            if(savedDeducted>0&&Number.isFinite(preBal)&&balanceAmount>=preBal){
-                balanceAmount=Math.min(balanceAmount,preBal-savedDeducted);
-            }
-        }catch(_e){}
-
-        balanceAmount=Math.max(0,Number(balanceAmount.toFixed(2)));
-        target.textContent=formatETB(balanceAmount);
-
-        const {data:pendingDeposits}=await supabaseClient
-            .from("payment_requests")
-            .select("amount,net_amount")
-            .or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
-            .ilike("request_type","%deposit%")
-            .ilike("status","pending");
-        const pendingTotal=(pendingDeposits||[]).reduce((sum,row)=>sum+Number(row.net_amount??row.amount??0),0);
-
-        const allOwned = await renderPurchasedLevelsOnDashboard(currentUser.id, level);
-        const lvlSummaryText = formatPurchasedLevelsLabel(allOwned, level);
-        if(caption){
-            if(pendingTotal>0){
-                caption.textContent=lvlSummaryText+" credited balance · "+formatETB(pendingTotal)+" pending approval";
-            }else{
-                caption.textContent=lvlSummaryText+" available account balance";
-            }
-        }
+        saveInstantProfileCache({
+            userId:currentUser.id,
+            balance:balanceAmount,
+            caption:captionText,
+            levelsLabel:lvlSummaryText,
+            status:resolvedStatus
+        });
     }catch(error){
-        console.warn("Account balance could not be loaded:",error);
-        target.textContent="0.00 ETB";
+        console.warn("Account balance sync fallback:",error);
+        setDisplayedBalance(priorKnown);
         if(caption)caption.textContent="Available account balance";
+    }finally{
+        setBalanceSyncingState(false);
     }
 }
 
@@ -2454,23 +2721,40 @@ async function loadAdminAnnouncementHistory(){
 async function loadAdminPaymentRequests(){
     const box=document.getElementById("adminPaymentRequests");if(!box)return;box.textContent="Loading...";
     try{const {data,error}=await supabaseClient.from("payment_requests").select("*").order("created_at",{ascending:false}).limit(100);if(error)throw error;
-        paymentRequestsCache=new Map((data||[]).map(row=>[Number(row.id),row]));
+        paymentRequestsCache=new Map((data||[]).map(row=>[String(row.id),row]));
         if(!data||!data.length){box.textContent="No payment requests.";return}
         const cards=await Promise.all(data.map(async x=>{
-            const safeId=Number(x.id);
+            const rawId=String(x.id);
+            const domId=encodeURIComponent(rawId);
             const receiptUrl=x.receipt_path?await createSafeSignedUrl(DEPOSIT_RECEIPT_BUCKET,x.receipt_path,600):"";
             const receiptLink=receiptUrl?'<p><a href="'+escapeHTML(receiptUrl)+'" target="_blank" rel="noopener noreferrer">VIEW PAYMENT RECEIPT</a></p>':(x.receipt_path?'<p>Receipt attached (preview unavailable)</p>':'');
-            return '<article class="management-card"><p><strong>'+escapeHTML(x.request_type)+' · '+escapeHTML(formatETB(x.amount))+'</strong> · '+escapeHTML(x.status)+'</p><p>Member: '+escapeHTML(x.member_id||x.user_id)+' · '+escapeHTML(formatPaymentDate(x.created_at))+'</p><p>Method: '+escapeHTML(x.payment_method||"Registered bank account")+' · Fee: '+escapeHTML(formatETB(x.withdrawal_fee||0))+' · Net: '+escapeHTML(formatETB(x.net_amount??x.amount))+'</p>'+receiptLink+'<textarea class="management-note" id="paynote-'+safeId+'" placeholder="Optional management feedback"></textarea><div class="management-actions"><button class="management-action approve" onclick="reviewPaymentRequest('+safeId+',\'APPROVED\')">APPROVE</button><button class="management-action decline" onclick="reviewPaymentRequest('+safeId+',\'DECLINED\')">DECLINE</button></div></article>';
+            return '<article class="management-card"><p><strong>'+escapeHTML(x.request_type)+' · '+escapeHTML(formatETB(x.amount))+'</strong> · '+escapeHTML(x.status)+'</p><p>Member: '+escapeHTML(x.member_id||x.user_id)+' · '+escapeHTML(formatPaymentDate(x.created_at))+'</p><p>Method: '+escapeHTML(x.payment_method||"Registered bank account")+' · Fee: '+escapeHTML(formatETB(x.withdrawal_fee||0))+' · Net: '+escapeHTML(formatETB(x.net_amount??x.amount))+'</p>'+receiptLink+'<textarea class="management-note" id="paynote-'+domId+'" placeholder="Optional management feedback"></textarea><div class="management-actions"><button class="management-action approve" onclick="reviewPaymentRequest(\''+escapeHTML(rawId)+'\',\'APPROVED\')">APPROVE</button><button class="management-action decline" onclick="reviewPaymentRequest(\''+escapeHTML(rawId)+'\',\'DECLINED\')">DECLINE</button></div></article>';
         }));
         box.innerHTML=cards.join("");
     }catch(error){box.textContent="Unable to load payment requests: "+(error.message||"Check Supabase permissions.")}
 }
 async function reviewPaymentRequest(id,status){
     if(!isManagementUser())return;
-    const note=document.getElementById("paynote-"+id)?.value.trim()||"";
-    const reqRow=paymentRequestsCache.get(Number(id));
+    const rawId=String(id);
+    const domId=encodeURIComponent(rawId);
+    const note=document.getElementById("paynote-"+domId)?.value.trim()||"";
+    const reqRow=paymentRequestsCache.get(rawId);
     const wasApproved=String(reqRow?.status||"").toUpperCase()==="APPROVED";
+    const isWithdrawal=String(reqRow?.request_type||"").toLowerCase().includes("withdrawal");
     try{
+        if(isWithdrawal){
+            const targetStatus=status==="DECLINED"?"REJECTED":status;
+            const {error:rpcErr}=await supabaseClient.rpc("review_member_withdrawal",{
+                p_request_id:rawId,
+                p_new_status:targetStatus,
+                p_note:note||null
+            });
+            if(rpcErr)throw rpcErr;
+            await Promise.allSettled([loadAdminPaymentRequests(),loadAccountBalance(),loadPaymentHistory()]);
+            setFeedback("managementFeedback","Withdrawal request updated to "+targetStatus+".");
+            return;
+        }
+
         const {error}=await supabaseClient
             .from("payment_requests")
             .update({status,reviewer_note:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()})
@@ -2619,6 +2903,7 @@ async function confirmLogout(){
             await supabaseClient.removeChannel(memberSyncChannel);
             memberSyncChannel=null;
         }
+        try{localStorage.removeItem("bh_instant_profile_cache")}catch(_e){}
         const {error}=await supabaseClient.auth.signOut();
         if(error)throw error;
         window.location.replace(REGISTRATION_URL);
