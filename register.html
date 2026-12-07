@@ -398,25 +398,22 @@ function showLogin(event){
       const {data:loginData,error:loginError}=await supabaseClient.auth.signInWithPassword({phone,password});
       if(loginError)throw loginError;
 
-      const signedInUser=loginData.user;
-      if(!signedInUser){
+      if(!loginData.user){
         await supabaseClient.auth.signOut();
         throw new Error("Sign-in could not be verified. Please try again.");
       }
 
-      // Verify the member's current activation status after authentication.
-      // Only explicitly authorized owner/admin/supervisor roles bypass suspension.
-      const {data:member,error:memberError}=await supabaseClient
-        .from("Members")
-        .select("is_active, app_role")
-        .eq("id",signedInUser.id)
-        .maybeSingle();
+      // Use the SECURITY DEFINER RPC so the member's own RLS policies
+      // do not prevent the login page from checking the account status.
+      const {data:accessRows,error:accessError}=await supabaseClient.rpc("check_my_member_access");
 
-      if(memberError){
-        console.error("Account status check failed:",memberError);
+      if(accessError){
+        console.error("Member access RPC failed:",accessError);
         await supabaseClient.auth.signOut();
-        throw new Error("We could not verify your account status. Please try again or contact customer support.");
+        throw new Error("Account verification is temporarily unavailable. Please contact customer support.");
       }
+
+      const member=Array.isArray(accessRows)?accessRows[0]:accessRows;
 
       if(!member){
         await supabaseClient.auth.signOut();
