@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#090d16;--panel:#111827;--panel2:#151f30;--line:#263247;--muted:#8d9ab0;--text:#edf2fa;--gold:#d9b66f;--green:#53c69a;--red:#ef8585;--blue:#83a9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#26304a 0,transparent 35%),var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:26px 16px;background:#0b111d;display:flex;flex-direction:column;gap:26px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px}.mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f0d493,#98713a);display:grid;place-items:center;color:#17130b;font-weight:900;font-family:Manrope;font-size:18px}.brand strong{font:800 14px Manrope;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.17em;margin-top:3px}
+.navlabel{color:#64728a;font-size:10px;letter-spacing:.16em;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#aab6c9;text-align:left;padding:11px 12px;border-radius:9px;display:flex;gap:12px;align-items:center}.nav button:hover,.nav button.active{background:#1b2638;color:#f1d18c}.nav .ico{width:18px;text-align:center;color:var(--gold)}.sidefoot{margin-top:auto;border:1px solid var(--line);background:#101a29;border-radius:12px;padding:13px}.sidefoot b{font-size:12px}.sidefoot p{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0 0}
+main{padding:28px clamp(18px,3vw,42px);max-width:1600px;width:100%;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.top h1{font:800 clamp(22px,3vw,30px) Manrope;margin:7px 0 4px}.sub{color:var(--muted)}.topright{display:flex;align-items:center;gap:10px}.date{color:var(--muted);font-size:12px}.avatar{width:38px;height:38px;border-radius:50%;background:#27344a;border:1px solid #45536a;display:grid;place-items:center;color:var(--gold);font-weight:700}
+.btn{border:1px solid var(--line);background:#182337;color:var(--text);padding:10px 13px;border-radius:9px}.btn.gold{background:linear-gradient(135deg,#e6c982,#b98d49);border:0;color:#1b160d;font-weight:700}.btn:hover{filter:brightness(1.12)}
+.notice{border:1px solid #69552e;background:#2a2418;color:#e7d4a8;padding:12px 14px;border-radius:10px;margin-bottom:20px;font-size:12px;line-height:1.5}.section{display:none}.section.active{display:block}.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:24px 0 14px}.sectionhead h2{font:700 17px Manrope;margin:0}.sectionhead p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.metric,.panel{background:linear-gradient(145deg,#141e2e,#101827);border:1px solid var(--line);border-radius:14px}.metric{padding:17px}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.metric-icon{color:var(--gold);font-size:17px}.metric strong{display:block;font:800 25px Manrope;margin:13px 0 6px}.delta{font-size:11px;color:var(--green)}.muted{color:var(--muted)}.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:14px}.panel{padding:18px;min-width:0}.panel h3{font:700 14px Manrope;margin:0 0 4px}.panel .hint{font-size:11px;color:var(--muted);margin-bottom:16px}.chart{height:190px;width:100%}.chart svg{width:100%;height:100%;overflow:visible}.legend{display:flex;gap:16px;color:var(--muted);font-size:11px;margin-top:8px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-right:6px}.dot.blue{background:var(--blue)}
+.activity{display:grid;gap:15px}.activityrow{display:flex;gap:11px;align-items:flex-start}.activityicon{width:30px;height:30px;border-radius:9px;background:#202c40;display:grid;place-items:center;color:var(--gold);flex:none}.activityrow b{font-size:12px}.activityrow small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.toolbar select{background:#111b2a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:160px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #243147;font-size:12px}th{color:#8795aa;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:#121c2b}td{color:#dbe3ef}.pill{display:inline-block;padding:5px 8px;border-radius:30px;font-size:10px;background:#1e3540;color:#82d7b6}.pill.pending{background:#3b321f;color:#e8c77c}.pill.blocked{background:#40252a;color:#f29a9a}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.actioncard{padding:18px;border:1px solid var(--line);border-radius:12px;background:#121d2c}.actioncard .big{font-size:22px;color:var(--gold)}.actioncard h3{margin:12px 0 6px}.actioncard p{color:var(--muted);font-size:12px;line-height:1.55;min-height:38px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.field input,.field select{width:100%;background:#0d1624;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px}
+footer{color:#65738a;font-size:10px;text-align:center;padding:28px 0 8px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.cards3{grid-template-columns:1fr 1fr}}
+/* Responsive layout: prevent desktop-width children from pushing the page sideways */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.shell,main,.section,.panel,.metric{min-width:0}
+main{max-width:100%;overflow-x:hidden}
+.grid,.cols,.cards3,.formgrid{min-width:0}
+.tablewrap{max-width:100%;overflow-x:auto}
+.chart{max-width:100%;overflow:hidden}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ aside{position:sticky;top:0;z-index:5;padding:12px;border-right:0;border-bottom:1px solid var(--line);gap:10px;min-width:0}
+ .brand{padding:0 4px}
+ .navlabel,.sidefoot{display:none}
+ .nav{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;max-width:100%;white-space:nowrap;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{flex:0 0 auto;white-space:nowrap;padding:9px 10px;font-size:11px}
+ .nav .ico{display:none}
+ main{padding:20px 14px;width:100%;margin:0}
+ .top{align-items:flex-start;flex-wrap:wrap}
+ .topright{max-width:100%}
+ .date{display:none}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ .cards3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .metric{padding:13px}
+ .metric strong{font-size:20px;overflow-wrap:anywhere}
+}
+@media(max-width:520px){
+ main{padding:16px 12px}
+ .grid,.cards3,.formgrid{grid-template-columns:minmax(0,1fr)}
+ .sectionhead{align-items:flex-start;flex-direction:column;gap:8px}
+ .metric strong{font-size:22px}
+ .panel{padding:14px}
+ .toolbar input,.toolbar select{min-width:0;width:100%;max-width:100%}
+ .toolbar{display:grid;grid-template-columns:minmax(0,1fr)}
+ .top h1{font-size:23px}
+}
+
+.status-action{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#1b2a3b;color:var(--text);font-size:11px}
+.status-action.deactivate{border-color:#75434a;color:#ffb2b2;background:#321e25}
+.status-action.activate{border-color:#356b57;color:#a8e7c9;background:#173126}
+.status-action:disabled{opacity:.55;cursor:wait}
+.member-status{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px}
+.member-status.active{background:#173126;color:#a8e7c9}
+.member-status.inactive{background:#40252a;color:#f29a9a}
+.member-status.unknown{background:#3b321f;color:#e8c77c}
+
+/* Premium CEO confirmation dialog */
+.ceo-modal-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,7,15,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.ceo-modal-backdrop.open{display:flex;animation:ceoFadeIn .18s ease-out}
+.ceo-modal{width:min(100%,440px);overflow:hidden;border:1px solid rgba(220,190,120,.32);border-radius:24px;background:linear-gradient(145deg,#172236 0%,#0d1422 72%);box-shadow:0 28px 90px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.07);color:#f4f5fb;animation:ceoModalIn .22s cubic-bezier(.2,.8,.2,1)}
+.ceo-modal-top{padding:25px 25px 18px;text-align:center;background:radial-gradient(ellipse at 50% 0%,rgba(211,174,94,.17),transparent 70%)}
+.ceo-modal-symbol{width:62px;height:62px;margin:0 auto 15px;border-radius:20px;display:grid;place-items:center;font-size:27px;color:#f0d18a;background:linear-gradient(145deg,rgba(220,184,105,.22),rgba(160,119,49,.08));border:1px solid rgba(220,184,105,.38);box-shadow:0 8px 26px rgba(0,0,0,.2)}
+.ceo-modal-kicker{font-size:10px;letter-spacing:2.3px;text-transform:uppercase;color:#d8bc7e;font-weight:800;margin-bottom:8px}
+.ceo-modal h3{font-size:23px;line-height:1.2;margin:0 0 10px;color:#fff}
+.ceo-modal-copy{font-size:14px;line-height:1.65;color:#aeb9ca;margin:0}
+.ceo-modal-member{margin:18px 24px 0;padding:14px 15px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(255,255,255,.035);display:flex;align-items:center;gap:12px}
+.ceo-modal-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#e7ca83,#a77c38);color:#1b1a18;font-weight:900;font-size:17px}
+.ceo-modal-member strong{display:block;font-size:14px;color:#f4f5fb;overflow-wrap:anywhere}
+.ceo-modal-member small{display:block;margin-top:4px;color:#8e9caf;font-size:11px;overflow-wrap:anywhere}
+.ceo-modal-warning{margin:15px 24px 0;padding:12px 13px;border-radius:12px;background:rgba(213,170,83,.08);border:1px solid rgba(213,170,83,.18);font-size:12px;line-height:1.55;color:#d4c39d}
+.ceo-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px 24px 24px}
+.ceo-modal-actions button{min-height:48px;border-radius:13px;font-weight:750;font-size:13px;cursor:pointer}
+.ceo-modal-cancel{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.055);color:#dbe2ed}
+.ceo-modal-confirm{border:1px solid rgba(220,184,105,.55);background:linear-gradient(135deg,#f0d48f,#b88b45);color:#17130b;box-shadow:0 8px 22px rgba(184,139,69,.2)}
+.ceo-modal-confirm.danger{border-color:rgba(220,111,111,.45);background:linear-gradient(135deg,#e8a0a0,#b85a62);color:#240d12;box-shadow:0 8px 22px rgba(184,90,98,.18)}
+.ceo-modal-actions button:disabled{opacity:.55;cursor:wait}
+@keyframes ceoFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes ceoModalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.ceo-modal-backdrop{padding:16px}.ceo-modal{border-radius:21px}.ceo-modal-top{padding:22px 20px 16px}.ceo-modal h3{font-size:21px}.ceo-modal-member,.ceo-modal-warning{margin-left:18px;margin-right:18px}.ceo-modal-actions{padding:18px;gap:8px}}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+ <div class="brand"><div class="mark">H</div><div><strong>HORIZON GROUP</strong><small>EXECUTIVE OFFICE</small></div></div>
+ <div><div class="navlabel">COMMAND CENTER</div><nav class="nav" id="nav">
+  <button class="active" data-page="overview"><span class="ico">◈</span> Overview</button>
+  <button data-page="people"><span class="ico">♙</span> People & roles</button>
+  <button data-page="finance"><span class="ico">◉</span> Finance</button>
+  <button data-page="operations"><span class="ico">▦</span> Operations</button>
+  <button data-page="analytics"><span class="ico">⌁</span> Analytics</button>
+  <button data-page="audit"><span class="ico">◷</span> Audit & security</button>
+  <button data-page="settings"><span class="ico">⚙</span> Company settings</button>
+ </nav></div>
+ <div class="sidefoot"><b>Executive access</b><p>Use a verified CEO account. Permissions must be enforced by Supabase policies and server-side functions.</p></div>
+</aside>
+<main>
+ <header class="top"><div><div class="eyebrow">Executive command center</div><h1 id="pageTitle">Good morning, CEO</h1><div class="sub" id="pageSub">Your company at a glance.</div></div><div class="topright"><span class="date" id="today"></span><div class="avatar">CEO</div></div></header>
+ <div class="notice" id="connectionNotice"><b>Ready:</b> Checking for an existing CEO session. If none exists, sign in below.</div>
+ <div class="panel" id="accessPanel" style="display:none;margin-bottom:18px">
+  <h3 id="accessTitle">CEO access required</h3><p class="hint" id="accessMessage">Enter your CEO email and password below. You do not need to sign in through the member dashboard first.</p>
+  <form id="ceoLoginForm" style="display:grid;gap:12px;max-width:460px;margin-top:16px">
+   <label>Email address<input id="ceoLoginEmail" type="email" autocomplete="username" required placeholder="CEO email" style="width:100%;margin-top:6px"></label>
+   <label>Password<input id="ceoLoginPassword" type="password" autocomplete="current-password" required placeholder="CEO password" style="width:100%;margin-top:6px"></label>
+   <button class="btn gold" id="ceoLoginButton" type="submit">Sign in as CEO</button>
+  </form>
+  <p class="hint" style="margin-top:12px">You can also <a href="dashboard.html">open the main dashboard</a>.</p>
+ </div>
+
+ <section class="section active" id="overview">
+  <div class="grid">
+   <div class="metric"><div class="metric-top">TOTAL MEMBERS <span class="metric-icon">♙</span></div><strong id="totalMembers">—</strong><span class="muted">Registered member accounts</span></div>
+   <div class="metric"><div class="metric-top">TOTAL DEPOSITS <span class="metric-icon">↗</span></div><strong id="totalDeposits">—</strong><span class="muted">Approved deposits</span></div>
+   <div class="metric"><div class="metric-top">WITHDRAWALS <span class="metric-icon">↙</span></div><strong id="totalWithdrawals">—</strong><span class="muted">Approved withdrawals</span></div>
+   <div class="metric"><div class="metric-top">PLATFORM LIABILITY <span class="metric-icon">◉</span></div><strong id="totalLiability">—</strong><span class="muted">Sum of member wallet balances</span></div>
+  </div>
+  <div class="cols">
+   <div class="panel"><h3>Financial performance</h3><div class="hint">Connect verified transactions to display real trends</div><div class="chart"><svg viewBox="0 0 600 190" preserveAspectRatio="none"><g stroke="#29364b" stroke-width="1"><path d="M35 25H590M35 65H590M35 105H590M35 145H590"/></g><text x="35" y="180" fill="#8290a5" font-size="10">Awaiting data</text></svg></div><div class="legend"><span><i class="dot"></i>Deposits</span><span><i class="dot blue"></i>Withdrawals</span></div></div>
+   <div class="panel"><h3>Executive priorities</h3><div class="hint">Key areas requiring oversight</div><div class="activity">
+    <div class="activityrow"><div class="activityicon">♙</div><div><b>Leadership & accountability</b><small>Review administrator and supervisor access</small></div></div>
+    <div class="activityrow"><div class="activityicon">◉</div><div><b>Financial controls</b><small>Reconcile deposits, payouts and member balances</small></div></div>
+    <div class="activityrow"><div class="activityicon">⌁</div><div><b>Operational performance</b><small>Review task completion and member support</small></div></div>
+    <div class="activityrow"><div class="activityicon">⚑</div><div><b>Risk & compliance</b><small>Investigate unusual activity and preserve audit records</small></div></div>
+   </div></div>
+  </div>
+  <div class="sectionhead"><div><h2>Leadership snapshot</h2><p>Live indicators will appear after database integration.</p></div></div>
+  <div class="sectionhead"><div><h2>Recent payment requests</h2><p>Latest deposit and withdrawal requests from your Supabase database.</p></div><button class="btn" id="refreshData">Refresh data</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Request</th><th>Member ID</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead><tbody id="recentRequests"><tr><td colspan="5" class="muted">Waiting for secure connection…</td></tr></tbody></table></div>
+  <div class="cards3">
+   <div class="actioncard"><div class="big">01</div><h3>Governance</h3><p>Appoint leaders, review permissions and maintain separation of duties.</p><button class="btn" data-go="people">Manage leadership</button></div>
+   <div class="actioncard"><div class="big">02</div><h3>Financial oversight</h3><p>Review reconciled deposits, withdrawals, liabilities and revenue.</p><button class="btn" data-go="finance">Open finance</button></div>
+   <div class="actioncard"><div class="big">03</div><h3>Risk management</h3><p>Inspect audit events, privileged actions and security exceptions.</p><button class="btn" data-go="audit">Review controls</button></div>
+  </div>
+ </section>
+
+ <section class="section" id="people">
+  <div class="sectionhead"><div><h2>People & leadership</h2><p>CEO member account activation and deactivation.</p></div><button class="btn" id="reloadMembers">Refresh members</button></div>
+  <div class="notice">Only a verified CEO/owner can change member account status. Deactivation does not delete the member, wallet balance, or transaction history.</div>
+  <div class="toolbar"><input id="memberSearch" placeholder="Search member name, email or ID"><select id="memberStatusFilter"><option value="all">All account statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="unknown">Unknown status</option></select></div>
+  <div id="memberActionMessage" class="hint" aria-live="polite">Loading member accounts…</div>
+  <div class="tablewrap"><table><thead><tr><th>Member</th><th>Phone number</th><th>Email</th><th>Member ID</th><th>Account status</th><th>Action</th></tr></thead><tbody id="memberAccounts"><tr><td colspan="6" class="muted">Waiting for secure CEO access…</td></tr></tbody></table></div>
+ </section>
+
+ <section class="section" id="finance">
+  <div class="sectionhead"><div><h2>Financial command</h2><p>Company-wide visibility with controlled approval workflows.</p></div></div>
+  <div class="cards3">
+   <div class="actioncard"><div class="big">↗</div><h3>Deposits</h3><p>Track submitted, verified, rejected and reconciled deposits.</p><button class="btn" disabled>View deposits</button></div>
+   <div class="actioncard"><div class="big">↙</div><h3>Withdrawals</h3><p>Monitor requests, approvals, payout references and settlement.</p><button class="btn" disabled>View withdrawals</button></div>
+   <div class="actioncard"><div class="big">◉</div><h3>Balance reconciliation</h3><p>Compare ledger entries with member wallet balances.</p><button class="btn" disabled>Reconcile balances</button></div>
+  </div>
+  <div class="sectionhead"><div><h2>Financial control checklist</h2><p>Recommended executive controls.</p></div></div>
+  <div class="panel activity">
+   <div class="activityrow"><div class="activityicon">✓</div><div><b>Immutable transaction ledger</b><small>Every credit and debit should create a ledger record; do not overwrite history.</small></div></div>
+   <div class="activityrow"><div class="activityicon">✓</div><div><b>Dual control for sensitive payouts</b><small>Require a second authorized approver for high-value withdrawals.</small></div></div>
+   <div class="activityrow"><div class="activityicon">✓</div><div><b>Daily reconciliation</b><small>Compare opening balance + credits − debits with closing balance.</small></div></div>
+   <div class="activityrow"><div class="activityicon">✓</div><div><b>Exportable reports</b><small>Generate date-filtered reports from verified database records.</small></div></div>
+  </div>
+ </section>
+
+ <section class="section" id="operations">
+  <div class="sectionhead"><div><h2>Operations</h2><p>Monitor the work that keeps the platform running.</p></div></div>
+  <div class="cards3">
+   <div class="actioncard"><div class="big">▦</div><h3>Tasks & campaigns</h3><p>Create task programs, set eligibility, reward rules and deadlines.</p><button class="btn" disabled>Manage tasks</button></div>
+   <div class="actioncard"><div class="big">♧</div><h3>Member experience</h3><p>Review support requests, complaints and service response times.</p><button class="btn" disabled>Open support</button></div>
+   <div class="actioncard"><div class="big">◎</div><h3>Team performance</h3><p>Compare supervisor teams using verified activity and quality metrics.</p><button class="btn" disabled>View teams</button></div>
+  </div>
+ </section>
+
+ <section class="section" id="analytics">
+  <div class="sectionhead"><div><h2>Business intelligence</h2><p>Decision-ready metrics calculated from trusted source records.</p></div></div>
+  <div class="cards3">
+   <div class="actioncard"><div class="big">01</div><h3>Growth</h3><p>New members, active members, retention and acquisition sources.</p></div>
+   <div class="actioncard"><div class="big">02</div><h3>Financial health</h3><p>Cash flow, outstanding liabilities, payout ratios and operating costs.</p></div>
+   <div class="actioncard"><div class="big">03</div><h3>Productivity</h3><p>Task completion, approval turnaround and support resolution.</p></div>
+  </div>
+ </section>
+
+ <section class="section" id="audit">
+  <div class="sectionhead"><div><h2>Audit & security</h2><p>Track privileged activity and protect the integrity of company records.</p></div></div>
+  <div class="notice">Audit events should be written by trusted database functions or backend services. Do not rely on client-side logs as proof of financial actions.</div>
+  <div class="tablewrap"><table><thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Result</th></tr></thead><tbody><tr><td colspan="5" class="muted">No audit source connected.</td></tr></tbody></table></div>
+  <div class="sectionhead"><div><h2>Security essentials</h2><p>Controls to implement before production.</p></div></div>
+  <div class="panel activity">
+   <div class="activityrow"><div class="activityicon">◆</div><div><b>Strong authentication</b><small>Require MFA for CEO and administrator accounts.</small></div></div>
+   <div class="activityrow"><div class="activityicon">◆</div><div><b>Least privilege</b><small>Supervisors see assigned teams only; admins receive only necessary permissions.</small></div></div>
+   <div class="activityrow"><div class="activityicon">◆</div><div><b>Session and access review</b><small>Revoke compromised sessions and review privileged access regularly.</small></div></div>
+  </div>
+ </section>
+
+ <section class="section" id="settings">
+  <div class="sectionhead"><div><h2>Company settings</h2><p>Organization profile and governance configuration.</p></div></div>
+  <div class="panel">
+   <div class="formgrid">
+    <div class="field"><label>Company name</label><input value="Horizon Group" disabled></div>
+    <div class="field"><label>Reporting currency</label><select disabled><option>ETB — Ethiopian Birr</option></select></div>
+    <div class="field"><label>Financial year start</label><input value="January" disabled></div>
+    <div class="field"><label>CEO account</label><input value="Set from authenticated profile" disabled></div>
+   </div>
+   <p class="muted" style="font-size:11px;margin-top:15px">Settings are read-only until connected to an authorized backend workflow.</p>
+  </div>
+ </section>
+ <footer>HORIZON GROUP · EXECUTIVE OFFICE · CONFIDENTIAL</footer>
+</main>
+</div>
+
+<div class="ceo-modal-backdrop" id="ceoActionModal" role="presentation" aria-hidden="true">
+ <section class="ceo-modal" role="dialog" aria-modal="true" aria-labelledby="ceoModalTitle" aria-describedby="ceoModalDescription">
+  <div class="ceo-modal-top">
+   <div class="ceo-modal-symbol" id="ceoModalSymbol">!</div>
+   <div class="ceo-modal-kicker">Executive authorization</div>
+   <h3 id="ceoModalTitle">Confirm account action</h3>
+   <p class="ceo-modal-copy" id="ceoModalDescription">Please review this account change before continuing.</p>
+  </div>
+  <div class="ceo-modal-member">
+   <div class="ceo-modal-avatar" id="ceoModalAvatar">M</div>
+   <div><strong id="ceoModalMemberName">Member</strong><small id="ceoModalMemberId">Member account</small></div>
+  </div>
+  <div class="ceo-modal-warning" id="ceoModalWarning">This action changes sign-in access only. Wallet balances and transaction history are preserved.</div>
+  <div class="ceo-modal-actions">
+   <button type="button" class="ceo-modal-cancel" id="ceoModalCancel">Cancel</button>
+   <button type="button" class="ceo-modal-confirm danger" id="ceoModalConfirm">Deactivate account</button>
+  </div>
+ </section>
+</div>
+
+<script>
+/* Supabase connection reused from the existing Blue Horizon member dashboard.
+   This is the public publishable key. NEVER put a service_role/secret key in HTML. */
+const SUPABASE_URL = "https://rcgbrkiwjlgxtlejcjbm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const fmtETB = value => new Intl.NumberFormat("en-ET", {
+  style:"currency", currency:"ETB", maximumFractionDigits:2
+}).format(Number(value || 0));
+
+function setNotice(message, type="info") {
+  const el=document.getElementById("connectionNotice");
+  el.innerHTML="";
+  const b=document.createElement("b");
+  b.textContent=type==="error"?"Connection issue: ":type==="success"?"Connected: ":"";
+  el.append(b,document.createTextNode(message));
+  if(type==="error"){el.style.borderColor="#80434a";el.style.background="#2b1b22";el.style.color="#f0b2b5";}
+  else if(type==="success"){el.style.borderColor="#315e50";el.style.background="#142820";el.style.color="#a6e5c8";}
+}
+function showAccess(title,message){
+  document.getElementById("accessPanel").style.display="block";
+  document.getElementById("accessTitle").textContent=title;
+  document.getElementById("accessMessage").textContent=message;
+  document.querySelector("main").querySelectorAll(".section").forEach(s=>s.style.display="none");
+}
+function showMoneyError(id, error) {
+  const el=document.getElementById(id);
+  if(el)el.textContent="Unavailable";
+  console.warn("CEO dashboard read failed:",error);
+}
+
+let cachedMembers = [];
+
+function memberDisplayName(member) {
+  return member.full_name || member["Full name"] || member.name || member.username || "Unnamed member";
+}
+function memberEmail(member) {
+  return member.email || member.Email || member.email_address || "—";
+}
+function memberPhone(member) {
+  return member.phone_number || member.phone || member.mobile_number ||
+    member.mobile || member["Phone number"] || member.Phone || member.telephone || "—";
+}
+function memberStatus(member) {
+  if (member.is_active === true) return "active";
+  if (member.is_active === false) return "inactive";
+  return "unknown";
+}
+function renderMembers() {
+  const tbody = document.getElementById("memberAccounts");
+  if (!tbody) return;
+  const query = (document.getElementById("memberSearch")?.value || "").trim().toLowerCase();
+  const filter = document.getElementById("memberStatusFilter")?.value || "all";
+  const rows = cachedMembers.filter(m => {
+    const status = memberStatus(m);
+    const haystack = [memberDisplayName(m), memberPhone(m), memberEmail(m), m.id].join(" ").toLowerCase();
+    return (!query || haystack.includes(query)) && (filter === "all" || status === filter);
+  });
+  tbody.replaceChildren();
+  if (!rows.length) {
+    const tr=document.createElement("tr"), td=document.createElement("td");
+    td.colSpan=6; td.textContent="No matching member accounts."; tr.append(td); tbody.append(tr);
+    return;
+  }
+  rows.forEach(member => {
+    const tr=document.createElement("tr");
+    const status=memberStatus(member);
+    const values=[memberDisplayName(member),memberPhone(member),memberEmail(member),member.id || "—"];
+    values.forEach(value => { const td=document.createElement("td"); td.textContent=String(value); tr.append(td); });
+    const statusCell=document.createElement("td");
+    const pill=document.createElement("span");
+    pill.className="member-status "+status;
+    pill.textContent=status==="unknown" ? "Unknown" : status==="active" ? "Active" : "Inactive";
+    statusCell.append(pill); tr.append(statusCell);
+    const actionCell=document.createElement("td");
+    const button=document.createElement("button");
+    button.className="status-action "+(status==="inactive"?"activate":"deactivate");
+    button.textContent=status==="inactive"?"Activate":"Deactivate";
+    button.disabled=status==="unknown";
+    button.title=status==="unknown"?"This row has no recognized account status.":"Change this member's account status";
+    button.addEventListener("click",()=>changeMemberStatus(member, status!=="active", button));
+    actionCell.append(button); tr.append(actionCell);
+    tbody.append(tr);
+  });
+}
+async function loadMembers() {
+  const message=document.getElementById("memberActionMessage");
+  if(message) message.textContent="Loading members from Supabase…";
+  const {data,error}=await supabaseClient.from("Members").select("*").order("id",{ascending:true}).limit(2000);
+  if(error) {
+    if(message) message.textContent="Could not load members. Check the CEO owner's SELECT permission on public.Members. "+error.message;
+    console.error("Member list read failed:",error);
+    return;
+  }
+  cachedMembers=data||[];
+  renderMembers();
+  if(message) message.textContent=`Loaded ${cachedMembers.length} member records. Account changes are recorded through the protected Supabase function.`;
+}
+function askCeoToConfirmMemberAction(member, activate) {
+  return new Promise(resolve => {
+    const modal=document.getElementById("ceoActionModal");
+    const confirmBtn=document.getElementById("ceoModalConfirm");
+    const cancelBtn=document.getElementById("ceoModalCancel");
+    const name=memberDisplayName(member);
+    document.getElementById("ceoModalSymbol").textContent=activate?"✓":"!";
+    document.getElementById("ceoModalTitle").textContent=activate?"Reactivate this member?":"Deactivate this member?";
+    document.getElementById("ceoModalDescription").textContent=activate
+      ?"You are about to restore this member’s access to their Blue Horizon account."
+      :"You are about to suspend this member’s access to their Blue Horizon account.";
+    document.getElementById("ceoModalMemberName").textContent=name;
+    document.getElementById("ceoModalMemberId").textContent="Member ID: "+String(member.id||"—");
+    document.getElementById("ceoModalAvatar").textContent=(name.trim()[0]||"M").toUpperCase();
+    document.getElementById("ceoModalWarning").textContent=activate
+      ?"After confirmation, this member will be allowed to sign in again. Their wallet balance and transaction history remain unchanged."
+      :"After confirmation, this member will be blocked from signing in. Their wallet balance and transaction history will remain unchanged.";
+    confirmBtn.textContent=activate?"Confirm activation":"Confirm deactivation";
+    confirmBtn.classList.toggle("danger",!activate);
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+    let settled=false;
+    const finish=value=>{
+      if(settled)return;
+      settled=true;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden","true");
+      document.body.style.overflow="";
+      confirmBtn.removeEventListener("click",onConfirm);
+      cancelBtn.removeEventListener("click",onCancel);
+      modal.removeEventListener("click",onBackdrop);
+      document.removeEventListener("keydown",onKey);
+      resolve(value);
+    };
+    const onConfirm=()=>finish(true);
+    const onCancel=()=>finish(false);
+    const onBackdrop=e=>{if(e.target===modal)finish(false)};
+    const onKey=e=>{if(e.key==="Escape")finish(false)};
+    confirmBtn.addEventListener("click",onConfirm);
+    cancelBtn.addEventListener("click",onCancel);
+    modal.addEventListener("click",onBackdrop);
+    document.addEventListener("keydown",onKey);
+    confirmBtn.focus();
+  });
+}
+async function changeMemberStatus(member, activate, button) {
+  const name=memberDisplayName(member);
+  if(!member.id) return;
+  const approved=await askCeoToConfirmMemberAction(member,activate);
+  if(!approved) return;
+  button.disabled=true;
+  const message=document.getElementById("memberActionMessage");
+  if(message) message.textContent=`Sending ${activate?"activation":"deactivation"} request securely…`;
+  const {error}=await supabaseClient.rpc("ceo_set_member_account_status",{
+    p_member_id:member.id,
+    p_active:activate
+  });
+  if(error) {
+    button.disabled=false;
+    if(message) message.textContent="Account status was not changed. "+error.message+" Check the protected Supabase function and permissions.";
+    console.error("Member status change failed:",error);
+    return;
+  }
+  if(message) message.textContent=`${name}'s account was ${activate?"activated":"deactivated"} successfully.`;
+  await loadMembers();
+}
+document.getElementById("reloadMembers")?.addEventListener("click",loadMembers);
+document.getElementById("memberSearch")?.addEventListener("input",renderMembers);
+document.getElementById("memberStatusFilter")?.addEventListener("change",renderMembers);
+
+document.getElementById("ceoLoginForm")?.addEventListener("submit",async (event)=>{
+  event.preventDefault();
+  const button=document.getElementById("ceoLoginButton");
+  button.disabled=true;
+  button.textContent="Signing in…";
+  const email=document.getElementById("ceoLoginEmail").value.trim();
+  const password=document.getElementById("ceoLoginPassword").value;
+  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+  document.getElementById("ceoLoginPassword").value="";
+  button.disabled=false;
+  button.textContent="Sign in as CEO";
+  if(error){
+    setNotice("Sign-in failed: "+error.message,"error");
+    return;
+  }
+  await loadExecutiveData();
+});
+
+async function loadExecutiveData(){
+  setNotice("Verifying your signed-in account…");
+  const {data:{user},error:authError}=await supabaseClient.auth.getUser();
+  if(authError || !user){
+    showAccess("CEO sign-in required","Enter your CEO email and password below. This page signs in directly to Supabase.");
+    setNotice("No one is signed in yet. Use the CEO sign-in form below.","info");
+    return;
+  }
+
+  // Existing project convention: the highest platform role is app_metadata.role = "owner".
+  // Do not trust user-editable user_metadata or a role passed in a URL.
+  const role=String(user.app_metadata?.role || "").toLowerCase();
+  if(role!=="owner"){
+    showAccess("CEO / owner access only","This account is authenticated, but its trusted app_metadata.role is not 'owner'. Ask the existing platform owner to grant the correct role securely.");
+    setNotice("Authenticated, but this account does not have CEO/owner permissions.","error");
+    return;
+  }
+
+  document.getElementById("accessPanel").style.display="none";
+  setNotice("Signed in as the verified platform owner. Loading live records…","success");
+  await loadMembers();
+
+  const [membersRes,balancesRes,requestsRes]=await Promise.all([
+    supabaseClient.from("Members").select("id",{count:"exact",head:true}),
+    supabaseClient.from("member_balances").select("balance").limit(10000),
+    supabaseClient.from("payment_requests")
+      .select("id,member_id,user_id,request_type,amount,net_amount,status,created_at")
+      .order("created_at",{ascending:false}).limit(5000)
+  ]);
+
+  if(membersRes.error) showMoneyError("totalMembers",membersRes.error);
+  else document.getElementById("totalMembers").textContent=Number(membersRes.count||0).toLocaleString();
+
+  if(balancesRes.error) showMoneyError("totalLiability",balancesRes.error);
+  else {
+    const liability=(balancesRes.data||[]).reduce((sum,row)=>sum+Number(row.balance||0),0);
+    document.getElementById("totalLiability").textContent=fmtETB(liability);
+  }
+
+  if(requestsRes.error){
+    showMoneyError("totalDeposits",requestsRes.error);
+    showMoneyError("totalWithdrawals",requestsRes.error);
+    document.getElementById("recentRequests").innerHTML='<tr><td colspan="5">Could not read payment_requests. Check its SELECT policy for the owner role.</td></tr>';
+  } else {
+    const rows=requestsRes.data||[];
+    const approved=rows.filter(r=>String(r.status||"").toUpperCase()==="APPROVED");
+    const deposits=approved.filter(r=>String(r.request_type||"").toLowerCase().includes("deposit"))
+      .reduce((s,r)=>s+Number(r.net_amount??r.amount??0),0);
+    const withdrawals=approved.filter(r=>String(r.request_type||"").toLowerCase().includes("withdraw"))
+      .reduce((s,r)=>s+Number(r.net_amount??r.amount??0),0);
+    document.getElementById("totalDeposits").textContent=fmtETB(deposits);
+    document.getElementById("totalWithdrawals").textContent=fmtETB(withdrawals);
+
+    const tbody=document.getElementById("recentRequests");
+    tbody.replaceChildren();
+    if(!rows.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=5;td.textContent="No payment requests found.";tr.append(td);tbody.append(tr);
+    } else {
+      rows.slice(0,12).forEach(r=>{
+        const tr=document.createElement("tr");
+        const values=[
+          r.request_type||"—",
+          r.member_id||r.user_id||"—",
+          fmtETB(r.amount),
+          r.status||"—",
+          r.created_at?new Date(r.created_at).toLocaleString():"—"
+        ];
+        values.forEach((v,i)=>{
+          const td=document.createElement("td");td.textContent=String(v);
+          if(i===3){const pill=document.createElement("span");pill.className="pill "+(String(v).toLowerCase().includes("pending")?"pending":String(v).toLowerCase().includes("reject")?"blocked":"");pill.textContent=String(v);td.replaceChildren(pill);}
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+    }
+  }
+  setNotice("Live Supabase data loaded. Financial totals are based on approved payment_requests and member_balances rows visible to this account.","success");
+}
+document.getElementById("refreshData").addEventListener("click",loadExecutiveData);
+document.getElementById("today").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric",year:"numeric"}).format(new Date());
+const pageTitles={
+  overview:["Good morning, CEO","Your company at a glance."],
+  people:["People & leadership","Activate or deactivate member accounts securely."],
+  finance:["Financial command","Protect capital and maintain accurate records."],
+  operations:["Operations","Keep teams and services performing."],
+  analytics:["Business intelligence","Make decisions using verified data."],
+  audit:["Audit & security","Maintain trust, accountability and control."],
+  settings:["Company settings","Manage organization-wide configuration."]
+};
+function showPage(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  document.getElementById("pageTitle").textContent=pageTitles[id][0];
+  document.getElementById("pageSub").textContent=pageTitles[id][1];
+}
+document.getElementById("nav").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-page]");
+  if(b)showPage(b.dataset.page);
+});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+loadExecutiveData().catch(err=>{
+  console.error(err);
+  setNotice(err.message||"Unexpected connection error.","error");
+});
+</script>
+</body></html>
