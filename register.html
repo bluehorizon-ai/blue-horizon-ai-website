@@ -33,6 +33,7 @@ h1{font-size:30px;letter-spacing:-.8px;color:#102d4d}
 .subtitle{font-size:13px;color:var(--muted);margin-top:9px;margin-bottom:28px;line-height:1.7}
 .field{margin-bottom:17px}
 label{display:block;font-size:11px;color:#344e69;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
+.mandatory-badge{font-size:9px;font-weight:900;letter-spacing:.6px;color:#925d00;background:#fff4d6;border:1px solid #edd293;padding:3px 8px;border-radius:20px}
 input,select{width:100%;height:49px;padding:0 14px;border:1px solid var(--line);border-radius:11px;outline:none;font-size:13px;color:#183a5c;background:#f8fafd;transition:.2s}
 input:focus,select:focus{border-color:#168bc2;background:#fff;box-shadow:0 0 0 3px rgba(22,139,194,.1)}
 input::placeholder{color:#a2afbd}
@@ -99,8 +100,6 @@ a:hover{text-decoration:underline}
 .country-option .flag{font-size:22px;width:30px;text-align:center}
 .country-option .country-name{flex:1;font-size:12px;font-weight:700}
 .country-option .dial-code{font-size:12px;color:#087fb5;font-weight:900}
-.country-close{position:absolute;right:calc(50% - min(215px, 50% - 18px) + 14px);top:calc(50% - min(340px, 42.5vh) + 13px);border:0;background:rgba(255,255,255,.15);color:white;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer}
-@media(max-width:760px){.country-close{right:calc(50% - min(215px, 50% - 18px) + 14px);top:calc(50% - min(340px, 42.5vh) + 13px)}}
 @media(max-width:760px){body{padding:14px 10px;align-items:flex-start}.page-shell{max-width:510px;grid-template-columns:1fr;border-radius:22px}.brand-panel{min-height:auto;padding:25px 25px 23px}.brand-heading{font-size:25px;margin-top:28px;max-width:330px}.brand-copy{margin-top:10px;font-size:11px}.brand-points{display:none}.brand-bottom{margin-top:22px;padding-top:12px}.logo-mark{width:51px;height:51px;border-radius:15px;font-size:20px}.brand-name{font-size:18px;margin-top:12px}.form-panel{padding:29px 23px 25px}.form-top{margin-bottom:23px}h1{font-size:27px}}
 @media(max-width:370px){.phone-row{grid-template-columns:1fr}.form-panel{padding:25px 17px}.brand-panel{padding:22px 20px}}
 </style>
@@ -127,7 +126,7 @@ a:hover{text-decoration:underline}
       <p class="brand-copy">Create your member account and access the Blue Horizon AI platform. A clear, connected experience begins with a simple registration.</p>
       <div class="brand-points">
         <div class="brand-point"><span class="point-icon">✦</span> A dedicated member experience</div>
-        <div class="brand-point"><span class="point-icon">◎</span> Personal invitation code tracking</div>
+        <div class="brand-point"><span class="point-icon">◎</span> Mandatory invitation code tracking</div>
         <div class="brand-point"><span class="point-icon">⌑</span> Secure account access</div>
       </div>
     </div>
@@ -137,7 +136,7 @@ a:hover{text-decoration:underline}
   <section class="form-panel">
     <div class="form-top"><span class="form-kicker">MEMBER REGISTRATION</span><span class="secure-pill">● SECURE SIGN-UP</span></div>
     <h1 id="formTitle">Create Account</h1>
-    <p class="subtitle" id="formSubtitle">Join Blue Horizon AI today. Complete your details to get started.</p>
+    <p class="subtitle" id="formSubtitle">Join Blue Horizon AI today. Complete your details and enter a valid invitation code to get started.</p>
 
     <form id="registerForm">
       <div class="field" id="fullNameField">
@@ -155,9 +154,9 @@ a:hover{text-decoration:underline}
       </div>
 
       <div class="field" id="referralField">
-        <label for="referralCode">INVITATION CODE <span style="font-weight:500;color:#9aa7b5">(OPTIONAL)</span></label>
-        <div class="referral-field"><input type="text" id="referralCode" placeholder="Enter invitation code" maxlength="10" autocomplete="off"></div>
-        <div class="referral-hint" id="referralHint">Have an invitation code? Enter it here.</div>
+        <label for="referralCode" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>INVITATION CODE</span><span class="mandatory-badge">MANDATORY</span></label>
+        <div class="referral-field"><input type="text" id="referralCode" placeholder="Enter mandatory invitation code" maxlength="10" autocomplete="off" required></div>
+        <div class="referral-hint" id="referralHint">An invitation code is mandatory. Registration cannot be completed without one.</div>
       </div>
 
       <div class="field">
@@ -204,7 +203,7 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 // ISO country list and international calling codes. Ethiopia is intentionally first/default.
 const countries=[
-["ET","Ethiopia","+251","🇪🇹"],["US","United States","+1","🇺🇸"],["CA","Canada","+1","🇨🇦"],["GB","United Kingdom","+44","🇬🇧"],["AE","United Arab Emirates","+971","🇦🇪"],["SA","Saudi Arabia","+966","🇸🇦"],["KE","Kenya","+254","🇰🇪"],["UG","Uganda","+256","🇺🇬"],["TZ","Tanzania","+255","🇹🇿"],["SO","Somalia","+252","🇸🇴"],["ER","Eritrea","+291","🇪🇷"],["DJ","Djibouti","+253","🇩🇯"],["SD","Sudan","+249","🇸🇩"],["SS","South Sudan","+211","🇸🇸"],["EG","Egypt","+20","🇪🇬"],["ZA","South Africa","+27","🇿🇦"],["NG","Nigeria","+234","🇳🇬"],["GH","Ghana","+233","🇬🇭"],["UG","Uganda","+256","🇺🇬"],["IN","India","+91","🇮🇳"],["PK","Pakistan","+92","🇵🇰"],["BD","Bangladesh","+880","🇧🇩"],["CN","China","+86","🇨🇳"],["JP","Japan","+81","🇯🇵"],["KR","South Korea","+82","🇰🇷"],["PH","Philippines","+63","🇵🇭"],["ID","Indonesia","+62","🇮🇩"],["MY","Malaysia","+60","🇲🇾"],["SG","Singapore","+65","🇸🇬"],["TH","Thailand","+66","🇹🇭"],["VN","Vietnam","+84","🇻🇳"],["TR","Türkiye","+90","🇹🇷"],["DE","Germany","+49","🇩🇪"],["FR","France","+33","🇫🇷"],["IT","Italy","+39","🇮🇹"],["ES","Spain","+34","🇪🇸"],["PT","Portugal","+351","🇵🇹"],["NL","Netherlands","+31","🇳🇱"],["BE","Belgium","+32","🇧🇪"],["CH","Switzerland","+41","🇨🇭"],["AT","Austria","+43","🇦🇹"],["SE","Sweden","+46","🇸🇪"],["NO","Norway","+47","🇳🇴"],["DK","Denmark","+45","🇩🇰"],["FI","Finland","+358","🇫🇮"],["IE","Ireland","+353","🇮🇪"],["GR","Greece","+30","🇬🇷"],["PL","Poland","+48","🇵🇱"],["RO","Romania","+40","🇷🇴"],["UA","Ukraine","+380","🇺🇦"],["RU","Russia","+7","🇷🇺"],["AU","Australia","+61","🇦🇺"],["NZ","New Zealand","+64","🇳🇿"],["BR","Brazil","+55","🇧🇷"],["MX","Mexico","+52","🇲🇽"],["AR","Argentina","+54","🇦🇷"],["CL","Chile","+56","🇨🇱"],["CO","Colombia","+57","🇨🇴"],["PE","Peru","+51","🇵🇪"],["VE","Venezuela","+58","🇻🇪"],["MA","Morocco","+212","🇲🇦"],["DZ","Algeria","+213","🇩🇿"],["TN","Tunisia","+216","🇹🇳"],["LY","Libya","+218","🇱🇾"],["SN","Senegal","+221","🇸🇳"],["CI","Côte d’Ivoire","+225","🇨🇮"],["CM","Cameroon","+237","🇨🇲"],["ET","Ethiopia","+251","🇪🇹"],["RW","Rwanda","+250","🇷🇼"],["BI","Burundi","+257","🇧🇮"],["ZM","Zambia","+260","🇿🇲"],["ZW","Zimbabwe","+263","🇿🇼"],["MW","Malawi","+265","🇲🇼"],["MZ","Mozambique","+258","🇲🇿"],["AO","Angola","+244","🇦🇴"],["BW","Botswana","+267","🇧🇼"],["NA","Namibia","+264","🇳🇦"],["GM","Gambia","+220","🇬🇲"],["SL","Sierra Leone","+232","🇸🇱"],["LR","Liberia","+231","🇱🇷"],["TG","Togo","+228","🇹🇬"],["BJ","Benin","+229","🇧🇯"],["NE","Niger","+227","🇳🇪"],["BF","Burkina Faso","+226","🇧🇫"],["GA","Gabon","+241","🇬🇦"],["CD","DR Congo","+243","🇨🇩"],["CG","Republic of the Congo","+242","🇨🇬"],["MR","Mauritania","+222","🇲🇷"],["ML","Mali","+223","🇲🇱"],["GW","Guinea-Bissau","+245","🇬🇼"],["GN","Guinea","+224","🇬🇳"],["GQ","Equatorial Guinea","+240","🇬🇶"],["CF","Central African Republic","+236","🇨🇫"],["TD","Chad","+235","🇹🇩"],["IL","Israel","+972","🇮🇱"],["PS","Palestine","+970","🇵🇸"],["JO","Jordan","+962","🇯🇴"],["LB","Lebanon","+961","🇱🇧"],["IQ","Iraq","+964","🇮🇶"],["IR","Iran","+98","🇮🇷"],["KW","Kuwait","+965","🇰🇼"],["QA","Qatar","+974","🇶🇦"],["BH","Bahrain","+973","🇧🇭"],["OM","Oman","+968","🇴🇲"],["YE","Yemen","+967","🇾🇪"],["AF","Afghanistan","+93","🇦🇫"],["NP","Nepal","+977","🇳🇵"],["LK","Sri Lanka","+94","🇱🇰"],["MV","Maldives","+960","🇲🇻"],["MM","Myanmar","+95","🇲🇲"],["KH","Cambodia","+855","🇰🇭"],["LA","Laos","+856","🇱🇦"],["BN","Brunei","+673","🇧🇳"],["TW","Taiwan","+886","🇹🇼"],["HK","Hong Kong","+852","🇭🇰"],["MO","Macao","+853","🇲🇴"],["KZ","Kazakhstan","+7","🇰🇿"],["UZ","Uzbekistan","+998","🇺🇿"],["KG","Kyrgyzstan","+996","🇰🇬"],["TJ","Tajikistan","+992","🇹🇯"],["TM","Turkmenistan","+993","🇹🇲"],["AZ","Azerbaijan","+994","🇦🇿"],["AM","Armenia","+374","🇦🇲"],["GE","Georgia","+995","🇬🇪"],["IS","Iceland","+354","🇮🇸"],["LU","Luxembourg","+352","🇱🇺"],["MT","Malta","+356","🇲🇹"],["CY","Cyprus","+357","🇨🇾"],["CZ","Czechia","+420","🇨🇿"],["SK","Slovakia","+421","🇸🇰"],["HU","Hungary","+36","🇭🇺"],["BG","Bulgaria","+359","🇧🇬"],["HR","Croatia","+385","🇭🇷"],["SI","Slovenia","+386","🇸🇮"],["RS","Serbia","+381","🇷🇸"],["ME","Montenegro","+382","🇲🇪"],["BA","Bosnia and Herzegovina","+387","🇧🇦"],["MK","North Macedonia","+389","🇲🇰"],["AL","Albania","+355","🇦🇱"],["MD","Moldova","+373","🇲🇩"],["BY","Belarus","+375","🇧🇾"],["LT","Lithuania","+370","🇱🇹"],["LV","Latvia","+371","🇱🇻"],["EE","Estonia","+372","🇪🇪"],["XK","Kosovo","+383","🇽🇰"],["AD","Andorra","+376","🇦🇩"],["MC","Monaco","+377","🇲🇨"],["SM","San Marino","+378","🇸🇲"],["LI","Liechtenstein","+423","🇱🇮"],["VA","Vatican City","+39","🇻🇦"],["JM","Jamaica","+1","🇯🇲"],["TT","Trinidad and Tobago","+1","🇹🇹"],["BB","Barbados","+1","🇧🇧"],["BS","Bahamas","+1","🇧🇸"],["BZ","Belize","+501","🇧🇿"],["CR","Costa Rica","+506","🇨🇷"],["PA","Panama","+507","🇵🇦"],["GT","Guatemala","+502","🇬🇹"],["HN","Honduras","+504","🇭🇳"],["SV","El Salvador","+503","🇸🇻"],["NI","Nicaragua","+505","🇳🇮"],["DO","Dominican Republic","+1","🇩🇴"],["HT","Haiti","+509","🇭🇹"],["CU","Cuba","+53","🇨🇺"],["PR","Puerto Rico","+1","🇵🇷"],["UY","Uruguay","+598","🇺🇾"],["PY","Paraguay","+595","🇵🇾"],["BO","Bolivia","+591","🇧🇴"],["EC","Ecuador","+593","🇪🇨"],["GY","Guyana","+592","🇬🇾"],["SR","Suriname","+597","🇸🇷"],["FJ","Fiji","+679","🇫🇯"],["PG","Papua New Guinea","+675","🇵🇬"],["WS","Samoa","+685","🇼🇸"],["TO","Tonga","+676","🇹🇴"],["VU","Vanuatu","+678","🇻🇺"],["SB","Solomon Islands","+677","🇸🇧"],["FM","Micronesia","+691","🇫🇲"],["MH","Marshall Islands","+692","🇲🇭"],["PW","Palau","+680","🇵🇼"],["KI","Kiribati","+686","🇰🇮"],["NR","Nauru","+674","🇳🇷"],["TV","Tuvalu","+688","🇹🇻"],["KM","Comoros","+269","🇰🇲"],["SC","Seychelles","+248","🇸🇨"],["MU","Mauritius","+230","🇲🇺"],["MG","Madagascar","+261","🇲🇬"],["CV","Cabo Verde","+238","🇨🇻"],["ST","São Tomé and Príncipe","+239","🇸🇹"],["RE","Réunion","+262","🇷🇪"],["PS","Palestine","+970","🇵🇸"]
+["ET","Ethiopia","+251","🇪🇹"],["US","United States","+1","🇺🇸"],["CA","Canada","+1","🇨🇦"],["GB","United Kingdom","+44","🇬🇧"],["AE","United Arab Emirates","+971","🇦🇪"],["SA","Saudi Arabia","+966","🇸🇦"],["KE","Kenya","+254","🇰🇪"],["UG","Uganda","+256","🇺🇬"],["TZ","Tanzania","+255","🇹🇿"],["SO","Somalia","+252","🇸🇴"],["ER","Eritrea","+291","🇪🇷"],["DJ","Djibouti","+253","🇩🇯"],["SD","Sudan","+249","🇸🇩"],["SS","South Sudan","+211","🇸🇸"],["EG","Egypt","+20","🇪🇬"],["ZA","South Africa","+27","🇿🇦"],["NG","Nigeria","+234","🇳🇬"],["GH","Ghana","+233","🇬🇭"],["UG","Uganda","+256","🇺🇬"],["IN","India","+91","🇮🇳"],["PK","Pakistan","+92","🇵🇰"],["BD","Bangladesh","+880","🇧🇩"],["CN","China","+86","🇨🇳"],["JP","Japan","+81","🇯🇵"],["KR","South Korea","+82","🇰🇷"],["PH","Philippines","+63","🇵🇭"],["ID","Indonesia","+62","🇮🇩"],["MY","Malaysia","+60","🇲🇾"],["SG","Singapore","+65","🇸🇬"],["TH","Thailand","+66","🇹🇭"],["VN","Vietnam","+84","🇻🇳"],["TR","Türkiye","+90","🇹🇷"],["DE","Germany","+49","🇩🇪"],["FR","France","+33","🇫🇷"],["IT","Italy","+39","🇮🇹"],["ES","Spain","+34","🇪🇸"],["PT","Portugal","+351","🇵🇹"],["NL","Netherlands","+31","🇳🇱"],["BE","Belgium","+32","🇧🇪"],["CH","Switzerland","+41","🇨🇭"],["AT","Austria","+43","🇦🇹"],["SE","Sweden","+46","🇸🇪"],["NO","Norway","+47","🇳🇴"],["DK","Denmark","+45","🇩🇰"],["FI","Finland","+358","🇫🇮"],["IE","Ireland","+353","🇮🇪"],["GR","Greece","+30","🇬🇷"],["PL","Poland","+48","🇵🇱"],["RO","Romania","+40","🇷🇴"],["UA","Ukraine","+380","🇺🇦"],["RU","Russia","+7","🇷🇺"],["AU","Australia","+61","🇦🇺"],["NZ","New Zealand","+64","🇳🇿"],["BR","Brazil","+55","🇧🇷"],["MX","Mexico","+52","🇲🇽"],["AR","Argentina","+54","🇦🇷"],["CL","Chile","+56","🇨🇱"],["CO","Colombia","+57","🇨🇴"],["PE","Peru","+51","🇵🇪"],["VE","Venezuela","+58","🇻🇪"],["MA","Morocco","+212","🇲🇦"],["DZ","Algeria","+213","🇩🇿"],["TN","Tunisia","+216","🇹🇳"],["LY","Libya","+218","🇱🇾"],["SN","Senegal","+221","🇸🇳"],["CI","Côte d’Ivoire","+225","🇨🇮"],["CM","Cameroon","+237","🇨🇲"],["ET","Ethiopia","+251","🇪🇹"],["RW","Rwanda","+250","🇷🇼"],["BI","Burundi","+257","🇧🇮"],["ZM","Zambia","+260","🇿🇲"],["ZW","Zimbabwe","+263","🇿🇼"],["MW","Malawi","+265","🇲🇼"],["MZ","Mozambique","+258","🇲🇿"],["AO","Angola","+244","🇦🇴"],["BW","Botswana","+267","🇧🇼"],["NA","Namibia","+264","🇳🇦"],["GM","Gambia","+220","🇬🇲"],["SL","Sierra Leone","+232","🇸🇱"],["LR","Liberia","+231","🇱🇷"],["TG","Togo","+228","🇹🇬"],["BJ","Benin","+229","🇧🇯"],["NE","Niger","+227","🇳🇪"],["BF","Burkina Faso","+226","🇧🇫"],["GA","Gabon","+241","🇬🇦"],["CD","DR Congo","+243","🇨🇩"],["CG","Republic of the Congo","+242","🇨🇬"],["MR","Mauritania","+222","🇲🇷"],["ML","Mali","+223","🇲🇱"],["GW","Guinea-Bissau","+245","🇬🇼"],["GN","Guinea","+224","🇬🇳"],["GQ","Equatorial Guinea","+240","🇨🇶"],["CF","Central African Republic","+236","🇨🇫"],["TD","Chad","+235","🇹🇩"],["IL","Israel","+972","🇮🇱"],["PS","Palestine","+970","🇵🇸"],["JO","Jordan","+962","🇯🇴"],["LB","Lebanon","+961","🇱🇧"],["IQ","Iraq","+964","🇮🇶"],["IR","Iran","+98","🇮🇷"],["KW","Kuwait","+965","🇰🇼"],["QA","Qatar","+974","🇶🇦"],["BH","Bahrain","+973","🇧🇭"],["OM","Oman","+968","🇴🇲"],["YE","Yemen","+967","🇾🇪"],["AF","Afghanistan","+93","🇦🇫"],["NP","Nepal","+977","🇳🇵"],["LK","Sri Lanka","+94","🇱🇰"],["MV","Maldives","+960","🇲🇻"],["MM","Myanmar","+95","🇲🇲"],["KH","Cambodia","+855","🇰🇭"],["LA","Laos","+856","🇱🇦"],["BN","Brunei","+673","🇧🇳"],["TW","Taiwan","+886","🇹🇼"],["HK","Hong Kong","+852","🇭🇰"],["MO","Macao","+853","🇲🇴"],["KZ","Kazakhstan","+7","🇰🇿"],["UZ","Uzbekistan","+998","🇺🇿"],["KG","Kyrgyzstan","+996","🇰🇬"],["TJ","Tajikistan","+992","🇹🇯"],["TM","Turkmenistan","+993","🇹🇲"],["AZ","Azerbaijan","+994","🇦🇿"],["AM","Armenia","+374","🇦🇲"],["GE","Georgia","+995","🇬🇪"],["IS","Iceland","+354","🇮🇸"],["LU","Luxembourg","+352","🇱🇺"],["MT","Malta","+356","🇲🇹"],["CY","Cyprus","+357","🇨🇾"],["CZ","Czechia","+420","🇨🇿"],["SK","Slovakia","+421","🇸🇰"],["HU","Hungary","+36","🇭🇺"],["BG","Bulgaria","+359","🇧🇬"],["HR","Croatia","+385","🇭🇷"],["SI","Slovenia","+386","🇸🇮"],["RS","Serbia","+381","🇷🇸"],["ME","Montenegro","+382","🇲🇪"],["BA","Bosnia and Herzegovina","+387","🇧🇦"],["MK","North Macedonia","+389","🇲🇰"],["AL","Albania","+355","🇦🇱"],["MD","Moldova","+373","🇲🇩"],["BY","Belarus","+375","🇧🇾"],["LT","Lithuania","+370","🇱🇹"],["LV","Latvia","+371","🇱🇻"],["EE","Estonia","+372","🇪🇪"],["XK","Kosovo","+383","🇽🇰"],["AD","Andorra","+376","🇦🇩"],["MC","Monaco","+377","🇲🇨"],["SM","San Marino","+378","🇸🇲"],["LI","Liechtenstein","+423","🇱🇮"],["VA","Vatican City","+39","🇻🇦"],["JM","Jamaica","+1","🇯🇲"],["TT","Trinidad and Tobago","+1","🇹🇹"],["BB","Barbados","+1","🇧🇧"],["BS","Bahamas","+1","🇧🇸"],["BZ","Belize","+501","🇧🇿"],["CR","Costa Rica","+506","🇨🇷"],["PA","Panama","+507","🇵🇦"],["GT","Guatemala","+502","🇬🇹"],["HN","Honduras","+504","🇭🇳"],["SV","El Salvador","+503","🇸🇻"],["NI","Nicaragua","+505","🇳🇮"],["DO","Dominican Republic","+1","🇩🇴"],["HT","Haiti","+509","🇭🇹"],["CU","Cuba","+53","🇨🇺"],["PR","Puerto Rico","+1","🇵🇷"],["UY","Uruguay","+598","🇺🇾"],["PY","Paraguay","+595","🇵🇾"],["BO","Bolivia","+591","🇧🇴"],["EC","Ecuador","+593","🇪🇨"],["GY","Guyana","+592","🇬🇾"],["SR","Suriname","+597","🇸🇷"],["FJ","Fiji","+679","🇫🇯"],["PG","Papua New Guinea","+675","🇵🇬"],["WS","Samoa","+685","🇼🇸"],["TO","Tonga","+676","🇹🇴"],["VU","Vanuatu","+678","🇻🇺"],["SB","Solomon Islands","+677","🇸🇧"],["FM","Micronesia","+691","🇫🇲"],["MH","Marshall Islands","+692","🇲🇭"],["PW","Palau","+680","🇵🇼"],["KI","Kiribati","+686","🇰🇮"],["NR","Nauru","+674","🇳🇷"],["TV","Tuvalu","+688","🇹🇻"],["KM","Comoros","+269","🇰🇲"],["SC","Seychelles","+248","🇸🇨"],["MU","Mauritius","+230","🇲🇺"],["MG","Madagascar","+261","🇲🇬"],["CV","Cabo Verde","+238","🇨🇻"],["ST","São Tomé and Príncipe","+239","🇸🇹"],["RE","Réunion","+262","🇷🇪"],["PS","Palestine","+970","🇵🇸"]
 ];
 
 const countrySelect=document.getElementById("countryCode");
@@ -271,15 +270,13 @@ if(invitedBy){
   referralInput.value=invitedBy.trim().toUpperCase();
   referralInput.readOnly=true;
   referralInput.style.background="#edf5fc";
-  document.getElementById("referralHint").innerHTML='<span class="referral-tag">INVITATION LINK DETECTED</span><br>Your personal invitation code has been applied.';
+  document.getElementById("referralHint").innerHTML='<span class="referral-tag">INVITATION LINK DETECTED</span><br>Your mandatory invitation code has been applied.';
 }
 
 function getInternationalPhone(){
   const raw=document.getElementById("phone").value.trim();
   const dial=countrySelect.value.replace(/\D/g,"");
   let digits=raw.replace(/\D/g,"");
-  // If a member pastes a full international number, accept it only when
-  // its calling code matches the country currently selected.
   if(raw.startsWith("+")||raw.startsWith("00")){
     if(raw.startsWith("00"))digits=digits.slice(2);
     if(!digits.startsWith(dial))throw new Error("The number's country code does not match the selected country.");
@@ -333,7 +330,7 @@ async function createMemberRecord(user,fullName,referralCode){
     phone:session.user.phone,
     membership_level:0,
     account_status:"pending",
-    referral_code_used:referralCode||null
+    referral_code_used:referralCode
   };
   const {error}=await supabaseClient.from("Members").insert(memberRecord);
   if(error){console.error("Member profile error:",error);throw new Error(error.message);}
@@ -354,7 +351,8 @@ form.onsubmit=async function(event){
     if(password.length<6)throw new Error("Password must contain at least 6 characters.");
     const phone=getInternationalPhone();
     const referralCode=referralInput.value.trim().toUpperCase();
-    if(referralCode&&!/^BH[A-F0-9]{8}$/.test(referralCode))throw new Error("The invitation code format is invalid. Please check the code.");
+    if(!referralCode)throw new Error("Invitation code is mandatory. Please enter a valid invitation code to register.");
+    if(!/^BH[A-F0-9]{8}$/.test(referralCode))throw new Error("The invitation code format is invalid. Please check the code.");
     const {data,error}=await supabaseClient.auth.signUp({phone,password});
     if(error)throw error;
     if(!data.user)throw new Error("Account creation could not be confirmed.");
@@ -380,8 +378,8 @@ function showLogin(event){
   document.getElementById("fullNameField").style.display="none";
   document.getElementById("referralField").style.display="none";
   document.getElementById("confirmField").style.display="none";
-  // Hidden registration-only fields must not block the login form's validation.
   document.getElementById("fullName").required=false;
+  document.getElementById("referralCode").required=false;
   document.getElementById("confirmPassword").required=false;
   document.getElementById("password").placeholder="Enter your password";
   document.getElementById("password").autocomplete="current-password";
@@ -403,8 +401,6 @@ function showLogin(event){
         throw new Error("Sign-in could not be verified. Please try again.");
       }
 
-      // Use the SECURITY DEFINER RPC so the member's own RLS policies
-      // do not prevent the login page from checking the account status.
       const {data:accessRows,error:accessError}=await supabaseClient.rpc("check_my_member_access");
 
       if(accessError){
