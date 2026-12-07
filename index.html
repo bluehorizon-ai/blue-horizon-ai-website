@@ -461,6 +461,57 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
 .member-admin-reply p{white-space:pre-wrap;overflow-wrap:anywhere;color:#263f67;font-size:13px;line-height:1.7}
 .member-admin-reply small{display:block;margin-top:9px;color:#71819a;font-size:10px}
 .member-admin-no-reply{margin-top:13px;padding:13px;border-radius:10px;background:#fff8e8;border:1px solid #efdfb9;color:#80652b;font-size:12px;line-height:1.6}
+
+/* Premium Earnings & Ledger Section */
+.earnings-ledger-section{margin-top:28px}
+.earnings-ledger-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.earnings-ledger-head h2{color:var(--navy-dark);font-size:19px;font-weight:800;letter-spacing:-.015em}
+.earnings-ledger-head p{color:var(--muted);font-size:12px;margin-top:4px}
+.earnings-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.earnings-mini-card{background:linear-gradient(145deg,#ffffff,#f8faff);border:1px solid #e4eaf3;border-radius:15px;padding:15px 16px;box-shadow:0 6px 20px rgba(16,36,71,.04);position:relative;overflow:hidden}
+.earnings-mini-card::after{content:"";position:absolute;inset:auto 0 0 0;height:3px;opacity:.85}
+.earnings-mini-card.credit::after{background:linear-gradient(90deg,#12805c,#27b483)}
+.earnings-mini-card.debit::after{background:linear-gradient(90deg,#c23846,#e25b68)}
+.earnings-mini-card.net::after{background:linear-gradient(90deg,#0c2142,#d4b66b)}
+.earnings-mini-label{font-size:10px;font-weight:800;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+.earnings-mini-value{font-size:18px;font-weight:800;margin-top:7px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.earnings-mini-card.credit .earnings-mini-value{color:#0f7653}
+.earnings-mini-card.debit .earnings-mini-value{color:#b42318}
+.earnings-mini-card.net .earnings-mini-value{color:var(--navy-dark)}
+.earnings-mini-sub{font-size:10px;color:#8793a5;margin-top:4px}
+.earnings-ledger-panel{background:var(--surface);border:1px solid #e6dec8;border-radius:20px;padding:22px;box-shadow:0 12px 32px rgba(12,33,66,.06);position:relative;overflow:hidden}
+.earnings-ledger-panel::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--navy),var(--gold-bright),var(--blue))}
+.earnings-filter-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:15px;margin-bottom:14px;border-bottom:1px solid #edf1f7}
+.earnings-filter-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.earnings-filter-btn{border:1px solid #dfe6f2;background:#f7faff;color:#465873;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;transition:all .16s ease}
+.earnings-filter-btn:hover{border-color:#c8b072;color:var(--navy-dark)}
+.earnings-filter-btn.active{background:linear-gradient(120deg,var(--navy-dark),#163f7a);border-color:rgba(212,182,107,.75);color:#fff6dc;box-shadow:0 4px 12px rgba(12,33,66,.16)}
+.earnings-ledger-list{display:flex;flex-direction:column;gap:10px}
+.earnings-ledger-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-radius:15px;border:1px solid #e9eef6;background:linear-gradient(135deg,#ffffff,#fbfcff);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.earnings-ledger-row:hover{transform:translateY(-1px);border-color:#d8cbb0;box-shadow:0 8px 20px rgba(16,36,71,.05)}
+.earnings-row-left{display:flex;align-items:center;gap:13px;min-width:0;flex:1}
+.earnings-type-badge{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;font-size:17px;font-weight:800;border:1px solid transparent}
+.earnings-type-badge.task{background:#e9f7f1;color:#0f7653;border-color:#bce8d6}
+.earnings-type-badge.invite{background:#fff8e6;color:#9b6b12;border-color:#ebd49b}
+.earnings-type-badge.deposit{background:#eaf2ff;color:#1756b5;border-color:#c8dcfa}
+.earnings-type-badge.withdrawal{background:#fff0f1;color:#b42318;border-color:#f6c8cd}
+.earnings-row-info{min-width:0}
+.earnings-row-title{font-size:14px;font-weight:800;color:var(--navy-dark);line-height:1.35;overflow-wrap:anywhere}
+.earnings-row-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:11px;color:#7a889c}
+.earnings-status-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.3px}
+.earnings-status-chip.approved{background:#dcfce7;color:#166534}
+.earnings-status-chip.pending{background:#fff4d6;color:#986500}
+.earnings-status-chip.declined{background:#fee2e2;color:#991b1b}
+.earnings-row-right{text-align:right;flex-shrink:0}
+.earnings-row-amount{font-size:16px;font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.earnings-row-amount.positive{color:#0f7653}
+.earnings-row-amount.negative{color:#b42318}
+.earnings-row-amount.neutral{color:#465873}
+.earnings-row-caption{font-size:10px;font-weight:700;color:#8a96a8;margin-top:3px;letter-spacing:.4px;text-transform:uppercase}
+.earnings-empty-state{text-align:center;padding:28px 16px;border:1px dashed #dce4f0;border-radius:14px;background:#f9fbff;color:#7a889c;font-size:12px;line-height:1.65}
+@media(max-width:760px){.earnings-summary-strip{grid-template-columns:1fr}}
+@media(max-width:540px){.earnings-ledger-panel{padding:16px;border-radius:16px}.earnings-ledger-row{padding:12px;gap:10px}.earnings-type-badge{width:38px;height:38px;font-size:15px}.earnings-row-title{font-size:13px}.earnings-row-amount{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -534,7 +585,49 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
         <button onclick="showPage('payments')"><span>◇</span>Payments</button>
         <button onclick="showPage('invitation')"><span>✧</span>Invite Members</button>
     </div>
-    <div class="panel premium-information" style="margin-top:25px">
+    <div class="earnings-ledger-section" id="earningsLedgerSection">
+        <div class="earnings-ledger-head">
+            <div>
+                <h2>Earnings &amp; Activity Ledger</h2>
+                <p>Live record of your task completions, invitation rewards, deposits, and withdrawals</p>
+            </div>
+            <button type="button" class="overview-refresh-btn" id="ledgerRefreshBtn" onclick="loadEarningsLedger()">
+                <span class="sync-spin">↻</span>
+                <span>Refresh Ledger</span>
+            </button>
+        </div>
+        <div class="earnings-summary-strip">
+            <div class="earnings-mini-card credit">
+                <div class="earnings-mini-label">Total Earned</div>
+                <div class="earnings-mini-value" id="ledgerTotalEarned">+0.00 ETB</div>
+                <div class="earnings-mini-sub">Tasks &amp; invitation rewards</div>
+            </div>
+            <div class="earnings-mini-card debit">
+                <div class="earnings-mini-label">Withdrawals</div>
+                <div class="earnings-mini-value" id="ledgerTotalWithdrawn">-0.00 ETB</div>
+                <div class="earnings-mini-sub">Deducted &amp; settled payouts</div>
+            </div>
+            <div class="earnings-mini-card net">
+                <div class="earnings-mini-label">Net Earnings</div>
+                <div class="earnings-mini-value" id="ledgerNetEarnings">0.00 ETB</div>
+                <div class="earnings-mini-sub">Earnings minus withdrawals</div>
+            </div>
+        </div>
+        <div class="earnings-ledger-panel">
+            <div class="earnings-filter-bar">
+                <div class="earnings-filter-pills" role="tablist" aria-label="Filter earnings ledger">
+                    <button type="button" class="earnings-filter-btn active" data-filter="ALL" onclick="setEarningsFilter('ALL',this)">All Activity</button>
+                    <button type="button" class="earnings-filter-btn" data-filter="EARNINGS" onclick="setEarningsFilter('EARNINGS',this)">Earnings (+)</button>
+                    <button type="button" class="earnings-filter-btn" data-filter="WITHDRAWAL" onclick="setEarningsFilter('WITHDRAWAL',this)">Withdrawals (-)</button>
+                </div>
+                <span class="task-file-hint" id="ledgerCountLabel" style="margin:0">Syncing ledger...</span>
+            </div>
+            <div class="earnings-ledger-list" id="earningsLedgerList">
+                <div class="earnings-empty-state">Loading your earnings and transaction history...</div>
+            </div>
+        </div>
+    </div>
+        <div class="panel premium-information" style="margin-top:25px">
         <h3>Personal Account Information</h3>
         <div class="info-row"><span>Full Name</span><span id="homeFullName">Loading...</span></div>
         <div class="info-row"><span>Phone Number</span><span id="homePhone">Loading...</span></div>
@@ -658,9 +751,9 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
         <p class="owner-bank-instruction">Transfer the exact deposit amount to this account, then upload your payment receipt.</p>
     </div>
     <div class="payment-field" id="ftCodeField">
-        <label for="ftTransactionCode">FT TRANSACTION CODE</label>
-        <input type="text" id="ftTransactionCode" maxlength="80" autocomplete="off" placeholder="Enter your FT code">
-        <div class="task-file-hint">Enter your bank or mobile transfer FT transaction reference code.</div>
+        <label for="ftTransactionCode">FT TRANSACTION CODE (FT + 10 DIGITS)</label>
+        <input type="text" id="ftTransactionCode" inputmode="text" autocapitalize="characters" spellcheck="false" pattern="FT\d{10}" minlength="12" maxlength="12" autocomplete="off" placeholder="e.g. FT1234567890">
+        <div class="task-file-hint" id="ftCodeHint">Enter your transfer reference code starting with FT followed by 10 digits (e.g. FT1234567890, 0/12).</div>
     </div>
     <div class="payment-field" id="receiptUploadField">
         <label for="depositReceipt">PAYMENT RECEIPT (JPG, PNG OR WEBP)</label>
@@ -908,7 +1001,7 @@ function showPage(pageId,button){
     page.classList.add("active");
     if(button)button.classList.add("active");
     window.scrollTo(0,0);
-    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile")syncMemberProfileAndBalance();
+    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){syncMemberProfileAndBalance();if(pageId==="home")loadEarningsLedger();}
     if(pageId==="profile")loadProfilePhoto();
     if(pageId==="bank"||pageId==="account")loadBankAccount();
     if(pageId==="invitation")loadInvitationCenter();
@@ -1386,7 +1479,7 @@ function selectPaymentType(type){
         methodSelect.value="";
         methodSelect.dispatchEvent(new Event("change"));
         const ftInput=document.getElementById("ftTransactionCode");
-        if(ftInput)ftInput.value="";
+        if(ftInput){ftInput.value="";ftInput.dispatchEvent(new Event("input"))}
         document.getElementById("depositReceipt").value="";
         document.getElementById("receiptPreview").textContent="";
     }else{loadOwnerPaymentDetails()}
@@ -1425,6 +1518,55 @@ function updatePaymentSummary(){
     }else{amountDisplay.textContent=formatETB(Math.max(0,amount));detail.innerHTML="Deposit request · No withdrawal fee<br>Minimum deposit: <strong>"+MIN_DEPOSIT+" ETB</strong>"+(amount>0&&amount<MIN_DEPOSIT?'<br><strong style="color:#b42318">Minimum deposit is '+MIN_DEPOSIT+' ETB.</strong>':"")}
 }
 function showPaymentMessage(type,message){const box=document.getElementById("paymentMessage");box.className="payment-message show "+type;box.textContent=message}
+function normalizeFtCode(raw){
+    let cleaned=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(!cleaned)return "";
+    if(cleaned.startsWith("FT")){
+        const digits=cleaned.slice(2).replace(/\D/g,"").slice(0,10);
+        return "FT"+digits;
+    }
+    if(cleaned.startsWith("F")){
+        const afterF=cleaned.slice(1);
+        if(!afterF)return "F";
+        if(afterF.startsWith("T")){
+            const digits=afterF.slice(1).replace(/\D/g,"").slice(0,10);
+            return "FT"+digits;
+        }
+        const digits=afterF.replace(/\D/g,"").slice(0,10);
+        return "FT"+digits;
+    }
+    const digitsOnly=cleaned.replace(/\D/g,"").slice(0,10);
+    return digitsOnly?("FT"+digitsOnly):"";
+}
+function isFakeOrInvalidFtPattern(code){
+    if(!/^FT\d{10}$/.test(code))return true;
+    const digits=code.slice(2);
+    // Block all-same-digit spam (e.g., 0000000000, 1111111111)
+    if(/^(\d)\1{9}$/.test(digits))return true;
+    // Block simple ascending/descending sequences
+    if("01234567890123456789".includes(digits)||"98765432109876543210".includes(digits))return true;
+    // Block repeating 2-digit, 3-digit, or 5-digit patterns
+    if(/^(\d{2})\1{4}$/.test(digits)||/^(\d{3})\1{2}(\d)?$/.test(digits)||/^(\d{5})\1$/.test(digits))return true;
+    return false;
+}
+function validateFtTransactionCode(raw){
+    const normalized=normalizeFtCode(raw);
+    if(!normalized)return {valid:false,clean:"",message:"Please enter your FT transaction code (e.g. FT1234567890)."};
+    if(!normalized.startsWith("FT"))return {valid:false,clean:"",message:"FT transaction code must start with FT followed by 10 digits (e.g. FT1234567890)."};
+    const digits=normalized.slice(2);
+    if(digits.length<10)return {valid:false,clean:"",message:"FT transaction code must have 10 digits after FT ("+digits.length+"/10 digits entered, "+normalized.length+"/12 total)."};
+    if(!/^FT\d{10}$/.test(normalized))return {valid:false,clean:"",message:"FT transaction code must be FT followed by 10 digits (e.g. FT1234567890)."};
+    if(isFakeOrInvalidFtPattern(normalized))return {valid:false,clean:"",message:"Invalid or fake FT transaction code pattern detected. Please enter your genuine transfer reference (e.g. FT1234567890)."};
+    return {valid:true,clean:normalized,message:""};
+}
+async function computeFileSha256(file){
+    try{
+        if(!window.crypto||!window.crypto.subtle||!file)return "";
+        const buffer=await file.arrayBuffer();
+        const hashBuffer=await window.crypto.subtle.digest("SHA-256",buffer);
+        return Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,"0")).join("");
+    }catch(_e){return ""}
+}
 function validateReceiptFile(file){
     if(!file)return "Please upload your deposit receipt.";
     if(!["image/jpeg","image/png","image/webp"].includes(file.type))return "Receipt must be a JPG, PNG or WEBP image.";
@@ -1436,15 +1578,21 @@ async function submitPaymentRequest(){
     const type=document.getElementById("paymentType").value;
     const amount=Number(document.getElementById("paymentAmount").value);
     const method=type==="Deposit"?document.getElementById("depositPaymentMethod").value:null;
-    const ftCode=type==="Deposit"?(document.getElementById("ftTransactionCode")?.value.trim()||""):null;
+    const rawFtCode=type==="Deposit"?(document.getElementById("ftTransactionCode")?.value||""):null;
     const receipt=type==="Deposit"?document.getElementById("depositReceipt").files[0]:null;
     if(!currentUser){showPaymentMessage("error","Your login session has expired. Please sign in again.");return}
     if(!Number.isFinite(amount)||amount<=0){showPaymentMessage("error","Please enter a valid amount.");return}
     if(type==="Deposit"&&amount<MIN_DEPOSIT){showPaymentMessage("error","The minimum deposit request is "+MIN_DEPOSIT+" ETB.");return}
     if(type==="Withdrawal"&&amount<MIN_WITHDRAWAL){showPaymentMessage("error","The minimum withdrawal request is "+MIN_WITHDRAWAL+" ETB.");return}
     if(type==="Deposit"&&!method){showPaymentMessage("error","Please select a deposit payment method.");return}
-    if(type==="Deposit"&&!ftCode){showPaymentMessage("error","Please enter your FT transaction code.");return}
-    if(type==="Deposit"){const issue=validateReceiptFile(receipt);if(issue){showPaymentMessage("error",issue);return}}
+    let ftCode=null;
+    if(type==="Deposit"){
+        const ftCheck=validateFtTransactionCode(rawFtCode);
+        if(!ftCheck.valid){showPaymentMessage("error",ftCheck.message);document.getElementById("ftTransactionCode")?.focus();return}
+        ftCode=ftCheck.clean;
+        const issue=validateReceiptFile(receipt);
+        if(issue){showPaymentMessage("error",issue);return}
+    }
     const fee=type==="Withdrawal"?Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2)):0;
     const net=Number((amount-fee).toFixed(2));
     button.disabled=true;button.textContent="SUBMITTING REQUEST...";
@@ -1471,7 +1619,49 @@ async function submitPaymentRequest(){
             return;
         }
 
+        let receiptHash="";
         if(type==="Deposit"){
+            paymentStage="ft code verification";
+            // Check if FT code was already submitted (either via RPC or table lookup)
+            let isDuplicateFt=false;
+            try{
+                const {data:ftDupRes,error:ftRpcErr}=await supabaseClient.rpc("check_ft_code_used",{p_ft_code:ftCode});
+                if(!ftRpcErr&&ftDupRes===true)isDuplicateFt=true;
+            }catch(_e){}
+            if(!isDuplicateFt){
+                const {data:existingFtRows,error:ftLookupErr}=await supabaseClient
+                    .from("payment_requests")
+                    .select("id,status")
+                    .eq("ft_transaction_code",ftCode)
+                    .neq("status","DECLINED")
+                    .neq("status","REJECTED")
+                    .limit(1);
+                if(!ftLookupErr&&Array.isArray(existingFtRows)&&existingFtRows.length>0){
+                    isDuplicateFt=true;
+                }
+            }
+            if(isDuplicateFt){
+                showPaymentMessage("error","Duplicate FT Code Detected: This FT transaction code ("+ftCode+") has already been used. Submitting used or fake FT codes is strictly prohibited.");
+                return;
+            }
+
+            receiptHash=await computeFileSha256(receipt);
+            if(receiptHash){
+                try{
+                    const {data:existingReceiptRows,error:hashErr}=await supabaseClient
+                        .from("payment_requests")
+                        .select("id,status")
+                        .eq("receipt_hash",receiptHash)
+                        .neq("status","DECLINED")
+                        .neq("status","REJECTED")
+                        .limit(1);
+                    if(!hashErr&&Array.isArray(existingReceiptRows)&&existingReceiptRows.length>0){
+                        showPaymentMessage("error","Duplicate Receipt Detected: This payment receipt image was already submitted on a previous request.");
+                        return;
+                    }
+                }catch(_e){}
+            }
+
             const filename=receipt.name.replace(/[^a-zA-Z0-9._-]/g,"_");
             receiptPath=currentUser.id+"/"+Date.now()+"_"+filename;
             paymentStage="receipt upload";
@@ -1480,11 +1670,17 @@ async function submitPaymentRequest(){
         }
         paymentStage="request insert";
         const request={member_id:currentUser.id,user_id:currentUser.id,request_type:type,amount,withdrawal_fee:fee,net_amount:net,status:"PENDING"};
-        if(type==="Deposit"){request.payment_method=method;request.ft_transaction_code=ftCode;request.receipt_path=receiptPath}
+        if(type==="Deposit"){
+            request.payment_method=method;
+            request.ft_transaction_code=ftCode;
+            request.receipt_path=receiptPath;
+            if(receiptHash)request.receipt_hash=receiptHash;
+        }
         let {error}=await supabaseClient.from("payment_requests").insert(request);
-        if(error&&/ft_transaction_code/i.test(error.message||"")){
+        if(error&&(/ft_transaction_code|receipt_hash/i.test(error.message||""))){
             const fallbackRequest={...request};
-            delete fallbackRequest.ft_transaction_code;
+            if(/receipt_hash/i.test(error.message||""))delete fallbackRequest.receipt_hash;
+            if(/ft_transaction_code/i.test(error.message||""))delete fallbackRequest.ft_transaction_code;
             const retry=await supabaseClient.from("payment_requests").insert(fallbackRequest);
             error=retry.error;
         }
@@ -1503,7 +1699,9 @@ async function submitPaymentRequest(){
         console.error("Payment request submission error ("+paymentStage+"):",error);
         if(receiptPath){try{await supabaseClient.storage.from(DEPOSIT_RECEIPT_BUCKET).remove([receiptPath])}catch(cleanupError){console.warn(cleanupError)}}
         let message="Your payment request could not be saved ("+paymentStage+"). Please try again.";
-        if(error.code==="42P01"||error.code==="PGRST205")message="The payment_requests table is not configured in Supabase.";
+        if(error.code==="23505"||/ft_transaction_code|duplicate|already been used/i.test(error.message||""))message="Duplicate FT Code Detected: This 12-digit FT transaction code has already been used.";
+        else if(error.code==="23514"||/12_digits|chk_ft_code/i.test(error.message||""))message="FT transaction code must be exactly 12 digits.";
+        else if(error.code==="42P01"||error.code==="PGRST205")message="The payment_requests table is not configured in Supabase.";
         else if(error.code==="42501")message="Supabase denied this action ("+paymentStage+"). Check the payment and storage access policies.";
         else if(error.message)message="Payment request was not saved ("+paymentStage+"): "+error.message;
         showPaymentMessage("error",message);
@@ -1549,6 +1747,31 @@ async function loadPaymentHistory(){
 
 document.addEventListener("DOMContentLoaded",()=>{
     initializePremiumPaymentSelector();
+    const ftInput=document.getElementById("ftTransactionCode");
+    const ftHint=document.getElementById("ftCodeHint");
+    if(ftInput){
+        const syncFtField=()=>{
+            const formatted=normalizeFtCode(ftInput.value);
+            if(ftInput.value!==formatted)ftInput.value=formatted;
+            const digitsCount=formatted.startsWith("FT")?formatted.slice(2).length:0;
+            if(ftHint){
+                if(formatted.length===12&&/^FT\d{10}$/.test(formatted)){
+                    if(isFakeOrInvalidFtPattern(formatted)){
+                        ftHint.style.color="#b42318";
+                        ftHint.textContent="⚠ Invalid or repeated-digit FT pattern ("+formatted.length+"/12).";
+                    }else{
+                        ftHint.style.color="#166534";
+                        ftHint.textContent="✓ Valid FT code format: "+formatted+" (12/12).";
+                    }
+                }else{
+                    ftHint.style.color="";
+                    ftHint.textContent="Enter your transfer reference code starting with FT + 10 digits (digits: "+digitsCount+"/10, total: "+formatted.length+"/12).";
+                }
+            }
+        };
+        ftInput.addEventListener("input",syncFtField);
+        ftInput.addEventListener("paste",()=>setTimeout(syncFtField,0));
+    }
     const input=document.getElementById("depositReceipt");
     if(input)input.addEventListener("change",()=>{
         const file=input.files&&input.files[0],preview=document.getElementById("receiptPreview");
@@ -1638,6 +1861,7 @@ function subscribeToPaymentUpdates(){
                     if(String(row.user_id||"")===currentUser.id||String(row.member_id||"")===currentUser.id){
                         loadAccountBalance();
                         loadPaymentHistory();
+                        loadEarningsLedger();
                     }
                 }
             )
@@ -1721,6 +1945,248 @@ async function syncMemberProfileAndBalance(){
         await loadAccountBalance(member||null);
     }catch(err){
         console.warn("Member sync failed:",err);
+    }
+}
+
+
+let earningsLedgerEntries=[];
+let earningsLedgerFilter="ALL";
+
+function formatLedgerSignedNumber(amount, sign){
+    const val=Math.abs(Number(amount||0));
+    const formatted=val.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";
+    if(sign==="+")return "+"+formatted;
+    if(sign==="-")return "-"+formatted;
+    return formatted;
+}
+
+function setEarningsFilter(filter, btn){
+    earningsLedgerFilter=filter||"ALL";
+    document.querySelectorAll(".earnings-filter-btn").forEach(b=>b.classList.remove("active"));
+    if(btn){
+        btn.classList.add("active");
+    }else{
+        const match=document.querySelector('.earnings-filter-btn[data-filter="'+earningsLedgerFilter+'"]');
+        if(match)match.classList.add("active");
+    }
+    renderEarningsLedger();
+}
+
+function renderEarningsLedger(){
+    const listEl=document.getElementById("earningsLedgerList");
+    const countEl=document.getElementById("ledgerCountLabel");
+    if(!listEl)return;
+
+    const totalEarnedEl=document.getElementById("ledgerTotalEarned");
+    const totalWithdrawnEl=document.getElementById("ledgerTotalWithdrawn");
+    const netEarningsEl=document.getElementById("ledgerNetEarnings");
+
+    let earnedSum=0;
+    let withdrawnSum=0;
+    for(const item of earningsLedgerEntries){
+        const st=String(item.status||"").toUpperCase();
+        if(item.category==="TASK"||item.category==="INVITE"){
+            if(st==="APPROVED"||st==="CREDITED"||st==="COMPLETED"){
+                earnedSum+=Math.abs(Number(item.amount||0));
+            }
+        }else if(item.category==="WITHDRAWAL"){
+            if(st==="APPROVED"||st==="PENDING"||st==="COMPLETED"){
+                withdrawnSum+=Math.abs(Number(item.amount||0));
+            }
+        }
+    }
+    const netVal=earnedSum-withdrawnSum;
+    if(totalEarnedEl)totalEarnedEl.textContent=formatLedgerSignedNumber(earnedSum,"+");
+    if(totalWithdrawnEl)totalWithdrawnEl.textContent=formatLedgerSignedNumber(withdrawnSum,"-");
+    if(netEarningsEl){
+        const sign=netVal>0?"+":(netVal<0?"-":"");
+        netEarningsEl.textContent=formatLedgerSignedNumber(Math.abs(netVal),sign);
+    }
+
+    const filtered=earningsLedgerEntries.filter(entry=>{
+        if(earningsLedgerFilter==="EARNINGS"){
+            return entry.category==="TASK"||entry.category==="INVITE";
+        }
+        if(earningsLedgerFilter==="WITHDRAWAL"){
+            return entry.category==="WITHDRAWAL";
+        }
+        return true;
+    });
+
+    if(countEl){
+        countEl.textContent=filtered.length+" "+(filtered.length===1?"entry":"entries")+" shown";
+    }
+
+    if(!filtered.length){
+        listEl.innerHTML='<div class="earnings-empty-state">No entries match this filter yet. Approved task completions, invitation rewards, and withdrawal requests will appear here automatically.</div>';
+        return;
+    }
+
+    listEl.innerHTML=filtered.map(item=>{
+        const cat=item.category||"TASK";
+        const badgeClass=cat==="INVITE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task"));
+        const icon=cat==="INVITE"?"✧":(cat==="WITHDRAWAL"?"🏦":(cat==="DEPOSIT"?"↓":"✓"));
+        const stUpper=String(item.status||"PENDING").toUpperCase();
+        const isDeclined=(stUpper==="DECLINED"||stUpper==="REJECTED");
+        const chipClass=stUpper==="APPROVED"?"approved":(isDeclined?"declined":"pending");
+        const chipLabel=stUpper==="REJECTED"?"DECLINED":stUpper;
+
+        let sign="";
+        let amtClass="neutral";
+        if(item.direction==="credit"){
+            sign="+";
+            amtClass=isDeclined?"neutral":"positive";
+        }else if(item.direction==="debit"){
+            sign="-";
+            amtClass=isDeclined?"neutral":"negative";
+        }
+        const displayAmount=formatLedgerSignedNumber(item.amount,sign);
+        const dateStr=item.timestamp?formatPaymentDate(item.timestamp):"Recent";
+        const subNote=item.detail?'<span>· '+escapeHTML(item.detail)+'</span>':"";
+
+        return '<div class="earnings-ledger-row">'+
+            '<div class="earnings-row-left">'+
+                '<div class="earnings-type-badge '+badgeClass+'" aria-hidden="true">'+icon+'</div>'+
+                '<div class="earnings-row-info">'+
+                    '<div class="earnings-row-title">'+escapeHTML(item.title)+'</div>'+
+                    '<div class="earnings-row-meta">'+
+                        '<span class="earnings-status-chip '+chipClass+'">'+escapeHTML(chipLabel)+'</span>'+
+                        '<span>'+escapeHTML(dateStr)+'</span>'+
+                        subNote+
+                    '</div>'+
+                '</div>'+
+            '</div>'+
+            '<div class="earnings-row-right">'+
+                '<div class="earnings-row-amount '+amtClass+'">'+escapeHTML(displayAmount)+'</div>'+
+                '<div class="earnings-row-caption">'+escapeHTML(item.badgeLabel||cat)+'</div>'+
+            '</div>'+
+        '</div>';
+    }).join("");
+}
+
+async function loadEarningsLedger(){
+    const listEl=document.getElementById("earningsLedgerList");
+    const refreshBtn=document.getElementById("ledgerRefreshBtn");
+    if(!listEl)return;
+    if(!currentUser){
+        listEl.innerHTML='<div class="earnings-empty-state">Sign in to view your earnings ledger.</div>';
+        return;
+    }
+    if(refreshBtn){
+        refreshBtn.classList.add("syncing");
+        refreshBtn.disabled=true;
+    }
+
+    try{
+        const entries=[];
+
+        // 1. Payment requests (Withdrawals & Deposits)
+        const {data:payments,error:payErr}=await supabaseClient
+            .from("payment_requests")
+            .select("id,request_type,amount,net_amount,status,created_at,payment_method")
+            .or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
+            .order("created_at",{ascending:false})
+            .limit(50);
+        if(!payErr&&Array.isArray(payments)){
+            for(const p of payments){
+                const rType=String(p.request_type||"").toLowerCase();
+                if(rType.includes("withdraw")){
+                    entries.push({
+                        category:"WITHDRAWAL",
+                        direction:"debit",
+                        title:"Withdrawal",
+                        badgeLabel:"Withdrawal",
+                        amount:Number(p.amount||0),
+                        status:String(p.status||"PENDING").toUpperCase(),
+                        detail:p.payment_method||"Registered bank account",
+                        timestamp:p.created_at
+                    });
+                }else if(rType.includes("deposit")){
+                    entries.push({
+                        category:"DEPOSIT",
+                        direction:"credit",
+                        title:"Deposit",
+                        badgeLabel:"Deposit",
+                        amount:Number(p.net_amount??p.amount??0),
+                        status:String(p.status||"PENDING").toUpperCase(),
+                        detail:p.payment_method||"Official transfer",
+                        timestamp:p.created_at
+                    });
+                }
+            }
+        }
+
+        // 2. Task completions (if reward/payout column exists or submission recorded)
+        try{
+            const {data:subs,error:subErr}=await supabaseClient
+                .from("task_submissions")
+                .select("*")
+                .eq("user_id",currentUser.id)
+                .order("submitted_at",{ascending:false})
+                .limit(50);
+            if(!subErr&&Array.isArray(subs)){
+                for(const s of subs){
+                    const rewardVal=Number(s.reward_amount??s.payout_amount??s.earning_amount??s.amount??0);
+                    const st=String(s.status||"PENDING").toUpperCase();
+                    if(rewardVal>0||(st==="APPROVED"&&rewardVal>0)){
+                        entries.push({
+                            category:"TASK",
+                            direction:"credit",
+                            title:"Task Completion",
+                            badgeLabel:"Task Reward",
+                            amount:rewardVal,
+                            status:st,
+                            detail:s.reviewer_note||"Daily task",
+                            timestamp:s.reviewed_at||s.submitted_at
+                        });
+                    }
+                }
+            }
+        }catch(_e){}
+
+        // 3. Invitation rewards (check rewards/earnings tables if present)
+        try{
+            const {data:invRows,error:invErr}=await supabaseClient
+                .from("referral_rewards")
+                .select("*")
+                .or("referrer_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
+                .order("created_at",{ascending:false})
+                .limit(50);
+            if(!invErr&&Array.isArray(invRows)){
+                for(const r of invRows){
+                    const amt=Number(r.reward_amount??r.amount??0);
+                    if(amt>0){
+                        entries.push({
+                            category:"INVITE",
+                            direction:"credit",
+                            title:"Invitation rewards",
+                            badgeLabel:"Invitation Reward",
+                            amount:amt,
+                            status:String(r.status||"APPROVED").toUpperCase(),
+                            detail:r.note||"Team referral reward",
+                            timestamp:r.created_at
+                        });
+                    }
+                }
+            }
+        }catch(_e){}
+
+        entries.sort((a,b)=>{
+            const ta=a.timestamp?new Date(a.timestamp).getTime():0;
+            const tb=b.timestamp?new Date(b.timestamp).getTime():0;
+            return tb-ta;
+        });
+
+        earningsLedgerEntries=entries;
+        renderEarningsLedger();
+    }catch(err){
+        console.warn("Earnings ledger load error:",err);
+        listEl.innerHTML='<div class="earnings-empty-state">Unable to load ledger entries right now. Tap Refresh Ledger to try again.</div>';
+    }finally{
+        if(refreshBtn){
+            refreshBtn.classList.remove("syncing");
+            refreshBtn.disabled=false;
+        }
     }
 }
 
@@ -1820,7 +2286,7 @@ async function loadDashboard(){
         subscribeToBankAccountChanges();
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
-        Promise.allSettled([loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadProfilePhoto(),loadMemberNotifications(),loadMemberAnnouncements()]).then(results=>{
+        Promise.allSettled([loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadEarningsLedger(),loadProfilePhoto(),loadMemberNotifications(),loadMemberAnnouncements()]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
     }catch(error){
@@ -2265,6 +2731,129 @@ function savePersistentUserBalance(userId,amount){
 }
 
 
+
+// --- Twice-per-Level Purchase & Display Support ---
+function getLevelPurchaseCounts(userId, fallbackLevel) {
+  const counts = {};
+  if (userId) {
+    try {
+      const raw = localStorage.getItem("bh_level_counts_" + userId);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          Object.keys(parsed).forEach(k => {
+            const lvl = Number(k);
+            const cnt = Math.min(2, Math.max(0, Number(parsed[k] || 0)));
+            if (Number.isInteger(lvl) && lvl >= 1 && lvl <= 8 && cnt > 0) {
+              counts[lvl] = cnt;
+            }
+          });
+        }
+      }
+    } catch (_e) {}
+  }
+  const fb = Number(fallbackLevel || 0);
+  if (Number.isInteger(fb) && fb >= 1 && fb <= 8 && !counts[fb]) {
+    counts[fb] = 1;
+  }
+  return counts;
+}
+
+function saveLevelPurchaseCounts(userId, countsObj) {
+  if (!userId || !countsObj || typeof countsObj !== "object") return;
+  const clean = {};
+  Object.keys(countsObj).forEach(k => {
+    const lvl = Number(k);
+    const cnt = Math.min(2, Math.max(0, Number(countsObj[k] || 0)));
+    if (Number.isInteger(lvl) && lvl >= 1 && lvl <= 8 && cnt > 0) {
+      clean[lvl] = cnt;
+    }
+  });
+  try {
+    localStorage.setItem("bh_level_counts_" + userId, JSON.stringify(clean));
+  } catch (_e) {}
+  return clean;
+}
+
+function formatSingleLevelDisplay(levelNum, count) {
+  const n = Number(levelNum);
+  const c = Number(count || 1);
+  if (c >= 2) return "Level " + n + " (Purchased twice)";
+  return "Level " + n;
+}
+
+function formatLevelCountsLabel(countsObj, fallbackLevel) {
+  const cleanMap = countsObj && typeof countsObj === "object" ? countsObj : {};
+  const keys = Object.keys(cleanMap)
+    .map(Number)
+    .filter(n => Number.isInteger(n) && n >= 1 && n <= 8 && Number(cleanMap[n] || 0) > 0)
+    .sort((a, b) => a - b);
+
+  if (!keys.length) {
+    const fb = Number(fallbackLevel || 0);
+    if (Number.isInteger(fb) && fb >= 1 && fb <= 8) return "Level " + fb;
+    return "Level 0";
+  }
+  const parts = keys.map(lvl => formatSingleLevelDisplay(lvl, cleanMap[lvl]));
+  if (parts.length === 1) return parts[0];
+  return parts.slice(0, -1).join(", ") + " & " + parts[parts.length - 1];
+}
+
+async function recordLevelPurchaseTwiceSupport(userId, levelNum, amountDeducted = 1000) {
+  const lvl = Number(levelNum);
+  if (!Number.isInteger(lvl) || lvl < 1 || lvl > 8) {
+    return { ok: false, error: "Invalid membership level." };
+  }
+  const counts = getLevelPurchaseCounts(userId, 0);
+  const currentCount = Number(counts[lvl] || 0);
+  if (currentCount >= 2) {
+    return { ok: false, error: "Level " + lvl + " has already been purchased twice (maximum 2 purchases per level)." };
+  }
+
+  const nextCount = currentCount + 1;
+  counts[lvl] = nextCount;
+  saveLevelPurchaseCounts(userId, counts);
+
+  const ownedLevels = getStoredOwnedLevels(userId, lvl);
+  if (!ownedLevels.includes(lvl)) {
+    ownedLevels.push(lvl);
+    ownedLevels.sort((a, b) => a - b);
+    try {
+      localStorage.setItem("bh_owned_levels_" + userId, JSON.stringify(ownedLevels));
+    } catch (_e) {}
+  }
+
+  const ded = Math.max(0, Number(amountDeducted || 0));
+  const currentBal = Number(latestKnownBalance ?? getPersistentUserBalance(userId) ?? 0);
+  const nextBal = Math.max(0, Number((currentBal - ded).toFixed(2)));
+  latestKnownBalance = nextBal;
+  savePersistentUserBalance(userId, nextBal);
+  setDisplayedBalance(nextBal);
+
+  if (userId && typeof supabaseClient !== "undefined") {
+    try {
+      await supabaseClient.from("member_membership_purchases").insert({
+        user_id: userId,
+        level: lvl,
+        amount: ded,
+        purchase_count: nextCount
+      });
+    } catch (_e) {}
+  }
+
+  applyLevelCountsToDOM(counts, lvl);
+  return { ok: true, level: lvl, purchaseCount: nextCount, newBalance: nextBal };
+}
+
+function applyLevelCountsToDOM(countsObj, fallbackLevel) {
+  const labelText = formatLevelCountsLabel(countsObj, fallbackLevel);
+  const ids = ["homeLevel", "homeMembership", "accountLevel", "membershipLevel", "membershipHeroLevel", "profileLevel"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = labelText;
+  });
+}
+
 function formatPurchasedLevelsLabel(levelsArr, fallbackLevel) {
   const clean = Array.from(new Set(
     (Array.isArray(levelsArr) ? levelsArr : [])
@@ -2352,7 +2941,13 @@ function applyAllPurchasedLevelsToDOM(levelsArr, fallbackLevel) {
 
 async function renderPurchasedLevelsOnDashboard(userId, currentLvl) {
   const levels = await fetchAllPurchasedLevels(userId, currentLvl);
+  const counts = getLevelPurchaseCounts(userId, currentLvl);
+  levels.forEach(lvl => {
+    if (!counts[lvl]) counts[lvl] = 1;
+  });
+  saveLevelPurchaseCounts(userId, counts);
   applyAllPurchasedLevelsToDOM(levels, currentLvl);
+  applyLevelCountsToDOM(counts, currentLvl);
   return levels;
 }
 
@@ -2749,7 +3344,11 @@ async function loadAdminPaymentRequests(){
             const domId=encodeURIComponent(rawId);
             const receiptUrl=x.receipt_path?await createSafeSignedUrl(DEPOSIT_RECEIPT_BUCKET,x.receipt_path,600):"";
             const receiptLink=receiptUrl?'<p><a href="'+escapeHTML(receiptUrl)+'" target="_blank" rel="noopener noreferrer">VIEW PAYMENT RECEIPT</a></p>':(x.receipt_path?'<p>Receipt attached (preview unavailable)</p>':'');
-            return '<article class="management-card"><p><strong>'+escapeHTML(x.request_type)+' · '+escapeHTML(formatETB(x.amount))+'</strong> · '+escapeHTML(x.status)+'</p><p>Member: '+escapeHTML(x.member_id||x.user_id)+' · '+escapeHTML(formatPaymentDate(x.created_at))+'</p><p>Method: '+escapeHTML(x.payment_method||"Registered bank account")+' · Fee: '+escapeHTML(formatETB(x.withdrawal_fee||0))+' · Net: '+escapeHTML(formatETB(x.net_amount??x.amount))+'</p>'+receiptLink+'<textarea class="management-note" id="paynote-'+domId+'" placeholder="Optional management feedback"></textarea><div class="management-actions"><button class="management-action approve" onclick="reviewPaymentRequest(\''+escapeHTML(rawId)+'\',\'APPROVED\')">APPROVE</button><button class="management-action decline" onclick="reviewPaymentRequest(\''+escapeHTML(rawId)+'\',\'DECLINED\')">DECLINE</button></div></article>';
+            const isDep=String(x.request_type||"").toLowerCase().includes("deposit");
+            const ftVal=String(x.ft_transaction_code||"").trim();
+            const ftWarning=isDep?(ftVal?((!/^FT\d{10}$/.test(ftVal)||isFakeOrInvalidFtPattern(ftVal))?' <span style="color:#b42318;font-weight:700">[⚠ SUSPICIOUS FT FORMAT]</span>':' <span style="color:#166534;font-weight:700">[✓ VALID FT CODE]</span>'):' <span style="color:#b42318;font-weight:700">[⚠ MISSING FT]</span>'):'';
+            const ftRow=isDep?('<p>FT Code: <strong>'+escapeHTML(ftVal||"Not provided")+'</strong>'+ftWarning+'</p>'):'';
+            return '<article class="management-card"><p><strong>'+escapeHTML(x.request_type)+' · '+escapeHTML(formatETB(x.amount))+'</strong> · '+escapeHTML(x.status)+'</p><p>Member: '+escapeHTML(x.member_id||x.user_id)+' · '+escapeHTML(formatPaymentDate(x.created_at))+'</p><p>Method: '+escapeHTML(x.payment_method||"Registered bank account")+' · Fee: '+escapeHTML(formatETB(x.withdrawal_fee||0))+' · Net: '+escapeHTML(formatETB(x.net_amount??x.amount))+'</p>'+ftRow+receiptLink+'<textarea class="management-note" id="paynote-'+domId+'" placeholder="Optional management feedback"></textarea><div class="management-actions"><button class="management-action approve" onclick="reviewPaymentRequest(\''+escapeHTML(rawId)+'\',\'APPROVED\')">APPROVE</button><button class="management-action decline" onclick="reviewPaymentRequest(\''+escapeHTML(rawId)+'\',\'DECLINED\')">DECLINE</button></div></article>';
         }));
         box.innerHTML=cards.join("");
     }catch(error){box.textContent="Unable to load payment requests: "+(error.message||"Check Supabase permissions.")}
@@ -2788,7 +3387,7 @@ async function reviewPaymentRequest(id,status){
             if(targetMemberId&&creditAmount>0){
                 const {data:memberRow}=await supabaseClient
                     .from("Members")
-                    .select("id,balance")
+                    .select("id,balance,referred_by")
                     .eq("id",targetMemberId)
                     .maybeSingle();
                 if(memberRow&&memberRow.balance!==undefined){
