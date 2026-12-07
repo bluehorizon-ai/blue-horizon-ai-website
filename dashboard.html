@@ -825,21 +825,23 @@ body{background:radial-gradient(circle at 85% 0%,rgba(212,182,107,.12),transpare
 <div class="loading" id="loading">Loading your dashboard...</div>
 </div>
 
-<div class="program-overlay" id="programModal">
+<div class="program-overlay" id="programModal" role="dialog" aria-modal="true" aria-label="Blue Horizon AI Program Highlights">
     <div class="program-modal">
-        <button class="modal-close" onclick="closeProgramModal()" aria-label="Close">×</button>
-        <div class="program-header"><h2>📢 BLUE HORIZON AI</h2><p><strong>PROGRAM HIGHLIGHTS</strong></p><p>Discover the program features and participation conditions.</p></div>
-        <div class="program-item"><div class="emoji">🎁</div><div><h3>15% Invitation Reward</h3><p>Eligible members may qualify for a 15% invitation reward under the official referral policy.</p></div></div>
-        <div class="program-item"><div class="emoji">💰</div><div><h3>15% Withdrawal Fee</h3><p>A 15% platform withdrawal fee is deducted from the requested withdrawal amount. The remaining 85% is the estimated amount payable to the member.</p></div></div>
-        <div class="program-item"><div class="emoji">✅</div><div><h3>Minimum Deposit: 500 ETB</h3><p>Minimum participation deposit, subject to membership conditions.</p></div></div>
-        <div class="program-item"><div class="emoji">💵</div><div><h3>Minimum Withdrawal: 400 ETB</h3><p>Withdrawal requests must be at least 400 ETB and are subject to account verification and owner approval.</p></div></div>
-        <div class="program-item"><div class="emoji">🌟</div><div><h3>Our Commitment</h3><p>Clear program information, transparent procedures and accessible customer support.</p></div></div>
-        <div class="program-disclaimer"><strong>Important:</strong> Please review all deposit, withdrawal and referral conditions before making financial commitments. The withdrawal fee is displayed before you submit a request.</div>
-        <div class="telegram-links">
-            <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">✈ JOIN TELEGRAM CHANNEL</a>
-            <a class="telegram-link" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">◉ JOIN DISCUSSION GROUP</a>
+        <button class="modal-close" type="button" onclick="closeProgramModal()" aria-label="Close program highlights">×</button>
+        <div class="program-header">
+            <h2>📢 BLUE HORIZON AI</h2>
+            <p><strong>PROGRAM HIGHLIGHTS</strong></p>
+            <p>Discover the program features offered by Blue Horizon AI, designed to support member participation and provide flexible access to eligible earnings.</p>
         </div>
-        <button class="continue-button" onclick="closeProgramModal()" style="margin-top:18px">CONTINUE TO DASHBOARD →</button>
+        <div class="program-item"><div class="emoji">🎁</div><div><h3>15% Invitation Reward</h3><p>Members may qualify for a 15% invitation reward by referring new members through the official referral system, subject to the company's reward policy.</p></div></div>
+        <div class="program-item"><div class="emoji">💸</div><div><h3>Flexible Withdrawals</h3><p>Eligible members can request withdrawals according to the company's withdrawal policy and payment processing schedule. Members must have an active membership level to withdraw.</p></div></div>
+        <div class="program-item"><div class="emoji">✅</div><div><h3>Minimum Deposit: 500 ETB</h3><p>The minimum deposit to participate in the program is 500 ETB, subject to the applicable membership terms.</p></div></div>
+        <div class="program-item"><div class="emoji">💵</div><div><h3>Minimum Withdrawal: 22 ETB</h3><p>Members can request withdrawals starting from 22 ETB, subject to account verification and withdrawal requirements.</p></div></div>
+        <div class="program-item"><div class="emoji">📅</div><div><h3>Daily Withdrawal Limit: 11,250 ETB</h3><p>The maximum total withdrawal request amount is 11,250 ETB per member per day, subject to available balance and approval.</p></div></div>
+        <div class="program-item"><div class="emoji">💲</div><div><h3>15% Withdrawal Fee</h3><p>The program applies a 15% withdrawal fee. The estimated amount payable after this fee is 85% of the requested amount.</p></div></div>
+        <div class="program-item"><div class="emoji">🌟</div><div><h3>Our Commitment</h3><p>Blue Horizon AI aims to provide clear program terms, transparent procedures, and accessible customer support so members can understand the program before participating.</p></div></div>
+        <div class="program-disclaimer"><strong>Important:</strong> Members should review all deposit, withdrawal, and referral conditions before making financial commitments. All advertised rates and fees should match the company's actual, verifiable policies.</div>
+        <button class="continue-button" type="button" onclick="closeProgramModal()" style="margin-top:18px">CONTINUE TO DASHBOARD →</button>
     </div>
 </div>
 
@@ -1736,10 +1738,7 @@ async function loadDashboard(){
             }
             const cached=hydrateFromInstantCache(currentUser.id);
             updateBalanceToggleButton(isBalanceHidden());
-            if(cached){
-                document.getElementById("loading").style.display="none";
-                document.getElementById("dashboardContent").style.display="block";
-            }
+            // Keep cached content hidden until Supabase verifies the account is active.
         }
 
         // 2. Verify user & fetch live balance + profile in parallel (single round-trip)
@@ -1759,7 +1758,25 @@ async function loadDashboard(){
             return;
         }
         currentUser=authRes.data.user;
-        const role=String(currentUser.app_metadata?.role||"").toLowerCase();
+
+        // Verify activation through the SECURITY DEFINER RPC. This avoids relying
+        // on direct Members-table SELECT permissions for the account gate.
+        const {data:accessRows,error:accountGateError}=await supabaseClient.rpc("check_my_member_access");
+        const accessRecord=Array.isArray(accessRows)?accessRows[0]:accessRows;
+        if(accountGateError || !accessRecord || accessRecord.is_active !== true){
+            try{localStorage.removeItem("bh_instant_profile_cache")}catch(_e){}
+            await supabaseClient.auth.signOut();
+            document.getElementById("dashboardContent").style.display="none";
+            document.getElementById("loading").style.display="block";
+            document.getElementById("loading").textContent = accountGateError
+              ? "We could not verify your account status. Please contact customer service before trying again."
+              : (!accessRecord
+                  ? "Your member profile could not be found. Please contact customer service."
+                  : "Your account is deactivated. Please contact customer service. You can sign in again after the CEO reactivates your account.");
+            return;
+        }
+
+        const role=String(currentUser.app_metadata?.role||accessRecord.app_role||"").toLowerCase();
         if(["owner","supervisor","admin"].includes(role)){const managementNav=document.getElementById("managementNav");if(managementNav)managementNav.style.display="block"}
 
         let member=memberRes.data;
@@ -1793,6 +1810,10 @@ async function loadDashboard(){
 
         document.getElementById("loading").style.display="none";
         document.getElementById("dashboardContent").style.display="block";
+
+        // Show Program Highlights automatically after every successful dashboard sign-in/load.
+        // Members close it with the X button or continue button to view the dashboard.
+        openProgramModal();
 
         // Refresh live balance + levels + pending deposits immediately in parallel (non-blocking for UI)
         loadAccountBalance(mergedMember);
