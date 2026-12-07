@@ -395,8 +395,42 @@ function showLogin(event){
     try{
       const phone=getInternationalPhone();
       const password=document.getElementById("password").value;
-      const {error}=await supabaseClient.auth.signInWithPassword({phone,password});
-      if(error)throw error;
+      const {data:loginData,error:loginError}=await supabaseClient.auth.signInWithPassword({phone,password});
+      if(loginError)throw loginError;
+
+      const signedInUser=loginData.user;
+      if(!signedInUser){
+        await supabaseClient.auth.signOut();
+        throw new Error("Sign-in could not be verified. Please try again.");
+      }
+
+      // Verify the member's current activation status after authentication.
+      // Only explicitly authorized owner/admin/supervisor roles bypass suspension.
+      const {data:member,error:memberError}=await supabaseClient
+        .from("Members")
+        .select("is_active, app_role")
+        .eq("id",signedInUser.id)
+        .maybeSingle();
+
+      if(memberError){
+        console.error("Account status check failed:",memberError);
+        await supabaseClient.auth.signOut();
+        throw new Error("We could not verify your account status. Please try again or contact customer support.");
+      }
+
+      if(!member){
+        await supabaseClient.auth.signOut();
+        throw new Error("Your member profile could not be found. Please contact customer support.");
+      }
+
+      const role=String(member.app_role||"").trim().toLowerCase();
+      const hasPrivilegedRole=["owner","admin","supervisor"].includes(role);
+
+      if(!hasPrivilegedRole && member.is_active !== true){
+        await supabaseClient.auth.signOut();
+        throw new Error("Your account has been deactivated. Please contact customer support.");
+      }
+
       showNotification("LOGIN SUCCESSFUL — WELCOME BACK!");
       setTimeout(openDashboardSmoothly,850);
     }catch(error){
