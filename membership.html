@@ -3,240 +3,1202 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07172f">
+<meta name="theme-color" content="#061326">
 <title>VIP Membership | Blue Horizon AI</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-:root{--navy:#07172f;--navy-mid:#102b50;--blue:#1769e0;--blue-light:#3b82f6;--gold:#d8bd79;--gold-soft:#f3dc9b;--surface:#ffffff;--bg:#f3f6fb;--text:#102447;--muted:#6b7c93;--border:#e2e8f2;--green:#13845b;--red:#c33c4b}
-body{background:radial-gradient(circle at 12% 0%,rgba(23,105,224,.12),transparent 34%),linear-gradient(180deg,#f6f9fd 0%,#eef3fa 100%);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
-header{padding:34px 18px 30px;text-align:center;color:#fff;background:radial-gradient(circle at 86% 0%,rgba(216,189,121,.22),transparent 34%),linear-gradient(125deg,#051226 0%,#0b2242 55%,#164b8e 100%);box-shadow:0 12px 32px rgba(7,23,47,.16);border-bottom:1px solid rgba(216,189,121,.28)}
-header h2{font-size:25px;font-weight:800;letter-spacing:2.4px}
-header p.tagline{font-size:11px;margin-top:8px;letter-spacing:1.3px;color:#d6e4f7}
-header p.badge{display:inline-block;margin-top:13px;padding:7px 14px;border:1px solid rgba(216,189,121,.45);border-radius:30px;background:rgba(216,189,121,.12);font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--gold-soft)}
-.container{max-width:920px;padding:30px 16px 38px;margin:auto}
-.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:22px}
-.heading h2{font-size:27px;letter-spacing:-.5px;margin-bottom:7px;color:var(--navy)}
-.heading p{color:var(--muted);font-size:13px;line-height:1.6;max-width:620px}
-.live-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#fff8e6;border:1px solid #ead49a;color:#8c6518;font-size:10px;font-weight:800;letter-spacing:.9px}
-.live-dot{width:7px;height:7px;border-radius:50%;background:#13845b}
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
 
-.current{background:linear-gradient(120deg,#07172f,#11325e 58%,#195296);color:#fff;padding:28px 26px;border-radius:20px;margin-bottom:26px;box-shadow:0 18px 40px rgba(7,23,47,.2);border:1px solid rgba(216,189,121,.42);position:relative;overflow:hidden}
-.current:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(216,189,121,.22);border-radius:50%;right:-60px;top:-75px;box-shadow:0 0 0 28px rgba(216,189,121,.05)}
-.current-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
-.current-kicker{display:inline-block;font-size:9px;font-weight:800;letter-spacing:1.5px;color:var(--gold-soft);border:1px solid rgba(243,220,155,.45);border-radius:30px;padding:7px 12px;background:rgba(255,255,255,.07)}
-.refresh-btn{border:1px solid rgba(216,189,121,.45);background:rgba(255,255,255,.09);color:var(--gold-soft);padding:7px 12px;border-radius:10px;font-size:10px;font-weight:800;letter-spacing:.7px;cursor:pointer;transition:.18s}
-.refresh-btn:hover{background:rgba(216,189,121,.2)}
-.current h2{font-size:34px;margin:14px 0 7px;letter-spacing:.8px;position:relative;z-index:1}
-.current p.sub{font-size:12px;letter-spacing:.3px;color:#dce8fa;margin-bottom:16px;position:relative;z-index:1}
-.balance-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding-top:15px;border-top:1px solid rgba(255,255,255,.16);position:relative;z-index:1}
-.bal-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 14px}
-.bal-box span{display:block;font-size:9px;font-weight:800;letter-spacing:1px;color:#c9d9ee}
-.bal-box strong{display:block;font-size:18px;color:var(--gold-soft);margin-top:4px;overflow-wrap:anywhere}
+  :root {
+    --navy-950: #050f1f;
+    --navy-900: #081933;
+    --navy-800: #102c54;
+    --sapphire: #1769e0;
+    --sapphire-soft: #4c8ff0;
+    --gold-400: #dfb963;
+    --gold-200: #f6e2ab;
+    --gold-100: #fdf7e6;
+    --surface: #ffffff;
+    --surface-subtle: #f7f9fd;
+    --bg: #eef3fa;
+    --ink: #0c1d38;
+    --ink-secondary: #485b77;
+    --muted: #6c7e99;
+    --border: #dde5f2;
+    --border-strong: #c6d3e8;
+    --emerald: #0f7a52;
+    --emerald-bg: #eaf8f2;
+    --emerald-border: #b8e6d2;
+    --crimson: #b8293d;
+    --crimson-bg: #fff2f4;
+    --crimson-border: #f7c7cf;
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 9px;
+    --shadow-card: 0 10px 28px rgba(8, 25, 51, 0.06);
+    --shadow-hover: 0 18px 38px rgba(8, 25, 51, 0.12);
+    --shadow-hero: 0 22px 48px rgba(5, 15, 31, 0.22);
+  }
 
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.section-title{font-size:20px;letter-spacing:-.3px;color:var(--navy)}
-.section-note{font-size:11px;color:var(--muted)}
+  body {
+    background:
+      radial-gradient(circle at 10% 0%, rgba(23, 105, 224, 0.13), transparent 36%),
+      radial-gradient(circle at 92% 8%, rgba(223, 185, 99, 0.14), transparent 32%),
+      linear-gradient(180deg, #f5f8fd 0%, var(--bg) 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
 
-.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
-.level{position:relative;overflow:hidden;background:var(--surface);padding:22px 20px;border-radius:18px;border:1px solid #dfe7f2;box-shadow:0 8px 24px rgba(16,36,71,.055);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;display:flex;flex-direction:column}
-.level:before{content:"";position:absolute;left:0;top:0;width:100%;height:3.5px;background:linear-gradient(90deg,var(--navy),var(--blue-light),var(--gold))}
-.level:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(16,36,71,.1);border-color:#b9cde8}
-.level.active-tier{border-color:#13845b;background:linear-gradient(180deg,#ffffff 0%,#f4fbf7 100%)}
-.level-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.level-tag{font-size:10px;letter-spacing:1.2px;color:#7c8ca3;font-weight:800}
-.roi-badge{font-size:10px;font-weight:800;color:#8c6518;background:#fff7e0;border:1px solid #ebd18e;padding:4px 9px;border-radius:999px}
-.level h3{color:#123d7a;font-size:24px;margin:10px 0 14px;font-weight:800}
-.detail{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #edf1f6;font-size:12px}
-.detail:last-of-type{border-bottom:none}
-.detail span:first-child{color:var(--muted)}
-.detail strong{text-align:right;color:var(--navy)}
-.shortfall-note{margin-top:10px;padding:8px 10px;border-radius:9px;background:#fff5f6;border:1px solid #f7cfd4;color:#a82433;font-size:11px;font-weight:700}
-.shortfall-note.ok{background:#edf9f2;border-color:#bfe8d1;color:#11744c}
-.level-spacer{flex:1}
-button{cursor:pointer;font-weight:800;border:0}
-.purchase-btn{width:100%;padding:14px;border-radius:11px;margin-top:15px;background:linear-gradient(125deg,var(--navy),var(--blue));color:#fff;box-shadow:0 6px 14px rgba(23,105,224,.22);font-size:11px;letter-spacing:.7px;transition:.18s}
-.purchase-btn:hover:not(:disabled){filter:brightness(1.06)}
-.purchase-btn:active:not(:disabled){transform:scale(.98)}
-.purchase-btn:disabled{opacity:.65;cursor:not-allowed}
-.purchase-btn.owned{background:linear-gradient(135deg,#0d6645,#179666);box-shadow:0 5px 13px rgba(19,132,91,.22)}
+  /* Header */
+  .site-header {
+    padding: 36px 20px 32px;
+    text-align: center;
+    color: #fff;
+    background:
+      radial-gradient(circle at 84% 12%, rgba(223, 185, 99, 0.24), transparent 38%),
+      radial-gradient(circle at 18% 90%, rgba(76, 143, 240, 0.22), transparent 42%),
+      linear-gradient(130deg, var(--navy-950) 0%, var(--navy-800) 56%, #14498a 100%);
+    border-bottom: 1px solid rgba(223, 185, 99, 0.32);
+    box-shadow: 0 12px 34px rgba(5, 15, 31, 0.18);
+  }
 
-.notice{font-size:12px;color:var(--muted);line-height:1.75;margin-top:22px;padding:16px 18px;background:#fff;border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:14px}
-.navigation{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.back{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none;color:#fff;padding:14px 16px;background:linear-gradient(125deg,#0b2242,#1769e0);border:1px solid rgba(216,189,121,.45);border-radius:12px;font-weight:800;font-size:12px;letter-spacing:.5px;box-shadow:0 8px 20px rgba(7,23,47,.16);transition:.18s}
-.back:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.logout{background:#07172f;color:#ffcccc;border:1px solid rgba(255,184,184,.25);padding:14px 16px;border-radius:12px;width:100%;font-size:12px;letter-spacing:.6px;transition:.18s}
-.logout:hover{background:#12294b}
+  .brand-wordmark {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
 
-.modal-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,15,32,.72);backdrop-filter:blur(7px)}
-.modal-backdrop.show{display:flex}
-.modal-card{width:100%;max-width:410px;background:#fff;border:1px solid rgba(216,189,121,.65);border-radius:22px;padding:25px 22px 22px;box-shadow:0 26px 70px rgba(0,0,0,.32);animation:pop .2s ease-out;position:relative;overflow:hidden}
-.modal-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#07172f,#d8bd79,#1769e0)}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-.modal-kicker{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#987225;margin-bottom:6px;text-align:center}
-.modal-card h3{font-size:19px;color:var(--navy);margin-bottom:8px;text-align:center}
-.modal-card p{font-size:12px;line-height:1.65;color:var(--muted);margin-bottom:14px;text-align:center}
-.summary-box{background:#f3f7fc;border:1px solid #dce6f4;border-radius:12px;padding:12px;display:grid;gap:8px;margin-bottom:18px;font-size:12px}
-.summary-row{display:flex;justify-content:space-between;gap:10px}
-.summary-row span{color:#647690;font-weight:700}
-.summary-row strong{color:var(--navy);text-align:right}
-.modal-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:10px}
-.btn-cancel,.btn-confirm{padding:13px 12px;border-radius:11px;font-size:11px;letter-spacing:.5px}
-.btn-cancel{background:#eef2f7;color:#334155}
-.btn-confirm{background:linear-gradient(125deg,#07172f,#1769e0);color:#fff;box-shadow:0 6px 16px rgba(23,105,224,.22)}
-.btn-confirm:disabled{opacity:.65;cursor:wait}
-body.modal-open{overflow:hidden}
+  .brand-tagline {
+    font-size: 11px;
+    margin-top: 8px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #d6e5fa;
+  }
 
-footer{text-align:center;padding:26px 15px;color:#8493a8;font-size:11px}
-#loading{text-align:center;padding:90px 15px;color:var(--blue);font-size:14px;font-weight:700}
-#error{display:none;text-align:center;padding:48px 20px;color:#c33c4b;font-weight:700}
+  .vip-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 15px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 226, 171, 0.45);
+    background: rgba(223, 185, 99, 0.13);
+    color: var(--gold-200);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+  }
 
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#07172f;color:#fff;border:1px solid rgba(216,189,121,.55);padding:13px 18px;border-radius:12px;display:flex;align-items:center;gap:11px;box-shadow:0 14px 36px rgba(0,0,0,.25);font-size:12px;font-weight:700;opacity:0;visibility:hidden;transition:all .28s ease;z-index:10000;width:max-content;max-width:92%}
-.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.toast-icon{width:24px;height:24px;border-radius:50%;background:#dcfce7;color:#166534;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
-.toast.error .toast-icon{background:#fee2e2;color:#991b1b}
+  /* Layout */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 18px 44px;
+  }
 
-@media(max-width:640px){.levels{grid-template-columns:1fr}.navigation{grid-template-columns:1fr}}
-@media(max-width:420px){header h2{font-size:22px}.current{padding:22px 18px}.current h2{font-size:29px}}
-.quick-t13-box{background:#fff;border:1px solid #dce6f4;border-radius:16px;padding:16px 18px;margin-bottom:18px;box-shadow:0 6px 20px rgba(16,36,71,.04)}
-.quick-t13-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.quick-t13-head strong{font-size:13px;color:var(--navy);letter-spacing:.2px}
-.quick-t13-head span{font-size:11px;color:var(--muted)}
-.quick-t13-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.quick-t13-btn{padding:12px 12px;border-radius:11px;background:linear-gradient(125deg,var(--navy),var(--blue));color:#fff;font-size:11px;letter-spacing:.4px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 5px 12px rgba(23,105,224,.18)}
-.quick-t13-btn small{font-size:10px;font-weight:700;color:var(--gold-soft)}
-.quick-t13-btn.owned{background:linear-gradient(135deg,#0d6645,#179666)}
-.quick-t13-btn:disabled{opacity:.65;cursor:not-allowed}
-@media(max-width:640px){.quick-t13-grid{grid-template-columns:1fr}}
-.bundle-panel{background:#fff;border:1px solid #d5e1f2;border-radius:18px;padding:20px;margin-bottom:20px;box-shadow:0 8px 24px rgba(16,36,71,.05)}
-.bundle-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.bundle-top h3{font-size:16px;color:var(--navy);margin-bottom:4px}
-.bundle-top p{font-size:12px;color:var(--muted);line-height:1.5}
-.bundle-helpers{display:flex;gap:8px;flex-wrap:wrap}
-.bundle-chip-btn{padding:7px 11px;border-radius:9px;background:#eef4fc;color:var(--navy);font-size:10px;letter-spacing:.4px;border:1px solid #cfe0f5}
-.bundle-chip-btn:hover{background:#dfeaf9}
-.bundle-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
-.bundle-item{border:1px solid #e1e8f2;border-radius:12px;padding:10px 11px;background:#fafcff;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:.15s;user-select:none}
-.bundle-item.selected{border-color:var(--blue);background:#eef5ff;box-shadow:0 4px 12px rgba(23,105,224,.12)}
-.bundle-item.owned{border-color:#bfe8d1;background:#f2fbf6;cursor:default}
-.bundle-item-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.bundle-item-head strong{font-size:12px;color:var(--navy)}
-.bundle-item input[type="checkbox"]{accent-color:var(--blue);width:15px;height:15px;cursor:pointer}
-.bundle-item small{font-size:10px;color:var(--muted)}
-.bundle-item .b-price{font-size:11px;font-weight:800;color:#123d7a}
-.bundle-summary-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #e8eef6}
-.bundle-stats{display:flex;gap:18px;flex-wrap:wrap;font-size:12px}
-.bundle-stats div span{display:block;font-size:10px;color:var(--muted);font-weight:700}
-.bundle-stats div strong{font-size:14px;color:var(--navy)}
-.bundle-buy-btn{padding:13px 18px;border-radius:11px;background:linear-gradient(125deg,var(--navy),var(--blue));color:#fff;font-size:11px;letter-spacing:.6px;box-shadow:0 6px 14px rgba(23,105,224,.22)}
-.bundle-buy-btn:disabled{opacity:.6;cursor:not-allowed}
-@media(max-width:760px){.bundle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:440px){.bundle-grid{grid-template-columns:1fr}}
-.owned-levels-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;position:relative;z-index:1}
-.owned-level-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(243,220,155,.16);border:1px solid rgba(243,220,155,.55);color:#fff3d1;font-size:11px;font-weight:800;letter-spacing:.6px}
+  .page-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .page-intro h1 {
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    color: var(--navy-900);
+    margin-bottom: 6px;
+  }
+
+  .page-intro p {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    max-width: 620px;
+  }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: var(--gold-100);
+    border: 1px solid rgba(223, 185, 99, 0.55);
+    color: #7c5812;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 0 4px rgba(15, 122, 82, 0.16);
+  }
+
+  /* Navigation Segmented Bar */
+  .view-bar {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(8, 25, 51, 0.04);
+    margin-bottom: 22px;
+  }
+
+  .view-tab {
+    padding: 9px 15px;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .view-tab:hover:not(.active) {
+    color: var(--navy-900);
+    background: rgba(23, 105, 224, 0.06);
+  }
+
+  .view-tab.active {
+    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(23, 105, 224, 0.25);
+  }
+
+  /* Executive Status Card */
+  .status-card {
+    position: relative;
+    overflow: hidden;
+    padding: 28px 28px 26px;
+    border-radius: var(--radius-xl);
+    margin-bottom: 28px;
+    color: #fff;
+    background:
+      radial-gradient(circle at 92% 14%, rgba(223, 185, 99, 0.24), transparent 36%),
+      linear-gradient(125deg, var(--navy-950) 0%, var(--navy-800) 56%, #185194 100%);
+    border: 1px solid rgba(223, 185, 99, 0.42);
+    box-shadow: var(--shadow-hero);
+  }
+
+  .status-card::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 1px solid rgba(246, 226, 171, 0.18);
+    right: -68px;
+    top: -82px;
+    box-shadow: 0 0 0 34px rgba(246, 226, 171, 0.04);
+    pointer-events: none;
+  }
+
+  .status-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .status-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--gold-200);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(246, 226, 171, 0.36);
+  }
+
+  .refresh-btn {
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--gold-200);
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(246, 226, 171, 0.38);
+    transition: background-color 0.18s ease, transform 0.15s ease;
+  }
+
+  .refresh-btn:hover:not(:disabled) {
+    background: rgba(223, 185, 99, 0.2);
+  }
+
+  .refresh-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .status-card h2 {
+    position: relative;
+    z-index: 1;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    margin: 15px 0 6px;
+  }
+
+  .status-sub {
+    position: relative;
+    z-index: 1;
+    font-size: 13px;
+    color: #dbe8fa;
+    margin-bottom: 14px;
+  }
+
+  .owned-levels-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .owned-level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(246, 226, 171, 0.14);
+    border: 1px solid rgba(246, 226, 171, 0.45);
+    color: #fff6dc;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .balance-strip {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .bal-box {
+    padding: 13px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .bal-box span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+    color: #c5d7f0;
+  }
+
+  .bal-box strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--gold-200);
+    overflow-wrap: anywhere;
+  }
+
+  /* Section Headings */
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--navy-900);
+  }
+
+  .section-note {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Quick Tiers 1–3 */
+  .quick-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .quick-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .quick-head strong {
+    font-size: 14px;
+    color: var(--navy-900);
+  }
+
+  .quick-head span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .quick-btn {
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 6px 16px rgba(23, 105, 224, 0.2);
+    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .quick-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: 0 10px 22px rgba(23, 105, 224, 0.28);
+  }
+
+  .quick-btn small {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold-200);
+  }
+
+  .quick-btn.owned {
+    background: linear-gradient(135deg, #0b5e3f, #158f62);
+    box-shadow: 0 6px 14px rgba(15, 122, 82, 0.2);
+  }
+
+  .quick-btn:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+  }
+
+  /* Multi-Level Bundle Builder */
+  .bundle-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .bundle-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .bundle-top h3 {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--navy-900);
+    margin-bottom: 4px;
+  }
+
+  .bundle-top p {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    max-width: 540px;
+  }
+
+  .bundle-helpers {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .bundle-chip-btn {
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    color: var(--navy-900);
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--border-strong);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .bundle-chip-btn:hover {
+    background: #e6effc;
+    border-color: var(--sapphire-soft);
+  }
+
+  .bundle-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .bundle-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 13px;
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .bundle-item:hover:not(.owned) {
+    border-color: var(--sapphire-soft);
+    background: #f2f7ff;
+  }
+
+  .bundle-item.selected {
+    border-color: var(--sapphire);
+    background: #ebf3ff;
+    box-shadow: 0 5px 14px rgba(23, 105, 224, 0.12);
+  }
+
+  .bundle-item.owned {
+    border-color: var(--emerald-border);
+    background: var(--emerald-bg);
+    cursor: default;
+  }
+
+  .bundle-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bundle-item-head strong {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--navy-900);
+  }
+
+  .bundle-item input[type="checkbox"] {
+    accent-color: var(--sapphire);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  .bundle-item .b-price {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy-800);
+  }
+
+  .bundle-item small {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .bundle-summary-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .bundle-stats {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  .bundle-stats div span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .bundle-stats div strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--navy-900);
+  }
+
+  .bundle-buy-btn {
+    padding: 13px 20px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    box-shadow: 0 7px 18px rgba(23, 105, 224, 0.24);
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+
+  .bundle-buy-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  .bundle-buy-btn:disabled {
+    opacity: 0.58;
+    cursor: not-allowed;
+  }
+
+  /* Tier Cards Grid */
+  .levels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .level {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 22px 22px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+
+  .level::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--navy-900), var(--sapphire-soft), var(--gold-400));
+  }
+
+  .level:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--border-strong);
+  }
+
+  .level.active-tier {
+    border-color: var(--emerald);
+    background: linear-gradient(180deg, #ffffff 0%, #f3fbf7 100%);
+  }
+
+  .level-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .level-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .roi-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7d5912;
+    background: var(--gold-100);
+    border: 1px solid rgba(223, 185, 99, 0.55);
+  }
+
+  .level h3 {
+    margin: 10px 0 14px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    color: var(--navy-800);
+  }
+
+  .detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf2f8;
+    font-size: 12.5px;
+  }
+
+  .detail:last-of-type {
+    border-bottom: none;
+  }
+
+  .detail span:first-child {
+    color: var(--ink-secondary);
+  }
+
+  .detail strong {
+    color: var(--navy-900);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .shortfall-note {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--crimson-bg);
+    border: 1px solid var(--crimson-border);
+    color: var(--crimson);
+  }
+
+  .shortfall-note.ok {
+    background: var(--emerald-bg);
+    border-color: var(--emerald-border);
+    color: var(--emerald);
+  }
+
+  .level-spacer {
+    flex: 1;
+  }
+
+  button {
+    cursor: pointer;
+    border: 0;
+    font-weight: 700;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--sapphire);
+    outline-offset: 2px;
+  }
+
+  .purchase-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    box-shadow: 0 7px 16px rgba(23, 105, 224, 0.22);
+    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .purchase-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 10px 22px rgba(23, 105, 224, 0.28);
+  }
+
+  .purchase-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .purchase-btn:disabled {
+    opacity: 0.58;
+    cursor: not-allowed;
+  }
+
+  .purchase-btn.owned {
+    background: linear-gradient(135deg, #0b5e3f, #158f62);
+    box-shadow: 0 6px 14px rgba(15, 122, 82, 0.2);
+  }
+
+  /* Notice & Footer Navigation */
+  .notice {
+    margin-top: 24px;
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold-400);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--ink-secondary);
+  }
+
+  .navigation {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: linear-gradient(130deg, var(--navy-800), var(--sapphire));
+    border: 1px solid rgba(246, 226, 171, 0.35);
+    box-shadow: 0 8px 20px rgba(8, 25, 51, 0.16);
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+
+  .back:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  .logout {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    background: var(--navy-900);
+    color: #ffd4d8;
+    border: 1px solid rgba(255, 180, 188, 0.28);
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: background-color 0.16s ease;
+  }
+
+  .logout:hover {
+    background: #132b4f;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(5, 15, 31, 0.72);
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal-card {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 420px;
+    padding: 26px 24px 24px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid rgba(223, 185, 99, 0.55);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.34);
+    animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .modal-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, var(--navy-900), var(--gold-400), var(--sapphire));
+  }
+
+  @keyframes modalPop {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .modal-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #8a6418;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .modal-card h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy-900);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .modal-card p {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .summary-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    display: grid;
+    gap: 9px;
+    margin-bottom: 20px;
+    font-size: 12.5px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .summary-row span {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .summary-row strong {
+    color: var(--navy-900);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 10px;
+  }
+
+  .btn-cancel,
+  .btn-confirm {
+    padding: 13px 14px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .btn-cancel {
+    background: #eef2f7;
+    color: #334155;
+  }
+
+  .btn-cancel:hover {
+    background: #e2e8f0;
+  }
+
+  .btn-confirm {
+    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
+    color: #fff;
+    box-shadow: 0 7px 16px rgba(23, 105, 224, 0.24);
+  }
+
+  .btn-confirm:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  body.modal-open {
+    overflow: hidden;
+  }
+
+  footer {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+
+  #loading {
+    text-align: center;
+    padding: 96px 16px;
+    color: var(--sapphire);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  #error {
+    display: none;
+    text-align: center;
+    padding: 54px 20px;
+    color: var(--crimson);
+    font-weight: 700;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 20px);
+    background: var(--navy-950);
+    color: #fff;
+    border: 1px solid rgba(246, 226, 171, 0.5);
+    padding: 13px 18px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+    z-index: 10000;
+    width: max-content;
+    max-width: 92vw;
+  }
+
+  .toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  .toast-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #166534;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .toast.error .toast-icon {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  .is-hidden {
+    display: none !important;
+  }
+
+  @media (max-width: 760px) {
+    .bundle-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .levels,
+    .quick-grid,
+    .navigation {
+      grid-template-columns: 1fr;
+    }
+    .view-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 440px) {
+    .bundle-grid {
+      grid-template-columns: 1fr;
+    }
+    .brand-wordmark {
+      font-size: 22px;
+    }
+    .status-card {
+      padding: 22px 18px;
+    }
+    .status-card h2 {
+      font-size: 26px;
+    }
+  }
 </style>
 </head>
 <body>
 <div id="loading">Loading membership information...</div>
+
 <div id="page" style="display:none">
-  <header>
-    <h2>BLUE HORIZON AI</h2>
-    <p class="tagline">CONNECTING MARKETS. DELIVERING TRUST.</p>
-    <p class="badge">✦ EXECUTIVE VIP MEMBERSHIP CENTER</p>
+  <header class="site-header">
+    <div class="brand-wordmark">Blue Horizon AI</div>
+    <p class="brand-tagline">Connecting Markets. Delivering Trust.</p>
+    <div class="vip-pill">✦ Executive VIP Membership Center</div>
   </header>
 
-  <div class="container">
-    <div class="heading">
+  <main class="container">
+    <div class="page-intro">
       <div>
-        <h2>Membership Center</h2>
-        <p>Select a membership plan covered by your available balance. Plan activation deducts the tier fee from your balance and syncs your level to your dashboard.</p>
+        <h1>Membership Center</h1>
+        <p>Activate individual VIP tiers or combine multiple levels from your available balance. Plan activation deducts the tier fee immediately and syncs with your dashboard.</p>
       </div>
-      <div class="live-pill"><span class="live-dot"></span>LIVE TIER &amp; BALANCE SYNC</div>
+      <div class="sync-badge"><span class="pulse-dot"></span>Live tier &amp; balance sync</div>
     </div>
 
-    <section class="current">
-      <div class="current-top">
-        <span class="current-kicker">✦ ACTIVE VIP STATUS</span>
-        <button type="button" class="refresh-btn" id="refreshBalanceBtn" onclick="loadMembership(true)">↻ SYNC BALANCE</button>
+    <div class="view-bar" role="tablist" aria-label="Membership sections">
+      <button type="button" class="view-tab active" data-view="all" onclick="setMembershipView('all')">All plans</button>
+      <button type="button" class="view-tab" data-view="quick" onclick="setMembershipView('quick')">Quick tiers 1–3</button>
+      <button type="button" class="view-tab" data-view="bundle" onclick="setMembershipView('bundle')">Multi-level bundle</button>
+      <button type="button" class="view-tab" data-view="status" onclick="setMembershipView('status')">My status</button>
+    </div>
+
+    <section class="status-card" id="statusSection">
+      <div class="status-top">
+        <span class="status-kicker">✦ Active VIP Status</span>
+        <button type="button" class="refresh-btn" id="refreshBalanceBtn" onclick="loadMembership(true)">↻ Sync balance</button>
       </div>
-      <h2 id="currentLevel">LEVEL 0</h2>
-      <p class="sub" id="membershipStatus">Loading account status...</p>
+      <h2 id="currentLevel">Level 0</h2>
+      <p class="status-sub" id="membershipStatus">Account status: Loading...</p>
+      <div class="owned-levels-row" id="ownedLevelsSideBySide"></div>
       <div class="balance-strip">
         <div class="bal-box">
-          <span>AVAILABLE BALANCE</span>
+          <span>Available Balance</span>
           <strong id="availableBalance">0.00 ETB</strong>
         </div>
         <div class="bal-box">
-          <span>ACTIVE DAILY INCOME RATE</span>
+          <span>Active Daily Income Rate</span>
           <strong id="activeDailyRate">0.00 ETB / day</strong>
         </div>
       </div>
     </section>
 
-    <div class="section-head">
-      <h3 class="section-title">Available Membership Levels</h3>
-      <span class="section-note">Levels 1–8 · Daily income &amp; total cycle projection</span>
+    <div class="section-head" id="levelsSectionHead">
+      <h2 class="section-title">Membership Tiers &amp; Multi-Level Builder</h2>
+      <span class="section-note">Levels 1–8 · Daily income &amp; full-cycle projection</span>
     </div>
+
     <div class="bundle-panel" id="multiLevelBundlePanel">
       <div class="bundle-top">
         <div>
-          <h3>Multi-Level Purchase (Any Levels Together, Levels 1–8)</h3>
-          <p>Select any combination of levels—such as 1, 2, 3 or all levels 1 through 8—to activate at the same time from your available balance.</p>
+          <h3>Custom Multi-Level Bundle (Levels 1–8)</h3>
+          <p>Select any combination of tiers—such as Levels 1–3 or all levels 1 through 8—to activate together in a single checkout from your available balance.</p>
         </div>
         <div class="bundle-helpers">
-          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3])">LEVELS 1–3</button>
-          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3,4])">LEVELS 1–4</button>
-          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3,4,5,6,7,8])">ALL LEVELS (1–8)</button>
-          <button type="button" class="bundle-chip-btn" onclick="clearBundleSelection()">CLEAR</button>
+          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3])">Levels 1–3</button>
+          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3,4])">Levels 1–4</button>
+          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3,4,5,6,7,8])">All levels (1–8)</button>
+          <button type="button" class="bundle-chip-btn" onclick="clearBundleSelection()">Clear</button>
         </div>
       </div>
       <div class="bundle-grid" id="bundleLevelGrid"></div>
       <div class="bundle-summary-bar">
         <div class="bundle-stats">
-          <div><span>SELECTED LEVELS</span><strong id="bundleSelectedText">None</strong></div>
-          <div><span>TOTAL PRICE</span><strong id="bundleTotalPrice">0.00 ETB</strong></div>
-          <div><span>COMBINED DAILY</span><strong id="bundleTotalDaily">0.00 ETB / day</strong></div>
+          <div><span>Selected Levels</span><strong id="bundleSelectedText">None</strong></div>
+          <div><span>Total Price</span><strong id="bundleTotalPrice">0.00 ETB</strong></div>
+          <div><span>Combined Daily</span><strong id="bundleTotalDaily">0.00 ETB / day</strong></div>
         </div>
-        <button type="button" class="bundle-buy-btn" id="bundlePurchaseBtn" onclick="purchaseSelectedLevelsBundle()" disabled>ACTIVATE SELECTED LEVELS</button>
+        <button type="button" class="bundle-buy-btn" id="bundlePurchaseBtn" onclick="purchaseSelectedLevelsBundle()" disabled>Select levels above</button>
       </div>
     </div>
-    <div class="quick-t13-box" id="quickTier1To3Box">
-      <div class="quick-t13-head">
-        <strong>Quick Purchase: Level 1, Level 2 &amp; Level 3</strong>
-        <span>Select Level 1 (500 ETB), Level 2 (1,000 ETB), or Level 3 (2,000 ETB)</span>
+
+    <div class="quick-box" id="quickTier1To3Box">
+      <div class="quick-head">
+        <strong>Quick Entry Tiers: Levels 1–3</strong>
+        <span>Fast one-click activation for Level 1 (500 ETB), Level 2 (1,000 ETB), or Level 3 (2,000 ETB)</span>
       </div>
-      <div class="quick-t13-grid" id="quickTier1To3Grid"></div>
+      <div class="quick-grid" id="quickTier1To3Grid"></div>
     </div>
+
     <div class="levels" id="levels"></div>
 
     <div class="notice">
-      <strong>Important:</strong> Purchasing a membership tier deducts the plan price from your available balance and updates your level across both the Membership Center and Member Dashboard.
+      <strong>Important:</strong> Activating a membership plan or bundle deducts the plan price from your available balance and syncs your active VIP level across both the Membership Center and Member Dashboard.
     </div>
 
     <div class="navigation">
-      <a class="back" id="backToDashboardBtn" href="dashboard.html">← BACK TO DASHBOARD</a>
-      <button type="button" class="logout" onclick="logout()">LOG OUT</button>
+      <a class="back" id="backToDashboardBtn" href="dashboard.html">← Back to Dashboard</a>
+      <button type="button" class="logout" onclick="logout()">Log out</button>
     </div>
-  </div>
+  </main>
 </div>
 
 <div id="error">Unable to load your account. Please log in again.</div>
+
 <div id="copyToast" class="toast" role="status" aria-live="polite">
   <span class="toast-icon" id="toastIcon">✓</span>
-  <span id="toastMessage">Membership updated!</span>
+  <span id="toastMessage">Membership updated.</span>
 </div>
+
 <footer>© 2026 Blue Horizon AI Company. All rights reserved.</footer>
 
 <!-- Purchase Confirmation Modal -->
 <div class="modal-backdrop" id="purchaseModal" role="dialog" aria-modal="true" aria-labelledby="purchaseTitle">
   <div class="modal-card">
-    <div class="modal-kicker">BLUE HORIZON AI · PLAN ACTIVATION</div>
+    <div class="modal-kicker">Blue Horizon AI · Plan Activation</div>
     <h3 id="purchaseTitle">Confirm VIP Upgrade</h3>
     <p id="purchaseDesc">Review your selected membership plan details before activating.</p>
     <div class="summary-box" id="purchaseSummary"></div>
     <div class="modal-actions">
-      <button type="button" class="btn-cancel" id="cancelPurchaseBtn">CANCEL</button>
-      <button type="button" class="btn-confirm" id="confirmPurchaseBtn">ACTIVATE PLAN</button>
+      <button type="button" class="btn-cancel" id="cancelPurchaseBtn">Cancel</button>
+      <button type="button" class="btn-confirm" id="confirmPurchaseBtn">Activate plan</button>
     </div>
   </div>
 </div>
@@ -244,12 +1206,12 @@ footer{text-align:center;padding:26px 15px;color:#8493a8;font-size:11px}
 <!-- Logout Confirmation Modal -->
 <div class="modal-backdrop" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" aria-describedby="logoutDescription">
   <div class="modal-card" style="text-align:center">
-    <div class="modal-kicker">SESSION CONTROL</div>
+    <div class="modal-kicker">Session Control</div>
     <h3 id="logoutTitle">Leaving Blue Horizon AI?</h3>
     <p id="logoutDescription">Are you sure you want to log out of your account? You can sign in again at any time.</p>
     <div class="modal-actions">
-      <button type="button" class="btn-cancel" id="cancelLogout" onclick="closeLogoutModal()">STAY SIGNED IN</button>
-      <button type="button" class="btn-confirm" id="confirmLogout" onclick="confirmLogout()">YES, LOG OUT</button>
+      <button type="button" class="btn-cancel" id="cancelLogout" onclick="closeLogoutModal()">Stay signed in</button>
+      <button type="button" class="btn-confirm" id="confirmLogout" onclick="confirmLogout()">Log out</button>
     </div>
   </div>
 </div>
@@ -275,6 +1237,8 @@ let currentLevelNum = 0;
 let availableBalance = 0;
 let toastTimer = null;
 let pendingPurchaseResolver = null;
+let ownedLevelsSet = new Set();
+let selectedBundleLevels = new Set();
 
 function formatETB(amount) {
   return Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ETB";
@@ -288,6 +1252,38 @@ function showToast(message, isError = false) {
   toast.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function resolveRequestedView() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = (params.get("view") || params.get("tab") || window.location.hash.replace(/^#/, "") || "all").toLowerCase();
+  return ["all", "quick", "bundle", "status"].includes(raw) ? raw : "all";
+}
+
+function setMembershipView(viewName, updateUrl = true) {
+  const valid = ["all", "quick", "bundle", "status"].includes(viewName) ? viewName : "all";
+  document.querySelectorAll(".view-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.view === valid);
+  });
+
+  const bundleEl = document.getElementById("multiLevelBundlePanel");
+  const quickEl = document.getElementById("quickTier1To3Box");
+  const levelsEl = document.getElementById("levels");
+  const headEl = document.getElementById("levelsSectionHead");
+
+  bundleEl?.classList.toggle("is-hidden", valid !== "all" && valid !== "bundle");
+  quickEl?.classList.toggle("is-hidden", valid !== "all" && valid !== "quick");
+  levelsEl?.classList.toggle("is-hidden", valid !== "all");
+  headEl?.classList.toggle("is-hidden", valid === "status");
+
+  if (updateUrl) {
+    try {
+      const url = new URL(window.location.href);
+      if (valid === "all") url.searchParams.delete("view");
+      else url.searchParams.set("view", valid);
+      window.history.replaceState({}, "", url.toString());
+    } catch (_e) {}
+  }
 }
 
 function goToDashboard(event) {
@@ -308,9 +1304,9 @@ function askPurchaseConfirm(level, plan) {
     const totalProjected = plan.daily * plan.days;
     const remainingAfter = Math.max(0, Number((availableBalance - plan.payment).toFixed(2)));
     document.getElementById("purchaseTitle").textContent = "Activate VIP Level " + level;
-    document.getElementById("purchaseDesc").textContent = "Confirm activation of this membership tier using your available balance.";
+    document.getElementById("purchaseDesc").textContent = "Review your selected tier details before activating with your available balance.";
     document.getElementById("purchaseSummary").innerHTML = `
-      <div class="summary-row"><span>Selected Tier</span><strong>LEVEL ${level}</strong></div>
+      <div class="summary-row"><span>Selected Tier</span><strong>Level ${level}</strong></div>
       <div class="summary-row"><span>Plan Price (Deducted)</span><strong>-${plan.payment.toLocaleString()} ETB</strong></div>
       <div class="summary-row"><span>Daily Income</span><strong>${plan.daily.toLocaleString()} ETB / day</strong></div>
       <div class="summary-row"><span>Cycle Duration</span><strong>${plan.days} Days (${totalProjected.toLocaleString()} ETB est.)</strong></div>
@@ -339,32 +1335,36 @@ document.getElementById("purchaseModal")?.addEventListener("click", e => {
   if (e.target.id === "purchaseModal") finishPurchaseConfirm(false);
 });
 
-async function computeRawBalance(userId) {
-  // Single-source balance read: check Members.balance and member_balances.balance,
-  // taking the minimum if both exist so an un-synced table never restores a deducted amount.
-  const { data: memberBalRow } = await supabaseClient
+function applyLocalDeductionGuard(userId, rawBalance) {
+  try {
+    const localKey = "bh_deducted_" + userId;
+    const baselineKey = "bh_pre_deduct_bal_" + userId;
+    const savedDeducted = Number(localStorage.getItem(localKey) || 0);
+    const preBal = Number(localStorage.getItem(baselineKey));
+    if (savedDeducted > 0 && Number.isFinite(preBal) && rawBalance >= preBal) {
+      return Math.min(rawBalance, preBal - savedDeducted);
+    }
+  } catch (_e) {}
+  return rawBalance;
+}
+
+async function computeRawBalance(userId, preloaded = {}) {
+  const memberBalRow = preloaded.memberRow ?? (await supabaseClient
     .from("Members")
     .select("balance")
     .eq("id", userId)
-    .maybeSingle();
+    .maybeSingle()).data;
 
-  const { data: balRow, error: balErr } = await supabaseClient
+  const balRow = preloaded.balRow ?? (await supabaseClient
     .from("member_balances")
     .select("balance")
     .eq("user_id", userId)
-    .maybeSingle();
+    .maybeSingle()).data;
 
   const hasMemberBal = memberBalRow && memberBalRow.balance !== null && memberBalRow.balance !== undefined && memberBalRow.balance !== "" && Number.isFinite(Number(memberBalRow.balance));
-  const hasStoredBal = !balErr && balRow && balRow.balance !== null && balRow.balance !== undefined && balRow.balance !== "" && Number.isFinite(Number(balRow.balance));
+  const hasStoredBal = balRow && balRow.balance !== null && balRow.balance !== undefined && balRow.balance !== "" && Number.isFinite(Number(balRow.balance));
 
   let resolvedBalance = 0;
-
-  // Fetch recorded plan purchases so any un-deducted row balance is permanently reduced
-  const { data: purchases } = await supabaseClient
-    .from("member_membership_purchases")
-    .select("price")
-    .eq("user_id", userId);
-  const spentOnPlans = (purchases || []).reduce((sum, row) => sum + Number(row.price || 0), 0);
 
   if (hasMemberBal && hasStoredBal) {
     resolvedBalance = Math.min(Number(memberBalRow.balance), Number(balRow.balance));
@@ -373,39 +1373,19 @@ async function computeRawBalance(userId) {
   } else if (hasStoredBal) {
     resolvedBalance = Number(balRow.balance);
   } else {
-    const { data: bonus } = await supabaseClient
-      .from("welcome_bonus_credits")
-      .select("amount,status")
-      .eq("user_id", userId)
-      .maybeSingle();
-
-    const { data: deposits } = await supabaseClient
-      .from("payment_requests")
-      .select("amount,net_amount,status")
-      .or("member_id.eq." + userId + ",user_id.eq." + userId)
-      .ilike("request_type", "%deposit%")
-      .ilike("status", "approved");
-
+    const [bonusRes, depositsRes, purchasesRes] = await Promise.all([
+      supabaseClient.from("welcome_bonus_credits").select("amount,status").eq("user_id", userId).maybeSingle(),
+      supabaseClient.from("payment_requests").select("amount,net_amount,status").or("member_id.eq." + userId + ",user_id.eq." + userId).ilike("request_type", "%deposit%").ilike("status", "approved"),
+      supabaseClient.from("member_membership_purchases").select("price").eq("user_id", userId)
+    ]);
+    const bonus = bonusRes.data;
+    const spentOnPlans = (purchasesRes.data || []).reduce((sum, row) => sum + Number(row.price || 0), 0);
     const bonusAmount = (bonus && String(bonus.status).toUpperCase() === "CREDITED") ? Number(bonus.amount || 0) : 0;
-    const approvedDeposits = (deposits || []).reduce((sum, row) => sum + Number(row.net_amount ?? row.amount ?? 0), 0);
+    const approvedDeposits = (depositsRes.data || []).reduce((sum, row) => sum + Number(row.net_amount ?? row.amount ?? 0), 0);
     resolvedBalance = bonusAmount + approvedDeposits - spentOnPlans;
   }
 
-  // Persist local session deduction marker in localStorage as a fallback guard
-  // if Supabase RLS blocks client updates to Members/member_balances or RPC reverts
-  try {
-    const localKey = "bh_deducted_" + userId;
-    const savedDeducted = Number(localStorage.getItem(localKey) || 0);
-    if (savedDeducted > 0) {
-      // Only apply local guard if DB balance is still at or above pre-deduction baseline
-      const baselineKey = "bh_pre_deduct_bal_" + userId;
-      const preBal = Number(localStorage.getItem(baselineKey));
-      if (Number.isFinite(preBal) && resolvedBalance >= preBal) {
-        resolvedBalance = Math.min(resolvedBalance, preBal - savedDeducted);
-      }
-    }
-  } catch (_e) {}
-
+  resolvedBalance = applyLocalDeductionGuard(userId, resolvedBalance);
   return Math.max(0, Number(resolvedBalance.toFixed(2)));
 }
 
@@ -413,7 +1393,6 @@ async function syncTablesAfterPurchase(userId, planPrice, level, newBalance) {
   const nowIso = new Date().toISOString();
   const plan = plans[level];
 
-  // 1. Update Members table: membership_level, account_status = 'Active', and balance
   const { error: memberErr } = await supabaseClient
     .from("Members")
     .update({
@@ -424,13 +1403,11 @@ async function syncTablesAfterPurchase(userId, planPrice, level, newBalance) {
     .eq("id", userId);
   if (memberErr) throw memberErr;
 
-  // 2. Upsert member_balances so both tables stay identical
   const { error: upBalErr } = await supabaseClient
     .from("member_balances")
     .upsert({ user_id: userId, balance: newBalance, updated_at: nowIso }, { onConflict: "user_id" });
   if (upBalErr) console.warn("member_balances upsert:", upBalErr);
 
-  // 3. Log purchase in member_membership_purchases
   const { error: logErr } = await supabaseClient
     .from("member_membership_purchases")
     .insert({
@@ -441,7 +1418,6 @@ async function syncTablesAfterPurchase(userId, planPrice, level, newBalance) {
     });
   if (logErr) console.warn("Purchase ledger insert:", logErr);
 
-  // 4. Upsert active subscription schedule
   const today = nowIso.slice(0, 10);
   const { error: subErr } = await supabaseClient
     .from("member_memberships")
@@ -458,11 +1434,41 @@ async function syncTablesAfterPurchase(userId, planPrice, level, newBalance) {
   if (subErr) console.warn("Membership schedule record:", subErr);
 }
 
+function paintMembershipUI(statusLabel) {
+  document.getElementById("membershipStatus").textContent = "Account status: " + statusLabel;
+  document.getElementById("availableBalance").textContent = formatETB(availableBalance);
+  refreshOwnedLevelsBanner();
+  renderBundleSelector();
+  renderQuickTier1To3();
+  renderPlans();
+  setMembershipView(resolveRequestedView(), false);
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("page").style.display = "block";
+}
+
+function hydrateFromCache(userId) {
+  try {
+    const cachedLvl = Number(localStorage.getItem("bh_active_level_" + userId) || 0);
+    const cachedBal = Number(localStorage.getItem("bh_cached_balance_" + userId));
+    const owned = loadOwnedLevels(userId, cachedLvl);
+    if (cachedLvl >= 1 && cachedLvl <= 8) {
+      currentLevelNum = cachedLvl;
+      ownedLevelsSet = owned;
+    }
+    if (Number.isFinite(cachedBal) && cachedBal >= 0) {
+      availableBalance = applyLocalDeductionGuard(userId, cachedBal);
+    }
+    if ((cachedLvl >= 1 && cachedLvl <= 8) || (Number.isFinite(cachedBal) && cachedBal >= 0)) {
+      paintMembershipUI(currentLevelNum > 0 ? "Active" : "Syncing...");
+    }
+  } catch (_e) {}
+}
+
 async function loadMembership(isManualSync = false) {
   const syncBtn = document.getElementById("refreshBalanceBtn");
   if (isManualSync && syncBtn) {
     syncBtn.disabled = true;
-    syncBtn.textContent = "SYNCING...";
+    syncBtn.textContent = "Syncing...";
   }
   try {
     const { data: { session }, error: authError } = await supabaseClient.auth.getSession();
@@ -471,45 +1477,30 @@ async function loadMembership(isManualSync = false) {
       return;
     }
     currentUser = session.user;
+    hydrateFromCache(session.user.id);
 
-    const { data: member, error } = await supabaseClient
-      .from("Members")
-      .select("membership_level,account_status,balance")
-      .eq("id", session.user.id)
-      .maybeSingle();
-    if (error) throw error;
+    const [memberRes, balRes, subRes, purRes] = await Promise.all([
+      supabaseClient.from("Members").select("membership_level,account_status,balance").eq("id", session.user.id).maybeSingle(),
+      supabaseClient.from("member_balances").select("balance").eq("user_id", session.user.id).maybeSingle(),
+      supabaseClient.from("member_memberships").select("level,status").eq("user_id", session.user.id),
+      supabaseClient.from("member_membership_purchases").select("level").eq("user_id", session.user.id).order("purchased_at", { ascending: false })
+    ]);
+
+    if (memberRes.error) throw memberRes.error;
+    const member = memberRes.data;
 
     let rawLevel = Number(member?.membership_level);
     let dbLevel = (Number.isInteger(rawLevel) && rawLevel >= 1 && rawLevel <= 8) ? rawLevel : 0;
 
-    // Also check member_memberships & member_membership_purchases so if Members.membership_level
-    // was not updated by RLS/RPC, the purchased VIP tier is still preserved on sync/refresh
-    if (dbLevel === 0) {
-      const { data: activeSub } = await supabaseClient
-        .from("member_memberships")
-        .select("level,status")
-        .eq("user_id", session.user.id)
-        .maybeSingle();
-      const subLvl = Number(activeSub?.level);
-      if (Number.isInteger(subLvl) && subLvl >= 1 && subLvl <= 8) {
-        dbLevel = subLvl;
-      }
+    if (dbLevel === 0 && Array.isArray(subRes.data) && subRes.data.length) {
+      const subLvl = Number(subRes.data[0]?.level);
+      if (Number.isInteger(subLvl) && subLvl >= 1 && subLvl <= 8) dbLevel = subLvl;
     }
-    if (dbLevel === 0) {
-      const { data: lastPurchase } = await supabaseClient
-        .from("member_membership_purchases")
-        .select("level")
-        .eq("user_id", session.user.id)
-        .order("purchased_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      const purLvl = Number(lastPurchase?.level);
-      if (Number.isInteger(purLvl) && purLvl >= 1 && purLvl <= 8) {
-        dbLevel = purLvl;
-      }
+    if (dbLevel === 0 && Array.isArray(purRes.data) && purRes.data.length) {
+      const purLvl = Number(purRes.data[0]?.level);
+      if (Number.isInteger(purLvl) && purLvl >= 1 && purLvl <= 8) dbLevel = purLvl;
     }
 
-    // Local session fallback guard if DB write was blocked or delayed
     try {
       const savedLvl = Number(localStorage.getItem("bh_active_level_" + session.user.id) || 0);
       if (Number.isInteger(savedLvl) && savedLvl >= 1 && savedLvl <= 8 && dbLevel < savedLvl) {
@@ -519,47 +1510,34 @@ async function loadMembership(isManualSync = false) {
 
     currentLevelNum = dbLevel;
     ownedLevelsSet = loadOwnedLevels(session.user.id, dbLevel);
+    (purRes.data || []).forEach(r => {
+      const n = Number(r.level);
+      if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
+    });
+    (subRes.data || []).forEach(r => {
+      const n = Number(r.level);
+      if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
+    });
+    saveOwnedLevels(session.user.id, ownedLevelsSet);
+
+    availableBalance = await computeRawBalance(session.user.id, {
+      memberRow: member,
+      balRow: balRes.data
+    });
+
     try {
-      const { data: purRows } = await supabaseClient
-        .from("member_membership_purchases")
-        .select("level")
-        .eq("user_id", session.user.id);
-      if (Array.isArray(purRows)) {
-        purRows.forEach(r => {
-          const n = Number(r.level);
-          if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
-        });
+      localStorage.setItem("bh_cached_balance_" + session.user.id, String(availableBalance));
+      if (currentLevelNum > 0) {
+        localStorage.setItem("bh_active_level_" + session.user.id, String(currentLevelNum));
       }
-      const { data: subRows } = await supabaseClient
-        .from("member_memberships")
-        .select("level")
-        .eq("user_id", session.user.id);
-      if (Array.isArray(subRows)) {
-        subRows.forEach(r => {
-          const n = Number(r.level);
-          if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
-        });
-      }
-      saveOwnedLevels(session.user.id, ownedLevelsSet);
     } catch (_e) {}
-    availableBalance = await computeRawBalance(session.user.id);
 
     const statusLabel = currentLevelNum > 0 && (!member?.account_status || String(member.account_status).toLowerCase() === "pending")
       ? "Active"
       : (member?.account_status || (currentLevelNum > 0 ? "Active" : "Pending"));
 
-    const activeDaily = currentLevelNum > 0 && plans[currentLevelNum] ? plans[currentLevelNum].daily : 0;
-    document.getElementById("membershipStatus").textContent = "Account status: " + statusLabel;
-    document.getElementById("availableBalance").textContent = formatETB(availableBalance);
-    refreshOwnedLevelsBanner();
-
-    renderBundleSelector();
-    renderBundleSelector();
-    renderQuickTier1To3();
-    renderPlans();
-    document.getElementById("loading").style.display = "none";
-    document.getElementById("page").style.display = "block";
-    if (isManualSync) showToast("Balance & VIP tier synced.");
+    paintMembershipUI(statusLabel);
+    if (isManualSync) showToast("Balance and VIP tier synced.");
   } catch (err) {
     console.error(err);
     document.getElementById("loading").style.display = "none";
@@ -567,15 +1545,10 @@ async function loadMembership(isManualSync = false) {
   } finally {
     if (syncBtn) {
       syncBtn.disabled = false;
-      syncBtn.textContent = "↻ SYNC BALANCE";
+      syncBtn.textContent = "↻ Sync balance";
     }
   }
 }
-
-
-
-let ownedLevelsSet = new Set();
-let selectedBundleLevels = new Set();
 
 function getOwnedLevelsKey(userId) {
   return "bh_owned_levels_" + userId;
@@ -632,12 +1605,10 @@ function getOwnedLevelsList(userId, fallbackLvl) {
   const set = new Set();
   const nFallback = Number(fallbackLvl || 0);
   if (Number.isInteger(nFallback) && nFallback >= 1 && nFallback <= 8) set.add(nFallback);
-  if (typeof ownedLevelsSet !== "undefined" && ownedLevelsSet instanceof Set) {
-    ownedLevelsSet.forEach(v => {
-      const n = Number(v);
-      if (Number.isInteger(n) && n >= 1 && n <= 8) set.add(n);
-    });
-  }
+  ownedLevelsSet.forEach(v => {
+    const n = Number(v);
+    if (Number.isInteger(n) && n >= 1 && n <= 8) set.add(n);
+  });
   if (userId) {
     try {
       const raw = localStorage.getItem("bh_owned_levels_" + userId);
@@ -656,8 +1627,8 @@ function getOwnedLevelsList(userId, fallbackLvl) {
 }
 
 function formatLevelsSideBySide(levelsArr) {
-  if (!levelsArr || !levelsArr.length) return "LEVEL 0";
-  const labels = levelsArr.map(l => "LEVEL " + l);
+  if (!levelsArr || !levelsArr.length) return "Level 0";
+  const labels = levelsArr.map(l => "Level " + l);
   if (labels.length === 1) return labels[0];
   return labels.slice(0, -1).join(", ") + " & " + labels[labels.length - 1];
 }
@@ -665,25 +1636,16 @@ function formatLevelsSideBySide(levelsArr) {
 function refreshOwnedLevelsBanner() {
   const uid = currentUser ? currentUser.id : null;
   const levelsArr = getOwnedLevelsList(uid, currentLevelNum);
-  const displayTitle = formatLevelsSideBySide(levelsArr);
   const elHeading = document.getElementById("currentLevel");
-  if (elHeading) elHeading.textContent = displayTitle;
+  if (elHeading) elHeading.textContent = formatLevelsSideBySide(levelsArr);
 
-  let pillsHost = document.getElementById("ownedLevelsSideBySide");
-  if (!pillsHost && elHeading && elHeading.parentNode) {
-    pillsHost = document.createElement("div");
-    pillsHost.id = "ownedLevelsSideBySide";
-    pillsHost.className = "owned-levels-row";
-    elHeading.insertAdjacentElement("afterend", pillsHost);
-  }
+  const pillsHost = document.getElementById("ownedLevelsSideBySide");
   if (pillsHost) {
-    if (levelsArr.length > 0) {
-      pillsHost.innerHTML = levelsArr
-        .map(lvl => `<span class="owned-level-pill">✓ LEVEL ${lvl} · ${plans[lvl].payment.toLocaleString()} ETB · +${plans[lvl].daily}/day</span>`)
-        .join("");
-    } else {
-      pillsHost.innerHTML = "";
-    }
+    pillsHost.innerHTML = levelsArr.length > 0
+      ? levelsArr
+          .map(lvl => `<span class="owned-level-pill">✓ Level ${lvl} · ${plans[lvl].payment.toLocaleString()} ETB · +${plans[lvl].daily}/day</span>`)
+          .join("")
+      : "";
   }
 
   const combinedDaily = levelsArr.length
@@ -706,16 +1668,34 @@ function renderBundleSelector() {
     }
     const isSelected = !isOwned && selectedBundleLevels.has(lvl);
 
-    const card = document.createElement("label");
+    const card = document.createElement("div");
     card.className = "bundle-item" + (isOwned ? " owned" : (isSelected ? " selected" : ""));
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", isOwned ? "-1" : "0");
+    card.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
     card.innerHTML = `
       <div class="bundle-item-head">
-        <strong>LEVEL ${lvl}</strong>
-        <input type="checkbox" ${isOwned ? "disabled" : (isSelected ? "checked" : "")} onchange="toggleBundleLevel(${lvl}, this.checked)">
+        <strong>Level ${lvl}</strong>
+        <input type="checkbox" aria-label="Select Level ${lvl}" ${isOwned ? "disabled" : (isSelected ? "checked" : "")}>
       </div>
       <span class="b-price">${plan.payment.toLocaleString()} ETB</span>
       <small>${isOwned ? "✓ Active on account" : ("+" + plan.daily.toLocaleString() + " ETB/day · " + plan.days + "d")}</small>
     `;
+
+    if (!isOwned) {
+      const checkbox = card.querySelector("input[type='checkbox']");
+      checkbox.addEventListener("click", e => e.stopPropagation());
+      checkbox.addEventListener("change", () => toggleBundleLevel(lvl, checkbox.checked));
+      card.addEventListener("click", () => toggleBundleLevel(lvl, !isSelected));
+      card.addEventListener("keydown", e => {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          toggleBundleLevel(lvl, !isSelected);
+        }
+      });
+    }
+
     grid.appendChild(card);
   }
 
@@ -735,11 +1715,11 @@ function renderBundleSelector() {
   if (buyBtn) {
     buyBtn.disabled = !canAfford;
     if (!chosen.length) {
-      buyBtn.textContent = "SELECT LEVELS ABOVE";
+      buyBtn.textContent = "Select levels above";
     } else if (!canAfford) {
-      buyBtn.textContent = "NEED " + formatETB(totalCost - availableBalance) + " MORE";
+      buyBtn.textContent = "Need " + formatETB(totalCost - availableBalance) + " more";
     } else {
-      buyBtn.textContent = "BUY " + chosen.length + " LEVEL" + (chosen.length > 1 ? "S" : "") + " (" + totalCost.toLocaleString() + " ETB)";
+      buyBtn.textContent = "Activate " + chosen.length + " level" + (chosen.length > 1 ? "s" : "") + " (" + totalCost.toLocaleString() + " ETB)";
     }
   }
 }
@@ -749,9 +1729,9 @@ function askBundleConfirm(chosenLevels, totalCost, totalDaily) {
     pendingPurchaseResolver = resolve;
     const remainingAfter = Math.max(0, Number((availableBalance - totalCost).toFixed(2)));
     document.getElementById("purchaseTitle").textContent = "Activate Levels " + chosenLevels.join(", ");
-    document.getElementById("purchaseDesc").textContent = "Confirm simultaneous activation of all selected membership levels using your available balance.";
+    document.getElementById("purchaseDesc").textContent = "Confirm simultaneous activation of all selected tiers from your available balance.";
     document.getElementById("purchaseSummary").innerHTML = `
-      <div class="summary-row"><span>Levels (${chosenLevels.length})</span><strong>LEVELS ${chosenLevels.join(", ")}</strong></div>
+      <div class="summary-row"><span>Levels (${chosenLevels.length})</span><strong>Levels ${chosenLevels.join(", ")}</strong></div>
       <div class="summary-row"><span>Total Deducted</span><strong>-${totalCost.toLocaleString()} ETB</strong></div>
       <div class="summary-row"><span>Combined Daily Rate</span><strong>+${totalDaily.toLocaleString()} ETB / day</strong></div>
       <div class="summary-row"><span>Balance After Purchase</span><strong>${formatETB(remainingAfter)}</strong></div>
@@ -788,12 +1768,12 @@ async function purchaseSelectedLevelsBundle() {
   const buyBtn = document.getElementById("bundlePurchaseBtn");
   if (buyBtn) {
     buyBtn.disabled = true;
-    buyBtn.textContent = "ACTIVATING...";
+    buyBtn.textContent = "Activating...";
   }
 
   try {
     const prePurchaseBalance = availableBalance;
-    let runningBalance = Math.max(0, Number((availableBalance - totalCost).toFixed(2)));
+    const runningBalance = Math.max(0, Number((availableBalance - totalCost).toFixed(2)));
 
     try {
       const localKey = "bh_deducted_" + currentUser.id;
@@ -858,17 +1838,11 @@ async function purchaseSelectedLevelsBundle() {
     currentLevelNum = highestTier;
     try {
       localStorage.setItem("bh_active_level_" + currentUser.id, String(highestTier));
+      localStorage.setItem("bh_cached_balance_" + currentUser.id, String(runningBalance));
     } catch (_e) {}
 
-    const activeDaily = plans[currentLevelNum] ? plans[currentLevelNum].daily : 0;
-    document.getElementById("membershipStatus").textContent = "Account status: Active";
-    document.getElementById("availableBalance").textContent = formatETB(availableBalance);
-    refreshOwnedLevelsBanner();
-
-    renderBundleSelector();
-    renderQuickTier1To3();
-    renderPlans();
-    showToast("Activated Levels " + chosen.join(", ") + "! -" + totalCost.toLocaleString() + " ETB deducted.");
+    paintMembershipUI("Active");
+    showToast("Activated Levels " + chosen.join(", ") + " (" + totalCost.toLocaleString() + " ETB deducted).");
   } catch (err) {
     console.error("Bundle purchase failed:", err);
     showToast("Could not activate selected levels: " + (err.message || "Try again."), true);
@@ -882,15 +1856,15 @@ function renderQuickTier1To3() {
   box.innerHTML = "";
   [1, 2, 3].forEach(lvl => {
     const plan = plans[lvl];
-    const isOwned = currentLevelNum === lvl;
+    const isOwned = ownedLevelsSet.has(lvl) || currentLevelNum === lvl;
     const canAfford = availableBalance >= plan.payment;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "quick-t13-btn" + (isOwned ? " owned" : "");
+    btn.className = "quick-btn" + (isOwned ? " owned" : "");
     btn.disabled = isOwned || !canAfford;
     btn.innerHTML = isOwned
-      ? `<span>✓ LEVEL ${lvl} ACTIVE</span><small>${plan.payment.toLocaleString()} ETB</small>`
-      : `<span>BUY LEVEL ${lvl}</span><small>${plan.payment.toLocaleString()} ETB · ${plan.daily} ETB/day</small>`;
+      ? `<span>✓ Level ${lvl} Active</span><small>${plan.payment.toLocaleString()} ETB</small>`
+      : `<span>Activate Level ${lvl}</span><small>${plan.payment.toLocaleString()} ETB · ${plan.daily} ETB/day</small>`;
     btn.onclick = () => purchaseLevel(lvl, btn);
     box.appendChild(btn);
   });
@@ -901,19 +1875,21 @@ function renderPlans() {
   container.innerHTML = "";
   for (let level = 1; level <= 8; level++) {
     const plan = plans[level];
-    const isOwned = currentLevelNum === level;
+    const isOwned = ownedLevelsSet.has(level) || currentLevelNum === level;
     const canAfford = availableBalance >= plan.payment;
     const totalProjected = plan.daily * plan.days;
     const roiPct = Math.round((totalProjected / plan.payment) * 100);
     const shortfall = Math.max(0, Number((plan.payment - availableBalance).toFixed(2)));
 
     const btnClass = isOwned ? "purchase-btn owned" : "purchase-btn";
-    const btnLabel = isOwned ? "✓ PURCHASED (ACTIVE)" : (canAfford ? "ACTIVATE LEVEL " + level : "INSUFFICIENT BALANCE");
+    const btnLabel = isOwned
+      ? "✓ Active on account"
+      : (canAfford ? "Activate Level " + level : "Insufficient balance");
     const disabledAttr = (isOwned || !canAfford) ? "disabled" : "";
 
     let statusBadgeHtml = "";
     if (isOwned) {
-      statusBadgeHtml = `<div class="shortfall-note ok">✓ Active VIP Tier on your account</div>`;
+      statusBadgeHtml = `<div class="shortfall-note ok">✓ Active VIP tier on your account</div>`;
     } else if (!canAfford) {
       statusBadgeHtml = `<div class="shortfall-note">Shortfall: ${formatETB(shortfall)} needed</div>`;
     } else {
@@ -921,20 +1897,20 @@ function renderPlans() {
     }
 
     container.innerHTML += `
-      <div class="level ${isOwned ? "active-tier" : ""}">
+      <article class="level ${isOwned ? "active-tier" : ""}">
         <div class="level-top">
-          <span class="level-tag">MEMBERSHIP PLAN</span>
-          <span class="roi-badge">${roiPct}% Est. Cycle</span>
+          <span class="level-tag">Membership Tier</span>
+          <span class="roi-badge">${roiPct}% est. cycle</span>
         </div>
-        <h3>LEVEL ${level}</h3>
-        <div class="detail"><span>Plan Price</span><strong>${plan.payment.toLocaleString()} ETB</strong></div>
-        <div class="detail"><span>Daily Income</span><strong>${plan.daily.toLocaleString()} ETB</strong></div>
-        <div class="detail"><span>Duration</span><strong>${plan.days} Days</strong></div>
-        <div class="detail"><span>Est. Total Cycle</span><strong>${totalProjected.toLocaleString()} ETB</strong></div>
+        <h3>Level ${level}</h3>
+        <div class="detail"><span>Plan price</span><strong>${plan.payment.toLocaleString()} ETB</strong></div>
+        <div class="detail"><span>Daily income</span><strong>${plan.daily.toLocaleString()} ETB</strong></div>
+        <div class="detail"><span>Duration</span><strong>${plan.days} days</strong></div>
+        <div class="detail"><span>Est. total cycle</span><strong>${totalProjected.toLocaleString()} ETB</strong></div>
         ${statusBadgeHtml}
         <div class="level-spacer"></div>
         <button type="button" class="${btnClass}" ${disabledAttr} onclick="purchaseLevel(${level}, this)">${btnLabel}</button>
-      </div>`;
+      </article>`;
   }
 }
 
@@ -952,7 +1928,7 @@ async function purchaseLevel(level, buttonEl) {
 
   if (buttonEl) {
     buttonEl.disabled = true;
-    buttonEl.textContent = "ACTIVATING...";
+    buttonEl.textContent = "Activating...";
   }
 
   try {
@@ -968,7 +1944,6 @@ async function purchaseLevel(level, buttonEl) {
       localStorage.setItem(localKey, String(prevDeducted + plan.payment));
     } catch (_e) {}
 
-    // Prefer atomic Supabase RPC if created; fall back to direct table sync
     const { data: rpcData, error: rpcErr } = await supabaseClient.rpc("purchase_vip_level", {
       p_level: level,
       p_plan_name: "LEVEL " + level,
@@ -981,7 +1956,6 @@ async function purchaseLevel(level, buttonEl) {
       if (rpcData.new_balance !== undefined && rpcData.new_balance !== null) {
         newBalance = Number(rpcData.new_balance);
       }
-      // Ensure Members and member_balances both reflect the deducted balance permanently
       const nowIso = new Date().toISOString();
       await supabaseClient
         .from("Members")
@@ -991,25 +1965,20 @@ async function purchaseLevel(level, buttonEl) {
         .from("member_balances")
         .upsert({ user_id: currentUser.id, balance: newBalance, updated_at: nowIso }, { onConflict: "user_id" });
     } else {
-      // Fallback if RPC is not yet installed in SQL Editor
       await syncTablesAfterPurchase(currentUser.id, plan.payment, level, newBalance);
     }
 
     availableBalance = newBalance;
-    currentLevelNum = level;
+    currentLevelNum = Math.max(currentLevelNum, level);
     ownedLevelsSet.add(level);
     saveOwnedLevels(currentUser.id, ownedLevelsSet);
     try {
-      localStorage.setItem("bh_active_level_" + currentUser.id, String(level));
+      localStorage.setItem("bh_active_level_" + currentUser.id, String(currentLevelNum));
+      localStorage.setItem("bh_cached_balance_" + currentUser.id, String(newBalance));
     } catch (_e) {}
-    const activeDaily = plans[currentLevelNum].daily;
 
-    document.getElementById("membershipStatus").textContent = "Account status: Active";
-    document.getElementById("availableBalance").textContent = formatETB(availableBalance);
-    refreshOwnedLevelsBanner();
-    renderQuickTier1To3();
-    renderPlans();
-    showToast("VIP Level " + level + " activated! -" + plan.payment.toLocaleString() + " ETB deducted.");
+    paintMembershipUI("Active");
+    showToast("VIP Level " + level + " activated (" + plan.payment.toLocaleString() + " ETB deducted).");
   } catch (err) {
     console.error("Purchase failed:", err);
     showToast("Could not complete activation: " + (err.message || "Try again."), true);
@@ -1024,15 +1993,17 @@ function logout() {
   document.body.classList.add("modal-open");
   document.getElementById("cancelLogout")?.focus();
 }
+
 function closeLogoutModal() {
   const modal = document.getElementById("logoutModal");
   if (modal) modal.classList.remove("show");
   document.body.classList.remove("modal-open");
 }
+
 async function confirmLogout() {
   const button = document.getElementById("confirmLogout");
   button.disabled = true;
-  button.textContent = "SIGNING OUT...";
+  button.textContent = "Signing out...";
   try {
     const { error } = await supabaseClient.auth.signOut();
     if (error) throw error;
@@ -1043,22 +2014,29 @@ async function confirmLogout() {
     showToast("Unable to log out. Please try again.", true);
   } finally {
     button.disabled = false;
-    button.textContent = "YES, LOG OUT";
+    button.textContent = "Log out";
   }
 }
+
 document.getElementById("logoutModal")?.addEventListener("click", event => {
   if (event.target.id === "logoutModal") closeLogoutModal();
 });
+
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     finishPurchaseConfirm(false);
     closeLogoutModal();
   }
 });
+
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && currentUser) {
     loadMembership(false);
   }
+});
+
+window.addEventListener("hashchange", () => {
+  setMembershipView(resolveRequestedView(), false);
 });
 
 loadMembership();
