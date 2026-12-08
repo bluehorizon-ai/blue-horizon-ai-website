@@ -3922,28 +3922,82 @@ async function loadBankChangeHistory(){
 
 document.getElementById("complaintForm").addEventListener("submit",async function(event){
     event.preventDefault();
-    const feedback=document.getElementById("complaintFeedback"),button=document.getElementById("complaintSubmit");
-    const category=document.getElementById("complaintCategory").value,subject=document.getElementById("complaintSubject").value.trim(),message=document.getElementById("complaintMessage").value.trim();
-    if(!category||!subject||message.length<10){feedback.textContent="Choose a category, add a subject and write at least 10 characters.";return}
-    button.disabled=true;button.textContent="SUBMITTING...";
+    const feedback=document.getElementById("complaintFeedback");
+    const button=document.getElementById("complaintSubmit");
+    const category=document.getElementById("complaintCategory").value.trim();
+    const subject=document.getElementById("complaintSubject").value.trim();
+    const message=document.getElementById("complaintMessage").value.trim();
+
+    feedback.textContent="";
+    if(!category||!subject||message.length<10){
+        feedback.textContent="Choose a category, add a subject and write at least 10 characters.";
+        return;
+    }
+
+    button.disabled=true;
+    button.textContent="SUBMITTING...";
     try{
-        const {error}=await supabaseClient.from("complaints").insert({user_id:currentUser.id,category,subject,message});
-        if(error)throw error;
-        feedback.textContent="✓ Your private complaint was submitted.";
-        this.reset();document.getElementById("complaintCategory").dispatchEvent(new Event("change"));await loadMyComplaints();
-    }catch(error){feedback.textContent=error.message||"Could not submit complaint."}
-    finally{button.disabled=false;button.innerHTML="SUBMIT PRIVATE COMPLAINT &rarr;"}
+        // Verify the live Supabase session at submission time. This avoids
+        // relying on a stale/null dashboard currentUser variable.
+        const {data:authData,error:authError}=await supabaseClient.auth.getUser();
+        if(authError)throw authError;
+        const memberUser=authData?.user;
+        if(!memberUser?.id)throw new Error("Your login session is not available. Please log out and sign in again.");
+
+        currentUser=memberUser;
+        const complaintPayload={
+            user_id:memberUser.id,
+            category,
+            subject,
+            message,
+            status:"SUBMITTED"
+        };
+
+        const {error:insertError}=await supabaseClient
+            .from("member_complaints")
+            .insert(complaintPayload);
+
+        if(insertError){
+            console.error("Complaint submission failed:",{
+                code:insertError.code,
+                message:insertError.message,
+                details:insertError.details,
+                hint:insertError.hint,
+                userId:memberUser.id
+            });
+            throw insertError;
+        }
+
+        feedback.textContent="✓ Your private complaint was submitted successfully.";
+        this.reset();
+        document.getElementById("complaintCategory").dispatchEvent(new Event("change"));
+        await loadMyComplaints();
+    }catch(error){
+        console.error("Complaint submission error:",error);
+        let messageText=error?.message||"Could not submit complaint.";
+        if(error?.code==="42501"){
+            messageText="Supabase denied this complaint submission. The signed-in user ID did not pass the member_complaints INSERT security policy.";
+        }else if(error?.code==="42P01"||error?.code==="PGRST205"){
+            messageText="Supabase could not find public.member_complaints. Check the table name and refresh the API schema.";
+        }else if(error?.code==="23502"){
+            messageText="A required complaint field is missing: "+(error?.details||error?.message||"");
+        }
+        feedback.textContent="Could not submit complaint: "+messageText;
+    }finally{
+        button.disabled=false;
+        button.innerHTML="SUBMIT PRIVATE COMPLAINT &rarr;";
+    }
 });
 
 async function loadMyComplaints(){
     const box=document.getElementById("myComplaintHistory");
     if(!box||!currentUser)return;
-    const {data,error}=await supabaseClient.from("complaints").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+    const {data,error}=await supabaseClient.from("member_complaints").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
     if(error){box.textContent="Unable to load your complaints.";return}
     if(!data||!data.length){box.textContent="No complaints submitted yet.";return}
     box.innerHTML=data.map(row=>{
         const status=String(row.status||"SUBMITTED");
-        const replyText=String(row.admin_reply??row.reply??row.response??row.management_reply??row.reviewer_note??"").trim();
+        const replyText=String(row.management_note??row.admin_reply??row.reply??row.response??row.management_reply??row.reviewer_note??"").trim();
         const repliedAt=row.replied_at??row.responded_at??row.reviewed_at??row.updated_at??null;
         return '<article class="management-card member-complaint-card"><p><strong>'+escapeHTML(row.subject)+'</strong> <span class="status-pill '+escapeHTML(status.toLowerCase())+'">'+escapeHTML(status)+'</span></p><p><small>'+escapeHTML(row.category)+' &middot; '+escapeHTML(formatPaymentDate(row.created_at))+'</small></p><div class="member-complaint-message"><strong>Your message</strong><p>'+escapeHTML(row.message)+'</p></div>'+(replyText?'<div class="member-admin-reply"><div class="member-admin-reply-heading">&#9993; MANAGEMENT REPLY</div><p>'+escapeHTML(replyText)+'</p>'+(repliedAt?'<small>Updated: '+escapeHTML(formatPaymentDate(repliedAt))+'</small>':"")+"</div>":'<div class="member-admin-no-reply">No management reply yet. Your complaint is being reviewed.</div>')+"</article>";
     }).join("");
@@ -4241,20 +4295,20 @@ async function reviewBankChange(id,status){
 
 async function loadAdminComplaints(){
     const box=document.getElementById("adminComplaints");
-    const {data,error}=await supabaseClient.from("complaints").select("*").order("created_at",{ascending:false}).limit(30);
+    const {data,error}=await supabaseClient.from("member_complaints").select("*").order("created_at",{ascending:false}).limit(30);
     if(error){box.textContent=error.message;return}
     if(!data||!data.length){box.textContent="No complaints submitted yet.";return}
     box.innerHTML=data.map(row=>{
         const safeId=escapeHTML(String(row.id));
-        return '<div class="management-card"><p><strong>'+escapeHTML(row.subject)+'</strong> <span class="status-pill '+escapeHTML(String(row.status||"").toLowerCase())+'">'+escapeHTML(row.status)+'</span></p><p><strong>Category:</strong> '+escapeHTML(row.category)+' &middot; <strong>User:</strong> '+escapeHTML(row.user_id)+'</p><p>'+escapeHTML(row.message)+'</p><textarea class="management-note" id="compReply_'+safeId+'" placeholder="Write a management reply to this member...">'+escapeHTML(row.admin_reply||"")+'</textarea><div class="management-actions"><button class="management-action secondary" onclick="updateComplaintStatus(\''+safeId+'\',\'IN_REVIEW\')">MARK IN REVIEW</button><button class="management-action approve" onclick="updateComplaintStatus(\''+safeId+'\',\'RESOLVED\')">MARK RESOLVED &amp; SEND REPLY</button><button class="management-action decline" onclick="updateComplaintStatus(\''+safeId+'\',\'CLOSED\')">CLOSE</button></div></div>';
+        return '<div class="management-card"><p><strong>'+escapeHTML(row.subject)+'</strong> <span class="status-pill '+escapeHTML(String(row.status||"").toLowerCase())+'">'+escapeHTML(row.status)+'</span></p><p><strong>Category:</strong> '+escapeHTML(row.category)+' &middot; <strong>User:</strong> '+escapeHTML(row.user_id)+'</p><p>'+escapeHTML(row.message)+'</p><textarea class="management-note" id="compReply_'+safeId+'" placeholder="Write a management reply to this member...">'+escapeHTML(row.management_note||row.admin_reply||"")+'</textarea><div class="management-actions"><button class="management-action secondary" onclick="updateComplaintStatus(\''+safeId+'\',\'IN_REVIEW\')">MARK IN REVIEW</button><button class="management-action approve" onclick="updateComplaintStatus(\''+safeId+'\',\'RESOLVED\')">MARK RESOLVED &amp; SEND REPLY</button><button class="management-action decline" onclick="updateComplaintStatus(\''+safeId+'\',\'CLOSED\')">CLOSE</button></div></div>';
     }).join("");
 }
 
 async function updateComplaintStatus(id,status){
     const replyInput=document.getElementById("compReply_"+id);
     const updatePayload={status,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()};
-    if(replyInput){const replyText=replyInput.value.trim();updatePayload.admin_reply=replyText||null;updatePayload.replied_at=replyText?new Date().toISOString():null}
-    const {error}=await supabaseClient.from("complaints").update(updatePayload).eq("id",id);
+    if(replyInput){const replyText=replyInput.value.trim();updatePayload.management_note=replyText||null}
+    const {error}=await supabaseClient.from("member_complaints").update(updatePayload).eq("id",id);
     document.getElementById("managementFeedback").textContent=error?error.message:"Complaint updated to "+status+".";
     await loadAdminComplaints();
 }
@@ -4839,4 +4893,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-                                                                                                                                                                             </html>
+        </html>
