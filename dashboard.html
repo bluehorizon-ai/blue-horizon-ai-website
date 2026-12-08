@@ -3208,147 +3208,91 @@ function renderEarningsLedger(){
 }
 
 async function loadEarningsLedger(){
-    const listEl = document.getElementById("earningsLedgerList");
-    const refreshBtn = document.getElementById("ledgerRefreshBtn");
-
-    if(!listEl) return;
+    const listEl=document.getElementById("earningsLedgerList");
+    const refreshBtn=document.getElementById("ledgerRefreshBtn");
+    if(!listEl)return;
     if(!currentUser){
-        listEl.innerHTML = '<div class="earnings-empty-state">Sign in to view your earnings ledger.</div>';
+        listEl.innerHTML='<div class="earnings-empty-state">Sign in to view your earnings ledger.</div>';
         return;
     }
-
-    if(refreshBtn){
-        refreshBtn.classList.add("syncing");
-        refreshBtn.disabled = true;
-    }
+    if(refreshBtn){refreshBtn.classList.add("syncing");refreshBtn.disabled=true;}
 
     try{
-        const entries = [];
+        const entries=[];
 
-        // 1. Deposits and withdrawals
-        const {data: payments, error: payErr} = await supabaseClient
+        // Payment requests: use amount (net_amount is not present in this schema).
+        const {data:payments,error:payErr}=await supabaseClient
             .from("payment_requests")
-            .select("id,request_type,amount,net_amount,status,created_at,payment_method")
-            .or("member_id.eq." + currentUser.id + ",user_id.eq." + currentUser.id)
-            .order("created_at", {ascending:false})
-            .limit(100);
-
-        if(payErr){
-            console.error("Ledger payment error:", payErr);
-        }else if(Array.isArray(payments)){
+            .select("id,request_type,amount,status,created_at,payment_method")
+            .or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
+            .order("created_at",{ascending:false})
+            .limit(50);
+        if(payErr)console.warn("Payment history query failed:",payErr);
+        if(Array.isArray(payments)){
             for(const p of payments){
-                const type = String(p.request_type || "").toLowerCase();
-                if(type.includes("withdraw")){
-                    entries.push({
-                        category:"WITHDRAWAL",
-                        direction:"debit",
-                        title:"Withdrawal",
-                        badgeLabel:"Withdrawal",
-                        amount:Number(p.amount || 0),
-                        status:String(p.status || "PENDING").toUpperCase(),
-                        detail:p.payment_method || "Withdrawal request",
-                        timestamp:p.created_at
-                    });
-                }else if(type.includes("deposit")){
-                    entries.push({
-                        category:"DEPOSIT",
-                        direction:"credit",
-                        title:"Deposit",
-                        badgeLabel:"Deposit",
-                        amount:Number(p.net_amount ?? p.amount ?? 0),
-                        status:String(p.status || "PENDING").toUpperCase(),
-                        detail:p.payment_method || "Deposit request",
-                        timestamp:p.created_at
-                    });
+                const rType=String(p.request_type||"").toLowerCase();
+                if(rType.includes("withdraw")){
+                    entries.push({category:"WITHDRAWAL",direction:"debit",title:"Withdrawal",badgeLabel:"Withdrawal",amount:Number(p.amount||0),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Registered bank account",timestamp:p.created_at});
+                }else if(rType.includes("deposit")){
+                    entries.push({category:"DEPOSIT",direction:"credit",title:"Deposit",badgeLabel:"Deposit",amount:Number(p.amount||0),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Official transfer",timestamp:p.created_at});
                 }
             }
         }
 
-        // 2. Only task rewards that Supabase marks as credited
-        const {data: tasks, error: taskErr} = await supabaseClient
+        // Task rewards are recorded in credited_amount / credited_at.
+        const {data:subs,error:subErr}=await supabaseClient
             .from("task_submissions")
             .select("id,user_id,status,credited,credited_amount,credited_at,submitted_at,reviewer_note")
-            .eq("user_id", currentUser.id)
-            .eq("credited", true)
-            .gt("credited_amount", 0)
-            .order("credited_at", {ascending:false})
+            .eq("user_id",currentUser.id)
+            .eq("credited",true)
+            .gt("credited_amount",0)
+            .order("credited_at",{ascending:false})
             .limit(100);
-
-        if(taskErr){
-            console.error("Task earnings error:", taskErr);
-        }else if(Array.isArray(tasks)){
-            for(const task of tasks){
-                entries.push({
-                    category:"TASK",
-                    direction:"credit",
-                    title:"Task Completion Reward",
-                    badgeLabel:"Task Reward",
-                    amount:Number(task.credited_amount || 0),
-                    status:"APPROVED",
-                    detail:task.reviewer_note || "Approved task completion",
-                    timestamp:task.credited_at || task.submitted_at
-                });
+        if(subErr)console.warn("Task reward history query failed:",subErr);
+        if(Array.isArray(subs)){
+            for(const task of subs){
+                const amount=Number(task.credited_amount||0);
+                if(amount<=0)continue;
+                entries.push({category:"TASK",direction:"credit",title:"Task Completion",badgeLabel:"Task Reward",amount,status:String(task.status||"CREDITED").toUpperCase(),detail:task.reviewer_note||"Daily task",timestamp:task.credited_at||task.submitted_at});
             }
         }
 
-        // 3. Referral commissions: user_id is the commission recipient.
-        // team_tier stores A, B, or C; referrer_id is NULL in the supplied records.
-        const {data: rewards, error: rewardErr} = await supabaseClient
+        // In this schema user_id is the reward recipient; referrer_id may be NULL.
+        const {data:invRows,error:invErr}=await supabaseClient
             .from("referral_rewards")
             .select("id,user_id,amount,team_tier,source_user_id,created_at")
-            .eq("user_id", currentUser.id)
-            .order("created_at", {ascending:false})
-            .limit(200);
-
-        if(rewardErr){
-            console.error("Referral earnings error:", rewardErr);
-        }else if(Array.isArray(rewards)){
-            for(const reward of rewards){
-                const amount = Number(reward.amount || 0);
-                if(amount <= 0) continue;
-
-                const tier = String(reward.team_tier || "").trim().toUpperCase();
-                let teamLabel = "Team Referral";
-                if(tier === "A") teamLabel = "Team A";
-                else if(tier === "B") teamLabel = "Team B";
-                else if(tier === "C") teamLabel = "Team C";
-
-                entries.push({
-                    category:"INVITE",
-                    direction:"credit",
-                    title:teamLabel + " Referral Commission",
-                    badgeLabel:teamLabel,
-                    amount:amount,
-                    status:"APPROVED",
-                    detail:teamLabel + " referral commission",
-                    timestamp:reward.created_at
-                });
+            .eq("user_id",currentUser.id)
+            .order("created_at",{ascending:false})
+            .limit(100);
+        if(invErr)console.warn("Invitation reward history query failed:",invErr);
+        if(Array.isArray(invRows)){
+            for(const reward of invRows){
+                const amount=Number(reward.amount||0);
+                if(amount<=0)continue;
+                const tier=String(reward.team_tier||"").trim().toUpperCase();
+                const teamLabel=tier==="A"?"Team A":(tier==="B"?"Team B":(tier==="C"?"Team C":"Invitation Reward"));
+                entries.push({category:"INVITE",direction:"credit",title:"Invitation Reward",badgeLabel:teamLabel,amount,status:"CREDITED",detail:teamLabel+" referral reward",timestamp:reward.created_at});
             }
         }
 
         entries.sort((a,b)=>{
-            const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
-            const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
-            return tb - ta;
+            const ta=a.timestamp?new Date(a.timestamp).getTime():0;
+            const tb=b.timestamp?new Date(b.timestamp).getTime():0;
+            return tb-ta;
         });
-
-        earningsLedgerEntries = entries;
+        earningsLedgerEntries=entries;
         renderEarningsLedger();
-
-        if(typeof refreshTeamBreakdownData === "function"){
-            refreshTeamBreakdownData();
+        if(typeof refreshTeamBreakdownData==="function"){
+            refreshTeamBreakdownData().catch(err=>console.warn("Team breakdown refresh failed:",err));
         }
-
     }catch(err){
-        console.error("Earnings ledger error:", err);
-        listEl.innerHTML = '<div class="earnings-empty-state">Unable to load earnings history. Please refresh and try again.</div>';
+        console.warn("Earnings ledger load error:",err);
+        listEl.innerHTML='<div class="earnings-empty-state">Unable to load ledger entries right now. Tap Refresh Ledger to try again.</div>';
     }finally{
-        if(refreshBtn){
-            refreshBtn.classList.remove("syncing");
-            refreshBtn.disabled = false;
-        }
+        if(refreshBtn){refreshBtn.classList.remove("syncing");refreshBtn.disabled=false;}
     }
 }
+
 async function loadDashboard(){
     try{
         const {data:sessionData}=await supabaseClient.auth.getSession();
@@ -3449,33 +3393,62 @@ async function loadDashboard(){
 
 async function loadInvitationCenter(){
     const errorBox=document.getElementById("referralError");
-    if(!currentUser){errorBox.textContent="Your login session is unavailable. Please log in again.";return}
-    errorBox.textContent="";
-    document.getElementById("myReferralCode").textContent="Loading...";
-    document.getElementById("myReferralLink").value="";
-    document.getElementById("referralCount").textContent="...";
-    document.getElementById("referralStatus").textContent="Loading...";
+    const codeEl=document.getElementById("myReferralCode");
+    const linkEl=document.getElementById("myReferralLink");
+    const countEl=document.getElementById("referralCount");
+    const statusEl=document.getElementById("referralStatus");
+
+    if(!currentUser){
+        if(errorBox)errorBox.textContent="Your login session is unavailable. Please log in again.";
+        if(codeEl)codeEl.textContent="Unavailable";
+        return;
+    }
+
+    if(errorBox)errorBox.textContent="";
+    if(codeEl)codeEl.textContent="Loading...";
+    if(linkEl)linkEl.value="";
+    if(countEl)countEl.textContent="...";
+    if(statusEl)statusEl.textContent="Loading...";
+
     try{
-        const {data:member,error:memberError}=await supabaseClient.from("Members").select("id,referral_code").eq("id",currentUser.id).single();
+        const {data:member,error:memberError}=await supabaseClient
+            .from("Members")
+            .select("id,referral_code")
+            .eq("id",currentUser.id)
+            .single();
+
         if(memberError)throw memberError;
-        if(!member||!member.referral_code)throw new Error("Your invitation code has not been generated. Please contact customer service.");
+        if(!member||!member.referral_code){
+            throw new Error("Your invitation code has not been generated. Please contact customer service.");
+        }
+
         currentReferralCode=String(member.referral_code).trim();
         const registrationURL=new URL(REGISTRATION_URL);
         registrationURL.searchParams.set("ref",currentReferralCode);
         currentReferralLink=registrationURL.toString();
-        document.getElementById("myReferralCode").textContent=currentReferralCode;
-        document.getElementById("myReferralLink").value=currentReferralLink;
-        document.getElementById("referralMemberID").textContent=currentUser.id;
-        document.getElementById("referralCodeDetail").textContent=currentReferralCode;
-        document.getElementById("referralStatus").textContent="Active";
-        await refreshTeamBreakdownData();
+
+        // Show the valid code immediately. A separate team-data error must not hide it.
+        if(codeEl)codeEl.textContent=currentReferralCode;
+        if(linkEl)linkEl.value=currentReferralLink;
+        const memberIdEl=document.getElementById("referralMemberID");
+        const codeDetailEl=document.getElementById("referralCodeDetail");
+        if(memberIdEl)memberIdEl.textContent=currentUser.id;
+        if(codeDetailEl)codeDetailEl.textContent=currentReferralCode;
+        if(statusEl)statusEl.textContent="Active";
+
+        try{
+            await refreshTeamBreakdownData();
+        }catch(teamError){
+            console.warn("Team breakdown refresh failed; invitation code remains available:",teamError);
+        }
     }catch(error){
         console.error("Invitation center error:",error);
-        document.getElementById("myReferralCode").textContent="Unavailable";
-        document.getElementById("referralCount").textContent="0";
-        document.getElementById("referralCountDetail").textContent="Unable to load";
-        document.getElementById("referralStatus").textContent="Check required";
-        errorBox.textContent=error.message||"Unable to load your invitation details.";
+        if(codeEl)codeEl.textContent="Unavailable";
+        if(countEl)countEl.textContent="0";
+        const countDetailEl=document.getElementById("referralCountDetail");
+        if(countDetailEl)countDetailEl.textContent="Unable to load";
+        if(statusEl)statusEl.textContent="Check required";
+        if(errorBox)errorBox.textContent=error.message||"Unable to load your invitation details.";
     }
 }
 
@@ -4793,4 +4766,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-    </html>
+                </html>
