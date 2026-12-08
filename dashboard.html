@@ -60,6 +60,25 @@ async function refreshTeamBreakdownData() {
     try {
         // Team A uses the confirmed ownership relationship. This matches the
         // Members RLS policy: referred_by = auth.uid().
+        // Ask Supabase for the exact direct-referral count first. This is a
+        // lightweight query that does not depend on optional profile columns.
+        // The confirmed Members policy allows rows where referred_by = auth.uid().
+        const { count: directCount, error: countError } = await supabaseClient
+            .from("Members")
+            .select("id", { count: "exact", head: true })
+            .eq("referred_by", currentUser.id);
+        if (countError) throw countError;
+
+        // Update the headline count immediately so later Team B/C or reward
+        // lookups cannot leave a valid Team A count stuck at zero.
+        const confirmedDirectCount = Number(directCount || 0);
+        const earlyCountEl = document.getElementById("referralCount");
+        const earlyDetailEl = document.getElementById("referralCountDetail");
+        const earlyTeamAEl = document.getElementById("teamACount");
+        if (earlyCountEl) earlyCountEl.textContent = String(confirmedDirectCount);
+        if (earlyDetailEl) earlyDetailEl.textContent = confirmedDirectCount + " (Team A: " + confirmedDirectCount + " · Team B: loading · Team C: loading)";
+        if (earlyTeamAEl) earlyTeamAEl.textContent = confirmedDirectCount + (confirmedDirectCount === 1 ? " member" : " members");
+
         const { data: teamARows, error: errA } = await supabaseClient
             .from("Members")
             .select('id, "Full name", phone, "Phone", created_at, membership_level, vip_level, referred_by')
@@ -171,11 +190,11 @@ async function refreshTeamBreakdownData() {
         teamBreakdownState.B = { rate: "3%", members: builtB.formatted, totalEarned: sumB > 0 ? sumB : builtB.fallbackTierSum };
         teamBreakdownState.C = { rate: "1%", members: builtC.formatted, totalEarned: sumC > 0 ? sumC : builtC.fallbackTierSum };
 
-        const totalReferrals = listA.length;
+        const totalReferrals = Math.max(listA.length, confirmedDirectCount);
         const refCountEl = document.getElementById("referralCount");
         const refDetailEl = document.getElementById("referralCountDetail");
         if (refCountEl) refCountEl.textContent = totalReferrals;
-        if (refDetailEl) refDetailEl.textContent = totalReferrals + " (Team A: " + listA.length + " · Team B: " + listB.length + " · Team C: " + listC.length + ")";
+        if (refDetailEl) refDetailEl.textContent = totalReferrals + " (Team A: " + totalReferrals + " · Team B: " + listB.length + " · Team C: " + listC.length + ")";
 
         const elACount = document.getElementById("teamACount");
         const elBCount = document.getElementById("teamBCount");
@@ -1438,22 +1457,22 @@ body{
 
 <section class="page" id="bank">
     <h2 class="page-title">Bank Account Registration</h2><p class="page-description">Register your personal bank account details.</p>
-    <div class="bank-hero"><h3>REGISTER YOUR BANK ACCOUNT</h3><p>Select your bank and carefully enter your account details. Each member can register one bank account.</p></div>
+    <div class="bank-hero"><h3>YOUR BANKING DETAILS, SECURELY REGISTERED</h3><p>Choose from Ethiopia’s commercial banks, view the bank identity, and register the account that belongs to you. Your details will be linked to your member profile for payment processing.</p></div>
     <div id="bankLoading" class="panel">Checking your bank account...</div>
     <div id="bankFormArea" class="bank-form" style="display:none">
-        <h3>Bank Account Details</h3><p class="subtext">Please ensure that your account holder name and account number are correct.</p>
+        <h3>Register Your Preferred Bank</h3><p class="subtext">Enter the account holder’s name exactly as shown by your bank. Carefully confirm the account number before saving.</p>
         <form id="bankForm">
             <div class="form-group"><label for="bankName">Choose Your Bank</label>
                 <select id="bankName" required>
                     <option value="">Choose your bank</option>
-                    <option>Commercial Bank of Ethiopia (CBE)</option><option>Bank of Abyssinia</option><option>Awash Bank</option><option>Bunna Bank</option><option>Dashen Bank</option><option>Bank of Oromia</option><option>Hibret Bank</option><option>Wegagen Bank</option><option>Nib International Bank</option><option>Cooperative Bank of Oromia</option><option>Zemen Bank</option><option>Amhara Bank</option><option>Enat Bank</option><option>Lion International Bank</option><option>Oromia International Bank</option><option>Berhan Bank</option><option>Siinqee Bank</option><option>Addis International Bank</option><option>Gadaa Bank</option><option>ZamZam Bank</option><option>Ahadu Bank</option><option>Tsedey Bank</option><option>Tsehay Bank</option><option>Hijra Bank</option><option>Shabelle Bank</option><option value="Other Bank">Other Bank</option>
+                    <option>Commercial Bank of Ethiopia (CBE)</option><option>Bank of Abyssinia</option><option>Awash Bank</option><option>Bunna Bank</option><option>Dashen Bank</option><option>Bank of Oromia</option><option>Hibret Bank</option><option>Wegagen Bank</option><option>Nib International Bank</option><option>Cooperative Bank of Oromia</option><option>Zemen Bank</option><option>Amhara Bank</option><option>Enat Bank</option><option>Lion International Bank</option><option>Oromia International Bank</option><option>Berhan Bank</option><option>Siinqee Bank</option><option>Addis International Bank</option><option>Gadaa Bank</option><option>ZamZam Bank</option><option>Ahadu Bank</option><option>Tsedey Bank</option><option>Tsehay Bank</option><option>Hijra Bank</option><option>Shabelle Bank</option><option>Abay Bank</option><option>Addis International Bank</option><option>Development Bank of Ethiopia</option><option>Global Bank Ethiopia</option><option>Goh Betoch Bank</option><option>Omo Bank</option><option>Rammis Bank</option><option>Sidama Bank</option><option>Siket Bank</option><option value="Other Bank">Other Bank</option>
                 </select>
                 <p class="bank-select-hint">Choose your bank from the list. You can search by bank name.</p>
             </div>
             <div class="form-group"><label for="accountHolder">Account Holder's Full Name</label><input type="text" id="accountHolder" placeholder="Enter the name registered with your bank" maxlength="120" required></div>
             <div class="form-group"><label for="bankAccountNumber">Bank Account Number</label><input type="text" id="bankAccountNumber" placeholder="Enter your bank account number" maxlength="50" autocomplete="off" required></div>
             <div class="form-group"><label for="confirmBankAccount">Confirm Bank Account Number</label><input type="text" id="confirmBankAccount" placeholder="Re-enter your bank account number" maxlength="50" autocomplete="off" required></div>
-            <div class="notice" style="margin-bottom:18px"><strong>Important:</strong> You can register only one bank account. Contact customer service if you need a correction.</div>
+            <div class="notice" style="margin-bottom:18px"><strong>Account security:</strong> Register only a bank account that belongs to you. You can keep one active bank account on your profile. If your details need to change later, submit an account-change request for review.</div>
             <button type="submit" class="bank-submit" id="bankSubmit">REGISTER BANK ACCOUNT</button>
             <div id="bankMessage" class="bank-message" role="status"></div>
         </form>
@@ -1470,7 +1489,7 @@ body{
             <p>Submit a change request. Your current account remains active until the owner or supervisor approves the new details.</p>
             <button type="button" class="bank-change-button" id="showBankChangeButton" onclick="toggleBankChangeForm(true)">REQUEST ACCOUNT CHANGE</button>
             <form id="bankChangeForm" style="display:none;margin-top:16px">
-                <div class="form-group"><label for="changeBankName">New Bank</label><select id="changeBankName" required><option value="">Choose your bank</option><option>Commercial Bank of Ethiopia (CBE)</option><option>Bank of Abyssinia</option><option>Awash Bank</option><option>Bunna Bank</option><option>Dashen Bank</option><option>Bank of Oromia</option><option>Hibret Bank</option><option>Wegagen Bank</option><option>Nib International Bank</option><option>Cooperative Bank of Oromia</option><option>Zemen Bank</option><option>Amhara Bank</option><option>Enat Bank</option><option>Lion International Bank</option><option>Oromia International Bank</option><option>Berhan Bank</option><option>Siinqee Bank</option><option>Addis International Bank</option><option>Gadaa Bank</option><option>ZamZam Bank</option><option>Ahadu Bank</option><option>Tsedey Bank</option><option>Tsehay Bank</option><option>Hijra Bank</option><option>Shabelle Bank</option><option value="Other Bank">Other Bank</option></select></div>
+                <div class="form-group"><label for="changeBankName">New Bank</label><select id="changeBankName" required><option value="">Choose your bank</option><option>Commercial Bank of Ethiopia (CBE)</option><option>Bank of Abyssinia</option><option>Awash Bank</option><option>Bunna Bank</option><option>Dashen Bank</option><option>Bank of Oromia</option><option>Hibret Bank</option><option>Wegagen Bank</option><option>Nib International Bank</option><option>Cooperative Bank of Oromia</option><option>Zemen Bank</option><option>Amhara Bank</option><option>Enat Bank</option><option>Lion International Bank</option><option>Oromia International Bank</option><option>Berhan Bank</option><option>Siinqee Bank</option><option>Addis International Bank</option><option>Gadaa Bank</option><option>ZamZam Bank</option><option>Ahadu Bank</option><option>Tsedey Bank</option><option>Tsehay Bank</option><option>Hijra Bank</option><option>Shabelle Bank</option><option>Abay Bank</option><option>Addis International Bank</option><option>Development Bank of Ethiopia</option><option>Global Bank Ethiopia</option><option>Goh Betoch Bank</option><option>Omo Bank</option><option>Rammis Bank</option><option>Sidama Bank</option><option>Siket Bank</option><option value="Other Bank">Other Bank</option></select></div>
                 <div class="form-group"><label for="changeAccountHolder">New Account Holder Name</label><input id="changeAccountHolder" maxlength="120" required></div>
                 <div class="form-group"><label for="changeAccountNumber">New Account Number</label><input id="changeAccountNumber" maxlength="50" autocomplete="off" required></div>
                 <div class="form-group"><label for="confirmChangeAccountNumber">Confirm New Account Number</label><input id="confirmChangeAccountNumber" maxlength="50" autocomplete="off" required></div>
@@ -2218,7 +2237,14 @@ const BANK_LOGOS={
 "ZamZam Bank":"https://logo.et/logos/zamzam-bank/zamzam-bank-logo-1024.png",
 "Tsedey Bank":"https://logo.et/logos/tsedey-bank/tsedey-bank-logo-1024.png",
 "Hijra Bank":"https://logo.et/logos/hijra-bank/hijra-bank-logo-1024.png",
-"Shabelle Bank":"https://logo.et/logos/shabelle-bank/shabelle-bank-logo-1024.png"
+"Shabelle Bank":"https://logo.et/logos/shabelle-bank/shabelle-bank-logo-1024.png",
+"Abay Bank":"https://logo.et/logos/abay-bank/abay-bank-logo-white-1024.png",
+"Development Bank of Ethiopia":"https://logo.et/logos/development-bank-of-ethiopia/development-bank-of-ethiopia-logo-1024.png",
+"Global Bank Ethiopia":"https://logo.et/logos/global-bank-ethiopia/global-bank-ethiopia-logo-1024.png",
+"Goh Betoch Bank":"https://logo.et/logos/goh-betoch-bank/goh-betoch-bank-logo-1024.png",
+"Rammis Bank":"https://logo.et/logos/rammis-bank/rammis-bank-logo-1024.png",
+"Sidama Bank":"https://logo.et/logos/sidama-bank/sidama-bank-logo-white-908.png",
+"Siket Bank":"https://logo.et/logos/siket-bank/siket-bank-logo-1024.png"
 };
 
 function initializePremiumBankSelector(selectId="bankName"){
@@ -2286,6 +2312,7 @@ function initializePremiumBankSelector(selectId="bankName"){
     function createBankLogo(bankName,fallbackText){
         const frame=document.createElement("span");
         frame.className="bank-logo-frame";
+        if(bankName==="Abay Bank"||bankName==="Sidama Bank")frame.style.background="#102447";
         const fallback=document.createElement("span");
         fallback.className="bank-logo-fallback";
         fallback.textContent=fallbackText||initials(bankName);
@@ -4785,4 +4812,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-                                                                                                                                                                                                                                                                                           </html>
+                                                                  </html>
