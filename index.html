@@ -880,6 +880,18 @@ body{
 .program-item .emoji{font-size:23px}
 .program-item h3{color:#102447;font-size:14px;margin-bottom:5px;font-weight:800}
 .program-item p{color:#68778c;font-size:12px;line-height:1.6}
+/* Premium highlighted withdrawal terms */
+.program-item{position:relative;padding:16px 14px;margin:8px 0;border:1px solid #e7edf8;border-radius:15px;background:linear-gradient(115deg,#fff 0%,#f7faff 58%,#fbf7ff 100%);box-shadow:0 5px 16px rgba(20,45,90,.045);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.program-item:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,65,140,.10);border-color:#c9d8f5}
+.program-item .emoji{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border-radius:13px;font-size:23px;background:linear-gradient(135deg,#e8f1ff,#f1eaff);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 12px rgba(65,85,150,.09)}
+.program-item.highlight-withdrawal{background:radial-gradient(circle at 92% 10%,rgba(255,255,255,.55),transparent 38%),linear-gradient(115deg,#e8f2ff 0%,#f0eaff 55%,#fff5e8 100%);border:1px solid rgba(92,105,220,.30);box-shadow:0 9px 24px rgba(76,83,180,.12),inset 0 1px 0 rgba(255,255,255,.85)}
+.program-item.highlight-withdrawal .emoji{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}
+.program-item.highlight-withdrawal h3{color:#38258c}
+.program-item.highlight-timing{background:radial-gradient(circle at 90% 15%,rgba(255,255,255,.55),transparent 40%),linear-gradient(115deg,#e5fbf5 0%,#e8f5ff 52%,#f3edff 100%);border:1px solid rgba(16,185,129,.28);box-shadow:0 9px 24px rgba(16,140,130,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.program-item.highlight-timing .emoji{background:linear-gradient(135deg,#059669,#0891b2);color:#fff}
+.program-item.highlight-timing h3{color:#075b70}
+.program-item.highlight-withdrawal p,.program-item.highlight-timing p{color:#52647d}
+
 .program-disclaimer{background:linear-gradient(120deg,#eff6ff,#f5f3ff);padding:13px;border-radius:10px;color:#49658d;font-size:11px;line-height:1.6;margin:17px 0}
 .continue-button{width:100%;border:0;padding:15px;border-radius:11px;background:linear-gradient(120deg,#102447,#1769e0 55%,#7c3aed);color:white;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(23,105,224,.24);transition:transform .2s var(--ease-lux)}
 .continue-button:hover{transform:translateY(-2px)}
@@ -1711,8 +1723,9 @@ body{
         <div class="program-item"><div class="emoji">&#127873;</div><div><h3>15% Invitation Reward</h3><p>Members may qualify for a 15% invitation reward by referring new members through the official referral system, subject to the company's reward policy.</p></div></div>
         <div class="program-item"><div class="emoji">&#128184;</div><div><h3>Flexible Withdrawals</h3><p>Eligible members can request withdrawals according to the company's withdrawal policy and payment processing schedule. Members must have an active membership level to withdraw.</p></div></div>
         <div class="program-item"><div class="emoji">&#9989;</div><div><h3>Minimum Deposit: 500 ETB</h3><p>The minimum deposit to participate in the program is 500 ETB, subject to the applicable membership terms.</p></div></div>
-        <div class="program-item"><div class="emoji">&#128181;</div><div><h3>Minimum Withdrawal: 22 ETB</h3><p>Members can request withdrawals starting from 22 ETB, subject to account verification and withdrawal requirements.</p></div></div>
+        <div class="program-item highlight-withdrawal"><div class="emoji">&#128181;</div><div><h3>Minimum Withdrawal: 400 ETB</h3><p>Eligible members can submit withdrawal requests starting from 400 ETB, subject to account verification, available balance, and approval.</p></div></div>
         <div class="program-item"><div class="emoji">&#128197;</div><div><h3>Daily Withdrawal Limit: 11,250 ETB</h3><p>The maximum total withdrawal request amount is 11,250 ETB per member per day, subject to available balance and approval.</p></div></div>
+        <div class="program-item highlight-timing"><div class="emoji">&#9201;</div><div><h3>Withdrawal Processing Time: 1–24 Hours</h3><p>Withdrawal requests are generally processed within 1 to 24 hours after submission, subject to account verification, review, and approval.</p></div></div>
         <div class="program-item"><div class="emoji">&#128178;</div><div><h3>15% Withdrawal Fee</h3><p>The program applies a 15% withdrawal fee. The estimated amount payable after this fee is 85% of the requested amount.</p></div></div>
         <div class="program-item"><div class="emoji">&#127775;</div><div><h3>Our Commitment</h3><p>Blue Horizon AI aims to provide clear program terms, transparent procedures, and accessible customer support so members can understand the program before participating.</p></div></div>
         <div class="program-disclaimer"><strong>Important:</strong> Members should review all deposit, withdrawal, and referral conditions before making financial commitments. All advertised rates and fees should match the company's actual, verifiable policies.</div>
@@ -4766,4 +4779,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-      </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           </html>
