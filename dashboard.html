@@ -12,9 +12,9 @@
 <script>
 /* ===== TEAM LEVEL REWARDS: LIVE MASKED PHONES, COMMISSIONS & VIEW ALL MODAL ===== */
 const teamBreakdownState = {
-    A: { rate: "15%", members: [], totalEarned: 0 },
-    B: { rate: "3%", members: [], totalEarned: 0 },
-    C: { rate: "1%", members: [], totalEarned: 0 }
+    A: { rate: "15%", members: [], totalEarned: 0, accessMessage: "" },
+    B: { rate: "3%", members: [], totalEarned: 0, accessMessage: "" },
+    C: { rate: "1%", members: [], totalEarned: 0, accessMessage: "" }
 };
 let activeTeamModalKey = "A";
 let activeTeamModalFilter = "ALL";
@@ -22,7 +22,7 @@ let teamMembersRealtimeChannel = null;
 
 function maskMemberPhone(rawPhone) {
     const str = String(rawPhone || "").trim();
-    if (!str) return "091***0000";
+    if (!str) return "Number not registered";
     let digits = str.replace(/\D/g, "");
     // Keep the country-code/local prefix visible while masking the middle digits.
     if (digits.length >= 9) {
@@ -41,7 +41,9 @@ function renderTeamCardPhones(containerId, members, tierKey) {
     const el = document.getElementById(containerId);
     if (!el) return;
     if (!members || !members.length) {
-        el.innerHTML = '<div class="team-phone-empty">(No numbers yet)</div>';
+        const state = teamBreakdownState[tierKey] || {};
+        const emptyText = state.accessMessage || (tierKey === "A" ? "No registered members found" : "No members in this tier yet");
+        el.innerHTML = '<div class="team-phone-empty">' + escapeHTML(emptyText) + '</div>';
         return;
     }
     const latestFour = members.slice(0, 4);
@@ -79,35 +81,50 @@ async function refreshTeamBreakdownData() {
         if (earlyDetailEl) earlyDetailEl.textContent = confirmedDirectCount + " (Team A: " + confirmedDirectCount + " · Team B: loading · Team C: loading)";
         if (earlyTeamAEl) earlyTeamAEl.textContent = confirmedDirectCount + (confirmedDirectCount === 1 ? " member" : " members");
 
-        const { data: teamARows, error: errA } = await supabaseClient
+        let teamARows = [];
+        const teamAResult = await supabaseClient
             .from("Members")
-            .select('id, "Full name", phone, "Phone", created_at, membership_level, vip_level, referred_by')
-            .eq("referred_by", currentUser.id)
-            .order("created_at", { ascending: false });
-        if (errA) throw errA;
-
-        const listA = Array.isArray(teamARows) ? teamARows : [];
+            .select("*")
+            .eq("referred_by", currentUser.id);
+        if (teamAResult.error) {
+            console.warn("Team A member-list query failed:", teamAResult.error);
+            throw teamAResult.error;
+        }
+        teamARows = Array.isArray(teamAResult.data) ? teamAResult.data : [];
+        // The exact count query is authoritative. Keep the Team A card count
+        // accurate even if a project-specific profile field is unavailable.
+        const listA = teamARows;
         const idsA = listA.map(m => m.id).filter(Boolean);
 
         let listB = [];
+        let teamBAccessMessage = "";
         if (idsA.length) {
-            const { data: teamBRows } = await supabaseClient
+            const teamBResult = await supabaseClient
                 .from("Members")
                 .select("*")
-                .in("referred_by", idsA)
-                .order("created_at", { ascending: false });
-            listB = Array.isArray(teamBRows) ? teamBRows : [];
+                .in("referred_by", idsA);
+            if (teamBResult.error) {
+                console.warn("Team B details are restricted by current Members policies:", teamBResult.error);
+                teamBAccessMessage = "Team B details restricted by database policy";
+            } else {
+                listB = Array.isArray(teamBResult.data) ? teamBResult.data : [];
+            }
         }
         const idsB = listB.map(m => m.id).filter(Boolean);
 
         let listC = [];
+        let teamCAccessMessage = "";
         if (idsB.length) {
-            const { data: teamCRows } = await supabaseClient
+            const teamCResult = await supabaseClient
                 .from("Members")
                 .select("*")
-                .in("referred_by", idsB)
-                .order("created_at", { ascending: false });
-            listC = Array.isArray(teamCRows) ? teamCRows : [];
+                .in("referred_by", idsB);
+            if (teamCResult.error) {
+                console.warn("Team C details are restricted by current Members policies:", teamCResult.error);
+                teamCAccessMessage = "Team C details restricted by database policy";
+            } else {
+                listC = Array.isArray(teamCResult.data) ? teamCResult.data : [];
+            }
         }
 
         // Fetch approved referral rewards and also check approved deposits from downline members
@@ -172,6 +189,7 @@ async function refreshTeamBreakdownData() {
                 const isActive = effectiveComm > 0 || depTotal > 0 || Number(m.membership_level || 0) > 0;
                 return {
                     id: uid,
+                    fullName: String(m["Full name"] || m.full_name || m.name || "Registered member"),
                     rawPhone: String(rawPhone || ""),
                     maskedPhone: maskMemberPhone(rawPhone),
                     joinedAt: m.created_at || null,
@@ -186,22 +204,36 @@ async function refreshTeamBreakdownData() {
         const builtB = buildMemberList(listB, 0.03);
         const builtC = buildMemberList(listC, 0.01);
 
-        teamBreakdownState.A = { rate: "15%", members: builtA.formatted, totalEarned: sumA > 0 ? sumA : builtA.fallbackTierSum };
-        teamBreakdownState.B = { rate: "3%", members: builtB.formatted, totalEarned: sumB > 0 ? sumB : builtB.fallbackTierSum };
-        teamBreakdownState.C = { rate: "1%", members: builtC.formatted, totalEarned: sumC > 0 ? sumC : builtC.fallbackTierSum };
+        teamBreakdownState.A = {
+            rate: "15%", members: builtA.formatted,
+            totalEarned: sumA > 0 ? sumA : builtA.fallbackTierSum,
+            accessMessage: (!builtA.formatted.length && confirmedDirectCount > 0)
+                ? "Member details could not be loaded. Check the Members read policy."
+                : ""
+        };
+        teamBreakdownState.B = {
+            rate: "3%", members: builtB.formatted,
+            totalEarned: sumB > 0 ? sumB : builtB.fallbackTierSum,
+            accessMessage: teamBAccessMessage
+        };
+        teamBreakdownState.C = {
+            rate: "1%", members: builtC.formatted,
+            totalEarned: sumC > 0 ? sumC : builtC.fallbackTierSum,
+            accessMessage: teamCAccessMessage
+        };
 
         const totalReferrals = Math.max(listA.length, confirmedDirectCount);
         const refCountEl = document.getElementById("referralCount");
         const refDetailEl = document.getElementById("referralCountDetail");
         if (refCountEl) refCountEl.textContent = totalReferrals;
-        if (refDetailEl) refDetailEl.textContent = totalReferrals + " (Team A: " + totalReferrals + " · Team B: " + listB.length + " · Team C: " + listC.length + ")";
+        if (refDetailEl) refDetailEl.textContent = totalReferrals + " (Team A: " + totalReferrals + " · Team B: " + (teamBAccessMessage ? "restricted" : listB.length) + " · Team C: " + (teamCAccessMessage ? "restricted" : listC.length) + ")";
 
         const elACount = document.getElementById("teamACount");
         const elBCount = document.getElementById("teamBCount");
         const elCCount = document.getElementById("teamCCount");
-        if (elACount) elACount.textContent = listA.length + (listA.length === 1 ? " member" : " members");
-        if (elBCount) elBCount.textContent = listB.length + (listB.length === 1 ? " member" : " members");
-        if (elCCount) elCCount.textContent = listC.length + (listC.length === 1 ? " member" : " members");
+        if (elACount) elACount.textContent = confirmedDirectCount + (confirmedDirectCount === 1 ? " member" : " members");
+        if (elBCount) elBCount.textContent = teamBAccessMessage ? "Access restricted" : listB.length + (listB.length === 1 ? " member" : " members");
+        if (elCCount) elCCount.textContent = teamCAccessMessage ? "Access restricted" : listC.length + (listC.length === 1 ? " member" : " members");
 
         const elAEarned = document.getElementById("teamAEarned");
         const elBEarned = document.getElementById("teamBEarned");
@@ -291,6 +323,7 @@ function renderTeamModalList() {
     let rows = [...state.members];
     if (query) {
         rows = rows.filter(m =>
+            String(m.fullName || "").toLowerCase().includes(query) ||
             m.maskedPhone.toLowerCase().includes(query) ||
             m.rawPhone.toLowerCase().includes(query)
         );
@@ -305,7 +338,8 @@ function renderTeamModalList() {
     }
 
     if (!rows.length) {
-        listEl.innerHTML = '<div class="payment-history-empty">No Team ' + escapeHTML(activeTeamModalKey) + ' members match this filter yet.</div>';
+        const note = state.accessMessage || ("No Team " + activeTeamModalKey + " members match this filter yet.");
+        listEl.innerHTML = '<div class="payment-history-empty">' + escapeHTML(note) + '</div>';
         return;
     }
 
@@ -318,8 +352,8 @@ function renderTeamModalList() {
         return (
             '<div class="team-member-row">' +
                 '<div>' +
-                    '<div class="team-member-phone">' + (idx + 1) + '. ' + escapeHTML(m.maskedPhone) + '</div>' +
-                    '<div class="team-member-meta">Joined: ' + escapeHTML(joinedDate) + '</div>' +
+                    '<div class="team-member-phone">' + (idx + 1) + '. ' + escapeHTML(m.fullName || "Registered member") + '</div>' +
+                    '<div class="team-member-meta">Phone: ' + escapeHTML(m.maskedPhone) + ' · Joined: ' + escapeHTML(joinedDate) + '</div>' +
                 '</div>' +
                 '<div class="team-member-right">' +
                     '<div class="team-member-comm">+' + escapeHTML(formatETB(m.commission)) + '</div>' +
@@ -1465,7 +1499,40 @@ body{
             <div class="form-group"><label for="bankName">Choose Your Bank</label>
                 <select id="bankName" required>
                     <option value="">Choose your bank</option>
-                    <option>Commercial Bank of Ethiopia (CBE)</option><option>Bank of Abyssinia</option><option>Awash Bank</option><option>Bunna Bank</option><option>Dashen Bank</option><option>Bank of Oromia</option><option>Hibret Bank</option><option>Wegagen Bank</option><option>Nib International Bank</option><option>Cooperative Bank of Oromia</option><option>Zemen Bank</option><option>Amhara Bank</option><option>Enat Bank</option><option>Lion International Bank</option><option>Oromia International Bank</option><option>Berhan Bank</option><option>Siinqee Bank</option><option>Addis International Bank</option><option>Gadaa Bank</option><option>ZamZam Bank</option><option>Ahadu Bank</option><option>Tsedey Bank</option><option>Tsehay Bank</option><option>Hijra Bank</option><option>Shabelle Bank</option><option>Abay Bank</option><option>Addis International Bank</option><option>Development Bank of Ethiopia</option><option>Global Bank Ethiopia</option><option>Goh Betoch Bank</option><option>Omo Bank</option><option>Rammis Bank</option><option>Sidama Bank</option><option>Siket Bank</option><option value="Other Bank">Other Bank</option>
+                    <option>Commercial Bank of Ethiopia (CBE)</option>
+                    <option>Development Bank of Ethiopia</option>
+                    <option>Awash Bank</option>
+                    <option>Dashen Bank</option>
+                    <option>Wegagen Bank</option>
+                    <option>Hibret Bank</option>
+                    <option>Nib International Bank</option>
+                    <option>Bank of Abyssinia</option>
+                    <option>Lion International Bank (Anbesa Bank)</option>
+                    <option>Cooperative Bank of Oromia</option>
+                    <option>Oromia Bank</option>
+                    <option>Berhan Bank</option>
+                    <option>Bunna Bank</option>
+                    <option>Zemen Bank</option>
+                    <option>Enat Bank</option>
+                    <option>Debub Global Bank</option>
+                    <option>Global Bank Ethiopia</option>
+                    <option>Addis International Bank</option>
+                    <option>Abay Bank</option>
+                    <option>Shabelle Bank</option>
+                    <option>ZamZam Bank</option>
+                    <option>Hijra Bank</option>
+                    <option>Goh Betoch Bank</option>
+                    <option>Ahadu Bank</option>
+                    <option>Siinqee Bank</option>
+                    <option>Tsehay Bank</option>
+                    <option>Tsedey Bank</option>
+                    <option>Gadaa Bank</option>
+                    <option>Amhara Bank</option>
+                    <option>Rammis Bank</option>
+                    <option>Sidama Bank</option>
+                    <option>Omo Bank</option>
+                    <option>Siket Bank</option>
+                    <option value="Other Bank">Other Bank</option>
                 </select>
                 <p class="bank-select-hint">Choose your bank from the list. You can search by bank name.</p>
             </div>
@@ -1489,7 +1556,41 @@ body{
             <p>Submit a change request. Your current account remains active until the owner or supervisor approves the new details.</p>
             <button type="button" class="bank-change-button" id="showBankChangeButton" onclick="toggleBankChangeForm(true)">REQUEST ACCOUNT CHANGE</button>
             <form id="bankChangeForm" style="display:none;margin-top:16px">
-                <div class="form-group"><label for="changeBankName">New Bank</label><select id="changeBankName" required><option value="">Choose your bank</option><option>Commercial Bank of Ethiopia (CBE)</option><option>Bank of Abyssinia</option><option>Awash Bank</option><option>Bunna Bank</option><option>Dashen Bank</option><option>Bank of Oromia</option><option>Hibret Bank</option><option>Wegagen Bank</option><option>Nib International Bank</option><option>Cooperative Bank of Oromia</option><option>Zemen Bank</option><option>Amhara Bank</option><option>Enat Bank</option><option>Lion International Bank</option><option>Oromia International Bank</option><option>Berhan Bank</option><option>Siinqee Bank</option><option>Addis International Bank</option><option>Gadaa Bank</option><option>ZamZam Bank</option><option>Ahadu Bank</option><option>Tsedey Bank</option><option>Tsehay Bank</option><option>Hijra Bank</option><option>Shabelle Bank</option><option>Abay Bank</option><option>Addis International Bank</option><option>Development Bank of Ethiopia</option><option>Global Bank Ethiopia</option><option>Goh Betoch Bank</option><option>Omo Bank</option><option>Rammis Bank</option><option>Sidama Bank</option><option>Siket Bank</option><option value="Other Bank">Other Bank</option></select></div>
+                <div class="form-group"><label for="changeBankName">New Bank</label><select id="changeBankName" required><option value="">Choose your bank</option>
+                    <option>Commercial Bank of Ethiopia (CBE)</option>
+                    <option>Development Bank of Ethiopia</option>
+                    <option>Awash Bank</option>
+                    <option>Dashen Bank</option>
+                    <option>Wegagen Bank</option>
+                    <option>Hibret Bank</option>
+                    <option>Nib International Bank</option>
+                    <option>Bank of Abyssinia</option>
+                    <option>Lion International Bank (Anbesa Bank)</option>
+                    <option>Cooperative Bank of Oromia</option>
+                    <option>Oromia Bank</option>
+                    <option>Berhan Bank</option>
+                    <option>Bunna Bank</option>
+                    <option>Zemen Bank</option>
+                    <option>Enat Bank</option>
+                    <option>Debub Global Bank</option>
+                    <option>Global Bank Ethiopia</option>
+                    <option>Addis International Bank</option>
+                    <option>Abay Bank</option>
+                    <option>Shabelle Bank</option>
+                    <option>ZamZam Bank</option>
+                    <option>Hijra Bank</option>
+                    <option>Goh Betoch Bank</option>
+                    <option>Ahadu Bank</option>
+                    <option>Siinqee Bank</option>
+                    <option>Tsehay Bank</option>
+                    <option>Tsedey Bank</option>
+                    <option>Gadaa Bank</option>
+                    <option>Amhara Bank</option>
+                    <option>Rammis Bank</option>
+                    <option>Sidama Bank</option>
+                    <option>Omo Bank</option>
+                    <option>Siket Bank</option>
+                    <option value="Other Bank">Other Bank</option></select></div>
                 <div class="form-group"><label for="changeAccountHolder">New Account Holder Name</label><input id="changeAccountHolder" maxlength="120" required></div>
                 <div class="form-group"><label for="changeAccountNumber">New Account Number</label><input id="changeAccountNumber" maxlength="50" autocomplete="off" required></div>
                 <div class="form-group"><label for="confirmChangeAccountNumber">Confirm New Account Number</label><input id="confirmChangeAccountNumber" maxlength="50" autocomplete="off" required></div>
@@ -2244,7 +2345,9 @@ const BANK_LOGOS={
 "Goh Betoch Bank":"https://logo.et/logos/goh-betoch-bank/goh-betoch-bank-logo-1024.png",
 "Rammis Bank":"https://logo.et/logos/rammis-bank/rammis-bank-logo-1024.png",
 "Sidama Bank":"https://logo.et/logos/sidama-bank/sidama-bank-logo-white-908.png",
-"Siket Bank":"https://logo.et/logos/siket-bank/siket-bank-logo-1024.png"
+"Siket Bank":"https://logo.et/logos/siket-bank/siket-bank-logo-1024.png",
+"Oromia Bank":"https://logo.et/logos/oromia-bank/oromia-bank-logo-1024.png",
+"Lion International Bank (Anbesa Bank)":"https://logo.et/logos/anbesa-bank/anbesa-bank-logo-1024.png"
 };
 
 function initializePremiumBankSelector(selectId="bankName"){
@@ -2369,7 +2472,7 @@ function initializePremiumBankSelector(selectId="bankName"){
             const name=document.createElement("strong");
             name.textContent=option.textContent;
             const caption=document.createElement("small");
-            caption.textContent=BANK_LOGOS[option.textContent]?"Bank logo":"Bank logo unavailable · Select this bank";
+            caption.textContent=BANK_LOGOS[option.textContent]?"Bank logo":"Bank name verified · logo not listed in the directory";
             text.append(name,caption);
             item.append(logo,text);
             if(select.value===option.value){
@@ -2966,8 +3069,8 @@ function subscribeToBankAccountChanges(){
                 {
                     event:"*",
                     schema:"public",
-                    table:"bank_accounts",
-                    filter:"user_id=eq."+currentUser.id
+                    table:"Members",
+                    filter:"id=eq."+currentUser.id
                 },
                 ()=>{
                     loadBankAccount();
@@ -3541,18 +3644,21 @@ async function loadBankAccount(){
     const loading=document.getElementById("bankLoading"),formArea=document.getElementById("bankFormArea"),savedArea=document.getElementById("bankSavedArea");
     if(!currentUser){loading.textContent="Your login session is unavailable. Please log in again.";return}
     try{
-        const {data,error}=await supabaseClient.from("bank_accounts").select("bank_name,account_holder,account_number,created_at").eq("user_id",currentUser.id).maybeSingle();
+        const {data,error}=await supabaseClient.from("Members")
+            .select("bank_name,bank_account,account_holder,account_number")
+            .eq("id",currentUser.id).maybeSingle();
         if(error)throw error;
         loading.style.display="none";
-        if(data){
+        const savedNumber = data && (data.account_number || data.bank_account);
+        if(data && (data.bank_name || data.account_holder || savedNumber)){
             formArea.style.display="none";
             savedArea.style.display="block";
             document.getElementById("savedBankName").textContent=data.bank_name;
             document.getElementById("savedHolder").textContent=data.account_holder;
-            document.getElementById("savedAccountNumber").textContent=data.account_number;
-            document.getElementById("accountBankName").textContent=data.bank_name;
-            document.getElementById("accountBankHolder").textContent=data.account_holder;
-            document.getElementById("accountBankNumber").textContent=data.account_number;
+            document.getElementById("savedAccountNumber").textContent=savedNumber || "Not provided";
+            document.getElementById("accountBankName").textContent=data.bank_name || "Not registered";
+            document.getElementById("accountBankHolder").textContent=data.account_holder || "Not registered";
+            document.getElementById("accountBankNumber").textContent=savedNumber || "Not registered";
             await loadBankChangeHistory();
         }else{
             savedArea.style.display="none";
@@ -3584,11 +3690,21 @@ document.getElementById("bankForm").addEventListener("submit",async function(eve
     button.disabled=true;
     button.textContent="REGISTERING...";
     try{
-        const {data:existing,error:checkError}=await supabaseClient.from("bank_accounts").select("id").eq("user_id",currentUser.id).maybeSingle();
+        const {data:existing,error:checkError}=await supabaseClient.from("Members")
+            .select("bank_name,account_holder,account_number,bank_account")
+            .eq("id",currentUser.id).maybeSingle();
         if(checkError)throw checkError;
-        if(existing){message.className="bank-message bank-error";message.textContent="A bank account is already registered for your profile. Only one bank account can be registered.";await loadBankAccount();return}
-        const {error:insertError}=await supabaseClient.from("bank_accounts").insert({user_id:currentUser.id,bank_name:bankName,account_holder:accountHolder,account_number:accountNumber});
+        if(existing && (existing.bank_name || existing.account_number || existing.bank_account)){
+            message.className="bank-message bank-error";
+            message.textContent="A bank account is already registered. Use REQUEST ACCOUNT CHANGE to replace it after review.";
+            await loadBankAccount();return;
+        }
+        const {data:updatedMember,error:insertError}=await supabaseClient.from("Members")
+            .update({bank_name:bankName,account_holder:accountHolder,account_number:accountNumber,bank_account:accountNumber})
+            .eq("id",currentUser.id)
+            .select("id").maybeSingle();
         if(insertError)throw insertError;
+        if(!updatedMember)throw new Error("Supabase did not confirm the bank details were saved. Check the Members table update permission for the signed-in member.");
         message.className="bank-message bank-success";
         message.textContent="✓ Your bank account has been registered successfully.";
         await loadBankAccount();
@@ -4812,4 +4928,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-                                                                  </html>
+      </html>
