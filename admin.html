@@ -15,6 +15,7 @@ button{cursor:pointer}
 .app{min-height:100vh}
 .app.enter{animation:luxEnter .42s cubic-bezier(.22,1,.36,1) both}
 @keyframes luxEnter{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:none}}
+.top-logout-btn{display:none}
 .sidebar{position:fixed;inset:0 auto 0 0;width:260px;padding:24px 16px;background:linear-gradient(160deg,#06152c,#102b50 65%,#173e6b);color:#fff;display:flex;flex-direction:column;z-index:20;overflow:auto;box-shadow:8px 0 28px rgba(7,23,47,.14)}
 .brand{padding:4px 10px 23px;border-bottom:1px solid #ffffff20;margin-bottom:24px}
 .brand-mark{height:42px;width:42px;border:1px solid #d8bd79;border-radius:13px;display:grid;place-items:center;color:var(--gold);font-weight:900;letter-spacing:1px;margin-bottom:13px;background:linear-gradient(145deg,#ffffff16,#d8bd791c);box-shadow:0 6px 18px rgba(0,0,0,.22)}
@@ -69,6 +70,12 @@ button{cursor:pointer}
 .field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769e014}
 .search{min-width:190px;max-width:340px}
 
+/* Mere Notification under Announcements */
+.mere-notif{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;margin-bottom:16px;border-radius:12px;background:#f4f8ff;border:1px solid #d6e4fa;color:#1e3a5f;font-size:12px;line-height:1.45}
+.mere-notif-left{display:flex;align-items:center;gap:9px;min-width:0}
+.mere-notif-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(216,189,121,.28);flex-shrink:0}
+.mere-notif-close{border:0;background:transparent;color:#64748b;font-size:15px;line-height:1;padding:2px 6px;border-radius:6px}
+.mere-notif-close:hover{background:#e2ecfb;color:#0f294e}
 
 .vip-search-results{display:grid;gap:7px;margin:-5px 0 13px;max-height:280px;overflow:auto;padding:7px;border:1px solid #dce5f0;border-radius:13px;background:linear-gradient(145deg,#f8fbff,#eef3fa)}
 .vip-search-result{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 12px;border:1px solid #e0e7f0;border-radius:10px;background:#fff;color:var(--ink);text-align:left;box-shadow:0 2px 7px #102b5008}
@@ -103,7 +110,7 @@ th{background:#f7f9fc;color:#7b899c;text-align:left;font-size:9px;letter-spacing
 td{padding:12px;border-top:1px solid #edf1f6;font-size:11px;color:#35465d;vertical-align:middle}
 td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font-size:10px}
 .status{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:30px;font-size:9px;font-weight:800;letter-spacing:.6px;background:#eef2f7;color:#66758a;white-space:nowrap;flex-shrink:0}
-.status.pending,.status.in_review{background:#fff6df;color:#9a6708;border:1px solid #f3dc9c}.status.approved,.status.resolved,.status.active,.status.published{background:#e6f8ee;color:#11744c;border:1px solid #b8e8cd}.status.rejected,.status.declined,.status.closed,.status.banned{background:#fff0f2;color:#b42332;border:1px solid #f5c2c8}.status.draft,.status.suspended{background:#eef2f7;color:#66758a}
+.status.pending,.status.in_review,.status.warning{background:#fff6df;color:#9a6708;border:1px solid #f3dc9c}.status.approved,.status.resolved,.status.active,.status.published,.status.promo{background:#e6f8ee;color:#11744c;border:1px solid #b8e8cd}.status.rejected,.status.declined,.status.closed,.status.banned,.status.urgent{background:#fff0f2;color:#b42332;border:1px solid #f5c2c8}.status.draft,.status.suspended,.status.info{background:#eef4ff;color:#1d4ed8;border:1px solid #c7dbff}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
 .actions.three{grid-template-columns:repeat(3,1fr)}
 .actions .btn{width:100%;min-height:42px;padding:10px 12px;font-size:10px;border-radius:11px;letter-spacing:.6px}
@@ -116,8 +123,10 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
 .split-form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}
 .card-list{display:grid;gap:14px}
 .record,.lux-record{border:1px solid #dbe4f0;border-left:4px solid #d8bd79;border-radius:16px;padding:17px;background:linear-gradient(180deg,#ffffff 0%,#f9fbff 100%);box-shadow:0 10px 26px rgba(10,29,58,.055);position:relative;overflow:hidden;transition:opacity .2s ease,transform .2s ease}
-.record.approved,.lux-record.approved{border-left-color:#13845b}
-.record.rejected,.lux-record.rejected{border-left-color:#c33c4b}
+.record.approved,.lux-record.approved,.lux-record.promo{border-left-color:#13845b}
+.record.rejected,.lux-record.rejected,.lux-record.urgent{border-left-color:#c33c4b}
+.lux-record.info{border-left-color:#1769e0}
+.lux-record.warning{border-left-color:#d97706}
 .record-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .record h4,.lux-record h4{font-size:15px;color:var(--navy);font-weight:800;letter-spacing:-.2px;line-height:1.35}
 .record p,.lux-record p{font-size:11px;color:#64748b;line-height:1.6;margin-top:4px;overflow-wrap:anywhere}
@@ -132,7 +141,7 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
 .record textarea,.lux-record textarea{width:100%;margin:0;border:1px solid #d6e1ef;border-radius:11px;padding:10px 12px;font-size:12px;line-height:1.5;min-height:46px;max-height:110px;resize:none;background:#f7faff;color:var(--ink);transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;display:block}
 .record textarea::placeholder,.lux-record textarea::placeholder{color:#8fa0b5;font-size:12px;font-weight:400}
 .record textarea:focus,.lux-record textarea:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px #1769e014}
-.lux-desk-banner{background:linear-gradient(125deg,#07172f 0%,#102b50 58%,#184275 100%);border:1px solid #d8bd7966;border-radius:18px;padding:22px 24px;color:#fff;margin-bottom:18px;box-shadow:0 16px 36px rgba(7,23,47,.16);position:relative;overflow:hidden}
+.lux-desk-banner{background:linear-gradient(125deg,#07172f 0%,#102b50 58%,#184275 100%);border:1px solid #d8bd7966;border-radius:18px;padding:22px 24px;color:#fff;margin-bottom:14px;box-shadow:0 16px 36px rgba(7,23,47,.16);position:relative;overflow:hidden}
 .lux-desk-banner:after{content:"";position:absolute;right:-40px;top:-70px;width:190px;height:190px;border-radius:50%;border:1px solid #d8bd7933;box-shadow:0 0 0 22px #d8bd790a}
 .lux-desk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
 .lux-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#d8bd791f;border:1px solid #d8bd7966;color:#ebd394;font-size:9px;font-weight:800;letter-spacing:1.4px;margin-bottom:10px}
@@ -154,6 +163,21 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
 .lux-filter-pill:hover{color:#fff;background:rgba(255,255,255,.08)}
 .lux-filter-pill.active{background:linear-gradient(120deg,#d8bd79,#ebd394);color:#07172f;border-color:#f5e4b5;box-shadow:0 4px 12px rgba(216,189,121,.35)}
 .btn.refresh-gold{background:linear-gradient(115deg,#b59247,#dfc37d);color:#091a33;border:1px solid #ebd59c;padding:10px 15px;border-radius:11px;font-weight:900;letter-spacing:.6px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+
+/* Live Notification Preview Card */
+.notif-preview-shell{border-radius:16px;padding:18px;background:linear-gradient(135deg,#06142b,#0f2a52);border:1px solid #d8bd7977;box-shadow:0 14px 30px rgba(7,23,47,.18);color:#fff;margin-top:8px}
+.notif-preview-cap{font-size:9px;letter-spacing:1.6px;color:var(--gold);font-weight:800;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.notif-preview-card{background:linear-gradient(180deg,#ffffff 0%,#f7faff 100%);color:var(--ink);border-radius:13px;padding:15px 16px;border-left:4px solid #1769e0;box-shadow:0 8px 20px rgba(0,0,0,.18);transition:border-color .2s ease}
+.notif-preview-card.promo{border-left-color:#10b981}
+.notif-preview-card.warning{border-left-color:#d97706}
+.notif-preview-card.urgent{border-left-color:#e11d48}
+.notif-preview-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.notif-preview-title{font-size:14px;font-weight:800;color:var(--navy)}
+.notif-preview-body{font-size:12px;color:#475569;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.notif-preview-foot{margin-top:10px;padding-top:8px;border-top:1px solid #e6ecf5;display:flex;justify-content:space-between;font-size:10px;color:#7b8ba1;font-weight:600}
+.pin-toggle{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:11px;border:1px solid #dce4ef;background:#f8fbff;cursor:pointer;font-size:12px;font-weight:700;color:var(--navy);user-select:none}
+.pin-toggle input{width:16px;height:16px;accent-color:#102b50;cursor:pointer}
+
 .lux-modal-backdrop{position:fixed;inset:0;background:rgba(5,16,34,.62);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
 .lux-modal-backdrop.open{display:flex;animation:fade .16s ease}
 .lux-modal{width:min(440px,100%);background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);border:1px solid #d8bd7988;border-radius:20px;padding:22px;box-shadow:0 28px 70px rgba(4,15,34,.35);position:relative;overflow:hidden}
@@ -178,19 +202,83 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
 .login-card{width:min(440px,100%);background:white;border-radius:20px;padding:28px;box-shadow:0 25px 70px #0005;border-top:4px solid #d8bd79}
 .login-card .brand-mark{background:linear-gradient(135deg,#102b50,#1769e0);color:#e5cf91}
 .login-card h2{font-size:20px;color:var(--navy);margin:15px 0 7px}.login-card p{font-size:12px;color:var(--muted);line-height:1.6}
+.remember-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:4px 0 14px;border-radius:11px;border:1px solid #dce5f2;background:#f7faff;font-size:11px;color:#273c5a}
+.remember-box label{display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;user-select:none;margin:0}
+.remember-box input[type="checkbox"]{width:16px;height:16px;accent-color:#102b50;cursor:pointer}
+.remember-clear{border:0;background:transparent;color:#8a5a14;font-size:10px;font-weight:800;letter-spacing:.3px;padding:2px 4px;border-radius:6px}
+.remember-clear:hover{background:#fff3d6;color:#5e3c09}
 #loginError{color:#b42332;margin-top:10px;font-size:11px}
 .loading{text-align:center;padding:35px;color:var(--muted);font-size:12px}
 .footer{text-align:center;color:#9aa5b4;font-size:10px;padding:25px 0 5px}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
 @media(max-width:760px){
  .sidebar{width:100%;height:auto;bottom:auto;right:0;padding:10px 12px;position:sticky;inset:0 0 auto;display:block}
- .brand{display:flex;align-items:center;gap:10px;padding:0 3px 9px;margin-bottom:8px;border:0}.brand-mark{width:34px;height:34px;margin:0;border-radius:10px}.brand h1{font-size:13px}.brand p{font-size:8px;margin-top:3px}
+ .brand{display:flex;align-items:center;gap:10px;padding:0 3px 9px;margin-bottom:8px;border:0}
+ .top-logout-btn{display:inline-flex;align-items:center;gap:4px;margin-left:auto;border:1px solid rgba(251,113,133,.58);background:linear-gradient(125deg,rgba(190,24,93,.34),rgba(127,29,29,.48));color:#ffe4e6;padding:6px 10px;border-radius:9px;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.22);flex-shrink:0;transition:all .15s ease}
+ .top-logout-btn:hover,.top-logout-btn:active{background:linear-gradient(125deg,#e11d48,#9f1239);border-color:#fda4af;color:#fff}.brand-mark{width:34px;height:34px;margin:0;border-radius:10px}.brand h1{font-size:13px}.brand p{font-size:8px;margin-top:3px}
  .nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{white-space:nowrap;padding:9px 10px;font-size:10px;flex:0 0 auto}.nav .ico{width:auto}
  .main{margin:0;padding:18px 13px 30px}.topbar{margin-bottom:17px}.topbar h2{font-size:19px}.topbar p{font-size:10px}.admin-chip{font-size:0;padding:5px}.admin-chip span{display:none}.avatar{width:30px;height:30px}
  .hero{padding:21px 19px}.hero h1{font-size:21px}.hero-foot{font-size:8px}.grid{gap:9px}.stat{padding:13px}.stat-value{font-size:22px}.stat-top{font-size:9px}
  .panel{padding:14px}.page-head h1{font-size:19px}.search{max-width:none;flex:1;min-width:100%}.toolbar .btn{flex:1}.split-form{grid-template-columns:1fr}.full{grid-column:auto}
 }
 @media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.stat-value{font-size:19px}.hero-foot{letter-spacing:.5px}}
+
+/* Vibrant Multi-Tone Command Center Enhancements */
+:root{
+ --emerald:#0d9488;
+ --emerald2:#10b981;
+ --violet:#7c3aed;
+ --violet2:#8b5cf6;
+ --rose:#e11d48;
+ --cyan:#0284c7;
+}
+body{
+ background:
+  radial-gradient(circle at 8% 4%, rgba(23,105,224,.09), transparent 34%),
+  radial-gradient(circle at 92% 10%, rgba(216,189,121,.15), transparent 38%),
+  radial-gradient(circle at 75% 88%, rgba(16,185,129,.08), transparent 40%),
+  #f2f6fc;
+}
+.sidebar{
+ background:
+  radial-gradient(circle at 20% 0%, rgba(59,130,246,.28), transparent 45%),
+  radial-gradient(circle at 90% 85%, rgba(216,189,121,.16), transparent 45%),
+  linear-gradient(165deg,#051226 0%,#0d274c 52%,#163d6e 100%);
+}
+.nav button.active{
+ background:linear-gradient(105deg,rgba(216,189,121,.24),rgba(59,130,246,.26));
+ border-color:#ebd39499;
+}
+.hero{
+ background:
+  radial-gradient(circle at 12% 85%, rgba(16,185,129,.22), transparent 42%),
+  radial-gradient(circle at 88% 18%, rgba(216,189,121,.28), transparent 48%),
+  linear-gradient(120deg,#051226 0%,#0e2b54 52%,#164f8a 100%);
+}
+.grid .stat:nth-child(1){border-top:3px solid #1769e0;background:linear-gradient(180deg,#ffffff 0%,#f4f8ff 100%)}
+.grid .stat:nth-child(1) .stat-icon{color:#1769e0}
+.grid .stat:nth-child(2){border-top:3px solid #10b981;background:linear-gradient(180deg,#ffffff 0%,#f2fcf8 100%)}
+.grid .stat:nth-child(2) .stat-icon{color:#0d9488}
+.grid .stat:nth-child(3){border-top:3px solid #d97706;background:linear-gradient(180deg,#ffffff 0%,#fffaf0 100%)}
+.grid .stat:nth-child(3) .stat-icon{color:#d97706}
+.grid .stat:nth-child(4){border-top:3px solid #e11d48;background:linear-gradient(180deg,#ffffff 0%,#fff5f7 100%)}
+.grid .stat:nth-child(4) .stat-icon{color:#e11d48}
+.quick-grid .quick:nth-child(1){background:linear-gradient(145deg,#f4f8ff,#e9f1ff);border-color:#c9dcfb}
+.quick-grid .quick:nth-child(2){background:linear-gradient(145deg,#f2fcf8,#e2f7ee);border-color:#bcead6}
+.quick-grid .quick:nth-child(3){background:linear-gradient(145deg,#fffaf0,#fef0d2);border-color:#f6dfa8}
+.quick-grid .quick:nth-child(4){background:linear-gradient(145deg,#f7f3ff,#ede6ff);border-color:#d8c9fc}
+.lux-desk-banner{
+ background:
+  radial-gradient(circle at 85% 20%, rgba(216,189,121,.26), transparent 45%),
+  radial-gradient(circle at 15% 90%, rgba(16,185,129,.2), transparent 45%),
+  linear-gradient(125deg,#06142b 0%,#0f2a52 55%,#18487d 100%);
+}
+.lux-stat:nth-child(1){background:linear-gradient(145deg,rgba(245,158,11,.18),rgba(255,255,255,.05));border-color:rgba(251,191,36,.38)}
+.lux-stat:nth-child(2){background:linear-gradient(145deg,rgba(16,185,129,.20),rgba(255,255,255,.05));border-color:rgba(52,211,153,.38)}
+.lux-stat:nth-child(3){background:linear-gradient(145deg,rgba(244,63,94,.18),rgba(255,255,255,.05));border-color:rgba(251,113,133,.38)}
+th{background:linear-gradient(180deg,#f2f6fc,#e8eff9);color:#425877}
+tbody tr:nth-child(even) td{background:#fafcff}
+tbody tr:hover td{background:#f2f7ff}
 </style>
 </head>
 <body>
@@ -217,19 +305,25 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
   <form id="loginForm" style="margin-top:20px">
    <div class="field"><label>EMAIL OR PHONE</label><input id="loginIdentity" autocomplete="username" required placeholder="Your account email or phone"></div>
    <div class="field"><label>PASSWORD</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></div>
+   <div class="remember-box">
+    <label for="rememberPassword"><input type="checkbox" id="rememberPassword" checked><span>Save password on this device</span></label>
+    <button type="button" class="remember-clear" id="clearSavedLogin">Forget saved</button>
+   </div>
    <button class="btn" id="loginButton" style="width:100%;padding:13px">SECURE SIGN IN →</button>
   </form><div id="loginError" role="status"></div>
  </div>
 </div>
 <div class="app" id="app" hidden>
 <aside class="sidebar">
- <div class="brand"><div class="brand-mark">BH</div><div><h1>BLUE HORIZON AI</h1><p>ADMIN COMMAND CENTER</p></div></div>
+ <div class="brand"><div class="brand-mark">BH</div><div><h1>BLUE HORIZON AI</h1><p>ADMIN COMMAND CENTER</p></div><button type="button" class="top-logout-btn" id="topLogoutButton" title="Log Out">↪ Out</button></div>
  <div class="nav-label">MANAGEMENT WORKSPACE</div>
  <nav class="nav">
   <button class="active" data-page="overview"><span class="ico">⌂</span>Overview</button>
+  <button data-page="notifications"><span class="ico">🔔</span>Announcements</button>
   <button data-page="members"><span class="ico">♙</span>Members</button>
   <button data-page="membership"><span class="ico">♛</span>VIP Levels</button>
   <button data-page="controls"><span class="ico">◈</span>Balance & Bans</button>
+  <button data-page="levelBalance"><span class="ico">♛</span>Level & Balance</button>
   <button data-page="tasks"><span class="ico">✓</span>Tasks</button>
   <button data-page="submissions"><span class="ico">✦</span>Task Credits</button>
   <button data-page="payments"><span class="ico">◇</span>Payments</button>
@@ -254,10 +348,101 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
   <div class="two-col">
    <div class="panel"><div class="panel-head"><div><h3>Management Snapshot</h3><p class="sub">Latest counts retrieved from your connected database.</p></div><span class="status active" id="connectionStatus">Checking connection</span></div><div id="overviewSnapshot" class="loading">Loading management summary...</div></div>
    <div class="panel"><div class="panel-head"><div><h3>Quick Actions</h3><p class="sub">Jump directly to common administration tasks.</p></div></div><div class="quick-grid">
-    <button class="quick" data-jump="controls"><span>◈</span>Add / Deduct Balance</button><button class="quick" data-jump="payments"><span>◇</span>Review Payments</button><button class="quick" data-jump="tasks"><span>✓</span>Create a Task</button><button class="quick" data-jump="settings"><span>⚙</span>Summary & Settings</button>
+    <button class="quick" data-jump="notifications"><span>🔔</span>Broadcast Notice</button><button class="quick" data-jump="payments"><span>◇</span>Review Payments</button><button class="quick" data-jump="tasks"><span>✓</span>Create a Task</button><button class="quick" data-jump="controls"><span>◈</span>Balance & Bans</button>
    </div></div>
   </div>
   <div class="panel"><div class="panel-head"><div><h3>Recent Payment Requests</h3><p class="sub">Newest submitted requests from members.</p></div><button class="btn secondary" data-jump="payments">VIEW ALL</button></div><div id="recentPayments" class="loading">Loading payment activity...</div></div>
+ </section>
+
+ <section class="page" id="notifications">
+  <div class="lux-desk-banner">
+   <div class="lux-desk-top">
+    <div>
+     <div class="lux-badge">✦ EXECUTIVE BROADCAST CENTER</div>
+     <h2>Global Member Announcements</h2>
+     <p>Publish instant platform-wide alerts, bonus events, or maintenance notices directly to every member's dashboard in real time.</p>
+    </div>
+    <button class="btn refresh-gold" id="reloadNotifications">↻ REFRESH BROADCASTS</button>
+   </div>
+   <div class="lux-stats">
+    <div class="lux-stat"><span>TOTAL BROADCASTS</span><strong id="notifTotalCount">0</strong></div>
+    <div class="lux-stat"><span>PINNED NOTICES</span><strong id="notifPinnedCount">0</strong></div>
+    <div class="lux-stat"><span>URGENT / ALERTS</span><strong id="notifAlertCount">0</strong></div>
+   </div>
+  </div>
+
+  <!-- Mere notification under announcements -->
+  <div class="mere-notif" id="announcementMereNotice" role="note">
+   <div class="mere-notif-left">
+    <span class="mere-notif-dot" aria-hidden="true"></span>
+    <span><strong>Notification:</strong> Published announcements appear on the Official Announcements feed for all members.</span>
+   </div>
+   <button type="button" class="mere-notif-close" id="dismissMereNotice" aria-label="Dismiss notification">×</button>
+  </div>
+
+  <div class="two-col">
+   <div class="panel">
+    <h3>Compose Broadcast</h3>
+    <p class="sub">Publish directly to the Official Announcements feed on every member dashboard.</p>
+    <form id="notifForm" style="margin-top:15px">
+     <div class="split-form">
+      <div class="field"><label>ANNOUNCEMENT TITLE</label><input id="notifTitle" maxlength="140" required placeholder="e.g. Weekend VIP Bonus or System Update"></div>
+      <div class="field"><label>CATEGORY / PRIORITY</label>
+       <select id="notifType">
+        <option value="info">General Info</option>
+        <option value="promo">Bonus / Promotion</option>
+        <option value="warning">Important Notice</option>
+        <option value="urgent">Urgent Alert</option>
+       </select>
+      </div>
+     </div>
+     <div class="field"><label>MESSAGE BODY</label><textarea id="notifMessage" maxlength="2000" required placeholder="Write a clear, helpful message for all Blue Horizon AI members..."></textarea></div>
+     <div class="field">
+      <label class="pin-toggle">
+       <input type="checkbox" id="notifPinned">
+       <span>★ Pin this announcement to the top of the Member Dashboard</span>
+      </label>
+     </div>
+     <button class="btn gold" id="notifSubmitBtn" style="width:100%;padding:13px">✦ PUBLISH TO ALL MEMBERS</button>
+     <div class="feedback" id="notifFeedback" role="status"></div>
+    </form>
+   </div>
+
+   <div class="panel">
+    <h3>Live Member Preview</h3>
+    <p class="sub">Real-time preview of how your broadcast appears to members.</p>
+    <div class="notif-preview-shell">
+     <div class="notif-preview-cap">
+      <span>MEMBER DASHBOARD FEED</span>
+      <span id="notifPreviewPinBadge" style="display:none;color:#ebd394">★ PINNED</span>
+     </div>
+     <div class="notif-preview-card info" id="notifPreviewCard">
+      <div class="notif-preview-top">
+       <div class="notif-preview-title" id="notifPreviewTitle">Announcement Headline</div>
+       <span class="status info" id="notifPreviewBadge">INFO</span>
+      </div>
+      <div class="notif-preview-body" id="notifPreviewBody">Your announcement message will preview live here as you type...</div>
+      <div class="notif-preview-foot">
+       <span>Blue Horizon AI Official</span>
+       <span>Just now</span>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head">
+    <div><h3>Published Broadcast History</h3><p class="sub">Pin key updates to keep them at the top or remove outdated notices.</p></div>
+    <div class="lux-filter-pills" id="notifFilterGroup" role="tablist" aria-label="Filter broadcasts">
+     <button type="button" class="lux-filter-pill active" data-notif-filter="" aria-selected="true">All</button>
+     <button type="button" class="lux-filter-pill" data-notif-filter="PINNED" aria-selected="false">Pinned</button>
+     <button type="button" class="lux-filter-pill" data-notif-filter="promo" aria-selected="false">Promos</button>
+     <button type="button" class="lux-filter-pill" data-notif-filter="urgent" aria-selected="false">Alerts</button>
+    </div>
+   </div>
+   <div id="notificationsList" class="card-list"><div class="loading">Loading broadcast history...</div></div>
+  </div>
  </section>
 
  <section class="page" id="members">
@@ -272,7 +457,7 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
    <div id="vipSearchResults" class="vip-search-results" style="display:none"></div>
    <div class="field"><label>MEMBER ID (UUID)</label><input id="vipMemberId" required placeholder="Select a member or paste the member UUID"></div>
    <div id="vipMemberPreview" class="member-preview-box" style="display:none"></div>
-   <div class="field"><label>NEW VIP LEVEL</label><select id="vipLevel" required><option value="">Choose a level</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option><option value="6">Level 6</option><option value="7">Level 7</option><option value="8">Level 8</option></select></div>
+   <div class="field"><label>NEW VIP LEVEL</label><select id="vipLevel" required><option value="">Choose a level</option><option value="0">Level 0 (Reset / Remove VIP)</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option><option value="6">Level 6</option><option value="7">Level 7</option><option value="8">Level 8</option></select></div>
    <button class="btn">SAVE MEMBERSHIP LEVEL</button><div class="feedback" id="vipFeedback"></div>
   </form></div>
   <div class="notice warn">Only use this control after verifying that the member has met the company's published eligibility and payment requirements. This panel updates the membership level field only; it does not collect or verify deposits.</div>
@@ -284,9 +469,18 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
   <div class="two-col">
    <div class="panel">
     <h3>Adjust Member Balance</h3>
-    <p class="sub">Add or deduct an exact ETB amount for a member ID.</p>
+    <p class="sub">Search a member by phone number (or name/UUID) to add or deduct an exact ETB amount.</p>
     <form id="balanceAdjustForm" style="margin-top:14px">
-     <div class="field"><label>MEMBER ID (UUID)</label><input id="balMemberId" required placeholder="Paste member UUID"></div>
+     <div class="field">
+      <label>SEARCH MEMBER BY PHONE, NAME, OR UUID</label>
+      <input id="balMemberSearch" autocomplete="off" placeholder="e.g. 0911... or +251911... or member name">
+     </div>
+     <div id="balSearchResults" class="vip-search-results" style="display:none"></div>
+     <div class="field">
+      <label>MEMBER ID (UUID)</label>
+      <input id="balMemberId" required placeholder="Select a member above or paste UUID">
+     </div>
+     <div id="balMemberPreview" class="member-preview-box" style="display:none"></div>
      <div class="split-form">
       <div class="field"><label>ACTION</label><select id="balAction"><option value="ADD">Add (+) Balance</option><option value="DEDUCT">Deduct (-) Balance</option></select></div>
       <div class="field"><label>AMOUNT (ETB)</label><input id="balAmount" type="number" step="0.01" min="0.01" required placeholder="e.g. 500"></div>
@@ -360,7 +554,7 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
   </div>
   <div class="panel">
    <div class="panel-head">
-    <div><h3>Submitted Task Proofs</h3><p class="sub">Clicking Credit records the daily income, updates the balance in <code>Members.balance</code> exactly once, and marks the submission APPROVED.</p></div>
+    <div><h3>Submitted Task Proofs</h3><p class="sub">Clicking Credit records the daily income, updates the balance in <code>Members.balance</code>, and marks the submission APPROVED.</p></div>
     <div class="lux-filter-pills" id="submissionFilterGroup" role="tablist" aria-label="Filter task submissions">
      <button type="button" class="lux-filter-pill active" data-sub-filter="" aria-selected="true">All</button>
      <button type="button" class="lux-filter-pill" data-sub-filter="PENDING" aria-selected="false">Pending</button>
@@ -463,6 +657,91 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
   </div>
  </section>
 
+
+ <section class="page" id="levelBalance">
+  <div class="lux-desk-banner">
+   <div class="lux-desk-top">
+    <div>
+     <div class="lux-badge">✦ ADMIN CONTROLS · LEVELS 0–8 & BALANCE</div>
+     <h2>Member Level & Balance Management</h2>
+     <p>Set or reset a member's tier (Level 0 through Level 8) and add ETB balance directly to their account.</p>
+    </div>
+    <button class="btn refresh-gold" id="lbRefreshBtn">↻ REFRESH MEMBER DATA</button>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>1. Select Member</h3>
+   <div class="field" style="margin-top:12px">
+    <label>SEARCH BY NAME, PHONE, EMAIL, OR USER ID</label>
+    <input id="lbSearchInput" autocomplete="off" placeholder="Type name, phone (e.g. 09...), email, or UUID...">
+   </div>
+   <div id="lbSearchResults" class="vip-search-results" style="display:none"></div>
+   <div class="field">
+    <label>CHOOSE MEMBER</label>
+    <select id="lbMemberSelect">
+     <option value="">Select a member...</option>
+    </select>
+   </div>
+   <div class="member-preview-box" id="lbMemberSummary">
+    <div><strong>Selected Member:</strong> <span id="lbSelectedName">None</span></div>
+    <div><strong>Current Level:</strong> <span id="lbSelectedLevel">Level 0</span></div>
+    <div><strong>Current Balance:</strong> <span id="lbSelectedBalance">0.00 ETB</span></div>
+   </div>
+   <div class="feedback" id="lbLoadFeedback" role="status"></div>
+  </div>
+
+  <div class="panel">
+   <h3>2. Change Membership Level (Level 0 to Level 8)</h3>
+   <div class="field" style="margin-top:12px">
+    <label>TARGET LEVEL (0 = RESET / NONE, 1–8 = VIP TIER)</label>
+    <select id="lbTargetLevel">
+     <option value="0">Level 0 (Reset / No Active VIP)</option>
+     <option value="1">Level 1</option>
+     <option value="2">Level 2</option>
+     <option value="3">Level 3</option>
+     <option value="4">Level 4</option>
+     <option value="5">Level 5</option>
+     <option value="6">Level 6</option>
+     <option value="7">Level 7</option>
+     <option value="8">Level 8</option>
+    </select>
+   </div>
+   <div class="field">
+    <label>SYNC BEHAVIOR</label>
+    <input id="lbSyncBehavior" type="text" readonly value="Updates Members.membership_level & syncs member_memberships">
+   </div>
+   <div class="actions">
+    <button type="button" class="btn" id="lbUpdateLevelBtn">Update Member Level</button>
+    <button type="button" class="btn secondary" id="lbQuickZeroBtn">Quick Set to Level 0</button>
+   </div>
+   <div class="feedback" id="lbLevelFeedback" role="status"></div>
+  </div>
+
+  <div class="panel">
+   <h3>3. Add Balance to Member Account (ETB)</h3>
+   <form id="lbAddBalanceForm" style="margin-top:12px">
+    <div class="field">
+     <label>AMOUNT TO ADD (ETB)</label>
+     <input id="lbAddAmount" type="number" step="0.01" min="0.01" required placeholder="e.g. 500 or 2500">
+    </div>
+    <div class="field">
+     <label>ADJUSTMENT NOTE (OPTIONAL)</label>
+     <input id="lbAddNote" type="text" placeholder="e.g. Approved ETB deposit or bonus">
+    </div>
+    <button type="submit" class="btn gold" id="lbAddBalanceBtn" style="width:100%;padding:13px">Add Balance (ETB)</button>
+   </form>
+   <button type="button" class="btn decline-lux" id="lbEraseBalanceBtn" style="width:100%;padding:13px;margin-top:10px">Erase Balance to 0.00 ETB</button>
+   <div class="feedback" id="lbBalanceFeedback" role="status"></div>
+   <button type="button" class="btn secondary" id="lbRefreshDataBtn" style="width:100%;margin-top:8px">Refresh Member Data</button>
+  </div>
+
+  <div class="actions" style="margin-top:14px">
+   <button type="button" class="btn" id="lbBackOverviewBtn">← Back to Dashboard</button>
+   <button type="button" class="btn decline-lux" id="lbLogoutBtn">Log out</button>
+  </div>
+ </section>
+
  <div class="footer">© 2026 Blue Horizon AI Company · Secure Administration Workspace</div>
 </main>
 </div>
@@ -471,11 +750,12 @@ const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const PROFILE_PHOTO_BUCKET="member-profile-photos";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], activeSubmissionFilter="", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
+let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], notificationRows=[], activeSubmissionFilter="", activeNotifFilter="", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
 const TASK_PROOF_BUCKET="task-screenshots";
 const LEVEL_DAILY_INCOME={1:22,2:44,3:88,4:308,5:440,6:1100,7:2640,8:3300};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jsAttrStr=v=>esc(JSON.stringify(String(v??"")));
 const domKey=v=>String(v??"").replace(/[^a-zA-Z0-9_-]/g,"_");
 const isUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v??"").trim());
 const dateFmt=v=>v?new Date(v).toLocaleString(undefined,{year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
@@ -619,12 +899,17 @@ function feedback(id,msg,isErr=false){
  $(id).classList.toggle("err",!!isErr);
 }
 function statusPill(s){return '<span class="status '+esc(String(s||"").toLowerCase())+'">'+esc(s||"UNKNOWN")+'</span>'}
-function copyUid(uid,el){if(!uid)return;navigator.clipboard?.writeText(uid);showToast("Member ID copied to clipboard.","info");if(el){const old=el.textContent;el.textContent="Copied!";setTimeout(()=>el.textContent=old,1200)}}
+function copyUid(uid,el){
+ if(!uid)return;
+ if(navigator.clipboard?.writeText){navigator.clipboard.writeText(uid).catch(()=>{});}
+ showToast("Member ID copied to clipboard.","info");
+ if(el){const old=el.textContent;el.textContent="Copied!";setTimeout(()=>el.textContent=old,1200)}
+}
 function memberBadge(uid,memberMap){
  const fullId=String(uid||"");
  const shortUid=fullId.slice(0,8).toUpperCase();
  const name=memberMap?.get(fullId)||"Registered Member";
- return '<div class="member-meta-row"><span class="lux-member-tag">♙ '+esc(name)+'</span><button type="button" class="uuid-pill" title="Copy full Member ID: '+esc(fullId)+'" onclick="copyUid(\''+esc(fullId)+'\',this)">ID: '+esc(shortUid)+' ⧉</button></div>';
+ return '<div class="member-meta-row"><span class="lux-member-tag">♙ '+esc(name)+'</span><button type="button" class="uuid-pill" title="Copy full Member ID: '+esc(fullId)+'" onclick="copyUid('+jsAttrStr(fullId)+',this)">ID: '+esc(shortUid)+' ⧉</button></div>';
 }
 function showPage(id){
  closeCustomSelectMenu();
@@ -632,9 +917,11 @@ function showPage(id){
  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  const titles={
   overview:"Administrator Overview",
+  notifications:"Global Member Announcements",
   members:"Member Management",
   membership:"VIP Membership Management",
   controls:"Balance & Withdrawal Bans",
+  levelBalance:"Member Level & Balance Management",
   tasks:"Task Management",
   submissions:"Task Credits & Daily Income",
   payments:"Payment Review Center",
@@ -644,27 +931,83 @@ function showPage(id){
   settings:"Recharge & Withdraw Summary + Settings"
  };
  $("topTitle").textContent=titles[id]||"Administration";
+ if(id==="notifications")renderNotifications();
  if(id==="members")renderMembers();
  if(id==="membership")updateVipMemberPreview();
+ if(id==="controls"){updateBalMemberPreview();renderBannedAccounts();}
  if(id==="payments")renderPayments();
  if(id==="complaints")renderComplaints();
  if(id==="bank")renderBankRequests();
  if(id==="submissions")renderTaskSubmissions();
- if(id==="controls")renderBannedAccounts();
+ if(id==="levelBalance")renderLevelBalancePage();
  if(id==="settings")renderSummaryAndSettings();
  window.scrollTo({top:0,behavior:"smooth"})
 }
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.jump)));
+$("dismissMereNotice")?.addEventListener("click",()=>{const n=$("announcementMereNotice");if(n)n.style.display="none";});
 function requireManagement(){if(!currentUser||!["owner","supervisor","admin"].includes(roleOf(currentUser)))throw new Error("Your account is not authorized for administration.")}
+const SAVED_ADMIN_CREDS_KEY="bh_admin_saved_creds_v1";
+function b64EncodeUnicode(str){
+ const bytes=new TextEncoder().encode(str);
+ let bin="";
+ bytes.forEach(b=>bin+=String.fromCharCode(b));
+ return btoa(bin);
+}
+function b64DecodeUnicode(b64){
+ const bin=atob(b64);
+ const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new TextDecoder().decode(bytes);
+}
+function loadSavedCredentials(){
+ try{
+  const raw=localStorage.getItem(SAVED_ADMIN_CREDS_KEY);
+  if(!raw)return;
+  const parsed=JSON.parse(raw);
+  if(!parsed?.identity||!parsed?.password)return;
+  const decodedPass=b64DecodeUnicode(parsed.password);
+  if($("loginIdentity"))$("loginIdentity").value=parsed.identity;
+  if($("loginPassword"))$("loginPassword").value=decodedPass;
+  if($("rememberPassword"))$("rememberPassword").checked=true;
+ }catch(_){}
+}
+function saveOrClearCredentials(identity,password){
+ try{
+  const keep=!!$("rememberPassword")?.checked;
+  if(keep&&identity&&password){
+   localStorage.setItem(SAVED_ADMIN_CREDS_KEY,JSON.stringify({
+    identity,
+    password:b64EncodeUnicode(password),
+    savedAt:new Date().toISOString()
+   }));
+  }else if(!keep){
+   localStorage.removeItem(SAVED_ADMIN_CREDS_KEY);
+  }
+ }catch(_){}
+}
+$("clearSavedLogin")?.addEventListener("click",()=>{
+ try{localStorage.removeItem(SAVED_ADMIN_CREDS_KEY);}catch(_){}
+ if($("rememberPassword"))$("rememberPassword").checked=false;
+ if($("loginPassword"))$("loginPassword").value="";
+ showToast("Saved password cleared from this device.","info");
+});
+$("rememberPassword")?.addEventListener("change",()=>{
+ if(!$("rememberPassword").checked){
+  try{localStorage.removeItem(SAVED_ADMIN_CREDS_KEY);}catch(_){}
+ }
+});
+
 async function signIn(){
  const identity=$("loginIdentity").value.trim(),password=$("loginPassword").value;
  $("loginButton").disabled=true;$("loginButton").textContent="VERIFYING...";
+ feedback("loginError","");
  try{
   let result;
   if(identity.includes("@")) result=await supabaseClient.auth.signInWithPassword({email:identity,password});
   else result=await supabaseClient.auth.signInWithPassword({phone:identity,password});
   if(result.error)throw result.error;
+  saveOrClearCredentials(identity,password);
   await checkSession();
  }catch(e){feedback("loginError",e.message||"Sign-in failed.",true);}
  finally{$("loginButton").disabled=false;$("loginButton").textContent="SECURE SIGN IN →"}
@@ -687,15 +1030,169 @@ async function checkSession(){
 async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
-  await Promise.allSettled([loadMembers(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings()]);
+  await Promise.allSettled([loadMembers(),loadNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings()]);
   $("connectionStatus").textContent="Database connected";
   $("connectionStatus").className="status active";
   renderOverview();
   renderSummaryAndSettings();
  }catch(e){$("connectionStatus").textContent="Connection issue";$("connectionStatus").className="status pending";console.error(e)}
 }
+
+/* Global Announcements / Broadcasts */
+function updateNotifPreview(){
+ const title=$("notifTitle")?.value.trim()||"Announcement Headline";
+ const msg=$("notifMessage")?.value.trim()||"Your announcement message will preview live here as you type...";
+ const type=$("notifType")?.value||"info";
+ const pinned=!!$("notifPinned")?.checked;
+ const typeLabels={info:"INFO",promo:"BONUS / PROMO",warning:"NOTICE",urgent:"URGENT ALERT"};
+ const card=$("notifPreviewCard"),badge=$("notifPreviewBadge"),pinBadge=$("notifPreviewPinBadge");
+ if(card)card.className="notif-preview-card "+type;
+ if($("notifPreviewTitle"))$("notifPreviewTitle").textContent=title;
+ if($("notifPreviewBody"))$("notifPreviewBody").textContent=msg;
+ if(badge){badge.className="status "+type;badge.textContent=typeLabels[type]||"INFO";}
+ if(pinBadge)pinBadge.style.display=pinned?"inline":"none";
+}
+
+async function loadNotifications(){
+ const {data,error}=await supabaseClient
+  .from("member_announcements")
+  .select("id,title,body,type,is_pinned,created_by,created_at,attachment_url,attachment_name,attachment_type")
+  .order("is_pinned",{ascending:false})
+  .order("created_at",{ascending:false})
+  .limit(100);
+ if(error){
+  if($("notificationsList"))$("notificationsList").innerHTML='<div class="empty">Could not load announcements: '+esc(error.message)+'</div>';
+  return;
+ }
+ notificationRows=data||[];
+ renderNotifications();
+ renderOverview();
+}
+
+function renderNotifications(){
+ const box=$("notificationsList");
+ if(!box)return;
+ const total=notificationRows.length;
+ const pinnedCount=notificationRows.filter(n=>!!n.is_pinned).length;
+ const alertCount=notificationRows.filter(n=>["warning","urgent"].includes(String(n.type||"").toLowerCase())).length;
+ if($("notifTotalCount"))$("notifTotalCount").textContent=total;
+ if($("notifPinnedCount"))$("notifPinnedCount").textContent=pinnedCount;
+ if($("notifAlertCount"))$("notifAlertCount").textContent=alertCount;
+
+ const rows=notificationRows.filter(n=>{
+  if(!activeNotifFilter)return true;
+  if(activeNotifFilter==="PINNED")return !!n.is_pinned;
+  return String(n.type||"info").toLowerCase()===activeNotifFilter.toLowerCase();
+ });
+
+ const typeLabels={info:"GENERAL INFO",promo:"BONUS / PROMO",warning:"IMPORTANT NOTICE",urgent:"URGENT ALERT"};
+ box.innerHTML=rows.length?rows.map(n=>{
+  const id=String(n.id);
+  const t=String(n.type||"info").toLowerCase();
+  const pinned=!!n.is_pinned;
+  return '<article class="lux-record '+esc(t)+'">'+
+   '<div class="record-top"><div><h4>'+(pinned?'★ ':'')+esc(n.title)+'</h4>'+
+   '<div class="meta-time">Broadcasted: '+dateFmt(n.created_at)+(pinned?' · <strong>Pinned to Top</strong>':'')+'</div></div>'+
+   '<span class="status '+esc(t)+'">'+esc(typeLabels[t]||"INFO")+'</span></div>'+
+   '<p style="margin-top:10px;padding:11px 13px;background:#f4f7fc;border:1px solid #e2e9f4;border-radius:10px;color:#27384f;white-space:pre-line">'+esc(n.body)+'</p>'+
+   '<div class="actions" style="margin-top:12px">'+
+   '<button type="button" class="btn secondary" data-notif-pin="'+esc(id)+'" data-pinned="'+(pinned?"1":"0")+'">'+(pinned?'☆ UNPIN':'★ PIN TO TOP')+'</button>'+
+   '<button type="button" class="btn decline-lux" data-notif-del="'+esc(id)+'" data-notif-title="'+esc(n.title)+'">✕ DELETE</button>'+
+   '</div></article>';
+ }).join(""):'<div class="empty">No announcements match this filter.</div>';
+
+ box.querySelectorAll("[data-notif-pin]").forEach(b=>b.addEventListener("click",()=>togglePinNotification(b.dataset.notifPin,b.dataset.pinned==="1",b)));
+ box.querySelectorAll("[data-notif-del]").forEach(b=>b.addEventListener("click",()=>deleteNotification(b.dataset.notifDel,b.dataset.notifTitle)));
+}
+
+async function publishNotification(e){
+ e.preventDefault();
+ const btn=$("notifSubmitBtn");
+ try{
+  requireManagement();
+  const title=$("notifTitle").value.trim();
+  const message=$("notifMessage").value.trim();
+  const type=$("notifType").value||"info";
+  const is_pinned=!!$("notifPinned").checked;
+  if(!title||!message)return;
+
+  const ok=await askConfirm({
+   kicker:"GLOBAL BROADCAST · ALL MEMBERS",
+   title:"Publish Announcement to All Members",
+   desc:"This message will immediately appear on every member's dashboard.",
+   rows:[
+    {label:"Headline",value:title},
+    {label:"Category",value:type.toUpperCase()},
+    {label:"Pinned",value:is_pinned?"Yes (Top of Feed)":"No"}
+   ],
+   confirmText:"✦ PUBLISH NOW",
+   danger:false
+  });
+  if(!ok)return;
+
+  if(btn){btn.disabled=true;btn.textContent="PUBLISHING...";}
+  const {error}=await supabaseClient.from("member_announcements").insert({
+   title,
+   body:message,
+   type,
+   is_pinned,
+   created_by:currentUser.id
+  });
+  if(error)throw error;
+
+  $("notifForm").reset();
+  syncCustomSelect($("notifType"));
+  updateNotifPreview();
+  feedback("notifFeedback","✓ Announcement published to the Official Announcements feed.",false);
+  showToast("Official announcement published for all members.","success");
+  await loadNotifications();
+ }catch(err){
+  const msg="Failed to publish announcement: "+(err.message||"Error");
+  feedback("notifFeedback",msg,true);
+  showToast(msg,"error");
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent="✦ PUBLISH TO ALL MEMBERS";}
+ }
+}
+
+async function togglePinNotification(id,currentlyPinned,btn){
+ try{
+  requireManagement();
+  if(btn)btn.disabled=true;
+  const {error}=await supabaseClient.from("member_announcements").update({is_pinned:!currentlyPinned}).eq("id",id);
+  if(error)throw error;
+  showToast(!currentlyPinned?"Announcement pinned to top.":"Announcement unpinned.","success");
+  await loadNotifications();
+ }catch(err){
+  showToast("Could not update pin status: "+(err.message||"Error"),"error");
+ }finally{
+  if(btn)btn.disabled=false;
+ }
+}
+
+async function deleteNotification(id,title){
+ try{
+  requireManagement();
+  const ok=await askConfirm({
+   kicker:"DELETE ANNOUNCEMENT",
+   title:"Remove Member Broadcast",
+   desc:"This will remove the announcement from all member dashboards.",
+   rows:[{label:"Title",value:title}],
+   confirmText:"✕ DELETE",
+   danger:true
+  });
+  if(!ok)return;
+  const {error}=await supabaseClient.from("member_announcements").delete().eq("id",id);
+  if(error)throw error;
+  showToast("Announcement deleted.","info");
+  await loadNotifications();
+ }catch(err){
+  showToast("Could not delete announcement: "+(err.message||"Error"),"error");
+ }
+}
+
 async function loadMembers(){
- const {data,error}=await supabaseClient.from("Members").select("*").order("id",{ascending:false}).limit(500);
+ const {data,error}=await supabaseClient.from("Members").select("*").limit(500);
  if(error)throw error;
  memberRows=data||[];
  memberPurchasedLevels=new Map();
@@ -716,7 +1213,7 @@ async function loadMembers(){
    });
   }catch(err){console.warn("Could not read membership levels from "+table,err);}
  }
- renderMembers();updateVipMemberPreview();renderBankRequests();renderPayments();renderComplaints();renderOverview();
+ renderMembers();updateVipMemberPreview();updateBalMemberPreview();renderBankRequests();renderPayments();renderComplaints();renderOverview();renderSummaryAndSettings();renderLevelBalancePage();
 }
 function renderMembers(){
  const q=($("memberSearch")?.value||"").toLowerCase(),f=$("memberStatusFilter")?.value||"";
@@ -732,25 +1229,41 @@ function renderMembers(){
  document.querySelectorAll("[data-vipid]").forEach(b=>b.addEventListener("click",()=>{showPage("membership");$("vipMemberId").value=b.dataset.vipid;updateVipMemberPreview();}));
  document.querySelectorAll("[data-delmember]").forEach(b=>b.addEventListener("click",()=>deleteMemberRow(b.dataset.delmember,b.dataset.delname)));
 }
+function getMemberPhone(m){
+ return String(m?.phone||m?.Phone||m?.phone_number||m?.mobile||"").trim();
+}
+function normalizePhone(val){
+ const digits=String(val||"").replace(/\D+/g,"");
+ if(!digits)return "";
+ if(digits.startsWith("251")&&digits.length>=12)return "0"+digits.slice(3);
+ return digits;
+}
+function matchesMemberQuery(m,rawQuery){
+ const q=String(rawQuery||"").trim().toLowerCase();
+ if(!q)return false;
+ const name=String(m["Full name"]||m.full_name||m.name||"").toLowerCase();
+ const phoneRaw=getMemberPhone(m).toLowerCase();
+ const id=String(m.id||"").toLowerCase();
+ if(name.includes(q)||phoneRaw.includes(q)||id.includes(q))return true;
+ const qNorm=normalizePhone(q);
+ const pNorm=normalizePhone(phoneRaw);
+ return !!(qNorm&&pNorm&&(pNorm.includes(qNorm)||qNorm.includes(pNorm)));
+}
 function renderVipMemberSearch(){
  const input=$("vipMemberSearch"),box=$("vipSearchResults");
  if(!input||!box)return;
- const q=input.value.trim().toLowerCase();
+ const q=input.value.trim();
  if(!q){box.style.display="none";box.innerHTML="";return;}
- const matches=memberRows.filter(m=>{
-  const name=String(m["Full name"]||"").toLowerCase();
-  const phone=String(m.phone||m.Phone||m.phone_number||m.mobile||"").toLowerCase();
-  const id=String(m.id||"").toLowerCase();
-  return name.includes(q)||phone.includes(q)||id.includes(q);
- }).slice(0,30);
+ const matches=memberRows.filter(m=>matchesMemberQuery(m,q)).slice(0,30);
  box.style.display="grid";
  if(!matches.length){box.innerHTML='<div class="vip-search-empty">No matching member found in the loaded member records. Try another phone number/name or paste the UUID below.</div>';return;}
- box.innerHTML=matches.map(m=>'<button type="button" class="vip-search-result" data-vip-select="'+esc(m.id)+'"><span><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||m.phone_number||m.mobile||"No phone number")+'</small></span><span><small>MEMBER ID</small><small>'+esc(String(m.id).slice(0,8))+'…</small></span></button>').join("");
+ box.innerHTML=matches.map(m=>'<button type="button" class="vip-search-result" data-vip-select="'+esc(m.id)+'"><span><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(getMemberPhone(m)||"No phone number")+'</small></span><span><small>MEMBER ID</small><small>'+esc(String(m.id).slice(0,8))+'…</small></span></button>').join("");
  box.querySelectorAll("[data-vip-select]").forEach(btn=>btn.addEventListener("click",()=>{
   const selected=memberRows.find(m=>String(m.id)===String(btn.dataset.vipSelect));
   if(!selected)return;
+  const phone=getMemberPhone(selected);
   $("vipMemberId").value=String(selected.id);
-  input.value=(selected["Full name"]||"")+(selected.phone||selected.Phone?" · "+(selected.phone||selected.Phone):"");
+  input.value=(selected["Full name"]||"")+(phone?" · "+phone:"");
   box.style.display="none";box.innerHTML="";
   updateVipMemberPreview();
  }));
@@ -769,7 +1282,48 @@ function updateVipMemberPreview(){
   return;
  }
  const levels=Array.from(memberPurchasedLevels.get(String(found.id))||[]).sort((a,b)=>a-b);
- box.innerHTML='<strong>Matched Member:</strong> '+esc(found["Full name"]||"Member")+' · <span>'+esc(found.phone||found.Phone||"No phone")+'</span><br><strong>Current VIP Column:</strong> Level '+esc(found.membership_level??0)+' · <strong>Active/Purchased Tiers:</strong> '+esc(levels.length?levels.map(n=>"Level "+n).join(", "):"Level 0")+' · <strong>Balance:</strong> '+esc(money(found.balance||0));
+ box.innerHTML='<strong>Matched Member:</strong> '+esc(found["Full name"]||"Member")+' · <span>'+esc(getMemberPhone(found)||"No phone")+'</span><br><strong>Current VIP Column:</strong> Level '+esc(found.membership_level??0)+' · <strong>Active/Purchased Tiers:</strong> '+esc(levels.length?levels.map(n=>"Level "+n).join(", "):"Level 0")+' · <strong>Balance:</strong> '+esc(money(found.balance||0));
+}
+
+function renderBalMemberSearch(){
+ const input=$("balMemberSearch"),box=$("balSearchResults");
+ if(!input||!box)return;
+ const q=input.value.trim();
+ if(!q){box.style.display="none";box.innerHTML="";return;}
+ const matches=memberRows.filter(m=>matchesMemberQuery(m,q)).slice(0,30);
+ box.style.display="grid";
+ if(!matches.length){
+  box.innerHTML='<div class="vip-search-empty">No matching member found by phone, name, or UUID. Try another number or paste the UUID below.</div>';
+  return;
+ }
+ box.innerHTML=matches.map(m=>{
+  const phone=getMemberPhone(m)||"No phone number";
+  return '<button type="button" class="vip-search-result" data-bal-select="'+esc(m.id)+'"><span><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(phone)+' · '+esc(money(m.balance||0))+'</small></span><span><small>MEMBER ID</small><small>'+esc(String(m.id).slice(0,8))+'…</small></span></button>';
+ }).join("");
+ box.querySelectorAll("[data-bal-select]").forEach(btn=>btn.addEventListener("click",()=>{
+  const selected=memberRows.find(m=>String(m.id)===String(btn.dataset.balSelect));
+  if(!selected)return;
+  const phone=getMemberPhone(selected);
+  $("balMemberId").value=String(selected.id);
+  input.value=(selected["Full name"]||"Member")+(phone?" · "+phone:"");
+  box.style.display="none";box.innerHTML="";
+  updateBalMemberPreview();
+ }));
+}
+
+function updateBalMemberPreview(){
+ const box=$("balMemberPreview"),inp=$("balMemberId");
+ if(!box||!inp)return;
+ const id=inp.value.trim();
+ if(!id){box.style.display="none";box.innerHTML="";return;}
+ const found=memberRows.find(m=>String(m.id).toLowerCase()===id.toLowerCase());
+ box.style.display="block";
+ if(!found){
+  box.innerHTML='<strong>Member UUID entered:</strong> <code>'+esc(id)+'</code><br><span style="color:#7c8da6">No cached match in loaded members list yet—submitting will still target this UUID directly if valid.</span>';
+  return;
+ }
+ const phone=getMemberPhone(found)||"No phone";
+ box.innerHTML='<strong>Matched Member:</strong> '+esc(found["Full name"]||"Member")+' · <span>'+esc(phone)+'</span><br><strong>Current Balance:</strong> <strong>'+esc(money(found.balance||0))+'</strong> · <strong>VIP Level:</strong> Level '+esc(found.membership_level??0);
 }
 async function deleteMemberRow(memberId,memberName){
  try{
@@ -801,6 +1355,7 @@ async function adjustMemberBalance(e){
   const amount=Number($("balAmount").value);
   const note=$("balNote").value.trim();
   if(!memberId||!amount||amount<=0)return;
+  if(!isUuid(memberId))throw new Error("Please enter a valid member UUID.");
 
   const {data:mem,error:mErr}=await supabaseClient.from("Members").select("id,balance,\"Full name\"").eq("id",memberId).maybeSingle();
   if(mErr)throw mErr;
@@ -828,13 +1383,17 @@ async function adjustMemberBalance(e){
   });
   if(!ok)return;
 
+  const nowIso=new Date().toISOString();
   const {error:updErr}=await supabaseClient.from("Members").update({balance:nextBal}).eq("id",memberId);
   if(updErr)throw updErr;
+  await supabaseClient.from("member_balances").upsert({user_id:memberId,balance:nextBal,updated_at:nowIso},{onConflict:"user_id"});
 
   const msg="✓ Updated balance for "+(mem["Full name"]||memberId)+" to "+money(nextBal)+".";
   feedback("balFeedback",msg,false);
   showToast(msg,"success");
   $("balanceAdjustForm").reset();
+  if($("balMemberSearch"))$("balMemberSearch").value="";
+  if($("balMemberPreview")){$("balMemberPreview").style.display="none";$("balMemberPreview").innerHTML="";}
   syncCustomSelect($("balAction"));
   await loadMembers();
  }catch(err){
@@ -852,8 +1411,13 @@ async function setMemberWithdrawalBan(banned){
   if(!q)return;
 
   let target=memberRows.find(m=>String(m.id).toLowerCase()===q.toLowerCase()||String(m.phone||m.Phone||"").trim()===q);
+  if(!target&&isUuid(q)){
+   const {data,error}=await supabaseClient.from("Members").select("*").eq("id",q).limit(1);
+   if(error)throw error;
+   target=data?.[0];
+  }
   if(!target){
-   const {data,error}=await supabaseClient.from("Members").select("*").or("id.eq."+q+",phone.eq."+q+",Phone.eq."+q).limit(1);
+   const {data,error}=await supabaseClient.from("Members").select("*").eq("phone",q).limit(1);
    if(error)throw error;
    target=data?.[0];
   }
@@ -888,8 +1452,8 @@ function renderBannedAccounts(){
  const box=$("bannedAccountsList");
  if(!box)return;
  if(!bannedAccountRows.length){box.innerHTML='<div class="empty">No bank or mobile money accounts are currently banned.</div>';return;}
- box.innerHTML='<div class="table-wrap"><table><thead><tr><th>PROVIDER</th><th>ACCOUNT NUMBER</th><th>REASON</th><th>ACTION</th></tr></thead><tbody>'+bannedAccountRows.map(r=>'<tr><td><strong>'+esc(r.provider)+'</strong></td><td><strong>'+esc(r.account_number)+'</strong></td><td>'+esc(r.reason||"—")+'</td><td><button type="button" class="btn secondary" data-unbanacc="'+Number(r.id)+'">UNBAN</button></td></tr>').join("")+'</tbody></table></div>';
- document.querySelectorAll("[data-unbanacc]").forEach(b=>b.addEventListener("click",()=>removeBannedAccount(Number(b.dataset.unbanacc))));
+ box.innerHTML='<div class="table-wrap"><table><thead><tr><th>PROVIDER</th><th>ACCOUNT NUMBER</th><th>REASON</th><th>ACTION</th></tr></thead><tbody>'+bannedAccountRows.map(r=>'<tr><td><strong>'+esc(r.provider)+'</strong></td><td><strong>'+esc(r.account_number)+'</strong></td><td>'+esc(r.reason||"—")+'</td><td><button type="button" class="btn secondary" data-unbanacc="'+esc(r.id)+'">UNBAN</button></td></tr>').join("")+'</tbody></table></div>';
+ document.querySelectorAll("[data-unbanacc]").forEach(b=>b.addEventListener("click",()=>removeBannedAccount(b.dataset.unbanacc)));
 }
 async function addBannedAccount(e){
  e.preventDefault();
@@ -1033,6 +1597,7 @@ function renderPayments(){
  document.querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>reviewPayment(b.dataset.payment,b.dataset.status,b)));
 }
 async function reviewPayment(id,status,btn){
+ const origText=btn?.textContent||(status==="APPROVED"?"✓ APPROVE":"✕ REJECT");
  try{
   requireManagement();
   const item=paymentRows.find(r=>String(r.id)===String(id));
@@ -1052,27 +1617,15 @@ async function reviewPayment(id,status,btn){
   });
   if(!ok)return;
   if(btn){btn.disabled=true;btn.textContent="SAVING...";}
-  const wasApproved=String(item?.status||"").toUpperCase()==="APPROVED";
   const {error}=await supabaseClient.from("payment_requests").update({status,management_note:note,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);
   if(error)throw error;
-  if(status==="APPROVED"&&!wasApproved&&item&&String(item.request_type||"").toLowerCase().includes("deposit")){
-   const targetUserId=item.user_id;
-   const creditAmount=Number(item.net_amount??item.amount??0);
-   if(targetUserId&&creditAmount>0){
-    const {data:memRow,error:memberBalanceErr}=await supabaseClient.from("Members").select("id,balance").eq("id",targetUserId).maybeSingle();
-    if(memberBalanceErr)throw memberBalanceErr;
-    if(!memRow)throw new Error("Member balance record was not found for this approved deposit.");
-    const nextBal=Number(((Number(memRow.balance||0))+creditAmount).toFixed(2));
-    const {error:memberUpdateErr}=await supabaseClient.from("Members").update({balance:nextBal}).eq("id",targetUserId);
-    if(memberUpdateErr)throw memberUpdateErr;
-   }
-  }
   await loadPayments();
+  await loadMembers();
   showToast("Payment request updated to "+status+".","success");
  }catch(e){
   showToast("Unable to update request: "+(e.message||"Error"),"error");
  }finally{
-  if(btn){btn.disabled=false;btn.textContent=status==="APPROVED"?"✓ APPROVE":"✕ REJECT";}
+  if(btn){btn.disabled=false;btn.textContent=origText;}
  }
 }
 async function loadComplaints(){
@@ -1112,6 +1665,7 @@ async function loadTasks(){
  const {data,error}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,created_at,published_at").order("created_at",{ascending:false}).limit(150);
  if(error)throw error;taskRows=data||[];
  $("tasksList").innerHTML=taskRows.length?'<div class="table-wrap"><table><thead><tr><th>TASK</th><th>DEADLINE</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>'+taskRows.map(t=>'<tr><td><strong>'+esc(t.title)+'</strong><small>'+esc(t.instructions||"")+'</small></td><td>'+dateFmt(t.deadline)+'</td><td>'+statusPill(t.status)+'</td><td>'+dateFmt(t.created_at)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No tasks have been created.</div>';
+ renderOverview();
 }
 async function createTask(e){
  e.preventDefault();requireManagement();const status=$("taskPublish").value;
@@ -1122,28 +1676,48 @@ async function createTask(e){
  if(error){feedback("taskFeedback","Task could not be saved: "+error.message,true);return}
  $("taskForm").reset();syncCustomSelect($("taskPublish"));feedback("taskFeedback","Task saved successfully.");showToast("Task saved successfully.","success");await loadTasks();
 }
+const VIP_PLANS={
+ 1:{payment:500,daily:22,days:46},
+ 2:{payment:1000,daily:44,days:46},
+ 3:{payment:2000,daily:88,days:50},
+ 4:{payment:7000,daily:308,days:50},
+ 5:{payment:10000,daily:440,days:50},
+ 6:{payment:25000,daily:1100,days:50},
+ 7:{payment:60000,daily:2640,days:50},
+ 8:{payment:75000,daily:3300,days:50}
+};
 async function updateVIP(e){
- e.preventDefault();requireManagement();const id=$("vipMemberId").value.trim(),level=Number($("vipLevel").value);
- if(!id||!level)return;
+ e.preventDefault();requireManagement();const id=$("vipMemberId").value.trim(),rawVal=$("vipLevel").value,level=Number(rawVal);
+ if(!id||rawVal==="")return;
  if(!isUuid(id)){feedback("vipFeedback","Please select a member or enter a valid member UUID.",true);showToast("A valid member UUID is required.","error");return;}
- if(!Number.isInteger(level)||level<1||level>8){feedback("vipFeedback","Choose a valid VIP level from Level 1 to Level 8.",true);return;}
+ if(!Number.isInteger(level)||level<0||level>8){feedback("vipFeedback","Choose a valid VIP level from Level 0 to Level 8.",true);return;}
  const found=memberRows.find(m=>String(m.id).toLowerCase()===id.toLowerCase());
  const ok=await askConfirm({
   kicker:"VIP MEMBERSHIP UPDATE",
-  title:"Update Member VIP Level",
-  desc:"Confirm updating this member's VIP membership tier.",
+  title:level===0?"Reset Member to Level 0":"Update Member VIP Level",
+  desc:level===0?"This will remove active VIP level and clear the member's active membership row.":"Confirm updating this member's VIP membership tier.",
   rows:[
    ...(found?[{label:"Member",value:found["Full name"]||"Member"}]:[]),
    {label:"Member ID",value:id},
-   {label:"New VIP Level",value:"Level "+level}
+   {label:"New VIP Level",value:level===0?"Level 0 (None)":"Level "+level}
   ],
-  confirmText:"✓ SAVE LEVEL",
-  danger:false
+  confirmText:level===0?"✕ SET LEVEL 0":"✓ SAVE LEVEL",
+  danger:level===0
  });
  if(!ok)return;
  const {data,error}=await supabaseClient.from("Members").update({membership_level:level}).eq("id",id).select("id");
  if(error){feedback("vipFeedback","Update failed: "+error.message,true);return}
  if(!data?.length){feedback("vipFeedback","No member was updated. Check the member ID and permissions.",true);return}
+ if(level===0){
+  await supabaseClient.from("member_memberships").delete().eq("user_id",id);
+ }else if(VIP_PLANS[level]){
+  const nowIso=new Date().toISOString();
+  const pl=VIP_PLANS[level];
+  await supabaseClient.from("member_memberships").upsert({
+   user_id:id,level,price:pl.payment,daily_income:pl.daily,duration_days:pl.days,
+   started_at:nowIso,last_credited_date:nowIso.slice(0,10),status:"ACTIVE"
+  },{onConflict:"user_id"});
+ }
  feedback("vipFeedback","✓ Membership level updated to Level "+level+".");showToast("VIP level updated to Level "+level+".","success");await loadMembers();
 }
 async function loadBankRequests(){
@@ -1220,18 +1794,25 @@ async function reviewBankRequest(id,status,btn){
   if(error)throw error;
 
   if(isApprove){
-   const cleanBank=(bankName==="—"||!bankName)?null:bankName;
-   const cleanHolder=(holder==="—"||!holder)?null:holder;
-   const cleanAcc=(accNum==="—"||!accNum)?null:accNum;
-   await supabaseClient
+   const resolvedBank=(req.requested_bank_name||req.new_bank_name||req.bank_name||req.bank||"").trim();
+   const resolvedHolder=(req.requested_account_holder||req.new_account_holder||req.account_holder||req.account_holder_name||"").trim();
+   const resolvedAcc=(req.requested_account_number||req.new_account_number||req.account_number||"").trim();
+   if(!resolvedBank || resolvedBank==="—"){
+    throw new Error("Cannot sync bank account: bank_name is missing on request #" + shortId + ".");
+   }
+   if(!resolvedAcc || resolvedAcc==="—"){
+    throw new Error("Cannot sync bank account: account_number is missing on request #" + shortId + ".");
+   }
+   const {error:bankSyncErr}=await supabaseClient
     .from("bank_accounts")
     .upsert({
      user_id:req.user_id,
-     bank_name:cleanBank,
-     account_holder:cleanHolder,
-     account_number:cleanAcc,
+     bank_name:resolvedBank,
+     account_holder:resolvedHolder||"Account Holder",
+     account_number:resolvedAcc,
      registered_at:new Date().toISOString()
     },{onConflict:"user_id"});
+   if(bankSyncErr)throw bankSyncErr;
   }
 
   const msg=isApprove
@@ -1388,7 +1969,6 @@ async function creditTaskIncome(submissionId,btn){
 
   if(btn){btn.disabled=true;btn.textContent="PROCESSING...";}
 
-  // A duplicate ledger row is expected when recovering a previously interrupted credit.
   const {error:logErr}=await supabaseClient.from("member_daily_income_credits").insert({
    user_id:sub.user_id,
    submission_id:idStr,
@@ -1398,8 +1978,6 @@ async function creditTaskIncome(submissionId,btn){
   });
   if(logErr && logErr.code!=="23505")throw logErr;
 
-  // This database function locks the ledger row and applies the balance exactly once,
-  // then approves the task in the same database transaction.
   const {error:finalizeErr}=await supabaseClient.rpc("finalize_member_daily_income_credit",{
    p_submission_id:idStr,
    p_note:note
@@ -1410,7 +1988,7 @@ async function creditTaskIncome(submissionId,btn){
   feedback("submissionFeedback",msg,false);
   showToast(msg,"success");
   await loadTaskSubmissions();
-  await loadMembers?.();
+  await loadMembers();
  }catch(e){
   console.error(e);
   const errMsg="Unable to credit daily income: "+(e.message||"Error");
@@ -1463,16 +2041,16 @@ async function loadPhotos(){
  $("photosList").innerHTML=cards.join("");
 }
 function renderOverview(){
- $("statMembers").textContent=memberRows.length?memberRows.length:"0";
- $("statActive").textContent=memberRows.filter(m=>String(m.account_status||"").toLowerCase()==="active").length;
- $("statPayments").textContent=paymentRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length;
- $("statComplaints").textContent=complaintRows.filter(x=>!["RESOLVED","CLOSED"].includes(String(x.status).toUpperCase())).length;
- $("overviewSnapshot").innerHTML='<div class="info-row"><span>Members loaded</span><strong>'+memberRows.length+'</strong></div><div class="info-row"><span>Pending payment requests</span><strong>'+paymentRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length+'</strong></div><div class="info-row"><span>Open complaints</span><strong>'+complaintRows.filter(x=>!["RESOLVED","CLOSED"].includes(String(x.status).toUpperCase())).length+'</strong></div><div class="info-row"><span>Tasks on record</span><strong>'+taskRows.length+'</strong></div>';
+ $("statMembers").textContent=memberRows.length?String(memberRows.length):"0";
+ $("statActive").textContent=String(memberRows.filter(m=>String(m.account_status||"").toLowerCase()==="active").length);
+ $("statPayments").textContent=String(paymentRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length);
+ $("statComplaints").textContent=String(complaintRows.filter(x=>!["RESOLVED","CLOSED"].includes(String(x.status).toUpperCase())).length);
+ $("overviewSnapshot").innerHTML='<div class="info-row"><span>Members loaded</span><strong>'+memberRows.length+'</strong></div><div class="info-row"><span>Pending payment requests</span><strong>'+paymentRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length+'</strong></div><div class="info-row"><span>Open complaints</span><strong>'+complaintRows.filter(x=>!["RESOLVED","CLOSED"].includes(String(x.status).toUpperCase())).length+'</strong></div><div class="info-row"><span>Active broadcasts</span><strong>'+notificationRows.length+'</strong></div><div class="info-row"><span>Tasks on record</span><strong>'+taskRows.length+'</strong></div>';
  const recent=paymentRows.slice(0,5);
  $("recentPayments").innerHTML=recent.length?'<div class="table-wrap"><table><thead><tr><th>TYPE</th><th>AMOUNT</th><th>MEMBER ID</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>'+recent.map(x=>'<tr><td>'+esc(x.request_type)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.user_id)+'</td><td>'+statusPill(x.status)+'</td><td>'+dateFmt(x.created_at)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No payment records available.</div>';
 }
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();signIn()});
-$("logoutButton").addEventListener("click",async()=>{
+async function handleLogout(){
  const ok=await askConfirm({
   kicker:"SESSION CONTROL",
   title:"Sign Out of Admin Center",
@@ -1481,8 +2059,27 @@ $("logoutButton").addEventListener("click",async()=>{
   danger:true
  });
  if(ok){await supabaseClient.auth.signOut();location.reload()}
-});
+}
+$("logoutButton").addEventListener("click",handleLogout);
+$("topLogoutButton")?.addEventListener("click",handleLogout);
 $("refreshAll").addEventListener("click",refreshAll);
+$("reloadNotifications")?.addEventListener("click",loadNotifications);
+$("notifForm")?.addEventListener("submit",publishNotification);
+$("notifTitle")?.addEventListener("input",updateNotifPreview);
+$("notifMessage")?.addEventListener("input",updateNotifPreview);
+$("notifType")?.addEventListener("change",updateNotifPreview);
+$("notifPinned")?.addEventListener("change",updateNotifPreview);
+document.querySelectorAll("[data-notif-filter]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  activeNotifFilter=btn.dataset.notifFilter||"";
+  document.querySelectorAll("[data-notif-filter]").forEach(b=>{
+   const isAct=b===btn;
+   b.classList.toggle("active",isAct);
+   b.setAttribute("aria-selected",String(isAct));
+  });
+  renderNotifications();
+ });
+});
 $("reloadMembers").addEventListener("click",loadMembers);$("reloadTasks").addEventListener("click",loadTasks);$("reloadPayments").addEventListener("click",loadPayments);$("reloadComplaints").addEventListener("click",loadComplaints);$("reloadBank").addEventListener("click",loadBankRequests);
 $("reloadSubmissions")?.addEventListener("click",loadTaskSubmissions);
 document.querySelectorAll("[data-sub-filter]").forEach(btn=>{
@@ -1508,12 +2105,250 @@ $("linksForm")?.addEventListener("submit",saveSupportLinks);
 $("memberSearch").addEventListener("input",renderMembers);$("memberStatusFilter").addEventListener("change",renderMembers);
 $("vipMemberId")?.addEventListener("input",updateVipMemberPreview);
 $("vipMemberSearch")?.addEventListener("input",renderVipMemberSearch);
+$("balMemberSearch")?.addEventListener("input",renderBalMemberSearch);
+$("balMemberId")?.addEventListener("input",updateBalMemberPreview);
 $("paymentSearch").addEventListener("input",renderPayments);$("paymentFilter").addEventListener("change",renderPayments);
 $("complaintSearch").addEventListener("input",renderComplaints);$("complaintFilter").addEventListener("change",renderComplaints);
 $("bankFilter").addEventListener("change",renderBankRequests);
 $("taskForm").addEventListener("submit",createTask);$("vipForm").addEventListener("submit",updateVIP);
+
+/* Dedicated Member Level & Balance Management Controller */
+function getMemberDisplayName(m){
+ return m["Full name"]||m.full_name||m.name||m.email||m.phone||m.Phone||"Member";
+}
+function getSelectedLbMember(){
+ const id=($("lbMemberSelect")?.value||"").trim();
+ if(!id)return null;
+ return memberRows.find(m=>String(m.id)===id)||null;
+}
+function renderLevelBalancePage(){
+ const sel=$("lbMemberSelect");
+ if(!sel)return;
+ const currentId=sel.value;
+ const q=($("lbSearchInput")?.value||"").trim().toLowerCase();
+ const filtered=memberRows.filter(m=>{
+  if(!q)return true;
+  const name=String(getMemberDisplayName(m)).toLowerCase();
+  const email=String(m.email||m.Email||"").toLowerCase();
+  const phoneRaw=getMemberPhone(m).toLowerCase();
+  const id=String(m.id||"").toLowerCase();
+  if(name.includes(q)||email.includes(q)||phoneRaw.includes(q)||id.includes(q))return true;
+  const qNorm=normalizePhone(q);
+  const pNorm=normalizePhone(phoneRaw);
+  return !!(qNorm&&pNorm&&(pNorm.includes(qNorm)||qNorm.includes(pNorm)));
+ });
+ sel.innerHTML='<option value="">'+(filtered.length?"Choose a member...":"No members match filter")+'</option>'+
+  filtered.map(m=>'<option value="'+esc(m.id)+'">'+esc(getMemberDisplayName(m))+' ('+esc(String(m.id).slice(0,8))+')</option>').join("");
+ if(currentId&&filtered.some(m=>String(m.id)===String(currentId))){
+  sel.value=currentId;
+ }else if(filtered.length&&!currentId){
+  sel.value=String(filtered[0].id);
+ }
+ syncCustomSelect(sel);
+ updateLbMemberSummary();
+}
+function renderLbSearchResults(){
+ const q=($("lbSearchInput")?.value||"").trim().toLowerCase();
+ const box=$("lbSearchResults");
+ if(!box)return;
+ if(!q){box.style.display="none";box.innerHTML="";renderLevelBalancePage();return;}
+ const matches=memberRows.filter(m=>{
+  const name=String(getMemberDisplayName(m)).toLowerCase();
+  const email=String(m.email||m.Email||"").toLowerCase();
+  const phoneRaw=getMemberPhone(m).toLowerCase();
+  const id=String(m.id||"").toLowerCase();
+  if(name.includes(q)||email.includes(q)||phoneRaw.includes(q)||id.includes(q))return true;
+  const qNorm=normalizePhone(q);
+  const pNorm=normalizePhone(phoneRaw);
+  return !!(qNorm&&pNorm&&(pNorm.includes(qNorm)||qNorm.includes(pNorm)));
+ }).slice(0,25);
+ box.style.display="grid";
+ if(!matches.length){
+  box.innerHTML='<div class="vip-search-empty">No matching member found by name, phone, email, or ID.</div>';
+  return;
+ }
+ box.innerHTML=matches.map(m=>{
+  const phone=getMemberPhone(m);
+  const contactLine=[phone,m.email||m.Email,String(m.id).slice(0,8)].filter(Boolean).join(" · ");
+  return '<button type="button" class="vip-search-result" data-lb-pick="'+esc(m.id)+'"><span><strong>'+esc(getMemberDisplayName(m))+'</strong><small>'+esc(contactLine)+'</small></span><span><small>LVL '+esc(m.membership_level??0)+'</small><small>'+esc(money(m.balance||0))+'</small></span></button>';
+ }).join("");
+ box.querySelectorAll("[data-lb-pick]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+   const pickedId=String(btn.dataset.lbPick);
+   if($("lbMemberSelect")){$("lbMemberSelect").value=pickedId;syncCustomSelect($("lbMemberSelect"));}
+   box.style.display="none";box.innerHTML="";
+   updateLbMemberSummary();
+  });
+ });
+}
+function updateLbMemberSummary(){
+ const m=getSelectedLbMember();
+ if(!m){
+  if($("lbSelectedName"))$("lbSelectedName").textContent="None";
+  if($("lbSelectedLevel"))$("lbSelectedLevel").textContent="Level 0";
+  if($("lbSelectedBalance"))$("lbSelectedBalance").textContent="0.00 ETB";
+  return;
+ }
+ const lvlNum=Number(m.membership_level??0);
+ if($("lbSelectedName"))$("lbSelectedName").textContent=getMemberDisplayName(m);
+ if($("lbSelectedLevel"))$("lbSelectedLevel").textContent="Level "+(Number.isFinite(lvlNum)?lvlNum:0);
+ if($("lbSelectedBalance"))$("lbSelectedBalance").textContent=money(m.balance||0);
+}
+async function applyLbLevel(forcedLevel){
+ try{
+  requireManagement();
+  const m=getSelectedLbMember();
+  if(!m)throw new Error("Please select a member first.");
+  const level=typeof forcedLevel==="number"?forcedLevel:Number($("lbTargetLevel")?.value);
+  if(!Number.isInteger(level)||level<0||level>8)throw new Error("Level must be between 0 and 8.");
+  const ok=await askConfirm({
+   kicker:"MEMBER LEVEL & BALANCE MANAGEMENT",
+   title:level===0?"Reset Member to Level 0":"Update Member Tier to Level "+level,
+   desc:"Update this member's VIP tier and synchronize membership records.",
+   rows:[
+    {label:"Member",value:getMemberDisplayName(m)},
+    {label:"Member ID",value:m.id},
+    {label:"Target Level",value:"Level "+level}
+   ],
+   confirmText:level===0?"✕ SET LEVEL 0":"✓ UPDATE LEVEL",
+   danger:level===0
+  });
+  if(!ok)return;
+  const {error}=await supabaseClient.from("Members").update({membership_level:level}).eq("id",m.id);
+  if(error)throw error;
+  if(level===0){
+   await supabaseClient.from("member_memberships").delete().eq("user_id",m.id);
+  }else if(VIP_PLANS[level]){
+   const nowIso=new Date().toISOString();
+   const pl=VIP_PLANS[level];
+   await supabaseClient.from("member_memberships").upsert({
+    user_id:m.id,level,price:pl.payment,daily_income:pl.daily,duration_days:pl.days,
+    started_at:nowIso,last_credited_date:nowIso.slice(0,10),status:"ACTIVE"
+   },{onConflict:"user_id"});
+  }
+  const msg="✓ Updated "+getMemberDisplayName(m)+" to Level "+level+".";
+  feedback("lbLevelFeedback",msg,false);
+  showToast(msg,"success");
+  await loadMembers();
+  renderLevelBalancePage();
+ }catch(err){
+  const msg="Level update failed: "+(err.message||"Error");
+  feedback("lbLevelFeedback",msg,true);
+  showToast(msg,"error");
+ }
+}
+async function applyLbAddBalance(e){
+ e.preventDefault();
+ try{
+  requireManagement();
+  const m=getSelectedLbMember();
+  if(!m)throw new Error("Please select a member first.");
+  const amount=Number($("lbAddAmount")?.value);
+  const note=($("lbAddNote")?.value||"").trim();
+  if(!amount||amount<=0)throw new Error("Enter a valid positive ETB amount.");
+  const curBal=Number(m.balance||0);
+  const nextBal=Number((curBal+amount).toFixed(2));
+  const ok=await askConfirm({
+   kicker:"ADD BALANCE (ETB)",
+   title:"Add Balance to Member Account",
+   desc:"Credit ETB balance directly to this member's account.",
+   rows:[
+    {label:"Member",value:getMemberDisplayName(m)},
+    {label:"Current Balance",value:money(curBal)},
+    {label:"Amount to Add",value:"+"+money(amount)},
+    {label:"New Balance",value:money(nextBal)},
+    ...(note?[{label:"Note",value:note}]:[])
+   ],
+   confirmText:"✓ ADD "+money(amount),
+   danger:false
+  });
+  if(!ok)return;
+  const nowIso=new Date().toISOString();
+  const {error}=await supabaseClient.from("Members").update({balance:nextBal}).eq("id",m.id);
+  if(error)throw error;
+  await supabaseClient.from("member_balances").upsert({user_id:m.id,balance:nextBal,updated_at:nowIso},{onConflict:"user_id"});
+  const msg="✓ Added "+money(amount)+" to "+getMemberDisplayName(m)+". New balance: "+money(nextBal)+".";
+  feedback("lbBalanceFeedback",msg,false);
+  showToast(msg,"success");
+  $("lbAddBalanceForm")?.reset();
+  await loadMembers();
+  renderLevelBalancePage();
+ }catch(err){
+  const msg="Could not add balance: "+(err.message||"Error");
+  feedback("lbBalanceFeedback",msg,true);
+  showToast(msg,"error");
+ }
+}
+async function applyLbEraseBalance(){
+ try{
+  requireManagement();
+  const m=getSelectedLbMember();
+  if(!m)throw new Error("Please select a member first.");
+  const curBal=Number(m.balance||0);
+  const note=($("lbAddNote")?.value||"").trim();
+  const ok=await askConfirm({
+   kicker:"RESET BALANCE (ETB)",
+   title:"Erase Member Balance to 0.00 ETB",
+   desc:"This will reset the selected member's account balance directly to 0.00 ETB.",
+   rows:[
+    {label:"Member",value:getMemberDisplayName(m)},
+    {label:"Member ID",value:m.id},
+    {label:"Current Balance",value:money(curBal)},
+    {label:"New Balance",value:"0.00 ETB"},
+    ...(note?[{label:"Note",value:note}]:[])
+   ],
+   confirmText:"✕ ERASE TO 0.00 ETB",
+   danger:true
+  });
+  if(!ok)return;
+
+  const btn=$("lbEraseBalanceBtn");
+  if(btn){btn.disabled=true;btn.textContent="ERASING...";}
+
+  const nowIso=new Date().toISOString();
+  const {error}=await supabaseClient.from("Members").update({balance:0}).eq("id",m.id);
+  if(error)throw error;
+  await supabaseClient.from("member_balances").upsert({user_id:m.id,balance:0,updated_at:nowIso},{onConflict:"user_id"});
+
+  const msg="✓ Erased balance for "+getMemberDisplayName(m)+" to 0.00 ETB.";
+  feedback("lbBalanceFeedback",msg,false);
+  showToast(msg,"info");
+  $("lbAddBalanceForm")?.reset();
+  await loadMembers();
+  renderLevelBalancePage();
+ }catch(err){
+  const msg="Could not erase balance: "+(err.message||"Error");
+  feedback("lbBalanceFeedback",msg,true);
+  showToast(msg,"error");
+ }finally{
+  const btn=$("lbEraseBalanceBtn");
+  if(btn){btn.disabled=false;btn.textContent="Erase Balance to 0.00 ETB";}
+ }
+}
+async function handleLbRefresh(){
+ feedback("lbLoadFeedback","");
+ try{
+  await loadMembers();
+  renderLevelBalancePage();
+  showToast("Member data refreshed.","success");
+ }catch(err){
+  feedback("lbLoadFeedback","Error loading members: "+(err.message||"Error"),true);
+ }
+}
+$("lbSearchInput")?.addEventListener("input",renderLbSearchResults);
+$("lbMemberSelect")?.addEventListener("change",updateLbMemberSummary);
+$("lbUpdateLevelBtn")?.addEventListener("click",()=>applyLbLevel());
+$("lbQuickZeroBtn")?.addEventListener("click",()=>applyLbLevel(0));
+$("lbAddBalanceForm")?.addEventListener("submit",applyLbAddBalance);
+$("lbEraseBalanceBtn")?.addEventListener("click",applyLbEraseBalance);
+$("lbRefreshBtn")?.addEventListener("click",handleLbRefresh);
+$("lbRefreshDataBtn")?.addEventListener("click",handleLbRefresh);
+$("lbBackOverviewBtn")?.addEventListener("click",()=>showPage("overview"));
+$("lbLogoutBtn")?.addEventListener("click",()=>$("logoutButton")?.click());
+
 initCustomSelects();
-supabaseClient.auth.onAuthStateChange((_event,session)=>{if(!session?.user){currentUser=null;$("app").hidden=true;$("app").classList.remove("enter");$("loginScreen").hidden=false}});
+loadSavedCredentials();
+supabaseClient.auth.onAuthStateChange((_event,session)=>{if(!session?.user){currentUser=null;$("app").hidden=true;$("app").classList.remove("enter");$("loginScreen").hidden=false;loadSavedCredentials();}});
 checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unable to verify session",true)});
 </script>
 </body>
