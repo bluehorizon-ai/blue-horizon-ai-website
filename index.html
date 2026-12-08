@@ -24,11 +24,12 @@ function maskMemberPhone(rawPhone) {
     const str = String(rawPhone || "").trim();
     if (!str) return "091***0000";
     let digits = str.replace(/\D/g, "");
-    if (digits.startsWith("251") && digits.length >= 12) {
-        digits = "0" + digits.slice(3);
+    // Keep the country-code/local prefix visible while masking the middle digits.
+    if (digits.length >= 9) {
+        return digits.slice(0, 4) + "****" + digits.slice(-4);
     }
     if (digits.length >= 7) {
-        return digits.slice(0, 3) + "***" + digits.slice(-4);
+        return digits.slice(0, 3) + "***" + digits.slice(-3);
     }
     if (str.length >= 5) {
         return str.slice(0, 3) + "***" + str.slice(-2);
@@ -57,23 +58,12 @@ function renderTeamCardPhones(containerId, members, tierKey) {
 async function refreshTeamBreakdownData() {
     if (!currentUser) return;
     try {
-        // A direct invite may be linked by referred_by OR by the saved invitation code.
-        // Include both so older registrations still appear in the inviter's Team A list.
-        const { data: ownerRow, error: ownerErr } = await supabaseClient
+        // Team A uses the confirmed ownership relationship. This matches the
+        // Members RLS policy: referred_by = auth.uid().
+        const { data: teamARows, error: errA } = await supabaseClient
             .from("Members")
-            .select("referral_code")
-            .eq("id", currentUser.id)
-            .maybeSingle();
-        if (ownerErr) throw ownerErr;
-        const ownCode = String(ownerRow?.referral_code || "").trim();
-
-        let teamAQuery = supabaseClient
-            .from("Members")
-            .select("*");
-        teamAQuery = ownCode
-            ? teamAQuery.or("referred_by.eq." + currentUser.id + ",referral_code_used.eq." + ownCode)
-            : teamAQuery.eq("referred_by", currentUser.id);
-        const { data: teamARows, error: errA } = await teamAQuery
+            .select('id, "Full name", phone, "Phone", created_at, membership_level, vip_level, referred_by')
+            .eq("referred_by", currentUser.id)
             .order("created_at", { ascending: false });
         if (errA) throw errA;
 
@@ -210,6 +200,8 @@ async function refreshTeamBreakdownData() {
         }
     } catch (err) {
         console.warn("Team breakdown refresh error:", err);
+        const errorBox = document.getElementById("referralError");
+        if (errorBox) errorBox.textContent = "Unable to load your registered invitation team: " + (err?.message || "Please refresh and try again.");
     }
 }
 
@@ -4793,4 +4785,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-    </html>
+                        </html>
