@@ -3952,10 +3952,25 @@ async function loadMyComplaints(){
 async function loadMemberNotifications(){
     const box=document.getElementById("memberNotificationsFeed");
     if(!box||!currentUser)return;
-    const {data,error}=await supabaseClient.from("notifications").select("*").or("target_user_id.is.null,target_user_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(30);
-    if(error){box.innerHTML='<div class="announcement-feed-empty">Unable to load notifications right now.</div>';return}
-    if(!data||!data.length){box.innerHTML='<div class="announcement-feed-empty">No notifications yet.</div>';return}
-    box.innerHTML=data.map(n=>'<div class="announcement-feed-card"><div class="announcement-feed-meta">'+escapeHTML(formatPaymentDate(n.created_at))+'</div><h3>'+escapeHTML(n.title||"Notification")+'</h3><p>'+escapeHTML(n.message||"")+'</p></div>').join("");
+    box.innerHTML='<div class="announcement-feed-empty">Loading notifications...</div>';
+    try{
+        // The admin page writes to member_notifications. Row-level security
+        // determines which personal and broadcast rows this member can read.
+        const {data,error}=await supabaseClient.from("member_notifications")
+            .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at")
+            .order("created_at",{ascending:false}).limit(100);
+        if(error)throw error;
+        if(!data||!data.length){box.innerHTML='<div class="announcement-feed-empty">No notifications yet.</div>';return}
+        box.innerHTML=data.map(n=>{
+            const personal=!!(n.target_user_id||n.user_id);
+            const text=n.message||n.body||"";
+            const unread=n.is_read===false;
+            return '<article class="announcement-feed-card"><div class="announcement-feed-meta">'+(personal?'PERSONAL NOTIFICATION':'ALL MEMBERS BROADCAST')+' · '+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':'')+'</div><h3>'+escapeHTML(n.title||"Notification")+'</h3><p>'+escapeHTML(text)+'</p></article>';
+        }).join("");
+    }catch(error){
+        console.warn("Member notifications load:",error);
+        box.innerHTML='<div class="announcement-feed-empty">Unable to load notifications: '+escapeHTML(error.message||"Please try again.")+'</div>';
+    }
 }
 
 async function loadMemberAnnouncements(){
@@ -3964,8 +3979,8 @@ async function loadMemberAnnouncements(){
     box.innerHTML='<div class="announcement-feed-empty">Loading announcements...</div>';
     try{
         const [{data:rows,error},{data:reads,error:readsError}]=await Promise.all([
-            supabaseClient.from("announcements").select("*").order("created_at",{ascending:false}).limit(30),
-            supabaseClient.from("announcement_reads").select("announcement_id").eq("user_id",currentUser.id)
+            supabaseClient.from("member_announcements").select("id,title,body,type,is_pinned,created_by,created_at,attachment_url,attachment_name,attachment_type").order("is_pinned",{ascending:false}).order("created_at",{ascending:false}).limit(100),
+            supabaseClient.from("member_announcement_reads").select("announcement_id").eq("member_id",currentUser.id)
         ]);
         if(error)throw error;
         if(readsError)console.warn("Announcement reads lookup skipped:",readsError.message);
@@ -3975,9 +3990,11 @@ async function loadMemberAnnouncements(){
         const rendered=await Promise.all(list.map(a=>renderAnnouncementCard(a)));
         box.innerHTML=rendered.join("");
         const unreadIds=list.filter(a=>!memberAnnouncementReadIds.has(String(a.id))).map(a=>a.id);
-        if(unreadIds.length){
-            const {error:markError}=await supabaseClient.from("announcement_reads").upsert(unreadIds.map(announcement_id=>({user_id:currentUser.id,announcement_id})),{onConflict:"user_id,announcement_id",ignoreDuplicates:true});
-            if(markError)console.warn("Could not record announcement reads:",markError.message);
+        // Record viewed announcements using the same read-history table and
+        // member_id key used by the existing admin/member announcement flow.
+        for(const announcementId of unreadIds){
+            const {error:markError}=await supabaseClient.from("member_announcement_reads").insert({member_id:currentUser.id,announcement_id:announcementId});
+            if(markError&&markError.code!=="23505")console.warn("Could not record announcement read:",markError.message);
         }
     }catch(err){box.innerHTML='<div class="announcement-feed-empty">'+escapeHTML(err.message||"Unable to load announcements.")+'</div>'}
 }
@@ -3988,7 +4005,7 @@ async function renderAnnouncementCard(announcement){
     const created=escapeHTML(formatPaymentDate(announcement.created_at));
     const isUnread=!memberAnnouncementReadIds.has(String(announcement.id));
     let attachmentHTML="";
-    const attachmentPath=announcement.attachment_path||announcement.image_path||announcement.file_path||"";
+    const attachmentPath=announcement.attachment_url||announcement.attachment_path||announcement.image_path||announcement.file_path||"";
     const attachmentName=escapeHTML(announcement.attachment_name||attachmentPath.split("/").pop()||"Attachment");
     const attachmentType=String(announcement.attachment_type||"").toLowerCase();
     if(attachmentPath){
@@ -4024,10 +4041,10 @@ async function sendMemberAnnouncement(){
             const {error:upErr}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});
             if(upErr)throw upErr;
         }
-        const payload={title:title||"Official Announcement",message,created_by:currentUser.id};
-        if(uploadedPath){payload.attachment_path=uploadedPath;payload.attachment_name=file.name;payload.attachment_type=file.type||""}
-        let {error:insErr}=await supabaseClient.from("announcements").insert(payload);
-        if(insErr&&uploadedPath){delete payload.attachment_path;delete payload.attachment_name;delete payload.attachment_type;const retry=await supabaseClient.from("announcements").insert(payload);insErr=retry.error}
+        const payload={title:title||"Official Announcement",body:message,type:"info",is_pinned:false,created_by:currentUser.id};
+        if(uploadedPath){payload.attachment_url=uploadedPath;payload.attachment_name=file.name;payload.attachment_type=file.type||""}
+        let {error:insErr}=await supabaseClient.from("member_announcements").insert(payload);
+        if(insErr&&uploadedPath){delete payload.attachment_url;delete payload.attachment_name;delete payload.attachment_type;const retry=await supabaseClient.from("member_announcements").insert(payload);insErr=retry.error}
         if(insErr)throw insErr;
         titleInput.value="";bodyInput.value="";if(fileInput)fileInput.value="";
         feedback.textContent="✓ Announcement sent to all members.";
@@ -4041,7 +4058,7 @@ async function sendMemberAnnouncement(){
 async function loadAdminAnnouncements(){
     const box=document.getElementById("adminAnnouncementHistory");
     if(!box)return;
-    const {data,error}=await supabaseClient.from("announcements").select("*").order("created_at",{ascending:false}).limit(20);
+    const {data,error}=await supabaseClient.from("member_announcements").select("id,title,body,type,is_pinned,created_at,attachment_url,attachment_name,attachment_type").order("created_at",{ascending:false}).limit(20);
     if(error){box.innerHTML='<div class="announcement-feed-empty">Unable to load announcement history.</div>';return}
     if(!data||!data.length){box.innerHTML='<div class="announcement-feed-empty">No announcements sent yet.</div>';return}
     const cards=await Promise.all(data.map(a=>renderAnnouncementCard(a)));
@@ -4822,4 +4839,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-                                                     </html>
+                </html>
