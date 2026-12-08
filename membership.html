@@ -579,28 +579,35 @@ function getOwnedLevelsKey(userId) {
   return "bh_owned_levels_" + userId;
 }
 
-function loadOwnedLevels(userId, highestLevel) {
-  const set = new Set();
-  const hi = Number(highestLevel || 0);
-  if (hi >= 1 && hi <= 8) set.add(hi);
-  try {
-    const raw = localStorage.getItem(getOwnedLevelsKey(userId));
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        parsed.forEach(n => {
-          const num = Number(n);
-          if (Number.isInteger(num) && num >= 1 && num <= 8) set.add(num);
-        });
-      }
-    }
-  } catch (_e) {}
-  return set;
+function normalizeValidLevel(val) {
+  const n = Number(val);
+  return Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
 }
 
-function saveOwnedLevels(userId, set) {
+function buildVerifiedOwnedLevels(highestLevel, purchaseRows) {
+  const verified = new Set();
+  const hi = normalizeValidLevel(highestLevel);
+  if (hi !== null) verified.add(hi);
+
+  if (Array.isArray(purchaseRows)) {
+    purchaseRows.forEach(row => {
+      const n = normalizeValidLevel(row && row.level);
+      if (n !== null) verified.add(n);
+    });
+  }
+  return verified;
+}
+
+function syncOwnedLevelsStorage(userId, set) {
+  if (!userId) return;
   try {
-    localStorage.setItem(getOwnedLevelsKey(userId), JSON.stringify(Array.from(set).sort((a, b) => a - b)));
+    const key = getOwnedLevelsKey(userId);
+    const arr = Array.from(set).sort((a, b) => a - b);
+    if (arr.length === 0) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, JSON.stringify(arr));
+    }
   } catch (_e) {}
 }
 
@@ -723,7 +730,7 @@ async function purchaseLevel(level, buttonEl) {
     availableBalance = newBalance;
     currentLevelNum = highestTier;
     ownedLevelsSet.add(level);
-    saveOwnedLevels(currentUser.id, ownedLevelsSet);
+    syncOwnedLevelsStorage(currentUser.id, ownedLevelsSet);
     renderPlans();
   } catch (err) {
     console.error("Purchase failed:", err);
@@ -760,10 +767,17 @@ document.addEventListener("keydown", e => {
 });
 
 async function initLevels() {
+  ownedLevelsSet = new Set();
+  currentLevelNum = 0;
   renderPlans();
+
   try {
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session) return;
+    const { data: { session }, error: sessionErr } = await supabaseClient.auth.getSession();
+    if (sessionErr) {
+      console.error("Session lookup error:", sessionErr);
+      return;
+    }
+    if (!session || !session.user) return;
     currentUser = session.user;
 
     const [memberRes, balRes, purRes] = await Promise.all([
@@ -772,14 +786,15 @@ async function initLevels() {
       supabaseClient.from("member_membership_purchases").select("level").eq("user_id", session.user.id)
     ]);
 
-    const lvl = Number(memberRes.data?.membership_level || 0);
-    currentLevelNum = (Number.isInteger(lvl) && lvl >= 1 && lvl <= 8) ? lvl : 0;
-    ownedLevelsSet = loadOwnedLevels(session.user.id, currentLevelNum);
-    (purRes.data || []).forEach(r => {
-      const n = Number(r.level);
-      if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
-    });
-    saveOwnedLevels(session.user.id, ownedLevelsSet);
+    if (memberRes.error) console.error("Members query error:", memberRes.error);
+    if (balRes.error) console.error("member_balances query error:", balRes.error);
+    if (purRes.error) console.error("member_membership_purchases query error:", purRes.error);
+
+    const validLvl = normalizeValidLevel(memberRes.data?.membership_level);
+    currentLevelNum = validLvl !== null ? validLvl : 0;
+
+    ownedLevelsSet = buildVerifiedOwnedLevels(currentLevelNum, purRes.data);
+    syncOwnedLevelsStorage(session.user.id, ownedLevelsSet);
 
     const mBal = Number(memberRes.data?.balance);
     const sBal = Number(balRes.data?.balance);
@@ -788,7 +803,9 @@ async function initLevels() {
     else if (Number.isFinite(sBal)) availableBalance = sBal;
 
     renderPlans();
-  } catch (_e) {}
+  } catch (err) {
+    console.error("initLevels error:", err);
+  }
 }
 
 initLevels();
