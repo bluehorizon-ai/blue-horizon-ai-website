@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#061326">
-<title>VIP Membership | Blue Horizon AI</title>
+<meta name="theme-color" content="#050f1f">
+<title>VIP Membership Levels 1–8 | Blue Horizon AI</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   * {
@@ -20,6 +20,7 @@
     --navy-800: #102c54;
     --sapphire: #1769e0;
     --sapphire-soft: #4c8ff0;
+    --gold-500: #c89d42;
     --gold-400: #dfb963;
     --gold-200: #f6e2ab;
     --gold-100: #fdf7e6;
@@ -40,16 +41,15 @@
     --radius-xl: 24px;
     --radius-lg: 18px;
     --radius-md: 12px;
-    --radius-sm: 9px;
-    --shadow-card: 0 10px 28px rgba(8, 25, 51, 0.06);
-    --shadow-hover: 0 18px 38px rgba(8, 25, 51, 0.12);
-    --shadow-hero: 0 22px 48px rgba(5, 15, 31, 0.22);
+    --shadow-card: 0 12px 30px rgba(8, 25, 51, 0.07);
+    --shadow-hover: 0 20px 42px rgba(8, 25, 51, 0.14);
+    --shadow-premium: 0 22px 48px rgba(5, 15, 31, 0.22);
   }
 
   body {
     background:
-      radial-gradient(circle at 10% 0%, rgba(23, 105, 224, 0.13), transparent 36%),
-      radial-gradient(circle at 92% 8%, rgba(223, 185, 99, 0.14), transparent 32%),
+      radial-gradient(circle at 12% 0%, rgba(23, 105, 224, 0.14), transparent 36%),
+      radial-gradient(circle at 90% 6%, rgba(223, 185, 99, 0.18), transparent 34%),
       linear-gradient(180deg, #f5f8fd 0%, var(--bg) 100%);
     color: var(--ink);
     min-height: 100vh;
@@ -57,558 +57,133 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Header */
-  .site-header {
-    padding: 36px 20px 32px;
-    text-align: center;
-    color: #fff;
-    background:
-      radial-gradient(circle at 84% 12%, rgba(223, 185, 99, 0.24), transparent 38%),
-      radial-gradient(circle at 18% 90%, rgba(76, 143, 240, 0.22), transparent 42%),
-      linear-gradient(130deg, var(--navy-950) 0%, var(--navy-800) 56%, #14498a 100%);
-    border-bottom: 1px solid rgba(223, 185, 99, 0.32);
-    box-shadow: 0 12px 34px rgba(5, 15, 31, 0.18);
-  }
-
-  .brand-wordmark {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-  }
-
-  .brand-tagline {
-    font-size: 11px;
-    margin-top: 8px;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    color: #d6e5fa;
-  }
-
-  .vip-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 15px;
-    padding: 7px 15px;
-    border-radius: 999px;
-    border: 1px solid rgba(246, 226, 171, 0.45);
-    background: rgba(223, 185, 99, 0.13);
-    color: var(--gold-200);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-  }
-
-  /* Layout */
-  .container {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 32px 18px 44px;
-  }
-
-  .page-intro {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 22px;
-  }
-
-  .page-intro h1 {
-    font-size: 29px;
-    font-weight: 800;
-    letter-spacing: -0.6px;
-    color: var(--navy-900);
-    margin-bottom: 6px;
-  }
-
-  .page-intro p {
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: var(--ink-secondary);
-    max-width: 620px;
-  }
-
-  .sync-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 13px;
-    border-radius: 999px;
-    background: var(--gold-100);
-    border: 1px solid rgba(223, 185, 99, 0.55);
-    color: #7c5812;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-  }
-
-  .pulse-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--emerald);
-    box-shadow: 0 0 0 4px rgba(15, 122, 82, 0.16);
-  }
-
-  /* Navigation Segmented Bar */
-  .view-bar {
-    display: inline-flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    padding: 6px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid var(--border);
-    box-shadow: 0 4px 14px rgba(8, 25, 51, 0.04);
-    margin-bottom: 22px;
-  }
-
-  .view-tab {
-    padding: 9px 15px;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--ink-secondary);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-  }
-
-  .view-tab:hover:not(.active) {
-    color: var(--navy-900);
-    background: rgba(23, 105, 224, 0.06);
-  }
-
-  .view-tab.active {
-    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
-    color: #fff;
-    box-shadow: 0 6px 16px rgba(23, 105, 224, 0.25);
-  }
-
-  /* Executive Status Card */
-  .status-card {
+  /* Top Premium Instructions Banner */
+  .top-instructions {
     position: relative;
     overflow: hidden;
-    padding: 28px 28px 26px;
-    border-radius: var(--radius-xl);
-    margin-bottom: 28px;
-    color: #fff;
     background:
-      radial-gradient(circle at 92% 14%, rgba(223, 185, 99, 0.24), transparent 36%),
-      linear-gradient(125deg, var(--navy-950) 0%, var(--navy-800) 56%, #185194 100%);
-    border: 1px solid rgba(223, 185, 99, 0.42);
-    box-shadow: var(--shadow-hero);
+      radial-gradient(circle at 92% 15%, rgba(223, 185, 99, 0.24), transparent 38%),
+      radial-gradient(circle at 10% 90%, rgba(76, 143, 240, 0.22), transparent 42%),
+      linear-gradient(130deg, var(--navy-950) 0%, var(--navy-800) 58%, #154b8c 100%);
+    color: #fff;
+    padding: 26px 20px 28px;
+    border-bottom: 1px solid rgba(223, 185, 99, 0.45);
+    box-shadow: var(--shadow-premium);
   }
 
-  .status-card::after {
+  .top-instructions::after {
     content: "";
     position: absolute;
-    width: 220px;
-    height: 220px;
+    width: 240px;
+    height: 240px;
     border-radius: 50%;
-    border: 1px solid rgba(246, 226, 171, 0.18);
-    right: -68px;
-    top: -82px;
-    box-shadow: 0 0 0 34px rgba(246, 226, 171, 0.04);
+    border: 1px solid rgba(246, 226, 171, 0.16);
+    right: -70px;
+    top: -90px;
     pointer-events: none;
   }
 
-  .status-top {
+  .top-instructions-inner {
     position: relative;
     z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .instr-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+    margin-bottom: 12px;
   }
 
-  .status-kicker {
+  .instr-kicker {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 13px;
+    gap: 7px;
+    padding: 6px 14px;
     border-radius: 999px;
     font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 1.2px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
     text-transform: uppercase;
     color: var(--gold-200);
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(246, 226, 171, 0.36);
+    background: rgba(223, 185, 99, 0.14);
+    border: 1px solid rgba(246, 226, 171, 0.45);
   }
 
-  .refresh-btn {
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 11px;
+  .instr-meta {
+    font-size: 11.5px;
     font-weight: 700;
+    color: #d8e7fc;
     letter-spacing: 0.4px;
-    color: var(--gold-200);
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(246, 226, 171, 0.38);
-    transition: background-color 0.18s ease, transform 0.15s ease;
   }
 
-  .refresh-btn:hover:not(:disabled) {
-    background: rgba(223, 185, 99, 0.2);
-  }
-
-  .refresh-btn:active:not(:disabled) {
-    transform: scale(0.98);
-  }
-
-  .status-card h2 {
-    position: relative;
-    z-index: 1;
-    font-size: 32px;
+  .top-instructions h1 {
+    font-size: 24px;
     font-weight: 800;
     letter-spacing: -0.4px;
-    margin: 15px 0 6px;
+    color: #ffffff;
+    margin-bottom: 6px;
   }
 
-  .status-sub {
-    position: relative;
-    z-index: 1;
+  .top-instructions .instr-lead {
     font-size: 13px;
+    line-height: 1.6;
     color: #dbe8fa;
-    margin-bottom: 14px;
-  }
-
-  .owned-levels-row {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 18px;
-  }
-
-  .owned-level-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(246, 226, 171, 0.14);
-    border: 1px solid rgba(246, 226, 171, 0.45);
-    color: #fff6dc;
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-
-  .balance-strip {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 14px;
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  .bal-box {
-    padding: 13px 16px;
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .bal-box span {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.9px;
-    text-transform: uppercase;
-    color: #c5d7f0;
-  }
-
-  .bal-box strong {
-    display: block;
-    margin-top: 5px;
-    font-size: 19px;
-    font-weight: 800;
-    color: var(--gold-200);
-    overflow-wrap: anywhere;
-  }
-
-  /* Section Headings */
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    flex-wrap: wrap;
     margin-bottom: 16px;
+    max-width: 760px;
   }
 
-  .section-title {
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.3px;
-    color: var(--navy-900);
-  }
-
-  .section-note {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  /* Quick Tiers 1–3 */
-  .quick-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 18px 20px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow-card);
-  }
-
-  .quick-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-
-  .quick-head strong {
-    font-size: 14px;
-    color: var(--navy-900);
-  }
-
-  .quick-head span {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .quick-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .quick-btn {
-    padding: 13px 14px;
-    border-radius: var(--radius-md);
-    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    box-shadow: 0 6px 16px rgba(23, 105, 224, 0.2);
-    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
-  }
-
-  .quick-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    filter: brightness(1.06);
-    box-shadow: 0 10px 22px rgba(23, 105, 224, 0.28);
-  }
-
-  .quick-btn small {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--gold-200);
-  }
-
-  .quick-btn.owned {
-    background: linear-gradient(135deg, #0b5e3f, #158f62);
-    box-shadow: 0 6px 14px rgba(15, 122, 82, 0.2);
-  }
-
-  .quick-btn:disabled {
-    opacity: 0.62;
-    cursor: not-allowed;
-  }
-
-  /* Multi-Level Bundle Builder */
-  .bundle-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 22px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow-card);
-  }
-
-  .bundle-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-
-  .bundle-top h3 {
-    font-size: 16.5px;
-    font-weight: 800;
-    color: var(--navy-900);
-    margin-bottom: 4px;
-  }
-
-  .bundle-top p {
-    font-size: 12.5px;
-    color: var(--ink-secondary);
-    line-height: 1.55;
-    max-width: 540px;
-  }
-
-  .bundle-helpers {
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-  }
-
-  .bundle-chip-btn {
-    padding: 7px 12px;
-    border-radius: var(--radius-sm);
-    background: var(--surface-subtle);
-    color: var(--navy-900);
-    font-size: 11px;
-    font-weight: 700;
-    border: 1px solid var(--border-strong);
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-
-  .bundle-chip-btn:hover {
-    background: #e6effc;
-    border-color: var(--sapphire-soft);
-  }
-
-  .bundle-grid {
+  .levels-guide-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 10px;
-    margin-bottom: 16px;
   }
 
-  .bundle-item {
-    border: 1px solid var(--border);
+  .guide-step {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(246, 226, 171, 0.28);
     border-radius: var(--radius-md);
     padding: 12px 13px;
-    background: var(--surface-subtle);
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    cursor: pointer;
-    user-select: none;
-    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    backdrop-filter: blur(6px);
   }
 
-  .bundle-item:hover:not(.owned) {
-    border-color: var(--sapphire-soft);
-    background: #f2f7ff;
+  .guide-step .step-num {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--gold-200);
+    margin-bottom: 4px;
   }
 
-  .bundle-item.selected {
-    border-color: var(--sapphire);
-    background: #ebf3ff;
-    box-shadow: 0 5px 14px rgba(23, 105, 224, 0.12);
-  }
-
-  .bundle-item.owned {
-    border-color: var(--emerald-border);
-    background: var(--emerald-bg);
-    cursor: default;
-  }
-
-  .bundle-item-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .bundle-item-head strong {
+  .guide-step strong {
+    display: block;
     font-size: 13px;
     font-weight: 800;
-    color: var(--navy-900);
+    color: #ffffff;
+    margin-bottom: 3px;
   }
 
-  .bundle-item input[type="checkbox"] {
-    accent-color: var(--sapphire);
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-  }
-
-  .bundle-item .b-price {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--navy-800);
-  }
-
-  .bundle-item small {
-    font-size: 11px;
-    color: var(--muted);
-  }
-
-  .bundle-summary-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-  }
-
-  .bundle-stats {
-    display: flex;
-    gap: 22px;
-    flex-wrap: wrap;
-  }
-
-  .bundle-stats div span {
+  .guide-step span {
     display: block;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #cfe0f7;
   }
 
-  .bundle-stats div strong {
-    display: block;
-    margin-top: 2px;
-    font-size: 14.5px;
-    font-weight: 800;
-    color: var(--navy-900);
+  /* Main Container */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 28px 18px 48px;
   }
 
-  .bundle-buy-btn {
-    padding: 13px 20px;
-    border-radius: var(--radius-md);
-    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    box-shadow: 0 7px 18px rgba(23, 105, 224, 0.24);
-    transition: transform 0.16s ease, filter 0.16s ease;
-  }
-
-  .bundle-buy-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    filter: brightness(1.06);
-  }
-
-  .bundle-buy-btn:disabled {
-    opacity: 0.58;
-    cursor: not-allowed;
-  }
-
-  /* Tier Cards Grid */
+  /* Levels Grid (1–8 Only) */
   .levels {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -641,7 +216,7 @@
   .level:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-hover);
-    border-color: var(--border-strong);
+    border-color: rgba(223, 185, 99, 0.75);
   }
 
   .level.active-tier {
@@ -734,8 +309,7 @@
   }
 
   button:focus-visible,
-  a:focus-visible,
-  input:focus-visible {
+  a:focus-visible {
     outline: 2px solid var(--sapphire);
     outline-offset: 2px;
   }
@@ -774,65 +348,61 @@
     box-shadow: 0 6px 14px rgba(15, 122, 82, 0.2);
   }
 
-  /* Notice & Footer Navigation */
-  .notice {
-    margin-top: 24px;
-    padding: 16px 20px;
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--gold-400);
-    font-size: 12.5px;
-    line-height: 1.7;
-    color: var(--ink-secondary);
-  }
-
-  .navigation {
-    margin-top: 24px;
+  /* Bottom Options: Back to Dashboard & Logout */
+  .actions-bar {
+    margin-top: 28px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
 
-  .back {
+  .back-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 14px 18px;
+    padding: 15px 20px;
     border-radius: var(--radius-md);
     text-decoration: none;
     color: #fff;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
-    background: linear-gradient(130deg, var(--navy-800), var(--sapphire));
-    border: 1px solid rgba(246, 226, 171, 0.35);
-    box-shadow: 0 8px 20px rgba(8, 25, 51, 0.16);
+    letter-spacing: 0.3px;
+    background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
+    border: 1px solid rgba(246, 226, 171, 0.42);
+    box-shadow: 0 10px 22px rgba(8, 25, 51, 0.16);
     transition: transform 0.16s ease, filter 0.16s ease;
   }
 
-  .back:hover {
+  .back-btn:hover {
     transform: translateY(-1px);
     filter: brightness(1.06);
   }
 
-  .logout {
+  .logout-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     width: 100%;
-    padding: 14px 18px;
+    padding: 15px 20px;
     border-radius: var(--radius-md);
-    background: var(--navy-900);
-    color: #ffd4d8;
-    border: 1px solid rgba(255, 180, 188, 0.28);
-    font-size: 12.5px;
+    background: var(--navy-950);
+    color: #ffd8dc;
+    border: 1px solid rgba(255, 180, 188, 0.34);
+    font-size: 13px;
     font-weight: 700;
-    transition: background-color 0.16s ease;
+    letter-spacing: 0.3px;
+    box-shadow: 0 10px 22px rgba(5, 15, 31, 0.18);
+    transition: background-color 0.16s ease, transform 0.16s ease;
   }
 
-  .logout:hover {
+  .logout-btn:hover {
     background: #132b4f;
+    transform: translateY(-1px);
   }
 
-  /* Modals */
+  /* Logout Modal */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -853,13 +423,13 @@
     position: relative;
     overflow: hidden;
     width: 100%;
-    max-width: 420px;
+    max-width: 400px;
     padding: 26px 24px 24px;
     border-radius: 22px;
     background: var(--surface);
     border: 1px solid rgba(223, 185, 99, 0.55);
     box-shadow: 0 28px 72px rgba(0, 0, 0, 0.34);
-    animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: center;
   }
 
   .modal-card::before {
@@ -870,80 +440,29 @@
     background: linear-gradient(90deg, var(--navy-900), var(--gold-400), var(--sapphire));
   }
 
-  @keyframes modalPop {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .modal-kicker {
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
-    color: #8a6418;
-    margin-bottom: 6px;
-    text-align: center;
-  }
-
   .modal-card h3 {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 800;
     color: var(--navy-900);
     margin-bottom: 8px;
-    text-align: center;
   }
 
   .modal-card p {
     font-size: 12.5px;
-    line-height: 1.65;
+    line-height: 1.6;
     color: var(--ink-secondary);
-    margin-bottom: 16px;
-    text-align: center;
-  }
-
-  .summary-box {
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 13px 14px;
-    display: grid;
-    gap: 9px;
-    margin-bottom: 20px;
-    font-size: 12.5px;
-  }
-
-  .summary-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .summary-row span {
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  .summary-row strong {
-    color: var(--navy-900);
-    font-weight: 700;
-    text-align: right;
+    margin-bottom: 18px;
   }
 
   .modal-actions {
     display: grid;
-    grid-template-columns: 1fr 1.25fr;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
 
   .btn-cancel,
   .btn-confirm {
-    padding: 13px 14px;
+    padding: 12px 14px;
     border-radius: 11px;
     font-size: 12px;
     font-weight: 700;
@@ -954,267 +473,82 @@
     color: #334155;
   }
 
-  .btn-cancel:hover {
-    background: #e2e8f0;
-  }
-
   .btn-confirm {
     background: linear-gradient(130deg, var(--navy-900), var(--sapphire));
     color: #fff;
-    box-shadow: 0 7px 16px rgba(23, 105, 224, 0.24);
   }
 
-  .btn-confirm:disabled {
-    opacity: 0.65;
-    cursor: wait;
-  }
-
-  body.modal-open {
-    overflow: hidden;
-  }
-
-  footer {
-    text-align: center;
-    padding: 28px 16px;
-    color: var(--muted);
-    font-size: 11.5px;
-  }
-
-  #loading {
-    text-align: center;
-    padding: 96px 16px;
-    color: var(--sapphire);
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  #error {
-    display: none;
-    text-align: center;
-    padding: 54px 20px;
-    color: var(--crimson);
-    font-weight: 700;
-  }
-
-  /* Toast */
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 24px;
-    transform: translate(-50%, 20px);
-    background: var(--navy-950);
-    color: #fff;
-    border: 1px solid rgba(246, 226, 171, 0.5);
-    padding: 13px 18px;
-    border-radius: 13px;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
-    font-size: 12.5px;
-    font-weight: 600;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
-    z-index: 10000;
-    width: max-content;
-    max-width: 92vw;
-  }
-
-  .toast.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translate(-50%, 0);
-  }
-
-  .toast-icon {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #dcfce7;
-    color: #166534;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
-
-  .toast.error .toast-icon {
-    background: #fee2e2;
-    color: #991b1b;
-  }
-
-  .is-hidden {
-    display: none !important;
-  }
-
-  @media (max-width: 760px) {
-    .bundle-grid {
+  @media (max-width: 820px) {
+    .levels-guide-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 640px) {
     .levels,
-    .quick-grid,
-    .navigation {
+    .actions-bar,
+    .levels-guide-grid {
       grid-template-columns: 1fr;
     }
-    .view-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 440px) {
-    .bundle-grid {
-      grid-template-columns: 1fr;
-    }
-    .brand-wordmark {
-      font-size: 22px;
-    }
-    .status-card {
-      padding: 22px 18px;
-    }
-    .status-card h2 {
-      font-size: 26px;
+    .top-instructions h1 {
+      font-size: 20px;
     }
   }
 </style>
 </head>
 <body>
-<div id="loading">Loading membership information...</div>
-
-<div id="page" style="display:none">
-  <header class="site-header">
-    <div class="brand-wordmark">Blue Horizon AI</div>
-    <p class="brand-tagline">Connecting Markets. Delivering Trust.</p>
-    <div class="vip-pill">✦ Executive VIP Membership Center</div>
-  </header>
+  <section class="top-instructions" aria-label="Membership levels guide">
+    <div class="top-instructions-inner">
+      <div class="instr-header">
+        <span class="instr-kicker">✦ Premium VIP Levels 1–8 Guide</span>
+        <span class="instr-meta">Blue Horizon AI · Member Activation</span>
+      </div>
+      <h1>How VIP Membership Levels 1–8 Work</h1>
+      <p class="instr-lead">Choose any tier from Level 1 up to Level 8 below. Each level has a fixed plan price, daily income rate, cycle duration, and estimated total cycle return.</p>
+      <div class="levels-guide-grid">
+        <div class="guide-step">
+          <span class="step-num">Entry Tiers · L1–L2</span>
+          <strong>500 – 1,000 ETB</strong>
+          <span>22–44 ETB/day over 46 days (202% est. cycle).</span>
+        </div>
+        <div class="guide-step">
+          <span class="step-num">Growth Tiers · L3–L4</span>
+          <strong>2,000 – 7,000 ETB</strong>
+          <span>88–308 ETB/day over 50 days (220% est. cycle).</span>
+        </div>
+        <div class="guide-step">
+          <span class="step-num">Executive Tiers · L5–L6</span>
+          <strong>10,000 – 25,000 ETB</strong>
+          <span>440–1,100 ETB/day over 50 days (220% est. cycle).</span>
+        </div>
+        <div class="guide-step">
+          <span class="step-num">Elite Tiers · L7–L8</span>
+          <strong>60,000 – 75,000 ETB</strong>
+          <span>2,640–3,300 ETB/day over 50 days (220% est. cycle).</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main class="container">
-    <div class="page-intro">
-      <div>
-        <h1>Membership Center</h1>
-        <p>Activate individual VIP tiers or combine multiple levels from your available balance. Plan activation deducts the tier fee immediately and syncs with your dashboard.</p>
-      </div>
-      <div class="sync-badge"><span class="pulse-dot"></span>Live tier &amp; balance sync</div>
-    </div>
-
-    <div class="view-bar" role="tablist" aria-label="Membership sections">
-      <button type="button" class="view-tab active" data-view="all" onclick="setMembershipView('all')">All plans</button>
-      <button type="button" class="view-tab" data-view="quick" onclick="setMembershipView('quick')">Quick tiers 1–3</button>
-      <button type="button" class="view-tab" data-view="bundle" onclick="setMembershipView('bundle')">Multi-level bundle</button>
-      <button type="button" class="view-tab" data-view="status" onclick="setMembershipView('status')">My status</button>
-    </div>
-
-    <section class="status-card" id="statusSection">
-      <div class="status-top">
-        <span class="status-kicker">✦ Active VIP Status</span>
-        <button type="button" class="refresh-btn" id="refreshBalanceBtn" onclick="loadMembership(true)">↻ Sync balance</button>
-      </div>
-      <h2 id="currentLevel">Level 0</h2>
-      <p class="status-sub" id="membershipStatus">Account status: Loading...</p>
-      <div class="owned-levels-row" id="ownedLevelsSideBySide"></div>
-      <div class="balance-strip">
-        <div class="bal-box">
-          <span>Available Balance</span>
-          <strong id="availableBalance">0.00 ETB</strong>
-        </div>
-        <div class="bal-box">
-          <span>Active Daily Income Rate</span>
-          <strong id="activeDailyRate">0.00 ETB / day</strong>
-        </div>
-      </div>
-    </section>
-
-    <div class="section-head" id="levelsSectionHead">
-      <h2 class="section-title">Membership Tiers &amp; Multi-Level Builder</h2>
-      <span class="section-note">Levels 1–8 · Daily income &amp; full-cycle projection</span>
-    </div>
-
-    <div class="bundle-panel" id="multiLevelBundlePanel">
-      <div class="bundle-top">
-        <div>
-          <h3>Custom Multi-Level Bundle (Levels 1–8)</h3>
-          <p>Select any combination of tiers—such as Levels 1–3 or all levels 1 through 8—to activate together in a single checkout from your available balance.</p>
-        </div>
-        <div class="bundle-helpers">
-          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3])">Levels 1–3</button>
-          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3,4])">Levels 1–4</button>
-          <button type="button" class="bundle-chip-btn" onclick="selectBundlePreset([1,2,3,4,5,6,7,8])">All levels (1–8)</button>
-          <button type="button" class="bundle-chip-btn" onclick="clearBundleSelection()">Clear</button>
-        </div>
-      </div>
-      <div class="bundle-grid" id="bundleLevelGrid"></div>
-      <div class="bundle-summary-bar">
-        <div class="bundle-stats">
-          <div><span>Selected Levels</span><strong id="bundleSelectedText">None</strong></div>
-          <div><span>Total Price</span><strong id="bundleTotalPrice">0.00 ETB</strong></div>
-          <div><span>Combined Daily</span><strong id="bundleTotalDaily">0.00 ETB / day</strong></div>
-        </div>
-        <button type="button" class="bundle-buy-btn" id="bundlePurchaseBtn" onclick="purchaseSelectedLevelsBundle()" disabled>Select levels above</button>
-      </div>
-    </div>
-
-    <div class="quick-box" id="quickTier1To3Box">
-      <div class="quick-head">
-        <strong>Quick Entry Tiers: Levels 1–3</strong>
-        <span>Fast one-click activation for Level 1 (500 ETB), Level 2 (1,000 ETB), or Level 3 (2,000 ETB)</span>
-      </div>
-      <div class="quick-grid" id="quickTier1To3Grid"></div>
-    </div>
-
     <div class="levels" id="levels"></div>
 
-    <div class="notice">
-      <strong>Important:</strong> Activating a membership plan or bundle deducts the plan price from your available balance and syncs your active VIP level across both the Membership Center and Member Dashboard.
-    </div>
-
-    <div class="navigation">
-      <a class="back" id="backToDashboardBtn" href="dashboard.html">← Back to Dashboard</a>
-      <button type="button" class="logout" onclick="logout()">Log out</button>
+    <div class="actions-bar">
+      <a class="back-btn" href="dashboard.html">← Back to Dashboard</a>
+      <button type="button" class="logout-btn" onclick="openLogoutModal()">Log out</button>
     </div>
   </main>
-</div>
 
-<div id="error">Unable to load your account. Please log in again.</div>
-
-<div id="copyToast" class="toast" role="status" aria-live="polite">
-  <span class="toast-icon" id="toastIcon">✓</span>
-  <span id="toastMessage">Membership updated.</span>
-</div>
-
-<footer>© 2026 Blue Horizon AI Company. All rights reserved.</footer>
-
-<!-- Purchase Confirmation Modal -->
-<div class="modal-backdrop" id="purchaseModal" role="dialog" aria-modal="true" aria-labelledby="purchaseTitle">
-  <div class="modal-card">
-    <div class="modal-kicker">Blue Horizon AI · Plan Activation</div>
-    <h3 id="purchaseTitle">Confirm VIP Upgrade</h3>
-    <p id="purchaseDesc">Review your selected membership plan details before activating.</p>
-    <div class="summary-box" id="purchaseSummary"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" id="cancelPurchaseBtn">Cancel</button>
-      <button type="button" class="btn-confirm" id="confirmPurchaseBtn">Activate plan</button>
+  <div class="modal-backdrop" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+    <div class="modal-card">
+      <h3 id="logoutTitle">Log out of your account?</h3>
+      <p>You can sign back in anytime to view or activate VIP membership levels.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+        <button type="button" class="btn-confirm" id="confirmLogoutBtn" onclick="confirmLogout()">Log out</button>
+      </div>
     </div>
   </div>
-</div>
-
-<!-- Logout Confirmation Modal -->
-<div class="modal-backdrop" id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle" aria-describedby="logoutDescription">
-  <div class="modal-card" style="text-align:center">
-    <div class="modal-kicker">Session Control</div>
-    <h3 id="logoutTitle">Leaving Blue Horizon AI?</h3>
-    <p id="logoutDescription">Are you sure you want to log out of your account? You can sign in again at any time.</p>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" id="cancelLogout" onclick="closeLogoutModal()">Stay signed in</button>
-      <button type="button" class="btn-confirm" id="confirmLogout" onclick="confirmLogout()">Log out</button>
-    </div>
-  </div>
-</div>
 
 <script>
 const SUPABASE_URL = "https://rcgbrkiwjlgxtlejcjbm.supabase.co";
@@ -1235,319 +569,10 @@ const plans = {
 let currentUser = null;
 let currentLevelNum = 0;
 let availableBalance = 0;
-let toastTimer = null;
-let pendingPurchaseResolver = null;
 let ownedLevelsSet = new Set();
-let selectedBundleLevels = new Set();
 
 function formatETB(amount) {
   return Number(amount || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ETB";
-}
-
-function showToast(message, isError = false) {
-  const toast = document.getElementById("copyToast");
-  document.getElementById("toastMessage").textContent = message;
-  document.getElementById("toastIcon").textContent = isError ? "!" : "✓";
-  toast.classList.toggle("error", isError);
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
-}
-
-function resolveRequestedView() {
-  const params = new URLSearchParams(window.location.search);
-  const raw = (params.get("view") || params.get("tab") || window.location.hash.replace(/^#/, "") || "all").toLowerCase();
-  return ["all", "quick", "bundle", "status"].includes(raw) ? raw : "all";
-}
-
-function setMembershipView(viewName, updateUrl = true) {
-  const valid = ["all", "quick", "bundle", "status"].includes(viewName) ? viewName : "all";
-  document.querySelectorAll(".view-tab").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.view === valid);
-  });
-
-  const bundleEl = document.getElementById("multiLevelBundlePanel");
-  const quickEl = document.getElementById("quickTier1To3Box");
-  const levelsEl = document.getElementById("levels");
-  const headEl = document.getElementById("levelsSectionHead");
-
-  bundleEl?.classList.toggle("is-hidden", valid !== "all" && valid !== "bundle");
-  quickEl?.classList.toggle("is-hidden", valid !== "all" && valid !== "quick");
-  levelsEl?.classList.toggle("is-hidden", valid !== "all");
-  headEl?.classList.toggle("is-hidden", valid === "status");
-
-  if (updateUrl) {
-    try {
-      const url = new URL(window.location.href);
-      if (valid === "all") url.searchParams.delete("view");
-      else url.searchParams.set("view", valid);
-      window.history.replaceState({}, "", url.toString());
-    } catch (_e) {}
-  }
-}
-
-function goToDashboard(event) {
-  if (event) event.preventDefault();
-  try {
-    const targetUrl = new URL("dashboard.html", window.location.href).href;
-    window.location.assign(targetUrl);
-  } catch (_e) {
-    window.location.href = "dashboard.html";
-  }
-}
-
-document.getElementById("backToDashboardBtn")?.addEventListener("click", goToDashboard);
-
-function askPurchaseConfirm(level, plan) {
-  return new Promise(resolve => {
-    pendingPurchaseResolver = resolve;
-    const totalProjected = plan.daily * plan.days;
-    const remainingAfter = Math.max(0, Number((availableBalance - plan.payment).toFixed(2)));
-    document.getElementById("purchaseTitle").textContent = "Activate VIP Level " + level;
-    document.getElementById("purchaseDesc").textContent = "Review your selected tier details before activating with your available balance.";
-    document.getElementById("purchaseSummary").innerHTML = `
-      <div class="summary-row"><span>Selected Tier</span><strong>Level ${level}</strong></div>
-      <div class="summary-row"><span>Plan Price (Deducted)</span><strong>-${plan.payment.toLocaleString()} ETB</strong></div>
-      <div class="summary-row"><span>Daily Income</span><strong>${plan.daily.toLocaleString()} ETB / day</strong></div>
-      <div class="summary-row"><span>Cycle Duration</span><strong>${plan.days} Days (${totalProjected.toLocaleString()} ETB est.)</strong></div>
-      <div class="summary-row"><span>Balance After Purchase</span><strong>${formatETB(remainingAfter)}</strong></div>
-    `;
-    const modal = document.getElementById("purchaseModal");
-    modal.classList.add("show");
-    document.body.classList.add("modal-open");
-  });
-}
-
-function finishPurchaseConfirm(result) {
-  const modal = document.getElementById("purchaseModal");
-  modal.classList.remove("show");
-  document.body.classList.remove("modal-open");
-  if (pendingPurchaseResolver) {
-    const fn = pendingPurchaseResolver;
-    pendingPurchaseResolver = null;
-    fn(result);
-  }
-}
-
-document.getElementById("cancelPurchaseBtn")?.addEventListener("click", () => finishPurchaseConfirm(false));
-document.getElementById("confirmPurchaseBtn")?.addEventListener("click", () => finishPurchaseConfirm(true));
-document.getElementById("purchaseModal")?.addEventListener("click", e => {
-  if (e.target.id === "purchaseModal") finishPurchaseConfirm(false);
-});
-
-function applyLocalDeductionGuard(userId, rawBalance) {
-  try {
-    const localKey = "bh_deducted_" + userId;
-    const baselineKey = "bh_pre_deduct_bal_" + userId;
-    const savedDeducted = Number(localStorage.getItem(localKey) || 0);
-    const preBal = Number(localStorage.getItem(baselineKey));
-    if (savedDeducted > 0 && Number.isFinite(preBal) && rawBalance >= preBal) {
-      return Math.min(rawBalance, preBal - savedDeducted);
-    }
-  } catch (_e) {}
-  return rawBalance;
-}
-
-async function computeRawBalance(userId, preloaded = {}) {
-  const memberBalRow = preloaded.memberRow ?? (await supabaseClient
-    .from("Members")
-    .select("balance")
-    .eq("id", userId)
-    .maybeSingle()).data;
-
-  const balRow = preloaded.balRow ?? (await supabaseClient
-    .from("member_balances")
-    .select("balance")
-    .eq("user_id", userId)
-    .maybeSingle()).data;
-
-  const hasMemberBal = memberBalRow && memberBalRow.balance !== null && memberBalRow.balance !== undefined && memberBalRow.balance !== "" && Number.isFinite(Number(memberBalRow.balance));
-  const hasStoredBal = balRow && balRow.balance !== null && balRow.balance !== undefined && balRow.balance !== "" && Number.isFinite(Number(balRow.balance));
-
-  let resolvedBalance = 0;
-
-  if (hasMemberBal && hasStoredBal) {
-    resolvedBalance = Math.min(Number(memberBalRow.balance), Number(balRow.balance));
-  } else if (hasMemberBal) {
-    resolvedBalance = Number(memberBalRow.balance);
-  } else if (hasStoredBal) {
-    resolvedBalance = Number(balRow.balance);
-  } else {
-    const [bonusRes, depositsRes, purchasesRes] = await Promise.all([
-      supabaseClient.from("welcome_bonus_credits").select("amount,status").eq("user_id", userId).maybeSingle(),
-      supabaseClient.from("payment_requests").select("amount,net_amount,status").or("member_id.eq." + userId + ",user_id.eq." + userId).ilike("request_type", "%deposit%").ilike("status", "approved"),
-      supabaseClient.from("member_membership_purchases").select("price").eq("user_id", userId)
-    ]);
-    const bonus = bonusRes.data;
-    const spentOnPlans = (purchasesRes.data || []).reduce((sum, row) => sum + Number(row.price || 0), 0);
-    const bonusAmount = (bonus && String(bonus.status).toUpperCase() === "CREDITED") ? Number(bonus.amount || 0) : 0;
-    const approvedDeposits = (depositsRes.data || []).reduce((sum, row) => sum + Number(row.net_amount ?? row.amount ?? 0), 0);
-    resolvedBalance = bonusAmount + approvedDeposits - spentOnPlans;
-  }
-
-  resolvedBalance = applyLocalDeductionGuard(userId, resolvedBalance);
-  return Math.max(0, Number(resolvedBalance.toFixed(2)));
-}
-
-async function syncTablesAfterPurchase(userId, planPrice, level, newBalance) {
-  const nowIso = new Date().toISOString();
-  const plan = plans[level];
-
-  const { error: memberErr } = await supabaseClient
-    .from("Members")
-    .update({
-      membership_level: level,
-      account_status: "Active",
-      balance: newBalance
-    })
-    .eq("id", userId);
-  if (memberErr) throw memberErr;
-
-  const { error: upBalErr } = await supabaseClient
-    .from("member_balances")
-    .upsert({ user_id: userId, balance: newBalance, updated_at: nowIso }, { onConflict: "user_id" });
-  if (upBalErr) console.warn("member_balances upsert:", upBalErr);
-
-  const { error: logErr } = await supabaseClient
-    .from("member_membership_purchases")
-    .insert({
-      user_id: userId,
-      level,
-      price: planPrice,
-      purchased_at: nowIso
-    });
-  if (logErr) console.warn("Purchase ledger insert:", logErr);
-
-  const today = nowIso.slice(0, 10);
-  const { error: subErr } = await supabaseClient
-    .from("member_memberships")
-    .upsert({
-      user_id: userId,
-      level,
-      price: plan.payment,
-      daily_income: plan.daily,
-      duration_days: plan.days,
-      started_at: nowIso,
-      last_credited_date: today,
-      status: "ACTIVE"
-    }, { onConflict: "user_id" });
-  if (subErr) console.warn("Membership schedule record:", subErr);
-}
-
-function paintMembershipUI(statusLabel) {
-  document.getElementById("membershipStatus").textContent = "Account status: " + statusLabel;
-  document.getElementById("availableBalance").textContent = formatETB(availableBalance);
-  refreshOwnedLevelsBanner();
-  renderBundleSelector();
-  renderQuickTier1To3();
-  renderPlans();
-  setMembershipView(resolveRequestedView(), false);
-  document.getElementById("loading").style.display = "none";
-  document.getElementById("page").style.display = "block";
-}
-
-function hydrateFromCache(userId) {
-  try {
-    const cachedLvl = Number(localStorage.getItem("bh_active_level_" + userId) || 0);
-    const cachedBal = Number(localStorage.getItem("bh_cached_balance_" + userId));
-    const owned = loadOwnedLevels(userId, cachedLvl);
-    if (cachedLvl >= 1 && cachedLvl <= 8) {
-      currentLevelNum = cachedLvl;
-      ownedLevelsSet = owned;
-    }
-    if (Number.isFinite(cachedBal) && cachedBal >= 0) {
-      availableBalance = applyLocalDeductionGuard(userId, cachedBal);
-    }
-    if ((cachedLvl >= 1 && cachedLvl <= 8) || (Number.isFinite(cachedBal) && cachedBal >= 0)) {
-      paintMembershipUI(currentLevelNum > 0 ? "Active" : "Syncing...");
-    }
-  } catch (_e) {}
-}
-
-async function loadMembership(isManualSync = false) {
-  const syncBtn = document.getElementById("refreshBalanceBtn");
-  if (isManualSync && syncBtn) {
-    syncBtn.disabled = true;
-    syncBtn.textContent = "Syncing...";
-  }
-  try {
-    const { data: { session }, error: authError } = await supabaseClient.auth.getSession();
-    if (authError || !session) {
-      window.location.replace("index.html");
-      return;
-    }
-    currentUser = session.user;
-    hydrateFromCache(session.user.id);
-
-    const [memberRes, balRes, subRes, purRes] = await Promise.all([
-      supabaseClient.from("Members").select("membership_level,account_status,balance").eq("id", session.user.id).maybeSingle(),
-      supabaseClient.from("member_balances").select("balance").eq("user_id", session.user.id).maybeSingle(),
-      supabaseClient.from("member_memberships").select("level,status").eq("user_id", session.user.id),
-      supabaseClient.from("member_membership_purchases").select("level").eq("user_id", session.user.id).order("purchased_at", { ascending: false })
-    ]);
-
-    if (memberRes.error) throw memberRes.error;
-    const member = memberRes.data;
-
-    let rawLevel = Number(member?.membership_level);
-    let dbLevel = (Number.isInteger(rawLevel) && rawLevel >= 1 && rawLevel <= 8) ? rawLevel : 0;
-
-    if (dbLevel === 0 && Array.isArray(subRes.data) && subRes.data.length) {
-      const subLvl = Number(subRes.data[0]?.level);
-      if (Number.isInteger(subLvl) && subLvl >= 1 && subLvl <= 8) dbLevel = subLvl;
-    }
-    if (dbLevel === 0 && Array.isArray(purRes.data) && purRes.data.length) {
-      const purLvl = Number(purRes.data[0]?.level);
-      if (Number.isInteger(purLvl) && purLvl >= 1 && purLvl <= 8) dbLevel = purLvl;
-    }
-
-    try {
-      const savedLvl = Number(localStorage.getItem("bh_active_level_" + session.user.id) || 0);
-      if (Number.isInteger(savedLvl) && savedLvl >= 1 && savedLvl <= 8 && dbLevel < savedLvl) {
-        dbLevel = savedLvl;
-      }
-    } catch (_e) {}
-
-    currentLevelNum = dbLevel;
-    ownedLevelsSet = loadOwnedLevels(session.user.id, dbLevel);
-    (purRes.data || []).forEach(r => {
-      const n = Number(r.level);
-      if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
-    });
-    (subRes.data || []).forEach(r => {
-      const n = Number(r.level);
-      if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
-    });
-    saveOwnedLevels(session.user.id, ownedLevelsSet);
-
-    availableBalance = await computeRawBalance(session.user.id, {
-      memberRow: member,
-      balRow: balRes.data
-    });
-
-    try {
-      localStorage.setItem("bh_cached_balance_" + session.user.id, String(availableBalance));
-      if (currentLevelNum > 0) {
-        localStorage.setItem("bh_active_level_" + session.user.id, String(currentLevelNum));
-      }
-    } catch (_e) {}
-
-    const statusLabel = currentLevelNum > 0 && (!member?.account_status || String(member.account_status).toLowerCase() === "pending")
-      ? "Active"
-      : (member?.account_status || (currentLevelNum > 0 ? "Active" : "Pending"));
-
-    paintMembershipUI(statusLabel);
-    if (isManualSync) showToast("Balance and VIP tier synced.");
-  } catch (err) {
-    console.error(err);
-    document.getElementById("loading").style.display = "none";
-    document.getElementById("error").style.display = "block";
-  } finally {
-    if (syncBtn) {
-      syncBtn.disabled = false;
-      syncBtn.textContent = "↻ Sync balance";
-    }
-  }
 }
 
 function getOwnedLevelsKey(userId) {
@@ -1557,9 +582,7 @@ function getOwnedLevelsKey(userId) {
 function loadOwnedLevels(userId, highestLevel) {
   const set = new Set();
   const hi = Number(highestLevel || 0);
-  if (hi >= 1 && hi <= 8) {
-    set.add(hi);
-  }
+  if (hi >= 1 && hi <= 8) set.add(hi);
   try {
     const raw = localStorage.getItem(getOwnedLevelsKey(userId));
     if (raw) {
@@ -1579,295 +602,6 @@ function saveOwnedLevels(userId, set) {
   try {
     localStorage.setItem(getOwnedLevelsKey(userId), JSON.stringify(Array.from(set).sort((a, b) => a - b)));
   } catch (_e) {}
-}
-
-function selectBundlePreset(levelsArr) {
-  selectedBundleLevels = new Set(
-    (levelsArr || []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 8 && !ownedLevelsSet.has(n))
-  );
-  renderBundleSelector();
-}
-
-function clearBundleSelection() {
-  selectedBundleLevels.clear();
-  renderBundleSelector();
-}
-
-function toggleBundleLevel(lvl, checked) {
-  const n = Number(lvl);
-  if (ownedLevelsSet.has(n)) return;
-  if (checked) selectedBundleLevels.add(n);
-  else selectedBundleLevels.delete(n);
-  renderBundleSelector();
-}
-
-function getOwnedLevelsList(userId, fallbackLvl) {
-  const set = new Set();
-  const nFallback = Number(fallbackLvl || 0);
-  if (Number.isInteger(nFallback) && nFallback >= 1 && nFallback <= 8) set.add(nFallback);
-  ownedLevelsSet.forEach(v => {
-    const n = Number(v);
-    if (Number.isInteger(n) && n >= 1 && n <= 8) set.add(n);
-  });
-  if (userId) {
-    try {
-      const raw = localStorage.getItem("bh_owned_levels_" + userId);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          parsed.forEach(v => {
-            const n = Number(v);
-            if (Number.isInteger(n) && n >= 1 && n <= 8) set.add(n);
-          });
-        }
-      }
-    } catch (_e) {}
-  }
-  return Array.from(set).sort((a, b) => a - b);
-}
-
-function formatLevelsSideBySide(levelsArr) {
-  if (!levelsArr || !levelsArr.length) return "Level 0";
-  const labels = levelsArr.map(l => "Level " + l);
-  if (labels.length === 1) return labels[0];
-  return labels.slice(0, -1).join(", ") + " & " + labels[labels.length - 1];
-}
-
-function refreshOwnedLevelsBanner() {
-  const uid = currentUser ? currentUser.id : null;
-  const levelsArr = getOwnedLevelsList(uid, currentLevelNum);
-  const elHeading = document.getElementById("currentLevel");
-  if (elHeading) elHeading.textContent = formatLevelsSideBySide(levelsArr);
-
-  const pillsHost = document.getElementById("ownedLevelsSideBySide");
-  if (pillsHost) {
-    pillsHost.innerHTML = levelsArr.length > 0
-      ? levelsArr
-          .map(lvl => `<span class="owned-level-pill">✓ Level ${lvl} · ${plans[lvl].payment.toLocaleString()} ETB · +${plans[lvl].daily}/day</span>`)
-          .join("")
-      : "";
-  }
-
-  const combinedDaily = levelsArr.length
-    ? levelsArr.reduce((sum, lvl) => sum + Number(plans[lvl]?.daily || 0), 0)
-    : (plans[currentLevelNum]?.daily || 0);
-  const dailyEl = document.getElementById("activeDailyRate");
-  if (dailyEl) dailyEl.textContent = formatETB(combinedDaily) + " / day";
-}
-
-function renderBundleSelector() {
-  const grid = document.getElementById("bundleLevelGrid");
-  if (!grid) return;
-  grid.innerHTML = "";
-
-  for (let lvl = 1; lvl <= 8; lvl++) {
-    const plan = plans[lvl];
-    const isOwned = ownedLevelsSet.has(lvl);
-    if (isOwned && selectedBundleLevels.has(lvl)) {
-      selectedBundleLevels.delete(lvl);
-    }
-    const isSelected = !isOwned && selectedBundleLevels.has(lvl);
-
-    const card = document.createElement("div");
-    card.className = "bundle-item" + (isOwned ? " owned" : (isSelected ? " selected" : ""));
-    card.setAttribute("role", "button");
-    card.setAttribute("tabindex", isOwned ? "-1" : "0");
-    card.setAttribute("aria-pressed", isSelected ? "true" : "false");
-
-    card.innerHTML = `
-      <div class="bundle-item-head">
-        <strong>Level ${lvl}</strong>
-        <input type="checkbox" aria-label="Select Level ${lvl}" ${isOwned ? "disabled" : (isSelected ? "checked" : "")}>
-      </div>
-      <span class="b-price">${plan.payment.toLocaleString()} ETB</span>
-      <small>${isOwned ? "✓ Active on account" : ("+" + plan.daily.toLocaleString() + " ETB/day · " + plan.days + "d")}</small>
-    `;
-
-    if (!isOwned) {
-      const checkbox = card.querySelector("input[type='checkbox']");
-      checkbox.addEventListener("click", e => e.stopPropagation());
-      checkbox.addEventListener("change", () => toggleBundleLevel(lvl, checkbox.checked));
-      card.addEventListener("click", () => toggleBundleLevel(lvl, !isSelected));
-      card.addEventListener("keydown", e => {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          toggleBundleLevel(lvl, !isSelected);
-        }
-      });
-    }
-
-    grid.appendChild(card);
-  }
-
-  const chosen = Array.from(selectedBundleLevels).sort((a, b) => a - b);
-  const totalCost = chosen.reduce((sum, lvl) => sum + Number(plans[lvl].payment || 0), 0);
-  const totalDaily = chosen.reduce((sum, lvl) => sum + Number(plans[lvl].daily || 0), 0);
-  const canAfford = chosen.length > 0 && availableBalance >= totalCost;
-
-  const selEl = document.getElementById("bundleSelectedText");
-  const priceEl = document.getElementById("bundleTotalPrice");
-  const dailyEl = document.getElementById("bundleTotalDaily");
-  const buyBtn = document.getElementById("bundlePurchaseBtn");
-
-  if (selEl) selEl.textContent = chosen.length ? ("Levels " + chosen.join(", ")) : "None";
-  if (priceEl) priceEl.textContent = formatETB(totalCost);
-  if (dailyEl) dailyEl.textContent = formatETB(totalDaily) + " / day";
-  if (buyBtn) {
-    buyBtn.disabled = !canAfford;
-    if (!chosen.length) {
-      buyBtn.textContent = "Select levels above";
-    } else if (!canAfford) {
-      buyBtn.textContent = "Need " + formatETB(totalCost - availableBalance) + " more";
-    } else {
-      buyBtn.textContent = "Activate " + chosen.length + " level" + (chosen.length > 1 ? "s" : "") + " (" + totalCost.toLocaleString() + " ETB)";
-    }
-  }
-}
-
-function askBundleConfirm(chosenLevels, totalCost, totalDaily) {
-  return new Promise(resolve => {
-    pendingPurchaseResolver = resolve;
-    const remainingAfter = Math.max(0, Number((availableBalance - totalCost).toFixed(2)));
-    document.getElementById("purchaseTitle").textContent = "Activate Levels " + chosenLevels.join(", ");
-    document.getElementById("purchaseDesc").textContent = "Confirm simultaneous activation of all selected tiers from your available balance.";
-    document.getElementById("purchaseSummary").innerHTML = `
-      <div class="summary-row"><span>Levels (${chosenLevels.length})</span><strong>Levels ${chosenLevels.join(", ")}</strong></div>
-      <div class="summary-row"><span>Total Deducted</span><strong>-${totalCost.toLocaleString()} ETB</strong></div>
-      <div class="summary-row"><span>Combined Daily Rate</span><strong>+${totalDaily.toLocaleString()} ETB / day</strong></div>
-      <div class="summary-row"><span>Balance After Purchase</span><strong>${formatETB(remainingAfter)}</strong></div>
-    `;
-    const modal = document.getElementById("purchaseModal");
-    modal.classList.add("show");
-    document.body.classList.add("modal-open");
-  });
-}
-
-async function purchaseSelectedLevelsBundle() {
-  if (!currentUser) return;
-  const chosen = Array.from(selectedBundleLevels)
-    .map(Number)
-    .filter(n => Number.isInteger(n) && n >= 1 && n <= 8 && !ownedLevelsSet.has(n))
-    .sort((a, b) => a - b);
-
-  if (!chosen.length) {
-    showToast("Please choose at least one unowned level.", true);
-    return;
-  }
-
-  const totalCost = chosen.reduce((sum, lvl) => sum + Number(plans[lvl].payment || 0), 0);
-  const totalDaily = chosen.reduce((sum, lvl) => sum + Number(plans[lvl].daily || 0), 0);
-
-  if (availableBalance < totalCost) {
-    showToast("Need " + formatETB(totalCost - availableBalance) + " more to activate Levels " + chosen.join(", ") + ".", true);
-    return;
-  }
-
-  const confirmed = await askBundleConfirm(chosen, totalCost, totalDaily);
-  if (!confirmed) return;
-
-  const buyBtn = document.getElementById("bundlePurchaseBtn");
-  if (buyBtn) {
-    buyBtn.disabled = true;
-    buyBtn.textContent = "Activating...";
-  }
-
-  try {
-    const prePurchaseBalance = availableBalance;
-    const runningBalance = Math.max(0, Number((availableBalance - totalCost).toFixed(2)));
-
-    try {
-      const localKey = "bh_deducted_" + currentUser.id;
-      const baselineKey = "bh_pre_deduct_bal_" + currentUser.id;
-      const prevDeducted = Number(localStorage.getItem(localKey) || 0);
-      if (!localStorage.getItem(baselineKey)) {
-        localStorage.setItem(baselineKey, String(prePurchaseBalance));
-      }
-      localStorage.setItem(localKey, String(prevDeducted + totalCost));
-    } catch (_e) {}
-
-    const highestTier = Math.max(currentLevelNum, ...chosen);
-    const nowIso = new Date().toISOString();
-    const today = nowIso.slice(0, 10);
-
-    for (const lvl of chosen) {
-      const p = plans[lvl];
-      const { error: logErr } = await supabaseClient
-        .from("member_membership_purchases")
-        .insert({
-          user_id: currentUser.id,
-          level: lvl,
-          price: p.payment,
-          purchased_at: nowIso
-        });
-      if (logErr) console.warn("Bundle purchase ledger insert level " + lvl + ":", logErr);
-    }
-
-    const topPlan = plans[highestTier];
-    const { error: memberErr } = await supabaseClient
-      .from("Members")
-      .update({
-        membership_level: highestTier,
-        account_status: "Active",
-        balance: runningBalance
-      })
-      .eq("id", currentUser.id);
-    if (memberErr) throw memberErr;
-
-    await supabaseClient
-      .from("member_balances")
-      .upsert({ user_id: currentUser.id, balance: runningBalance, updated_at: nowIso }, { onConflict: "user_id" });
-
-    await supabaseClient
-      .from("member_memberships")
-      .upsert({
-        user_id: currentUser.id,
-        level: highestTier,
-        price: topPlan.payment,
-        daily_income: topPlan.daily,
-        duration_days: topPlan.days,
-        started_at: nowIso,
-        last_credited_date: today,
-        status: "ACTIVE"
-      }, { onConflict: "user_id" });
-
-    chosen.forEach(lvl => ownedLevelsSet.add(lvl));
-    saveOwnedLevels(currentUser.id, ownedLevelsSet);
-    selectedBundleLevels.clear();
-
-    availableBalance = runningBalance;
-    currentLevelNum = highestTier;
-    try {
-      localStorage.setItem("bh_active_level_" + currentUser.id, String(highestTier));
-      localStorage.setItem("bh_cached_balance_" + currentUser.id, String(runningBalance));
-    } catch (_e) {}
-
-    paintMembershipUI("Active");
-    showToast("Activated Levels " + chosen.join(", ") + " (" + totalCost.toLocaleString() + " ETB deducted).");
-  } catch (err) {
-    console.error("Bundle purchase failed:", err);
-    showToast("Could not activate selected levels: " + (err.message || "Try again."), true);
-    renderBundleSelector();
-  }
-}
-
-function renderQuickTier1To3() {
-  const box = document.getElementById("quickTier1To3Grid");
-  if (!box) return;
-  box.innerHTML = "";
-  [1, 2, 3].forEach(lvl => {
-    const plan = plans[lvl];
-    const isOwned = ownedLevelsSet.has(lvl) || currentLevelNum === lvl;
-    const canAfford = availableBalance >= plan.payment;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "quick-btn" + (isOwned ? " owned" : "");
-    btn.disabled = isOwned || !canAfford;
-    btn.innerHTML = isOwned
-      ? `<span>✓ Level ${lvl} Active</span><small>${plan.payment.toLocaleString()} ETB</small>`
-      : `<span>Activate Level ${lvl}</span><small>${plan.payment.toLocaleString()} ETB · ${plan.daily} ETB/day</small>`;
-    btn.onclick = () => purchaseLevel(lvl, btn);
-    box.appendChild(btn);
-  });
 }
 
 function renderPlans() {
@@ -1914,17 +648,48 @@ function renderPlans() {
   }
 }
 
+async function persistDeductedBalanceToDB(userId, newBalance, highestLevel, nowIso) {
+  const cleanBal = Math.max(0, Number(Number(newBalance).toFixed(2)));
+  const memberPayload = { balance: cleanBal, account_status: "Active" };
+  if (Number.isInteger(highestLevel) && highestLevel >= 1 && highestLevel <= 8) {
+    memberPayload.membership_level = highestLevel;
+  }
+  await supabaseClient.from("Members").update(memberPayload).eq("id", userId);
+  await supabaseClient.from("member_balances").upsert({ user_id: userId, balance: cleanBal, updated_at: nowIso }, { onConflict: "user_id" });
+  return cleanBal;
+}
+
+async function syncTablesAfterPurchase(userId, planPrice, level, newBalance) {
+  const nowIso = new Date().toISOString();
+  const plan = plans[level];
+  const highestTier = Math.max(currentLevelNum, level);
+  const cleanBalance = await persistDeductedBalanceToDB(userId, newBalance, highestTier, nowIso);
+
+  await supabaseClient.from("member_membership_purchases").insert({
+    user_id: userId,
+    level,
+    price: planPrice,
+    purchased_at: nowIso
+  });
+
+  await supabaseClient.from("member_memberships").upsert({
+    user_id: userId,
+    level,
+    price: plan.payment,
+    daily_income: plan.daily,
+    duration_days: plan.days,
+    started_at: nowIso,
+    last_credited_date: nowIso.slice(0, 10),
+    status: "ACTIVE"
+  }, { onConflict: "user_id" });
+
+  return cleanBalance;
+}
+
 async function purchaseLevel(level, buttonEl) {
   if (!currentUser || !plans[level]) return;
   const plan = plans[level];
-
-  if (availableBalance < plan.payment) {
-    showToast("Need " + formatETB(plan.payment - availableBalance) + " more to activate Level " + level + ".", true);
-    return;
-  }
-
-  const confirmed = await askPurchaseConfirm(level, plan);
-  if (!confirmed) return;
+  if (availableBalance < plan.payment) return;
 
   if (buttonEl) {
     buttonEl.disabled = true;
@@ -1932,17 +697,9 @@ async function purchaseLevel(level, buttonEl) {
   }
 
   try {
-    const prePurchaseBalance = availableBalance;
-    let newBalance = Math.max(0, Number((availableBalance - plan.payment).toFixed(2)));
-    try {
-      const localKey = "bh_deducted_" + currentUser.id;
-      const baselineKey = "bh_pre_deduct_bal_" + currentUser.id;
-      const prevDeducted = Number(localStorage.getItem(localKey) || 0);
-      if (!localStorage.getItem(baselineKey)) {
-        localStorage.setItem(baselineKey, String(prePurchaseBalance));
-      }
-      localStorage.setItem(localKey, String(prevDeducted + plan.payment));
-    } catch (_e) {}
+    const expectedBalance = Math.max(0, Number((availableBalance - plan.payment).toFixed(2)));
+    const highestTier = Math.max(currentLevelNum, level);
+    const nowIso = new Date().toISOString();
 
     const { data: rpcData, error: rpcErr } = await supabaseClient.rpc("purchase_vip_level", {
       p_level: level,
@@ -1952,94 +709,89 @@ async function purchaseLevel(level, buttonEl) {
       p_duration_days: plan.days
     });
 
-    if (!rpcErr && rpcData) {
-      if (rpcData.new_balance !== undefined && rpcData.new_balance !== null) {
-        newBalance = Number(rpcData.new_balance);
+    let newBalance = expectedBalance;
+    if (!rpcErr && rpcData && typeof rpcData === "object") {
+      const rpcBal = rpcData.new_balance ?? rpcData.balance ?? rpcData.remaining_balance;
+      if (rpcBal !== undefined && rpcBal !== null && Number.isFinite(Number(rpcBal))) {
+        newBalance = Math.max(0, Number(Number(rpcBal).toFixed(2)));
       }
-      const nowIso = new Date().toISOString();
-      await supabaseClient
-        .from("Members")
-        .update({ membership_level: level, account_status: "Active", balance: newBalance })
-        .eq("id", currentUser.id);
-      await supabaseClient
-        .from("member_balances")
-        .upsert({ user_id: currentUser.id, balance: newBalance, updated_at: nowIso }, { onConflict: "user_id" });
+      newBalance = await persistDeductedBalanceToDB(currentUser.id, newBalance, highestTier, nowIso);
     } else {
-      await syncTablesAfterPurchase(currentUser.id, plan.payment, level, newBalance);
+      newBalance = await syncTablesAfterPurchase(currentUser.id, plan.payment, level, expectedBalance);
     }
 
     availableBalance = newBalance;
-    currentLevelNum = Math.max(currentLevelNum, level);
+    currentLevelNum = highestTier;
     ownedLevelsSet.add(level);
     saveOwnedLevels(currentUser.id, ownedLevelsSet);
-    try {
-      localStorage.setItem("bh_active_level_" + currentUser.id, String(currentLevelNum));
-      localStorage.setItem("bh_cached_balance_" + currentUser.id, String(newBalance));
-    } catch (_e) {}
-
-    paintMembershipUI("Active");
-    showToast("VIP Level " + level + " activated (" + plan.payment.toLocaleString() + " ETB deducted).");
+    renderPlans();
   } catch (err) {
     console.error("Purchase failed:", err);
-    showToast("Could not complete activation: " + (err.message || "Try again."), true);
     renderPlans();
   }
 }
 
-function logout() {
-  const modal = document.getElementById("logoutModal");
-  if (!modal) return;
-  modal.classList.add("show");
-  document.body.classList.add("modal-open");
-  document.getElementById("cancelLogout")?.focus();
+function openLogoutModal() {
+  document.getElementById("logoutModal")?.classList.add("show");
 }
 
 function closeLogoutModal() {
-  const modal = document.getElementById("logoutModal");
-  if (modal) modal.classList.remove("show");
-  document.body.classList.remove("modal-open");
+  document.getElementById("logoutModal")?.classList.remove("show");
 }
 
 async function confirmLogout() {
-  const button = document.getElementById("confirmLogout");
-  button.disabled = true;
-  button.textContent = "Signing out...";
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) throw error;
-    window.location.replace("index.html");
-  } catch (error) {
-    console.error("Logout error:", error);
-    closeLogoutModal();
-    showToast("Unable to log out. Please try again.", true);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Log out";
+  const btn = document.getElementById("confirmLogoutBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Signing out...";
   }
+  try {
+    await supabaseClient.auth.signOut();
+  } catch (_e) {}
+  window.location.replace("index.html");
 }
 
-document.getElementById("logoutModal")?.addEventListener("click", event => {
-  if (event.target.id === "logoutModal") closeLogoutModal();
+document.getElementById("logoutModal")?.addEventListener("click", e => {
+  if (e.target.id === "logoutModal") closeLogoutModal();
 });
 
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    finishPurchaseConfirm(false);
-    closeLogoutModal();
-  }
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeLogoutModal();
 });
 
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && currentUser) {
-    loadMembership(false);
-  }
-});
+async function initLevels() {
+  renderPlans();
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) return;
+    currentUser = session.user;
 
-window.addEventListener("hashchange", () => {
-  setMembershipView(resolveRequestedView(), false);
-});
+    const [memberRes, balRes, purRes] = await Promise.all([
+      supabaseClient.from("Members").select("membership_level,balance").eq("id", session.user.id).maybeSingle(),
+      supabaseClient.from("member_balances").select("balance").eq("user_id", session.user.id).maybeSingle(),
+      supabaseClient.from("member_membership_purchases").select("level").eq("user_id", session.user.id)
+    ]);
 
-loadMembership();
+    const lvl = Number(memberRes.data?.membership_level || 0);
+    currentLevelNum = (Number.isInteger(lvl) && lvl >= 1 && lvl <= 8) ? lvl : 0;
+    ownedLevelsSet = loadOwnedLevels(session.user.id, currentLevelNum);
+    (purRes.data || []).forEach(r => {
+      const n = Number(r.level);
+      if (Number.isInteger(n) && n >= 1 && n <= 8) ownedLevelsSet.add(n);
+    });
+    saveOwnedLevels(session.user.id, ownedLevelsSet);
+
+    const mBal = Number(memberRes.data?.balance);
+    const sBal = Number(balRes.data?.balance);
+    if (Number.isFinite(mBal) && Number.isFinite(sBal)) availableBalance = Math.min(mBal, sBal);
+    else if (Number.isFinite(mBal)) availableBalance = mBal;
+    else if (Number.isFinite(sBal)) availableBalance = sBal;
+
+    renderPlans();
+  } catch (_e) {}
+}
+
+initLevels();
 </script>
 </body>
 </html>
