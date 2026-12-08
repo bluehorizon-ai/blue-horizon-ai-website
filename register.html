@@ -4,66 +4,249 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071a36">
-<title>Blue Horizon AI | Create Account</title>
+<title>Blue Horizon AI | Member Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#071a36;--blue:#0d4d83;--cyan:#0b9bd0;--gold:#d9b66f;--ink:#173452;--muted:#71839a;--line:#dce6f0}
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
-body{min-height:100vh;background:radial-gradient(circle at 15% 10%,rgba(19,148,202,.3),transparent 30%),radial-gradient(circle at 90% 85%,rgba(217,182,111,.16),transparent 28%),linear-gradient(135deg,#06152d 0%,#0a2c51 48%,#075b87 100%);display:flex;justify-content:center;align-items:center;padding:34px 16px;color:var(--ink)}
-.page-shell{width:100%;max-width:1040px;display:grid;grid-template-columns: .88fr 1.12fr;background:#fff;border:1px solid rgba(255,255,255,.35);border-radius:28px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.34)}
-.brand-panel{position:relative;overflow:hidden;padding:48px 38px;background:linear-gradient(155deg,rgba(5,24,51,.98),rgba(10,70,115,.97));color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:720px}
-.brand-panel:before,.brand-panel:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.1);border-radius:50%;width:390px;height:390px;right:-210px;top:80px}
-.brand-panel:after{width:280px;height:280px;right:-150px;top:135px;border-color:rgba(217,182,111,.25)}
+:root{
+  --navy:#06142b;
+  --blue:#0d528a;
+  --cyan:#06b6d4;
+  --violet:#7c3aed;
+  --emerald:#10b981;
+  --gold:#e5be6a;
+  --ink:#132e4a;
+  --muted:#677b91;
+  --line:#dbe7f3;
+  --ease-smooth:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Arial,sans-serif}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(circle at 12% 14%,rgba(6,182,212,.34),transparent 34%),
+    radial-gradient(circle at 86% 18%,rgba(124,58,237,.22),transparent 32%),
+    radial-gradient(circle at 88% 86%,rgba(229,190,106,.2),transparent 30%),
+    linear-gradient(135deg,#051226 0%,#082a52 46%,#075d8a 100%);
+  background-size:140% 140%;
+  animation:ambientShift 16s ease-in-out infinite alternate;
+  display:flex;justify-content:center;align-items:center;
+  padding:34px 16px;color:var(--ink);
+}
+@keyframes ambientShift{
+  0%{background-position:0% 0%}
+  100%{background-position:100% 100%}
+}
+.page-shell{
+  width:100%;max-width:1060px;
+  display:grid;grid-template-columns:.88fr 1.12fr;
+  background:rgba(255,255,255,.98);
+  border:1px solid rgba(255,255,255,.45);
+  border-radius:28px;overflow:hidden;
+  box-shadow:0 34px 95px rgba(0,0,0,.38);
+  animation:shellEnter .65s var(--ease-smooth) both;
+}
+@keyframes shellEnter{
+  from{opacity:0;transform:translateY(16px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.brand-panel{
+  position:relative;overflow:hidden;padding:48px 38px;
+  background:linear-gradient(155deg,#051833 0%,#094575 56%,#09799e 100%);
+  color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:720px;
+}
+.brand-panel:before,.brand-panel:after{
+  content:"";position:absolute;border-radius:50%;pointer-events:none;
+}
+.brand-panel:before{
+  border:1px solid rgba(255,255,255,.14);
+  background:radial-gradient(circle,rgba(6,182,212,.14),transparent 70%);
+  width:410px;height:410px;right:-210px;top:70px;
+  animation:floatRing 11s ease-in-out infinite;
+}
+.brand-panel:after{
+  border:1px solid rgba(229,190,106,.28);
+  width:290px;height:290px;right:-150px;top:130px;
+  animation:floatRing 14s ease-in-out infinite reverse;
+}
+@keyframes floatRing{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-10px)}
+}
 .brand-content,.brand-bottom{position:relative;z-index:1}
-.logo-mark{width:66px;height:66px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#19a6d5,#124879 70%);border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 30px rgba(0,0,0,.25);font-size:24px;font-weight:900;letter-spacing:-1px}
+.logo-mark{
+  width:66px;height:66px;border-radius:20px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#06b6d4 0%,#2563eb 55%,#7c3aed 100%);
+  border:1px solid rgba(255,255,255,.32);
+  box-shadow:0 14px 32px rgba(0,0,0,.28);
+  font-size:24px;font-weight:900;letter-spacing:-1px;
+  transition:transform .35s var(--ease-smooth);
+}
+.logo-mark:hover{transform:scale(1.05) rotate(-2deg)}
 .brand-name{font-size:22px;font-weight:900;letter-spacing:1.5px;margin-top:18px}
-.brand-tag{font-size:9px;letter-spacing:2px;color:#b9d4e8;margin-top:8px}
-.brand-heading{font-size:35px;line-height:1.16;letter-spacing:-1px;margin-top:68px;max-width:390px}
-.brand-heading span{color:#e3c27f}
-.brand-copy{font-size:13px;line-height:1.9;color:#c3d6e7;margin-top:18px;max-width:370px}
-.brand-points{display:grid;gap:15px;margin-top:36px}
-.brand-point{display:flex;gap:12px;align-items:center;color:#e2edf6;font-size:12px}
-.point-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.1);color:#f0d28e}
-.brand-bottom{font-size:10px;line-height:1.8;color:#a9c2d8;border-top:1px solid rgba(255,255,255,.15);padding-top:18px}
-.form-panel{padding:45px 52px 36px;background:linear-gradient(180deg,#fff,#fbfdff)}
-.form-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:30px}
-.secure-pill{font-size:10px;font-weight:800;letter-spacing:.8px;color:#16724d;background:#e9f8f0;border:1px solid #c9edda;padding:8px 11px;border-radius:30px}
-.form-kicker{font-size:10px;color:#1386b8;font-weight:900;letter-spacing:2px;margin-bottom:10px}
-h1{font-size:30px;letter-spacing:-.8px;color:#102d4d}
-.subtitle{font-size:13px;color:var(--muted);margin-top:9px;margin-bottom:28px;line-height:1.7}
+.brand-tag{font-size:9px;letter-spacing:2px;color:#bde3f7;margin-top:8px}
+.brand-heading{font-size:35px;line-height:1.16;letter-spacing:-1px;margin-top:64px;max-width:390px}
+.brand-heading span{
+  background:linear-gradient(90deg,#f5d78e,#67e8f9);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand-copy{font-size:13px;line-height:1.9;color:#cbe2f2;margin-top:18px;max-width:370px}
+.brand-points{display:grid;gap:14px;margin-top:34px}
+.brand-point{
+  display:flex;gap:12px;align-items:center;color:#e7f3fc;font-size:12px;
+  padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);transition:transform .25s var(--ease-smooth),background .25s;
+}
+.brand-point:hover{transform:translateX(4px);background:rgba(255,255,255,.1)}
+.point-icon{
+  width:30px;height:30px;display:grid;place-items:center;border-radius:10px;
+  background:linear-gradient(135deg,rgba(229,190,106,.25),rgba(6,182,212,.22));
+  color:#f5d78e;flex-shrink:0;
+}
+.brand-bottom{
+  font-size:10px;line-height:1.8;color:#b2cee4;
+  border-top:1px solid rgba(255,255,255,.16);padding-top:18px;
+}
+
+.form-panel{
+  padding:44px 50px 36px;
+  background:linear-gradient(180deg,#ffffff 0%,#f7fbff 100%);
+}
+.form-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:28px;flex-wrap:wrap}
+.form-kicker{
+  font-size:10px;font-weight:900;letter-spacing:2px;
+  background:linear-gradient(90deg,#0284c7,#7c3aed);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.secure-pill{
+  font-size:10px;font-weight:800;letter-spacing:.7px;
+  color:#047857;background:linear-gradient(90deg,#ecfdf5,#e0f2fe);
+  border:1px solid #a7f3d0;padding:8px 12px;border-radius:30px;
+}
+h1{font-size:30px;letter-spacing:-.8px;color:#0f2b49;transition:opacity .25s ease}
+.subtitle{font-size:13px;color:var(--muted);margin-top:9px;margin-bottom:26px;line-height:1.7}
+
+.view-anim{animation:viewFade .36s var(--ease-smooth) both}
+@keyframes viewFade{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
 .field{margin-bottom:17px}
-label{display:block;font-size:11px;color:#344e69;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
-.mandatory-badge{font-size:9px;font-weight:900;letter-spacing:.6px;color:#925d00;background:#fff4d6;border:1px solid #edd293;padding:3px 8px;border-radius:20px}
-input,select{width:100%;height:49px;padding:0 14px;border:1px solid var(--line);border-radius:11px;outline:none;font-size:13px;color:#183a5c;background:#f8fafd;transition:.2s}
-input:focus,select:focus{border-color:#168bc2;background:#fff;box-shadow:0 0 0 3px rgba(22,139,194,.1)}
-input::placeholder{color:#a2afbd}
+label{
+  display:block;font-size:11px;color:#2f4b68;font-weight:800;
+  letter-spacing:.5px;margin-bottom:8px;
+}
+.mandatory-badge{
+  font-size:9px;font-weight:900;letter-spacing:.6px;
+  color:#92400e;background:linear-gradient(90deg,#fef3c7,#ffedd5);
+  border:1px solid #fcd34d;padding:3px 8px;border-radius:20px;
+}
+input,select{
+  width:100%;height:49px;padding:0 14px;
+  border:1px solid var(--line);border-radius:12px;outline:none;
+  font-size:13px;color:#153657;background:#f8fbff;
+  transition:border-color .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+input:focus,select:focus{
+  border-color:#06b6d4;background:#fff;
+  box-shadow:0 0 0 4px rgba(6,182,212,.14),0 6px 18px rgba(13,82,138,.08);
+}
+input::placeholder{color:#9fb0c2}
 .phone-row{display:grid;grid-template-columns:minmax(145px,.95fr) 1.4fr;gap:9px}
 .phone-row select{padding:0 9px;font-size:12px}
-.phone-note,.referral-hint{font-size:10px;color:#8797a8;line-height:1.6;margin-top:7px}
+.phone-note,.referral-hint{font-size:10px;color:#7e90a4;line-height:1.6;margin-top:7px}
 .password-wrap{position:relative}
 .password-wrap input{padding-right:65px}
-.show-password{position:absolute;right:11px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#087fb5;font-size:10px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.show-password{
+  position:absolute;right:11px;top:50%;transform:translateY(-50%);
+  border:0;background:rgba(6,182,212,.1);color:#0284c7;
+  font-size:10px;font-weight:900;letter-spacing:.5px;cursor:pointer;
+  padding:5px 8px;border-radius:7px;transition:background .2s,color .2s;
+}
+.show-password:hover{background:rgba(6,182,212,.2);color:#0369a1}
 .referral-field{position:relative}
 .referral-field input{text-transform:uppercase}
-.referral-tag{display:inline-block;background:#eaf5ff;color:#087eb4;border:1px solid #d4eafa;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:900;letter-spacing:.6px;margin-top:7px}
-.register-btn{width:100%;height:52px;border:0;border-radius:12px;background:linear-gradient(110deg,#087fb5,#104779 70%,#0a3157);color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer;margin-top:7px;box-shadow:0 10px 22px rgba(8,93,145,.2);transition:.2s}
-.register-btn:hover{transform:translateY(-1px);box-shadow:0 13px 25px rgba(8,93,145,.27)}
-.register-btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
-.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:white;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-left:8px}
+.referral-tag{
+  display:inline-block;
+  background:linear-gradient(90deg,#e0f2fe,#ede9fe);
+  color:#0369a1;border:1px solid #bae6fd;border-radius:20px;
+  padding:5px 10px;font-size:9px;font-weight:900;letter-spacing:.6px;margin-top:7px;
+}
+
+.row-actions{
+  display:flex;justify-content:flex-end;align-items:center;
+  margin-top:-6px;margin-bottom:14px;
+}
+.link-btn{
+  background:none;border:0;padding:2px 0;
+  color:#0284c7;font-size:11.5px;font-weight:800;cursor:pointer;
+  transition:color .2s,transform .2s;
+}
+.link-btn:hover{color:#7c3aed;text-decoration:underline}
+
+.support-address-card{
+  margin-bottom:18px;padding:14px 16px;border-radius:14px;
+  background:linear-gradient(125deg,rgba(6,182,212,.09),rgba(124,58,237,.08));
+  border:1px solid #cce7f6;
+}
+.support-address-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:10px;font-weight:900;letter-spacing:.8px;color:#0369a1;margin-bottom:6px;
+}
+.support-address-body{font-size:12px;line-height:1.65;color:#173452}
+.support-address-body strong{color:#0b2d52}
+
+.primary-btn{
+  width:100%;height:52px;border:0;border-radius:13px;
+  background:linear-gradient(115deg,#06b6d4 0%,#0284c7 45%,#4f46e5 100%);
+  background-size:160% 160%;
+  color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer;
+  margin-top:6px;
+  box-shadow:0 12px 26px rgba(2,132,199,.28);
+  transition:transform .25s var(--ease-smooth),box-shadow .25s var(--ease-smooth),background-position .4s ease;
+}
+.primary-btn:hover{
+  transform:translateY(-2px);
+  background-position:100% 0;
+  box-shadow:0 16px 32px rgba(79,70,229,.3);
+}
+.primary-btn:active{transform:translateY(0)}
+.primary-btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
+
+.loader{
+  display:inline-block;width:16px;height:16px;
+  border:2px solid rgba(255,255,255,.4);border-top-color:#fff;
+  border-radius:50%;animation:spin .7s linear infinite;
+  vertical-align:middle;margin-left:8px;
+}
 .loader[hidden]{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-.message{margin-top:13px;font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere;min-height:18px}
-.login-line{text-align:center;margin-top:19px;color:#71839a;font-size:12px}
-a{color:#087fb5;font-weight:800;text-decoration:none}
+
+.message{
+  margin-top:13px;font-size:12px;line-height:1.6;
+  text-align:center;overflow-wrap:anywhere;min-height:18px;
+}
+.login-line{text-align:center;margin-top:18px;color:#677b91;font-size:12px}
+a{color:#0284c7;font-weight:800;text-decoration:none}
 a:hover{text-decoration:underline}
-.divider{height:1px;background:#eaf0f5;margin:25px 0 20px}
-.about-section{border:1px solid #e1eaf3;border-radius:13px;overflow:hidden;background:#f8fafd}
-.about-section summary{padding:15px 16px;color:#123b70;font-weight:900;font-size:11px;letter-spacing:.6px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+
+.divider{height:1px;background:linear-gradient(90deg,transparent,#dce8f2,transparent);margin:24px 0 20px}
+.about-section{border:1px solid #dce8f2;border-radius:14px;overflow:hidden;background:#f8fbff}
+.about-section summary{
+  padding:15px 16px;color:#123b70;font-weight:900;font-size:11px;
+  letter-spacing:.6px;cursor:pointer;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:background .2s;
+}
+.about-section summary:hover{background:#eff6fc}
 .about-section summary::-webkit-details-marker{display:none}
-.about-section summary:after{content:"+";font-size:20px;color:#087fc1}
+.about-section summary:after{content:"+";font-size:20px;color:#0284c7;transition:transform .25s ease}
 .about-section[open] summary:after{content:"−"}
 .about-content{padding:0 16px 17px}
-.about-intro{background:linear-gradient(135deg,#0b2c55,#087fc1);color:white;padding:17px;border-radius:10px;margin-bottom:12px}
+.about-intro{
+  background:linear-gradient(125deg,#082c56,#0284c7 60%,#0ea5e9);
+  color:#fff;padding:17px;border-radius:12px;margin-bottom:12px;
+}
 .about-intro h4{font-size:16px;margin-bottom:7px}
 .about-intro p{font-size:11px;line-height:1.7;color:#e5f3ff}
 .about-item{padding:11px 0;border-bottom:1px solid #e4eaf1}
@@ -71,51 +254,164 @@ a:hover{text-decoration:underline}
 .about-item h4{color:#123b70;font-size:12px;margin-bottom:5px}
 .about-item p,.about-item li{color:#64748b;font-size:10px;line-height:1.7}
 .about-item ul{padding-left:17px}
-.about-note{margin-top:12px;padding:11px;background:#edf5fc;border-radius:8px;color:#425c78;font-size:10px;line-height:1.7}
-.footer{text-align:center;margin-top:20px;color:#9aa7b5;font-size:9px;line-height:1.8}
-.notification{position:fixed;top:22px;left:50%;transform:translate(-50%,-18px) scale(.97);width:calc(100% - 30px);max-width:420px;padding:17px 20px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:linear-gradient(120deg,#087443,#0b9b78);color:#fff;font-size:13px;font-weight:800;letter-spacing:.2px;text-align:center;box-shadow:0 16px 45px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.18);opacity:0;visibility:hidden;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1),visibility .35s;z-index:9999;backdrop-filter:blur(12px)}
-.notification.show{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1)}
-.dashboard-transition{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#06152d,#0a4773);opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s;z-index:10000;color:#fff}
+.about-note{
+  margin-top:12px;padding:11px;background:#edf5fc;
+  border-radius:8px;color:#425c78;font-size:10px;line-height:1.7;
+}
+.footer{text-align:center;margin-top:20px;color:#95a5b6;font-size:9px;line-height:1.8}
+
+/* Subtle, refined top notification banner */
+.notification{
+  position:fixed;top:20px;left:50%;
+  transform:translate(-50%,-14px) scale(.98);
+  width:calc(100% - 32px);max-width:440px;
+  padding:13px 18px;
+  border:1px solid rgba(110,231,183,.45);
+  border-radius:14px;
+  background:linear-gradient(120deg,rgba(5,150,105,.95),rgba(2,132,199,.95));
+  color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.15px;
+  display:flex;align-items:center;justify-content:center;gap:9px;text-align:center;
+  box-shadow:0 14px 36px rgba(3,20,42,.24);
+  opacity:0;visibility:hidden;
+  transition:opacity .35s var(--ease-smooth),transform .42s var(--ease-smooth),visibility .35s;
+  z-index:9999;backdrop-filter:blur(12px);
+}
+.notification.show{
+  opacity:1;visibility:visible;
+  transform:translate(-50%,0) scale(1);
+}
+.notif-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#a7f3d0;box-shadow:0 0 10px #6ee7b7;flex-shrink:0;
+}
+
+.dashboard-transition{
+  position:fixed;inset:0;display:grid;place-items:center;
+  background:linear-gradient(135deg,#05142b,#084573 55%,#0b7a9e);
+  opacity:0;visibility:hidden;
+  transition:opacity .55s ease,visibility .55s;
+  z-index:10000;color:#fff;
+}
 .dashboard-transition.show{opacity:1;visibility:visible}
-.transition-card{text-align:center;padding:30px 34px;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:rgba(255,255,255,.08);box-shadow:0 25px 70px rgba(0,0,0,.25);backdrop-filter:blur(14px);animation:transitionRise .5s ease both}
-.transition-check{width:54px;height:54px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#d9b66f,#f3d99d);color:#092b4b;font-size:27px;font-weight:900;box-shadow:0 8px 24px rgba(217,182,111,.25)}
+.transition-card{
+  text-align:center;padding:30px 34px;
+  border:1px solid rgba(255,255,255,.22);border-radius:22px;
+  background:rgba(255,255,255,.09);
+  box-shadow:0 25px 70px rgba(0,0,0,.28);
+  backdrop-filter:blur(14px);
+  animation:transitionRise .5s var(--ease-smooth) both;
+}
+.transition-check{
+  width:54px;height:54px;margin:0 auto 15px;border-radius:50%;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#e5be6a,#f7df9c);
+  color:#092b4b;font-size:27px;font-weight:900;
+  box-shadow:0 8px 24px rgba(229,190,106,.3);
+}
 .transition-card strong{display:block;font-size:15px;letter-spacing:.5px}
-.transition-card span{display:block;margin-top:8px;font-size:11px;color:#c8dced}
-@keyframes transitionRise{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.country-trigger{width:100%;min-height:49px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:#f8fafd;color:#183a5c;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;font-size:12px;font-weight:700;cursor:pointer;transition:.25s}
-.country-trigger:hover,.country-trigger:focus{border-color:#168bc2;background:#fff;box-shadow:0 0 0 3px rgba(22,139,194,.1);outline:none}
-.country-trigger .country-arrow{color:#087fb5;font-size:16px}
-.country-code-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.country-modal{position:fixed;inset:0;display:grid;place-items:center;padding:18px;background:rgba(3,17,36,.62);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s;z-index:9998}
+.transition-card span{display:block;margin-top:8px;font-size:11px;color:#cce4f5}
+@keyframes transitionRise{
+  from{opacity:0;transform:translateY(12px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.country-trigger{
+  width:100%;min-height:49px;padding:0 12px;
+  border:1px solid var(--line);border-radius:12px;
+  background:#f8fbff;color:#153657;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  text-align:left;font-size:12px;font-weight:700;cursor:pointer;
+  transition:.22s ease;
+}
+.country-trigger:hover,.country-trigger:focus{
+  border-color:#06b6d4;background:#fff;
+  box-shadow:0 0 0 4px rgba(6,182,212,.14);outline:none;
+}
+.country-trigger .country-arrow{color:#0284c7;font-size:16px}
+.country-code-native{
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;
+}
+.country-modal{
+  position:fixed;inset:0;display:grid;place-items:center;padding:18px;
+  background:rgba(3,17,36,.62);backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;
+  transition:opacity .28s ease,visibility .28s;z-index:9998;
+}
 .country-modal.show{opacity:1;visibility:visible}
-.country-dialog{width:min(100%,430px);max-height:min(680px,85vh);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.7);border-radius:22px;background:linear-gradient(180deg,#fff,#f7fbff);box-shadow:0 28px 85px rgba(0,0,0,.32);transform:translateY(14px) scale(.98);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.country-dialog{
+  width:min(100%,430px);max-height:min(680px,85vh);
+  display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid rgba(255,255,255,.7);border-radius:22px;
+  background:linear-gradient(180deg,#fff,#f7fbff);
+  box-shadow:0 28px 85px rgba(0,0,0,.32);
+  transform:translateY(14px) scale(.98);
+  transition:transform .35s var(--ease-smooth);
+}
 .country-modal.show .country-dialog{transform:translateY(0) scale(1)}
-.country-dialog-head{padding:20px 20px 14px;background:linear-gradient(120deg,#08264a,#0b6592);color:#fff}
+.country-dialog-head{padding:20px 20px 14px;background:linear-gradient(120deg,#08264a,#0284c7);color:#fff}
 .country-dialog-head strong{font-size:16px;letter-spacing:.2px}
 .country-dialog-head p{font-size:11px;color:#c8e1f2;margin-top:5px}
 .country-search{margin:14px 16px 10px;width:calc(100% - 32px)!important;background:#fff!important}
 .country-options{overflow:auto;padding:0 10px 12px}
-.country-option{width:100%;display:flex;align-items:center;gap:12px;padding:12px 10px;border:0;border-bottom:1px solid #edf1f6;background:transparent;text-align:left;color:#173452;cursor:pointer;border-radius:10px;transition:background .18s}
-.country-option:hover,.country-option:focus{background:#eaf5fc;outline:none}
+.country-option{
+  width:100%;display:flex;align-items:center;gap:12px;padding:12px 10px;
+  border:0;border-bottom:1px solid #edf1f6;background:transparent;
+  text-align:left;color:#173452;cursor:pointer;border-radius:10px;
+  transition:background .18s;
+}
+.country-option:hover,.country-option:focus{background:#e0f2fe;outline:none}
 .country-option .flag{font-size:22px;width:30px;text-align:center}
 .country-option .country-name{flex:1;font-size:12px;font-weight:700}
-.country-option .dial-code{font-size:12px;color:#087fb5;font-weight:900}
-@media(max-width:760px){body{padding:14px 10px;align-items:flex-start}.page-shell{max-width:510px;grid-template-columns:1fr;border-radius:22px}.brand-panel{min-height:auto;padding:25px 25px 23px}.brand-heading{font-size:25px;margin-top:28px;max-width:330px}.brand-copy{margin-top:10px;font-size:11px}.brand-points{display:none}.brand-bottom{margin-top:22px;padding-top:12px}.logo-mark{width:51px;height:51px;border-radius:15px;font-size:20px}.brand-name{font-size:18px;margin-top:12px}.form-panel{padding:29px 23px 25px}.form-top{margin-bottom:23px}h1{font-size:27px}}
-@media(max-width:370px){.phone-row{grid-template-columns:1fr}.form-panel{padding:25px 17px}.brand-panel{padding:22px 20px}}
+.country-option .dial-code{font-size:12px;color:#0284c7;font-weight:900}
+
+@media(max-width:760px){
+  body{padding:14px 10px;align-items:flex-start}
+  .page-shell{max-width:510px;grid-template-columns:1fr;border-radius:22px}
+  .brand-panel{min-height:auto;padding:25px 25px 23px}
+  .brand-heading{font-size:25px;margin-top:28px;max-width:330px}
+  .brand-copy{margin-top:10px;font-size:11px}
+  .brand-points{display:none}
+  .brand-bottom{margin-top:22px;padding-top:12px}
+  .logo-mark{width:51px;height:51px;border-radius:15px;font-size:20px}
+  .brand-name{font-size:18px;margin-top:12px}
+  .form-panel{padding:29px 23px 25px}
+  .form-top{margin-bottom:23px}
+  h1{font-size:27px}
+}
+@media(max-width:370px){
+  .phone-row{grid-template-columns:1fr}
+  .form-panel{padding:25px 17px}
+  .brand-panel{padding:22px 20px}
+}
 </style>
 </head>
 <body>
-<div id="notification" class="notification" role="status" aria-live="polite"></div>
-<div id="dashboardTransition" class="dashboard-transition" aria-hidden="true">
-  <div class="transition-card"><div class="transition-check">✓</div><strong>WELCOME TO BLUE HORIZON AI</strong><span>Preparing your secure dashboard…</span></div>
+<div id="notification" class="notification" role="status" aria-live="polite">
+  <span class="notif-dot" aria-hidden="true"></span>
+  <span id="notificationText"></span>
 </div>
+
+<div id="dashboardTransition" class="dashboard-transition" aria-hidden="true">
+  <div class="transition-card">
+    <div class="transition-check">✓</div>
+    <strong>WELCOME TO BLUE HORIZON AI COMPANY</strong>
+    <span>Preparing your secure dashboard…</span>
+  </div>
+</div>
+
 <div id="countryModal" class="country-modal" aria-hidden="true">
   <section class="country-dialog" role="dialog" aria-modal="true" aria-labelledby="countryDialogTitle">
-    <div class="country-dialog-head"><strong id="countryDialogTitle">Choose your country</strong><p>Select your international calling code</p></div>
+    <div class="country-dialog-head">
+      <strong id="countryDialogTitle">Choose your country</strong>
+      <p>Select your international calling code</p>
+    </div>
     <input id="countrySearch" class="country-search" type="search" placeholder="Search country or calling code…" autocomplete="off">
     <div id="countryOptions" class="country-options"></div>
   </section>
 </div>
+
 <main class="page-shell">
   <aside class="brand-panel">
     <div class="brand-content">
@@ -127,49 +423,96 @@ a:hover{text-decoration:underline}
       <div class="brand-points">
         <div class="brand-point"><span class="point-icon">✦</span> A dedicated member experience</div>
         <div class="brand-point"><span class="point-icon">◎</span> Mandatory invitation code tracking</div>
-        <div class="brand-point"><span class="point-icon">⌑</span> Secure account access</div>
+        <div class="brand-point"><span class="point-icon">⌑</span> Secure account access &amp; support</div>
       </div>
     </div>
     <div class="brand-bottom">BLUE HORIZON AI COMPANY<br>Professional service. Clear communication. Responsible participation.</div>
   </aside>
 
   <section class="form-panel">
-    <div class="form-top"><span class="form-kicker">MEMBER REGISTRATION</span><span class="secure-pill">● SECURE SIGN-UP</span></div>
+    <div class="form-top">
+      <span class="form-kicker" id="formKicker">MEMBER REGISTRATION</span>
+      <span class="secure-pill">● SECURE ACCESS</span>
+    </div>
     <h1 id="formTitle">Create Account</h1>
     <p class="subtitle" id="formSubtitle">Join Blue Horizon AI today. Complete your details and enter a valid invitation code to get started.</p>
 
-    <form id="registerForm">
+    <form id="authForm">
       <div class="field" id="fullNameField">
         <label for="fullName">FULL NAME</label>
         <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" maxlength="100" required>
       </div>
 
-      <div class="field">
+      <div class="field" id="phoneField">
         <label for="countryCode">PHONE NUMBER</label>
         <div class="phone-row">
-          <select id="countryCode" class="country-code-native" aria-label="Country calling code" tabindex="-1"></select><button type="button" id="countryTrigger" class="country-trigger" aria-haspopup="dialog" aria-expanded="false"><span id="selectedCountryLabel">🇪🇹 Ethiopia (+251)</span><span class="country-arrow">⌄</span></button>
+          <select id="countryCode" class="country-code-native" aria-label="Country calling code" tabindex="-1"></select>
+          <button type="button" id="countryTrigger" class="country-trigger" aria-haspopup="dialog" aria-expanded="false">
+            <span id="selectedCountryLabel">🇪🇹 Ethiopia (+251)</span>
+            <span class="country-arrow">⌄</span>
+          </button>
           <input type="tel" id="phone" placeholder="Enter phone number" inputmode="tel" autocomplete="tel-national" maxlength="18" required>
         </div>
         <p class="phone-note" id="phoneNote">Ethiopia (+251) is selected by default. Choose your country to use another calling code.</p>
       </div>
 
       <div class="field" id="referralField">
-        <label for="referralCode" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>INVITATION CODE</span><span class="mandatory-badge">MANDATORY</span></label>
-        <div class="referral-field"><input type="text" id="referralCode" placeholder="Enter mandatory invitation code" maxlength="10" autocomplete="off" required></div>
+        <label for="referralCode" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span>INVITATION CODE</span>
+          <span class="mandatory-badge">MANDATORY</span>
+        </label>
+        <div class="referral-field">
+          <input type="text" id="referralCode" placeholder="Enter mandatory invitation code" maxlength="10" autocomplete="off" required>
+        </div>
         <div class="referral-hint" id="referralHint">An invitation code is mandatory. Registration cannot be completed without one.</div>
       </div>
 
-      <div class="field">
-        <label for="password">PASSWORD</label>
-        <div class="password-wrap"><input type="password" id="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required><button type="button" class="show-password" onclick="togglePassword('password',this)">SHOW</button></div>
+      <!-- Forgot Password fields (hidden unless in forgot-password mode) -->
+      <div class="field" id="csResetCodeField" style="display:none">
+        <label for="csResetCode">RESET PASSWORD GIVEN BY CUSTOMER SERVICE</label>
+        <div class="password-wrap">
+          <input type="password" id="csResetCode" placeholder="Enter temporary/reset password from Customer Service" autocomplete="off">
+          <button type="button" class="show-password" onclick="togglePassword('csResetCode',this)">SHOW</button>
+        </div>
+      </div>
+
+      <div class="field" id="passwordField">
+        <label for="password" id="passwordLabel">PASSWORD</label>
+        <div class="password-wrap">
+          <input type="password" id="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required>
+          <button type="button" class="show-password" onclick="togglePassword('password',this)">SHOW</button>
+        </div>
       </div>
 
       <div class="field" id="confirmField">
-        <label for="confirmPassword">CONFIRM PASSWORD</label>
-        <div class="password-wrap"><input type="password" id="confirmPassword" placeholder="Enter your password again" minlength="6" autocomplete="new-password" required><button type="button" class="show-password" onclick="togglePassword('confirmPassword',this)">SHOW</button></div>
+        <label for="confirmPassword" id="confirmLabel">CONFIRM PASSWORD</label>
+        <div class="password-wrap">
+          <input type="password" id="confirmPassword" placeholder="Enter your password again" minlength="6" autocomplete="new-password" required>
+          <button type="button" class="show-password" onclick="togglePassword('confirmPassword',this)">SHOW</button>
+        </div>
       </div>
 
-      <button class="register-btn" type="submit"><span class="btn-text">CREATE MY ACCOUNT&nbsp; →</span><span class="loader" hidden></span></button>
+      <div class="row-actions" id="loginExtras" style="display:none">
+        <button type="button" class="link-btn" onclick="showForgotPassword(event)">Forgot Password?</button>
+      </div>
+
+      <div class="support-address-card" id="customerServiceBox" style="display:none">
+        <div class="support-address-head">
+          <span>CUSTOMER SERVICE ADDRESS &amp; DESK</span>
+          <span>OFFICIAL SUPPORT</span>
+        </div>
+        <div class="support-address-body">
+          <strong>Blue Horizon AI Company — Customer Service Center</strong><br>
+          Address: <strong>[Insert Official Customer Service Address, City / Street / Building]</strong><br>
+          Support Desk &amp; Hours: <strong>[Insert Support Email / Phone / Operating Hours]</strong>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="submitBtn" type="submit">
+        <span class="btn-text">CREATE MY ACCOUNT&nbsp; →</span>
+        <span class="loader" hidden></span>
+      </button>
+
       <p id="message" class="message" role="status"></p>
       <p class="login-line" id="loginLine">Already have an account? <a href="#" onclick="showLogin(event)">Log In</a></p>
     </form>
@@ -178,7 +521,10 @@ a:hover{text-decoration:underline}
     <details class="about-section">
       <summary>ABOUT BLUE HORIZON AI</summary>
       <div class="about-content">
-        <div class="about-intro"><h4>Connecting Markets. Delivering Trust.</h4><p>Blue Horizon AI is a business initiative focused on digital participation, product visibility, marketing activities, and structured online and offline work opportunities.</p></div>
+        <div class="about-intro">
+          <h4>Connecting Markets. Delivering Trust.</h4>
+          <p>Blue Horizon AI is a business initiative focused on digital participation, product visibility, marketing activities, and structured online and offline work opportunities.</p>
+        </div>
         <div class="about-item"><h4>1. Company Overview</h4><p>Our stated ambition is to contribute to economic participation and support skills development in Ethiopia through responsible commercial and digital activities.</p></div>
         <div class="about-item"><h4>2. Our Vision</h4><p>To contribute to a more connected and digitally capable economy by supporting responsible commercial activity and accessible opportunities.</p></div>
         <div class="about-item"><h4>3. Our Mission</h4><p>To develop structured digital and market-related activities, communicate terms clearly, and encourage members to participate responsibly and build relevant skills.</p></div>
@@ -201,9 +547,8 @@ const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-// ISO country list and international calling codes. Ethiopia is intentionally first/default.
 const countries=[
-["ET","Ethiopia","+251","🇪🇹"],["US","United States","+1","🇺🇸"],["CA","Canada","+1","🇨🇦"],["GB","United Kingdom","+44","🇬🇧"],["AE","United Arab Emirates","+971","🇦🇪"],["SA","Saudi Arabia","+966","🇸🇦"],["KE","Kenya","+254","🇰🇪"],["UG","Uganda","+256","🇺🇬"],["TZ","Tanzania","+255","🇹🇿"],["SO","Somalia","+252","🇸🇴"],["ER","Eritrea","+291","🇪🇷"],["DJ","Djibouti","+253","🇩🇯"],["SD","Sudan","+249","🇸🇩"],["SS","South Sudan","+211","🇸🇸"],["EG","Egypt","+20","🇪🇬"],["ZA","South Africa","+27","🇿🇦"],["NG","Nigeria","+234","🇳🇬"],["GH","Ghana","+233","🇬🇭"],["UG","Uganda","+256","🇺🇬"],["IN","India","+91","🇮🇳"],["PK","Pakistan","+92","🇵🇰"],["BD","Bangladesh","+880","🇧🇩"],["CN","China","+86","🇨🇳"],["JP","Japan","+81","🇯🇵"],["KR","South Korea","+82","🇰🇷"],["PH","Philippines","+63","🇵🇭"],["ID","Indonesia","+62","🇮🇩"],["MY","Malaysia","+60","🇲🇾"],["SG","Singapore","+65","🇸🇬"],["TH","Thailand","+66","🇹🇭"],["VN","Vietnam","+84","🇻🇳"],["TR","Türkiye","+90","🇹🇷"],["DE","Germany","+49","🇩🇪"],["FR","France","+33","🇫🇷"],["IT","Italy","+39","🇮🇹"],["ES","Spain","+34","🇪🇸"],["PT","Portugal","+351","🇵🇹"],["NL","Netherlands","+31","🇳🇱"],["BE","Belgium","+32","🇧🇪"],["CH","Switzerland","+41","🇨🇭"],["AT","Austria","+43","🇦🇹"],["SE","Sweden","+46","🇸🇪"],["NO","Norway","+47","🇳🇴"],["DK","Denmark","+45","🇩🇰"],["FI","Finland","+358","🇫🇮"],["IE","Ireland","+353","🇮🇪"],["GR","Greece","+30","🇬🇷"],["PL","Poland","+48","🇵🇱"],["RO","Romania","+40","🇷🇴"],["UA","Ukraine","+380","🇺🇦"],["RU","Russia","+7","🇷🇺"],["AU","Australia","+61","🇦🇺"],["NZ","New Zealand","+64","🇳🇿"],["BR","Brazil","+55","🇧🇷"],["MX","Mexico","+52","🇲🇽"],["AR","Argentina","+54","🇦🇷"],["CL","Chile","+56","🇨🇱"],["CO","Colombia","+57","🇨🇴"],["PE","Peru","+51","🇵🇪"],["VE","Venezuela","+58","🇻🇪"],["MA","Morocco","+212","🇲🇦"],["DZ","Algeria","+213","🇩🇿"],["TN","Tunisia","+216","🇹🇳"],["LY","Libya","+218","🇱🇾"],["SN","Senegal","+221","🇸🇳"],["CI","Côte d’Ivoire","+225","🇨🇮"],["CM","Cameroon","+237","🇨🇲"],["ET","Ethiopia","+251","🇪🇹"],["RW","Rwanda","+250","🇷🇼"],["BI","Burundi","+257","🇧🇮"],["ZM","Zambia","+260","🇿🇲"],["ZW","Zimbabwe","+263","🇿🇼"],["MW","Malawi","+265","🇲🇼"],["MZ","Mozambique","+258","🇲🇿"],["AO","Angola","+244","🇦🇴"],["BW","Botswana","+267","🇧🇼"],["NA","Namibia","+264","🇳🇦"],["GM","Gambia","+220","🇬🇲"],["SL","Sierra Leone","+232","🇸🇱"],["LR","Liberia","+231","🇱🇷"],["TG","Togo","+228","🇹🇬"],["BJ","Benin","+229","🇧🇯"],["NE","Niger","+227","🇳🇪"],["BF","Burkina Faso","+226","🇧🇫"],["GA","Gabon","+241","🇬🇦"],["CD","DR Congo","+243","🇨🇩"],["CG","Republic of the Congo","+242","🇨🇬"],["MR","Mauritania","+222","🇲🇷"],["ML","Mali","+223","🇲🇱"],["GW","Guinea-Bissau","+245","🇬🇼"],["GN","Guinea","+224","🇬🇳"],["GQ","Equatorial Guinea","+240","🇨🇶"],["CF","Central African Republic","+236","🇨🇫"],["TD","Chad","+235","🇹🇩"],["IL","Israel","+972","🇮🇱"],["PS","Palestine","+970","🇵🇸"],["JO","Jordan","+962","🇯🇴"],["LB","Lebanon","+961","🇱🇧"],["IQ","Iraq","+964","🇮🇶"],["IR","Iran","+98","🇮🇷"],["KW","Kuwait","+965","🇰🇼"],["QA","Qatar","+974","🇶🇦"],["BH","Bahrain","+973","🇧🇭"],["OM","Oman","+968","🇴🇲"],["YE","Yemen","+967","🇾🇪"],["AF","Afghanistan","+93","🇦🇫"],["NP","Nepal","+977","🇳🇵"],["LK","Sri Lanka","+94","🇱🇰"],["MV","Maldives","+960","🇲🇻"],["MM","Myanmar","+95","🇲🇲"],["KH","Cambodia","+855","🇰🇭"],["LA","Laos","+856","🇱🇦"],["BN","Brunei","+673","🇧🇳"],["TW","Taiwan","+886","🇹🇼"],["HK","Hong Kong","+852","🇭🇰"],["MO","Macao","+853","🇲🇴"],["KZ","Kazakhstan","+7","🇰🇿"],["UZ","Uzbekistan","+998","🇺🇿"],["KG","Kyrgyzstan","+996","🇰🇬"],["TJ","Tajikistan","+992","🇹🇯"],["TM","Turkmenistan","+993","🇹🇲"],["AZ","Azerbaijan","+994","🇦🇿"],["AM","Armenia","+374","🇦🇲"],["GE","Georgia","+995","🇬🇪"],["IS","Iceland","+354","🇮🇸"],["LU","Luxembourg","+352","🇱🇺"],["MT","Malta","+356","🇲🇹"],["CY","Cyprus","+357","🇨🇾"],["CZ","Czechia","+420","🇨🇿"],["SK","Slovakia","+421","🇸🇰"],["HU","Hungary","+36","🇭🇺"],["BG","Bulgaria","+359","🇧🇬"],["HR","Croatia","+385","🇭🇷"],["SI","Slovenia","+386","🇸🇮"],["RS","Serbia","+381","🇷🇸"],["ME","Montenegro","+382","🇲🇪"],["BA","Bosnia and Herzegovina","+387","🇧🇦"],["MK","North Macedonia","+389","🇲🇰"],["AL","Albania","+355","🇦🇱"],["MD","Moldova","+373","🇲🇩"],["BY","Belarus","+375","🇧🇾"],["LT","Lithuania","+370","🇱🇹"],["LV","Latvia","+371","🇱🇻"],["EE","Estonia","+372","🇪🇪"],["XK","Kosovo","+383","🇽🇰"],["AD","Andorra","+376","🇦🇩"],["MC","Monaco","+377","🇲🇨"],["SM","San Marino","+378","🇸🇲"],["LI","Liechtenstein","+423","🇱🇮"],["VA","Vatican City","+39","🇻🇦"],["JM","Jamaica","+1","🇯🇲"],["TT","Trinidad and Tobago","+1","🇹🇹"],["BB","Barbados","+1","🇧🇧"],["BS","Bahamas","+1","🇧🇸"],["BZ","Belize","+501","🇧🇿"],["CR","Costa Rica","+506","🇨🇷"],["PA","Panama","+507","🇵🇦"],["GT","Guatemala","+502","🇬🇹"],["HN","Honduras","+504","🇭🇳"],["SV","El Salvador","+503","🇸🇻"],["NI","Nicaragua","+505","🇳🇮"],["DO","Dominican Republic","+1","🇩🇴"],["HT","Haiti","+509","🇭🇹"],["CU","Cuba","+53","🇨🇺"],["PR","Puerto Rico","+1","🇵🇷"],["UY","Uruguay","+598","🇺🇾"],["PY","Paraguay","+595","🇵🇾"],["BO","Bolivia","+591","🇧🇴"],["EC","Ecuador","+593","🇪🇨"],["GY","Guyana","+592","🇬🇾"],["SR","Suriname","+597","🇸🇷"],["FJ","Fiji","+679","🇫🇯"],["PG","Papua New Guinea","+675","🇵🇬"],["WS","Samoa","+685","🇼🇸"],["TO","Tonga","+676","🇹🇴"],["VU","Vanuatu","+678","🇻🇺"],["SB","Solomon Islands","+677","🇸🇧"],["FM","Micronesia","+691","🇫🇲"],["MH","Marshall Islands","+692","🇲🇭"],["PW","Palau","+680","🇵🇼"],["KI","Kiribati","+686","🇰🇮"],["NR","Nauru","+674","🇳🇷"],["TV","Tuvalu","+688","🇹🇻"],["KM","Comoros","+269","🇰🇲"],["SC","Seychelles","+248","🇸🇨"],["MU","Mauritius","+230","🇲🇺"],["MG","Madagascar","+261","🇲🇬"],["CV","Cabo Verde","+238","🇨🇻"],["ST","São Tomé and Príncipe","+239","🇸🇹"],["RE","Réunion","+262","🇷🇪"],["PS","Palestine","+970","🇵🇸"]
+["ET","Ethiopia","+251","🇪🇹"],["US","United States","+1","🇺🇸"],["CA","Canada","+1","🇨🇦"],["GB","United Kingdom","+44","🇬🇧"],["AE","United Arab Emirates","+971","🇦🇪"],["SA","Saudi Arabia","+966","🇸🇦"],["KE","Kenya","+254","🇰🇪"],["UG","Uganda","+256","🇺🇬"],["TZ","Tanzania","+255","🇹🇿"],["SO","Somalia","+252","🇸🇴"],["ER","Eritrea","+291","🇪🇷"],["DJ","Djibouti","+253","🇩🇯"],["SD","Sudan","+249","🇸🇩"],["SS","South Sudan","+211","🇸🇸"],["EG","Egypt","+20","🇪🇬"],["ZA","South Africa","+27","🇿🇦"],["NG","Nigeria","+234","🇳🇬"],["GH","Ghana","+233","🇬🇭"],["IN","India","+91","🇮🇳"],["PK","Pakistan","+92","🇵🇰"],["BD","Bangladesh","+880","🇧🇩"],["CN","China","+86","🇨🇳"],["JP","Japan","+81","🇯🇵"],["KR","South Korea","+82","🇰🇷"],["PH","Philippines","+63","🇵🇭"],["ID","Indonesia","+62","🇮🇩"],["MY","Malaysia","+60","🇲🇾"],["SG","Singapore","+65","🇸🇬"],["TH","Thailand","+66","🇹🇭"],["VN","Vietnam","+84","🇻🇳"],["TR","Türkiye","+90","🇹🇷"],["DE","Germany","+49","🇩🇪"],["FR","France","+33","🇫🇷"],["IT","Italy","+39","🇮🇹"],["ES","Spain","+34","🇪🇸"],["PT","Portugal","+351","🇵🇹"],["NL","Netherlands","+31","🇳🇱"],["BE","Belgium","+32","🇧🇪"],["CH","Switzerland","+41","🇨🇭"],["AT","Austria","+43","🇦🇹"],["SE","Sweden","+46","🇸🇪"],["NO","Norway","+47","🇳🇴"],["DK","Denmark","+45","🇩🇰"],["FI","Finland","+358","🇫🇮"],["IE","Ireland","+353","🇮🇪"],["GR","Greece","+30","🇬🇷"],["PL","Poland","+48","🇵🇱"],["RO","Romania","+40","🇷🇴"],["UA","Ukraine","+380","🇺🇦"],["RU","Russia","+7","🇷🇺"],["AU","Australia","+61","🇦🇺"],["NZ","New Zealand","+64","🇳🇿"],["BR","Brazil","+55","🇧🇷"],["MX","Mexico","+52","🇲🇽"],["AR","Argentina","+54","🇦🇷"],["CL","Chile","+56","🇨🇱"],["CO","Colombia","+57","🇨🇴"],["PE","Peru","+51","🇵🇪"],["VE","Venezuela","+58","🇻🇪"],["MA","Morocco","+212","🇲🇦"],["DZ","Algeria","+213","🇩🇿"],["TN","Tunisia","+216","🇹🇳"],["LY","Libya","+218","🇱🇾"],["SN","Senegal","+221","🇸🇳"],["CI","Côte d’Ivoire","+225","🇨🇮"],["CM","Cameroon","+237","🇨🇲"],["RW","Rwanda","+250","🇷🇼"],["BI","Burundi","+257","🇧🇮"],["ZM","Zambia","+260","🇿🇲"],["ZW","Zimbabwe","+263","🇿🇼"],["MW","Malawi","+265","🇲🇼"],["MZ","Mozambique","+258","🇲🇿"],["AO","Angola","+244","🇦🇴"],["BW","Botswana","+267","🇧🇼"],["NA","Namibia","+264","🇳🇦"],["GM","Gambia","+220","🇬🇲"],["SL","Sierra Leone","+232","🇸🇱"],["LR","Liberia","+231","🇱🇷"],["TG","Togo","+228","🇹🇬"],["BJ","Benin","+229","🇧🇯"],["NE","Niger","+227","🇳🇪"],["BF","Burkina Faso","+226","🇧🇫"],["GA","Gabon","+241","🇬🇦"],["CD","DR Congo","+243","🇨🇩"],["CG","Republic of the Congo","+242","🇨🇬"],["MR","Mauritania","+222","🇲🇷"],["ML","Mali","+223","🇲🇱"],["GW","Guinea-Bissau","+245","🇬🇼"],["GN","Guinea","+224","🇬🇳"],["GQ","Equatorial Guinea","+240","🇨🇶"],["CF","Central African Republic","+236","🇨🇫"],["TD","Chad","+235","🇹🇩"],["IL","Israel","+972","🇮🇱"],["PS","Palestine","+970","🇵🇸"],["JO","Jordan","+962","🇯🇴"],["LB","Lebanon","+961","🇱🇧"],["IQ","Iraq","+964","🇮🇶"],["IR","Iran","+98","🇮🇷"],["KW","Kuwait","+965","🇰🇼"],["QA","Qatar","+974","🇶🇦"],["BH","Bahrain","+973","🇧🇭"],["OM","Oman","+968","🇴🇲"],["YE","Yemen","+967","🇾🇪"],["AF","Afghanistan","+93","🇦🇫"],["NP","Nepal","+977","🇳🇵"],["LK","Sri Lanka","+94","🇱🇰"],["MV","Maldives","+960","🇲🇻"],["MM","Myanmar","+95","🇲🇲"],["KH","Cambodia","+855","🇰🇭"],["LA","Laos","+856","🇱🇦"],["BN","Brunei","+673","🇧🇳"],["TW","Taiwan","+886","🇹🇼"],["HK","Hong Kong","+852","🇭🇰"],["MO","Macao","+853","🇲🇴"],["KZ","Kazakhstan","+7","🇰🇿"],["UZ","Uzbekistan","+998","🇺🇿"],["KG","Kyrgyzstan","+996","🇰🇬"],["TJ","Tajikistan","+992","🇹🇯"],["TM","Turkmenistan","+993","🇹🇲"],["AZ","Azerbaijan","+994","🇦🇿"],["AM","Armenia","+374","🇦🇲"],["GE","Georgia","+995","🇬🇪"],["IS","Iceland","+354","🇮🇸"],["LU","Luxembourg","+352","🇱🇺"],["MT","Malta","+356","🇲🇹"],["CY","Cyprus","+357","🇨🇾"],["CZ","Czechia","+420","🇨🇿"],["SK","Slovakia","+421","🇸🇰"],["HU","Hungary","+36","🇭🇺"],["BG","Bulgaria","+359","🇧🇬"],["HR","Croatia","+385","🇭🇷"],["SI","Slovenia","+386","🇸🇮"],["RS","Serbia","+381","🇷🇸"],["ME","Montenegro","+382","🇲🇪"],["BA","Bosnia and Herzegovina","+387","🇧🇦"],["MK","North Macedonia","+389","🇲🇰"],["AL","Albania","+355","🇦🇱"],["MD","Moldova","+373","🇲🇩"],["BY","Belarus","+375","🇧🇾"],["LT","Lithuania","+370","🇱🇹"],["LV","Latvia","+371","🇱🇻"],["EE","Estonia","+372","🇪🇪"],["XK","Kosovo","+383","🇽🇰"],["AD","Andorra","+376","🇦🇩"],["MC","Monaco","+377","🇲🇨"],["SM","San Marino","+378","🇸🇲"],["LI","Liechtenstein","+423","🇱🇮"],["VA","Vatican City","+39","🇻🇦"],["JM","Jamaica","+1","🇯🇲"],["TT","Trinidad and Tobago","+1","🇹🇹"],["BB","Barbados","+1","🇧🇧"],["BS","Bahamas","+1","🇧🇸"],["BZ","Belize","+501","🇧🇿"],["CR","Costa Rica","+506","🇨🇷"],["PA","Panama","+507","🇵🇦"],["GT","Guatemala","+502","🇬🇹"],["HN","Honduras","+504","🇭🇳"],["SV","El Salvador","+503","🇸🇻"],["NI","Nicaragua","+505","🇳🇮"],["DO","Dominican Republic","+1","🇩🇴"],["HT","Haiti","+509","🇭🇹"],["CU","Cuba","+53","🇨🇺"],["PR","Puerto Rico","+1","🇵🇷"],["UY","Uruguay","+598","🇺🇾"],["PY","Paraguay","+595","🇵🇾"],["BO","Bolivia","+591","🇧🇴"],["EC","Ecuador","+593","🇪🇨"],["GY","Guyana","+592","🇬🇾"],["SR","Suriname","+597","🇸🇷"],["FJ","Fiji","+679","🇫🇯"],["PG","Papua New Guinea","+675","🇵🇬"],["WS","Samoa","+685","🇼🇸"],["TO","Tonga","+676","🇹🇴"],["VU","Vanuatu","+678","🇻🇺"],["SB","Solomon Islands","+677","🇸🇧"],["FM","Micronesia","+691","🇫🇲"],["MH","Marshall Islands","+692","🇲🇭"],["PW","Palau","+680","🇵🇼"],["KI","Kiribati","+686","🇰🇮"],["NR","Nauru","+674","🇳🇷"],["TV","Tuvalu","+688","🇹🇻"],["KM","Comoros","+269","🇰🇲"],["SC","Seychelles","+248","🇸🇨"],["MU","Mauritius","+230","🇲🇺"],["MG","Madagascar","+261","🇲🇬"],["CV","Cabo Verde","+238","🇨🇻"],["ST","São Tomé and Príncipe","+239","🇸🇹"],["RE","Réunion","+262","🇷🇪"]
 ];
 
 const countrySelect=document.getElementById("countryCode");
@@ -216,26 +561,30 @@ uniqueCountries.forEach(([iso,name,dial,flag])=>{
   countrySelect.appendChild(option);
 });
 countrySelect.value="+251";
+
 const countryTrigger=document.getElementById("countryTrigger");
 const selectedCountryLabel=document.getElementById("selectedCountryLabel");
 const countryModal=document.getElementById("countryModal");
 const countrySearch=document.getElementById("countrySearch");
 const countryOptions=document.getElementById("countryOptions");
+
 function renderCountryOptions(query=""){
   const q=query.trim().toLowerCase();
   countryOptions.innerHTML="";
-  uniqueCountries.filter(([iso,name,dial,flag])=>!q||name.toLowerCase().includes(q)||dial.includes(q)||iso.toLowerCase().includes(q)).forEach(([iso,name,dial,flag])=>{
-    const option=document.createElement("button");
-    option.type="button";
-    option.className="country-option";
-    option.innerHTML=`<span class="flag">${flag}</span><span class="country-name">${name}</span><span class="dial-code">${dial}</span>`;
-    option.addEventListener("click",()=>{
-      countrySelect.value=dial;
-      selectedCountryLabel.textContent=`${flag} ${name} (${dial})`;
-      closeCountryPicker();
+  uniqueCountries
+    .filter(([iso,name,dial])=>!q||name.toLowerCase().includes(q)||dial.includes(q)||iso.toLowerCase().includes(q))
+    .forEach(([iso,name,dial,flag])=>{
+      const option=document.createElement("button");
+      option.type="button";
+      option.className="country-option";
+      option.innerHTML=`<span class="flag">${flag}</span><span class="country-name">${name}</span><span class="dial-code">${dial}</span>`;
+      option.addEventListener("click",()=>{
+        countrySelect.value=dial;
+        selectedCountryLabel.textContent=`${flag} ${name} (${dial})`;
+        closeCountryPicker();
+      });
+      countryOptions.appendChild(option);
     });
-    countryOptions.appendChild(option);
-  });
   if(!countryOptions.children.length){
     const empty=document.createElement("p");
     empty.textContent="No matching country found.";
@@ -262,7 +611,8 @@ countryModal.addEventListener("click",event=>{if(event.target===countryModal)clo
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCountryPicker();});
 renderCountryOptions();
 
-const form=document.getElementById("registerForm");
+const form=document.getElementById("authForm");
+const submitBtn=document.getElementById("submitBtn");
 const referralInput=document.getElementById("referralCode");
 const referralParams=new URLSearchParams(window.location.search);
 const invitedBy=referralParams.get("ref");
@@ -272,6 +622,9 @@ if(invitedBy){
   referralInput.style.background="#edf5fc";
   document.getElementById("referralHint").innerHTML='<span class="referral-tag">INVITATION LINK DETECTED</span><br>Your mandatory invitation code has been applied.';
 }
+
+let currentMode="register";
+let notifTimer=null;
 
 function getInternationalPhone(){
   const raw=document.getElementById("phone").value.trim();
@@ -289,34 +642,50 @@ function getInternationalPhone(){
   if(e164.length>16)throw new Error("The phone number is too long. Please check the number.");
   return e164;
 }
+
 function togglePassword(id,button){
   const input=document.getElementById(id);
   input.type=input.type==="password"?"text":"password";
   button.textContent=input.type==="password"?"SHOW":"HIDE";
 }
-function setLoading(button,loading,text){
-  button.disabled=loading;
-  button.querySelector(".btn-text").textContent=text;
-  button.querySelector(".loader").hidden=!loading;
+
+function setLoading(loading,text){
+  submitBtn.disabled=loading;
+  submitBtn.querySelector(".btn-text").textContent=text;
+  submitBtn.querySelector(".loader").hidden=!loading;
 }
+
 function showMessage(text,isError=false){
   const message=document.getElementById("message");
   message.textContent=text;
-  message.style.color=isError?"#dc2626":"#087443";
+  message.style.color=isError?"#dc2626":"#047857";
 }
-function showNotification(text){
+
+function showNotification(text,durationMs=3400){
   const notification=document.getElementById("notification");
-  notification.textContent="✓  "+text;
+  const notificationText=document.getElementById("notificationText");
+  notificationText.textContent=text;
   notification.classList.remove("show");
   void notification.offsetWidth;
   notification.classList.add("show");
+  clearTimeout(notifTimer);
+  notifTimer=setTimeout(()=>notification.classList.remove("show"),durationMs);
 }
+
 function openDashboardSmoothly(){
   const transition=document.getElementById("dashboardTransition");
   transition.classList.add("show");
   transition.setAttribute("aria-hidden","false");
-  setTimeout(()=>{window.location.href="dashboard.html";},850);
+  setTimeout(()=>{window.location.href="dashboard.html";},900);
 }
+
+function animateFormSwap(){
+  form.classList.remove("view-anim");
+  void form.offsetWidth;
+  form.classList.add("view-anim");
+  showMessage("");
+}
+
 async function createMemberRecord(user,fullName,referralCode){
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
@@ -337,58 +706,143 @@ async function createMemberRecord(user,fullName,referralCode){
   return true;
 }
 
-form.onsubmit=async function(event){
-  event.preventDefault();
-  const button=form.querySelector(".register-btn");
-  setLoading(button,true,"CREATING ACCOUNT...");
-  showMessage("");
-  try{
-    const fullName=document.getElementById("fullName").value.trim();
-    if(fullName.length<2)throw new Error("Please enter your full name.");
-    const password=document.getElementById("password").value;
-    const confirmPassword=document.getElementById("confirmPassword").value;
-    if(password!==confirmPassword)throw new Error("Passwords do not match.");
-    if(password.length<6)throw new Error("Password must contain at least 6 characters.");
-    const phone=getInternationalPhone();
-    const referralCode=referralInput.value.trim().toUpperCase();
-    if(!referralCode)throw new Error("Invitation code is mandatory. Please enter a valid invitation code to register.");
-    if(!/^BH[A-F0-9]{8}$/.test(referralCode))throw new Error("The invitation code format is invalid. Please check the code.");
-    const {data,error}=await supabaseClient.auth.signUp({phone,password});
-    if(error)throw error;
-    if(!data.user)throw new Error("Account creation could not be confirmed.");
-    if(!data.session){
-      showMessage("Your account was created. Complete the phone verification step if prompted, then sign in to finish setting up your member profile.",false);
-      return;
-    }
-    await createMemberRecord(data.user,fullName,referralCode);
-    showNotification("REGISTRATION SUCCESSFUL — YOUR ACCOUNT IS READY!");
-    setTimeout(openDashboardSmoothly,900);
-  }catch(error){
-    console.error("Registration error:",error);
-    showMessage(error.message||"Registration failed. Please try again.",true);
-  }finally{
-    setLoading(button,false,"CREATE MY ACCOUNT →");
-  }
-};
+function showRegister(event){
+  if(event)event.preventDefault();
+  currentMode="register";
+  document.getElementById("formKicker").textContent="MEMBER REGISTRATION";
+  document.getElementById("formTitle").textContent="Create Account";
+  document.getElementById("formSubtitle").textContent="Join Blue Horizon AI today. Complete your details and enter a valid invitation code to get started.";
+
+  document.getElementById("fullNameField").style.display="";
+  document.getElementById("referralField").style.display="";
+  document.getElementById("csResetCodeField").style.display="none";
+  document.getElementById("passwordField").style.display="";
+  document.getElementById("confirmField").style.display="";
+  document.getElementById("loginExtras").style.display="none";
+  document.getElementById("customerServiceBox").style.display="none";
+
+  document.getElementById("fullName").required=true;
+  document.getElementById("referralCode").required=true;
+  document.getElementById("csResetCode").required=false;
+  document.getElementById("password").required=true;
+  document.getElementById("confirmPassword").required=true;
+
+  document.getElementById("passwordLabel").textContent="PASSWORD";
+  document.getElementById("confirmLabel").textContent="CONFIRM PASSWORD";
+  document.getElementById("password").placeholder="Create a password";
+  document.getElementById("password").autocomplete="new-password";
+  document.getElementById("confirmPassword").placeholder="Enter your password again";
+  document.getElementById("confirmPassword").autocomplete="new-password";
+
+  submitBtn.querySelector(".btn-text").innerHTML="CREATE MY ACCOUNT&nbsp; →";
+  document.getElementById("loginLine").innerHTML='Already have an account? <a href="#" onclick="showLogin(event)">Log In</a>';
+  animateFormSwap();
+}
 
 function showLogin(event){
-  event.preventDefault();
+  if(event)event.preventDefault();
+  currentMode="login";
+  document.getElementById("formKicker").textContent="MEMBER SIGN IN";
   document.getElementById("formTitle").textContent="Welcome Back";
-  document.getElementById("formSubtitle").textContent="Sign in to continue to your Blue Horizon AI account.";
+  document.getElementById("formSubtitle").textContent="Sign in to continue to your Blue Horizon AI Company account.";
+
   document.getElementById("fullNameField").style.display="none";
   document.getElementById("referralField").style.display="none";
+  document.getElementById("csResetCodeField").style.display="none";
+  document.getElementById("passwordField").style.display="";
   document.getElementById("confirmField").style.display="none";
+  document.getElementById("loginExtras").style.display="flex";
+  document.getElementById("customerServiceBox").style.display="none";
+
   document.getElementById("fullName").required=false;
   document.getElementById("referralCode").required=false;
+  document.getElementById("csResetCode").required=false;
+  document.getElementById("password").required=true;
   document.getElementById("confirmPassword").required=false;
+
+  document.getElementById("passwordLabel").textContent="PASSWORD";
   document.getElementById("password").placeholder="Enter your password";
   document.getElementById("password").autocomplete="current-password";
-  document.getElementById("loginLine").innerHTML='New member? <a href="#" onclick="location.reload()">Create Account</a>';
-  const button=form.querySelector(".register-btn");
-  button.querySelector(".btn-text").textContent="LOG IN →";
-  form.onsubmit=async function(event){
-    event.preventDefault();
-    setLoading(button,true,"LOGGING IN...");
+
+  submitBtn.querySelector(".btn-text").innerHTML="LOG IN&nbsp; →";
+  document.getElementById("loginLine").innerHTML='New member? <a href="#" onclick="showRegister(event)">Create Account</a>';
+  animateFormSwap();
+}
+
+function showForgotPassword(event){
+  if(event)event.preventDefault();
+  currentMode="forgot";
+  document.getElementById("formKicker").textContent="PASSWORD RECOVERY";
+  document.getElementById("formTitle").textContent="Reset Password";
+  document.getElementById("formSubtitle").textContent="Enter your phone number, the reset password given by Customer Service, and set your new password.";
+
+  document.getElementById("fullNameField").style.display="none";
+  document.getElementById("referralField").style.display="none";
+  document.getElementById("csResetCodeField").style.display="";
+  document.getElementById("passwordField").style.display="";
+  document.getElementById("confirmField").style.display="";
+  document.getElementById("loginExtras").style.display="none";
+  document.getElementById("customerServiceBox").style.display="";
+
+  document.getElementById("fullName").required=false;
+  document.getElementById("referralCode").required=false;
+  document.getElementById("csResetCode").required=true;
+  document.getElementById("password").required=true;
+  document.getElementById("confirmPassword").required=true;
+
+  document.getElementById("passwordLabel").textContent="NEW PASSWORD";
+  document.getElementById("confirmLabel").textContent="CONFIRM NEW PASSWORD";
+  document.getElementById("password").placeholder="Enter your new password";
+  document.getElementById("password").autocomplete="new-password";
+  document.getElementById("confirmPassword").placeholder="Confirm your new password";
+  document.getElementById("confirmPassword").autocomplete="new-password";
+
+  submitBtn.querySelector(".btn-text").innerHTML="UPDATE PASSWORD&nbsp; →";
+  document.getElementById("loginLine").innerHTML='Remembered your password? <a href="#" onclick="showLogin(event)">Back to Log In</a>';
+  animateFormSwap();
+}
+
+form.onsubmit=async function(event){
+  event.preventDefault();
+
+  if(currentMode==="register"){
+    setLoading(true,"CREATING ACCOUNT...");
+    showMessage("");
+    try{
+      const fullName=document.getElementById("fullName").value.trim();
+      if(fullName.length<2)throw new Error("Please enter your full name.");
+      const password=document.getElementById("password").value;
+      const confirmPassword=document.getElementById("confirmPassword").value;
+      if(password!==confirmPassword)throw new Error("Passwords do not match.");
+      if(password.length<6)throw new Error("Password must contain at least 6 characters.");
+      const phone=getInternationalPhone();
+      const referralCode=referralInput.value.trim().toUpperCase();
+      if(!referralCode)throw new Error("Invitation code is mandatory. Please enter a valid invitation code to register.");
+      if(!/^BH[A-F0-9]{8}$/.test(referralCode))throw new Error("The invitation code format is invalid. Please check the code.");
+
+      const {data,error}=await supabaseClient.auth.signUp({phone,password});
+      if(error)throw error;
+      if(!data.user)throw new Error("Account creation could not be confirmed.");
+      if(!data.session){
+        showMessage("Your account was created. Complete the phone verification step if prompted, then sign in to finish setting up your member profile.",false);
+        return;
+      }
+      await createMemberRecord(data.user,fullName,referralCode);
+      const successMsg="You are successfully registered to Blue Horizon AI Company successfully";
+      showNotification(successMsg,4200);
+      showMessage(successMsg,false);
+      setTimeout(openDashboardSmoothly,950);
+    }catch(error){
+      console.error("Registration error:",error);
+      showMessage(error.message||"Registration failed. Please try again.",true);
+    }finally{
+      setLoading(false,"CREATE MY ACCOUNT →");
+    }
+    return;
+  }
+
+  if(currentMode==="login"){
+    setLoading(true,"LOGGING IN...");
     showMessage("");
     try{
       const phone=getInternationalPhone();
@@ -402,7 +856,6 @@ function showLogin(event){
       }
 
       const {data:accessRows,error:accessError}=await supabaseClient.rpc("check_my_member_access");
-
       if(accessError){
         console.error("Member access RPC failed:",accessError);
         await supabaseClient.auth.signOut();
@@ -410,7 +863,6 @@ function showLogin(event){
       }
 
       const member=Array.isArray(accessRows)?accessRows[0]:accessRows;
-
       if(!member){
         await supabaseClient.auth.signOut();
         throw new Error("Your member profile could not be found. Please contact customer support.");
@@ -418,21 +870,57 @@ function showLogin(event){
 
       const role=String(member.app_role||"").trim().toLowerCase();
       const hasPrivilegedRole=["owner","admin","supervisor"].includes(role);
-
       if(!hasPrivilegedRole && member.is_active !== true){
         await supabaseClient.auth.signOut();
         throw new Error("Your account has been deactivated. Please contact customer support.");
       }
 
-      showNotification("LOGIN SUCCESSFUL — WELCOME BACK!");
+      showNotification("Successfully logged in to Blue Horizon AI Company",3000);
       setTimeout(openDashboardSmoothly,850);
     }catch(error){
       showMessage(error.message||"Login failed. Please try again.",true);
     }finally{
-      setLoading(button,false,"LOG IN →");
+      setLoading(false,"LOG IN →");
     }
-  };
-}
+    return;
+  }
+
+  if(currentMode==="forgot"){
+    setLoading(true,"UPDATING PASSWORD...");
+    showMessage("");
+    try{
+      const phone=getInternationalPhone();
+      const csResetCode=document.getElementById("csResetCode").value.trim();
+      const newPassword=document.getElementById("password").value;
+      const confirmNewPassword=document.getElementById("confirmPassword").value;
+
+      if(!csResetCode)throw new Error("Please enter the reset password given by Customer Service.");
+      if(newPassword.length<6)throw new Error("New password must contain at least 6 characters.");
+      if(newPassword!==confirmNewPassword)throw new Error("New passwords do not match.");
+
+      // Signs in using the reset password issued by Customer Service, then updates to the member's new password.
+      const {data:resetAuthData,error:resetSignInError}=await supabaseClient.auth.signInWithPassword({
+        phone,
+        password:csResetCode
+      });
+      if(resetSignInError||!resetAuthData.user){
+        throw new Error("Could not verify the Customer Service reset password. Please check the code or visit the Customer Service address listed below.");
+      }
+
+      const {error:updateError}=await supabaseClient.auth.updateUser({password:newPassword});
+      if(updateError)throw updateError;
+
+      showNotification("Password updated successfully — logging into Blue Horizon AI Company",3400);
+      showMessage("Your new password has been set successfully.",false);
+      setTimeout(openDashboardSmoothly,900);
+    }catch(error){
+      console.error("Password reset error:",error);
+      showMessage(error.message||"Unable to reset password. Please contact Customer Service.",true);
+    }finally{
+      setLoading(false,"UPDATE PASSWORD →");
+    }
+  }
+};
 </script>
 </body>
 </html>
