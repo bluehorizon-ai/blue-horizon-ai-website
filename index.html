@@ -60,216 +60,93 @@ function renderTeamCardPhones(containerId, members, tierKey) {
 async function refreshTeamBreakdownData() {
     if (!currentUser) return;
     try {
-        // Team A uses the confirmed ownership relationship. This matches the
-        // Members RLS policy: referred_by = auth.uid().
-        // Ask Supabase for the exact direct-referral count first. This is a
-        // lightweight query that does not depend on optional profile columns.
-        // The confirmed Members policy allows rows where referred_by = auth.uid().
-        const { count: directCount, error: countError } = await supabaseClient
-            .from("Members")
-            .select("id", { count: "exact", head: true })
-            .eq("referred_by", currentUser.id);
-        if (countError) throw countError;
+        // Secure server-side RPC returns only this user's A/B/C downline and
+        // masked phone values. It avoids trying to bypass Members RLS in JS.
+        const { data: teamRows, error: teamError } = await supabaseClient
+            .rpc("get_my_invitation_team_v2");
+        if (teamError) throw teamError;
 
-        // Update the headline count immediately so later Team B/C or reward
-        // lookups cannot leave a valid Team A count stuck at zero.
-        const confirmedDirectCount = Number(directCount || 0);
-        const earlyCountEl = document.getElementById("referralCount");
-        const earlyDetailEl = document.getElementById("referralCountDetail");
-        const earlyTeamAEl = document.getElementById("teamACount");
-        if (earlyCountEl) earlyCountEl.textContent = String(confirmedDirectCount);
-        if (earlyDetailEl) earlyDetailEl.textContent = confirmedDirectCount + " (Team A: " + confirmedDirectCount + " · Team B: loading · Team C: loading)";
-        if (earlyTeamAEl) earlyTeamAEl.textContent = confirmedDirectCount + (confirmedDirectCount === 1 ? " member" : " members");
-
-        let teamARows = [];
-        // Request only the fields needed by the Team A list. The Members table
-        // contains additional bank/payment profile columns; selecting every
-        // column can make this display query unnecessarily fragile. The
-        // quoted identifier preserves the exact database column name "Full name".
-        const teamAResult = await supabaseClient
-            .from("Members")
-            .select('id, "Full name", phone, "Phone", created_at, membership_level')
-            .eq("referred_by", currentUser.id)
-            .order("created_at", { ascending: false });
-        if (teamAResult.error) {
-            console.warn("Team A member-list query failed:", teamAResult.error);
-            teamBreakdownState.A = {
-                ...teamBreakdownState.A,
-                members: [],
-                accessMessage: "Your 9 invited members are counted, but their details could not be loaded. Please check the Members read policy."
-            };
-            renderTeamCardPhones("teamAPhones", [], "A");
-            const modal = document.getElementById("teamMembersModal");
-            if (modal?.classList.contains("open") && activeTeamModalKey === "A") renderTeamModalContent();
-            throw teamAResult.error;
-        }
-        teamARows = Array.isArray(teamAResult.data) ? teamAResult.data : [];
-        // The exact count query is authoritative. Keep the Team A card count
-        // accurate even if a project-specific profile field is unavailable.
-        const listA = teamARows;
-        const idsA = listA.map(m => m.id).filter(Boolean);
-
-        let listB = [];
-        let teamBAccessMessage = "";
-        if (idsA.length) {
-            const teamBResult = await supabaseClient
-                .from("Members")
-                .select("*")
-                .in("referred_by", idsA);
-            if (teamBResult.error) {
-                console.warn("Team B details are restricted by current Members policies:", teamBResult.error);
-                teamBAccessMessage = "Team B details restricted by database policy";
-            } else {
-                listB = Array.isArray(teamBResult.data) ? teamBResult.data : [];
-            }
-        }
-        const idsB = listB.map(m => m.id).filter(Boolean);
-
-        let listC = [];
-        let teamCAccessMessage = "";
-        if (idsB.length) {
-            const teamCResult = await supabaseClient
-                .from("Members")
-                .select("*")
-                .in("referred_by", idsB);
-            if (teamCResult.error) {
-                console.warn("Team C details are restricted by current Members policies:", teamCResult.error);
-                teamCAccessMessage = "Team C details restricted by database policy";
-            } else {
-                listC = Array.isArray(teamCResult.data) ? teamCResult.data : [];
-            }
-        }
-        // Keep the IDs for every level explicitly defined and derived from the
-        // rows actually returned by Supabase. This avoids stale/undefined idsC
-        // references and supports the full A -> B -> C team hierarchy.
-        const idsC = listC.map(m => m.id).filter(Boolean);
-
-        // Fetch approved referral rewards and also check approved deposits from downline members
-        const { data: rewardRows } = await supabaseClient
-            .from("referral_rewards")
-            .select("*")
-            .or("referrer_id.eq." + currentUser.id + ",user_id.eq." + currentUser.id)
-            .order("created_at", { ascending: false });
-
-        const commissionByMemberId = new Map();
-        let sumA = 0, sumB = 0, sumC = 0;
-
-        for (const r of (rewardRows || [])) {
-            const amt = Number(r.reward_amount ?? r.amount ?? 0);
-            if (amt <= 0) continue;
-            const st = String(r.status || "APPROVED").toUpperCase();
-            if (st !== "APPROVED" && st !== "CREDITED" && st !== "COMPLETED") continue;
-
-            const tierInfo = resolveInvitationTierInfo(r);
-            if (tierInfo.tierKey === "A") sumA += amt;
-            else if (tierInfo.tierKey === "B") sumB += amt;
-            else if (tierInfo.tierKey === "C") sumC += amt;
-
-            const refMemberId = String(r.referred_user_id || r.referred_id || r.source_user_id || "");
-            if (refMemberId) {
-                commissionByMemberId.set(refMemberId, (commissionByMemberId.get(refMemberId) || 0) + amt);
-            }
-        }
-
-        // Also inspect approved deposits directly so cards update even if a reward row hasn't populated yet
-        const allDownlineIds = [...idsA, ...idsB, ...idsC];
-        const approvedDepositByMember = new Map();
-        if (allDownlineIds.length) {
-            try {
-                const { data: depRows } = await supabaseClient
-                    .from("payment_requests")
-                    .select("user_id,member_id,amount,request_type,status")
-                    .or("user_id.in.(" + allDownlineIds.join(",") + "),member_id.in.(" + allDownlineIds.join(",") + ")");
-                for (const d of (depRows || [])) {
-                    const isDep = String(d.request_type || "").toLowerCase() === "deposit";
-                    const isApp = String(d.status || "").toUpperCase() === "APPROVED";
-                    if (isDep && isApp) {
-                        const uid = String(d.user_id || d.member_id || "");
-                        if (uid) {
-                            approvedDepositByMember.set(uid, (approvedDepositByMember.get(uid) || 0) + Number(d.amount || 0));
-                        }
-                    }
-                }
-            } catch (_depErr) {}
-        }
-
-        const buildMemberList = (rawList, rateDecimal) => {
-            let fallbackTierSum = 0;
-            const formatted = rawList.map(m => {
-                const uid = String(m.id || "");
-                const rawPhone = m.phone || m["Phone"] || m.phone_number || m["Phone number"] || "";
-                const recordedComm = commissionByMemberId.get(uid) || 0;
-                const depTotal = approvedDepositByMember.get(uid) || 0;
-                const derivedComm = Number((depTotal * rateDecimal).toFixed(2));
-                const effectiveComm = recordedComm > 0 ? recordedComm : derivedComm;
-                fallbackTierSum += effectiveComm;
-                const isActive = effectiveComm > 0 || depTotal > 0 || Number(m.membership_level || 0) > 0;
-                return {
-                    id: uid,
-                    fullName: String(m["Full name"] || m.full_name || m.name || "Registered member"),
-                    rawPhone: String(rawPhone || ""),
-                    maskedPhone: maskMemberPhone(rawPhone),
-                    joinedAt: m.created_at || null,
-                    commission: effectiveComm,
-                    isActive
-                };
+        const rows = Array.isArray(teamRows) ? teamRows : [];
+        const byTier = { A: [], B: [], C: [] };
+        for (const row of rows) {
+            const tier = String(row.team_tier || "").toUpperCase();
+            if (!byTier[tier]) continue;
+            byTier[tier].push({
+                id: String(row.member_id || ""),
+                fullName: String(row.full_name || "Registered member"),
+                rawPhone: "", // Raw phone numbers are never sent to the browser.
+                maskedPhone: String(row.masked_phone || "Number not registered"),
+                joinedAt: row.joined_at || null,
+                membershipLevel: Number(row.membership_level || 0),
+                accountStatus: String(row.account_status || ""),
+                commission: 0,
+                // Match the dashboard's existing account-status rules while
+                // also respecting the Members.is_active flag when it is true.
+                isActive: row.is_active === true ||
+                    (typeof normalizeAccountStatus === "function" &&
+                     normalizeAccountStatus(row.account_status, row.membership_level).toLowerCase() === "active")
             });
-            return { formatted, fallbackTierSum };
-        };
+        }
 
-        const builtA = buildMemberList(listA, 0.15);
-        const builtB = buildMemberList(listB, 0.03);
-        const builtC = buildMemberList(listC, 0.01);
+        // The confirmed schema has amount/team_tier/source_user_id/user_id.
+        // user_id identifies the earning member; team_tier identifies A/B/C.
+        const { data: rewardRows, error: rewardError } = await supabaseClient
+            .from("referral_rewards")
+            .select("amount, team_tier, source_user_id, created_at")
+            .eq("user_id", currentUser.id)
+            .order("created_at", { ascending: false });
+        if (rewardError) throw rewardError;
 
-        teamBreakdownState.A = {
-            rate: "15%", members: builtA.formatted,
-            totalEarned: sumA > 0 ? sumA : builtA.fallbackTierSum,
-            accessMessage: (!builtA.formatted.length && confirmedDirectCount > 0)
-                ? "Your invited members are counted, but their profile details are not being returned. Check the Members read policy and referred_by values."
-                : ""
-        };
-        teamBreakdownState.B = {
-            rate: "3%", members: builtB.formatted,
-            totalEarned: sumB > 0 ? sumB : builtB.fallbackTierSum,
-            accessMessage: teamBAccessMessage
-        };
-        teamBreakdownState.C = {
-            rate: "1%", members: builtC.formatted,
-            totalEarned: sumC > 0 ? sumC : builtC.fallbackTierSum,
-            accessMessage: teamCAccessMessage
-        };
+        const sums = { A: 0, B: 0, C: 0 };
+        const commissionByMemberId = new Map();
+        for (const reward of (rewardRows || [])) {
+            const tier = String(reward.team_tier || "").toUpperCase();
+            const amount = Number(reward.amount || 0);
+            if (!Object.prototype.hasOwnProperty.call(sums, tier) || !Number.isFinite(amount)) continue;
+            sums[tier] += amount;
+            const sourceId = String(reward.source_user_id || "");
+            if (sourceId) commissionByMemberId.set(sourceId, (commissionByMemberId.get(sourceId) || 0) + amount);
+        }
 
-        const totalReferrals = confirmedDirectCount + listB.length + listC.length;
+        for (const tier of ["A", "B", "C"]) {
+            for (const member of byTier[tier]) {
+                member.commission = Number((commissionByMemberId.get(member.id) || 0).toFixed(2));
+                if (member.commission > 0) member.isActive = true;
+            }
+            teamBreakdownState[tier] = {
+                rate: tier === "A" ? "15%" : tier === "B" ? "3%" : "1%",
+                members: byTier[tier],
+                totalEarned: Number(sums[tier].toFixed(2)),
+                accessMessage: ""
+            };
+        }
+
+        const countA = byTier.A.length;
+        const countB = byTier.B.length;
+        const countC = byTier.C.length;
+        const totalReferrals = countA + countB + countC;
         const refCountEl = document.getElementById("referralCount");
         const refDetailEl = document.getElementById("referralCountDetail");
         if (refCountEl) refCountEl.textContent = String(totalReferrals);
-        if (refDetailEl) refDetailEl.textContent = "Team A: " + confirmedDirectCount + " · Team B: " + (teamBAccessMessage ? "restricted" : listB.length) + " · Team C: " + (teamCAccessMessage ? "restricted" : listC.length);
+        if (refDetailEl) refDetailEl.textContent = "Team A: " + countA + " · Team B: " + countB + " · Team C: " + countC;
 
-        const elACount = document.getElementById("teamACount");
-        const elBCount = document.getElementById("teamBCount");
-        const elCCount = document.getElementById("teamCCount");
-        if (elACount) elACount.textContent = "Invited members: " + confirmedDirectCount;
-        if (elBCount) elBCount.textContent = teamBAccessMessage ? "Invited members: restricted" : "Invited members: " + listB.length;
-        if (elCCount) elCCount.textContent = teamCAccessMessage ? "Invited members: restricted" : "Invited members: " + listC.length;
-
-        const elAEarned = document.getElementById("teamAEarned");
-        const elBEarned = document.getElementById("teamBEarned");
-        const elCEarned = document.getElementById("teamCEarned");
-        if (elAEarned) elAEarned.textContent = "Total earned: +" + formatETB(teamBreakdownState.A.totalEarned) + " ETB";
-        if (elBEarned) elBEarned.textContent = "Total earned: +" + formatETB(teamBreakdownState.B.totalEarned) + " ETB";
-        if (elCEarned) elCEarned.textContent = "Total earned: +" + formatETB(teamBreakdownState.C.totalEarned) + " ETB";
-
-        renderTeamCardPhones("teamAPhones", teamBreakdownState.A.members, "A");
-        renderTeamCardPhones("teamBPhones", teamBreakdownState.B.members, "B");
-        renderTeamCardPhones("teamCPhones", teamBreakdownState.C.members, "C");
+        for (const [tier, count] of [["A", countA], ["B", countB], ["C", countC]]) {
+            const countEl = document.getElementById("team" + tier + "Count");
+            const earnedEl = document.getElementById("team" + tier + "Earned");
+            if (countEl) countEl.textContent = "Invited members: " + count;
+            if (earnedEl) earnedEl.textContent = "Total earned: +" + formatETB(sums[tier]) + " ETB";
+            renderTeamCardPhones("team" + tier + "Phones", byTier[tier], tier);
+        }
 
         if (document.getElementById("teamMembersModal")?.classList.contains("open")) {
             renderTeamModalContent();
         }
+        const errorBox = document.getElementById("referralError");
+        if (errorBox) errorBox.textContent = "";
     } catch (err) {
         console.warn("Team breakdown refresh error:", err);
         const errorBox = document.getElementById("referralError");
-        if (errorBox) errorBox.textContent = "Unable to load your registered invitation team: " + (err?.message || "Please refresh and try again.");
+        if (errorBox) errorBox.textContent = "Unable to load your invitation team. Please confirm the secure team SQL function is installed, then refresh. " + (err?.message || "");
     }
 }
 
@@ -365,7 +242,7 @@ function renderTeamModalList() {
             ? new Date(m.joinedAt).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })
             : "Recently joined";
         const statusClass = m.isActive ? "active" : "pending";
-        const statusText = m.isActive ? "Active" : "Pending Deposit";
+        const statusText = m.isActive ? "Active" : (m.accountStatus || "Pending Deposit");
         return (
             '<div class="team-member-row">' +
                 '<div>' +
@@ -1717,7 +1594,7 @@ body{
     </div>
     <div class="invite-card"><h3>Your Personal Invitation Code</h3><p class="invite-subtitle">This unique code belongs to your account. Share it with people you want to invite.</p><div class="invite-code-box"><div class="invite-code" id="myReferralCode">Loading...</div><button class="invite-copy" onclick="copyReferralCode()">COPY CODE</button></div><div class="invite-message" id="codeMessage" role="status"></div></div>
     <div class="invite-card"><h3>Your Personal Registration Link</h3><p class="invite-subtitle">Anyone who registers through this link will have your invitation code included in the registration address.</p><div class="invite-link-box"><input type="text" id="myReferralLink" class="invite-link-input" readonly placeholder="Generating your personal link..."><button class="invite-action" onclick="copyReferralLink()">COPY LINK</button></div><div class="invite-share"><button onclick="shareReferralLink()">&#8599; SHARE INVITATION</button><button onclick="openRegistrationLink()">&#8599; OPEN REGISTRATION</button></div><div class="invite-message" id="linkMessage" role="status"></div></div>
-    <div class="invite-card team-level-card"><h3>Team Level Rewards</h3><p class="invite-subtitle">Published team reward percentages and your live Team A, Team B &amp; Team C breakdown.</p><div class="team-level-grid"><div class="team-level" onclick="openTeamMembersModal('A')" role="button" tabindex="0" aria-label="View Team A members"><span>TEAM A</span><strong>15%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(23,59,112,.12);font-size:11px;color:#334155"><div id="teamACount">0 members</div><div id="teamAEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamAPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('B')" role="button" tabindex="0" aria-label="View Team B members"><span>TEAM B</span><strong>3%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(109,40,217,.12);font-size:11px;color:#334155"><div id="teamBCount">0 members</div><div id="teamBEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamBPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('C')" role="button" tabindex="0" aria-label="View Team C members"><span>TEAM C</span><strong>1%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(5,150,105,.15);font-size:11px;color:#334155"><div id="teamCCount">0 members</div><div id="teamCEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamCPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div></div><p class="team-level-note">Approved deposits by your Team A (15%), Team B (3%), and Team C (1%) referrals automatically credit your balance and appear in your Earnings (+) ledger. Tap any team card to view all members.</p></div>
+    <div class="invite-card team-level-card"><h3>Team Level Rewards</h3><p class="invite-subtitle">Published team reward percentages and your live Team A, Team B &amp; Team C breakdown.</p><div class="team-level-grid"><div class="team-level" onclick="openTeamMembersModal('A')" role="button" tabindex="0" aria-label="View Team A members"><span>TEAM A</span><strong>15%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(23,59,112,.12);font-size:11px;color:#334155"><div id="teamACount">0 members</div><div id="teamAEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamAPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('B')" role="button" tabindex="0" aria-label="View Team B members"><span>TEAM B</span><strong>3%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(109,40,217,.12);font-size:11px;color:#334155"><div id="teamBCount">0 members</div><div id="teamBEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamBPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('C')" role="button" tabindex="0" aria-label="View Team C members"><span>TEAM C</span><strong>1%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(5,150,105,.15);font-size:11px;color:#334155"><div id="teamCCount">0 members</div><div id="teamCEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamCPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div></div><p class="team-level-note">Your recorded invitation rewards are shown separately for Team A (15%), Team B (3%), and Team C (1%). Phone numbers are masked for privacy. Tap any team card to view its members.</p></div>
     <div class="invite-card"><h3>How It Works</h3><p class="invite-subtitle">Three simple steps to invite new members.</p><div class="invite-steps"><div class="invite-step"><span>1</span><h4>Share Your Link</h4><p>Send your personal invitation link to your friends.</p></div><div class="invite-step"><span>2</span><h4>Member Registers</h4><p>The new member opens your link and completes registration.</p></div><div class="invite-step"><span>3</span><h4>Referral Recorded</h4><p>The registration is associated with your member account.</p></div></div><div class="invite-note"><strong>Important Information</strong><br>Each member has a unique invitation code. Referral counts display registrations recorded under your account. Any invitation rewards are subject to the official program terms and eligibility requirements.</div></div>
     <div class="invite-card" id="invitationRewardHistoryCard">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -4945,4 +4822,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-                                                                  </html>
+    </html>
