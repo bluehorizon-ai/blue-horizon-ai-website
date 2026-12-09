@@ -14,6 +14,8 @@
   --violet:#7c3aed;
   --emerald:#10b981;
   --gold:#e5be6a;
+  --tg-1:#2aabee;
+  --tg-2:#1d8ec7;
   --ink:#132e4a;
   --muted:#677b91;
   --line:#dbe7f3;
@@ -23,26 +25,44 @@
 body{
   min-height:100vh;
   background:
-    radial-gradient(circle at 12% 14%,rgba(6,182,212,.34),transparent 34%),
-    radial-gradient(circle at 86% 18%,rgba(124,58,237,.22),transparent 32%),
-    radial-gradient(circle at 88% 86%,rgba(229,190,106,.2),transparent 30%),
+    radial-gradient(circle at 12% 14%,rgba(6,182,212,.38),transparent 34%),
+    radial-gradient(circle at 86% 18%,rgba(124,58,237,.30),transparent 34%),
+    radial-gradient(circle at 88% 86%,rgba(229,190,106,.24),transparent 32%),
     linear-gradient(135deg,#051226 0%,#082a52 46%,#075d8a 100%);
   background-size:140% 140%;
   animation:ambientShift 16s ease-in-out infinite alternate;
   display:flex;justify-content:center;align-items:center;
   padding:34px 16px;color:var(--ink);
+  position:relative;
+  transition:filter .2s ease;
+  -webkit-user-select:none;
+  user-select:none;
+}
+body.privacy-blur{
+  filter:blur(16px) brightness(.72);
+}
+.watermark-overlay{
+  position:fixed;inset:0;pointer-events:none;z-index:2;
+  opacity:.05;
+  display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;
+  padding:20px;overflow:hidden;
+}
+.watermark-item{
+  font-size:12px;font-weight:800;letter-spacing:1.4px;
+  color:#ffffff;transform:rotate(-24deg);white-space:nowrap;margin:24px;
 }
 @keyframes ambientShift{
   0%{background-position:0% 0%}
   100%{background-position:100% 100%}
 }
 .page-shell{
+  position:relative;z-index:5;
   width:100%;max-width:1060px;
   display:grid;grid-template-columns:.88fr 1.12fr;
   background:rgba(255,255,255,.98);
-  border:1px solid rgba(255,255,255,.45);
+  border:1px solid rgba(255,255,255,.5);
   border-radius:28px;overflow:hidden;
-  box-shadow:0 34px 95px rgba(0,0,0,.38);
+  box-shadow:0 34px 95px rgba(0,0,0,.42);
   animation:shellEnter .65s var(--ease-smooth) both;
 }
 @keyframes shellEnter{
@@ -51,20 +71,20 @@ body{
 }
 .brand-panel{
   position:relative;overflow:hidden;padding:48px 38px;
-  background:linear-gradient(155deg,#051833 0%,#094575 56%,#09799e 100%);
+  background:linear-gradient(155deg,#051833 0%,#094575 52%,#09799e 82%,#4c1d95 130%);
   color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:720px;
 }
 .brand-panel:before,.brand-panel:after{
   content:"";position:absolute;border-radius:50%;pointer-events:none;
 }
 .brand-panel:before{
-  border:1px solid rgba(255,255,255,.14);
-  background:radial-gradient(circle,rgba(6,182,212,.14),transparent 70%);
+  border:1px solid rgba(255,255,255,.16);
+  background:radial-gradient(circle,rgba(6,182,212,.18),transparent 70%);
   width:410px;height:410px;right:-210px;top:70px;
   animation:floatRing 11s ease-in-out infinite;
 }
 .brand-panel:after{
-  border:1px solid rgba(229,190,106,.28);
+  border:1px solid rgba(229,190,106,.32);
   width:290px;height:290px;right:-150px;top:130px;
   animation:floatRing 14s ease-in-out infinite reverse;
 }
@@ -76,8 +96,8 @@ body{
 .logo-mark{
   width:66px;height:66px;border-radius:20px;display:grid;place-items:center;
   background:linear-gradient(135deg,#06b6d4 0%,#2563eb 55%,#7c3aed 100%);
-  border:1px solid rgba(255,255,255,.32);
-  box-shadow:0 14px 32px rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 14px 32px rgba(0,0,0,.3);
   font-size:24px;font-weight:900;letter-spacing:-1px;
   transition:transform .35s var(--ease-smooth);
 }
@@ -86,20 +106,20 @@ body{
 .brand-tag{font-size:9px;letter-spacing:2px;color:#bde3f7;margin-top:8px}
 .brand-heading{font-size:35px;line-height:1.16;letter-spacing:-1px;margin-top:64px;max-width:390px}
 .brand-heading span{
-  background:linear-gradient(90deg,#f5d78e,#67e8f9);
+  background:linear-gradient(90deg,#f5d78e,#67e8f9,#c4b5fd);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .brand-copy{font-size:13px;line-height:1.9;color:#cbe2f2;margin-top:18px;max-width:370px}
 .brand-points{display:grid;gap:14px;margin-top:34px}
 .brand-point{
   display:flex;gap:12px;align-items:center;color:#e7f3fc;font-size:12px;
-  padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.08);transition:transform .25s var(--ease-smooth),background .25s;
+  padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);transition:transform .25s var(--ease-smooth),background .25s;
 }
-.brand-point:hover{transform:translateX(4px);background:rgba(255,255,255,.1)}
+.brand-point:hover{transform:translateX(4px);background:rgba(255,255,255,.12)}
 .point-icon{
   width:30px;height:30px;display:grid;place-items:center;border-radius:10px;
-  background:linear-gradient(135deg,rgba(229,190,106,.25),rgba(6,182,212,.22));
+  background:linear-gradient(135deg,rgba(229,190,106,.28),rgba(6,182,212,.26));
   color:#f5d78e;flex-shrink:0;
 }
 .brand-bottom{
@@ -109,12 +129,14 @@ body{
 
 .form-panel{
   padding:44px 50px 36px;
-  background:linear-gradient(180deg,#ffffff 0%,#f7fbff 100%);
+  background:
+    radial-gradient(circle at 100% 0%,rgba(124,58,237,.06),transparent 42%),
+    linear-gradient(180deg,#ffffff 0%,#f5faff 100%);
 }
 .form-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:28px;flex-wrap:wrap}
 .form-kicker{
   font-size:10px;font-weight:900;letter-spacing:2px;
-  background:linear-gradient(90deg,#0284c7,#7c3aed);
+  background:linear-gradient(90deg,#0284c7,#7c3aed,#0d9488);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .secure-pill{
@@ -122,7 +144,12 @@ body{
   color:#047857;background:linear-gradient(90deg,#ecfdf5,#e0f2fe);
   border:1px solid #a7f3d0;padding:8px 12px;border-radius:30px;
 }
-h1{font-size:30px;letter-spacing:-.8px;color:#0f2b49;transition:opacity .25s ease}
+h1{
+  font-size:30px;letter-spacing:-.8px;
+  background:linear-gradient(90deg,#0f2b49 0%,#0d528a 60%,#5b21b6 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  transition:opacity .25s ease;
+}
 .subtitle{font-size:13px;color:var(--muted);margin-top:9px;margin-bottom:26px;line-height:1.7}
 
 .view-anim{animation:viewFade .36s var(--ease-smooth) both}
@@ -149,7 +176,7 @@ input,select{
 }
 input:focus,select:focus{
   border-color:#06b6d4;background:#fff;
-  box-shadow:0 0 0 4px rgba(6,182,212,.14),0 6px 18px rgba(13,82,138,.08);
+  box-shadow:0 0 0 4px rgba(6,182,212,.16),0 6px 18px rgba(13,82,138,.08);
 }
 input::placeholder{color:#9fb0c2}
 .phone-row{display:grid;grid-template-columns:minmax(145px,.95fr) 1.4fr;gap:9px}
@@ -159,11 +186,11 @@ input::placeholder{color:#9fb0c2}
 .password-wrap input{padding-right:65px}
 .show-password{
   position:absolute;right:11px;top:50%;transform:translateY(-50%);
-  border:0;background:rgba(6,182,212,.1);color:#0284c7;
+  border:0;background:rgba(6,182,212,.12);color:#0284c7;
   font-size:10px;font-weight:900;letter-spacing:.5px;cursor:pointer;
   padding:5px 8px;border-radius:7px;transition:background .2s,color .2s;
 }
-.show-password:hover{background:rgba(6,182,212,.2);color:#0369a1}
+.show-password:hover{background:rgba(124,58,237,.16);color:#6d28d9}
 .referral-field{position:relative}
 .referral-field input{text-transform:uppercase}
 .referral-tag{
@@ -184,31 +211,41 @@ input::placeholder{color:#9fb0c2}
 }
 .link-btn:hover{color:#7c3aed;text-decoration:underline}
 
-.support-address-card{
-  margin-bottom:18px;padding:14px 16px;border-radius:14px;
-  background:linear-gradient(125deg,rgba(6,182,212,.09),rgba(124,58,237,.08));
-  border:1px solid #cce7f6;
+/* Icon-only Telegram Customer Service Trigger */
+.tg-only-wrap{
+  margin-top:18px;margin-bottom:14px;
+  display:flex;justify-content:center;align-items:center;
 }
-.support-address-head{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;
-  font-size:10px;font-weight:900;letter-spacing:.8px;color:#0369a1;margin-bottom:6px;
+.tg-launch-btn{
+  width:58px;height:58px;border-radius:18px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#2aabee 0%,#1d8ec7 55%,#4f46e5 100%);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 12px 28px rgba(29,142,199,.38);
+  color:#fff;cursor:pointer;
+  transition:transform .25s var(--ease-smooth),box-shadow .25s var(--ease-smooth);
 }
-.support-address-body{font-size:12px;line-height:1.65;color:#173452}
-.support-address-body strong{color:#0b2d52}
+.tg-launch-btn:hover{
+  transform:translateY(-3px) scale(1.06);
+  box-shadow:0 16px 34px rgba(79,70,229,.44);
+  text-decoration:none;
+}
+.tg-launch-btn:active{transform:scale(.95)}
+.tg-launch-btn svg{width:28px;height:28px;fill:#ffffff}
 
 .primary-btn{
   width:100%;height:52px;border:0;border-radius:13px;
-  background:linear-gradient(115deg,#06b6d4 0%,#0284c7 45%,#4f46e5 100%);
+  background:linear-gradient(115deg,#06b6d4 0%,#0284c7 45%,#7c3aed 100%);
   background-size:160% 160%;
   color:#fff;font-size:12px;font-weight:900;letter-spacing:1px;cursor:pointer;
   margin-top:6px;
-  box-shadow:0 12px 26px rgba(2,132,199,.28);
+  box-shadow:0 12px 26px rgba(2,132,199,.3);
   transition:transform .25s var(--ease-smooth),box-shadow .25s var(--ease-smooth),background-position .4s ease;
 }
 .primary-btn:hover{
   transform:translateY(-2px);
   background-position:100% 0;
-  box-shadow:0 16px 32px rgba(79,70,229,.3);
+  box-shadow:0 16px 32px rgba(124,58,237,.32);
 }
 .primary-btn:active{transform:translateY(0)}
 .primary-btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
@@ -230,7 +267,7 @@ input::placeholder{color:#9fb0c2}
 a{color:#0284c7;font-weight:800;text-decoration:none}
 a:hover{text-decoration:underline}
 
-.divider{height:1px;background:linear-gradient(90deg,transparent,#dce8f2,transparent);margin:24px 0 20px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,#cfe0f5,transparent);margin:20px 0 20px}
 .about-section{border:1px solid #dce8f2;border-radius:14px;overflow:hidden;background:#f8fbff}
 .about-section summary{
   padding:15px 16px;color:#123b70;font-weight:900;font-size:11px;
@@ -244,7 +281,7 @@ a:hover{text-decoration:underline}
 .about-section[open] summary:after{content:"−"}
 .about-content{padding:0 16px 17px}
 .about-intro{
-  background:linear-gradient(125deg,#082c56,#0284c7 60%,#0ea5e9);
+  background:linear-gradient(125deg,#082c56,#0284c7 55%,#7c3aed 120%);
   color:#fff;padding:17px;border-radius:12px;margin-bottom:12px;
 }
 .about-intro h4{font-size:16px;margin-bottom:7px}
@@ -388,6 +425,8 @@ a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
+<div class="watermark-overlay" id="watermarkOverlay" aria-hidden="true"></div>
+
 <div id="notification" class="notification" role="status" aria-live="polite">
   <span class="notif-dot" aria-hidden="true"></span>
   <span id="notificationText"></span>
@@ -496,18 +535,6 @@ a:hover{text-decoration:underline}
         <button type="button" class="link-btn" onclick="showForgotPassword(event)">Forgot Password?</button>
       </div>
 
-      <div class="support-address-card" id="customerServiceBox" style="display:none">
-        <div class="support-address-head">
-          <span>CUSTOMER SERVICE ADDRESS &amp; DESK</span>
-          <span>OFFICIAL SUPPORT</span>
-        </div>
-        <div class="support-address-body">
-          <strong>Blue Horizon AI Company — Customer Service Center</strong><br>
-          Address: <strong>[Insert Official Customer Service Address, City / Street / Building]</strong><br>
-          Support Desk &amp; Hours: <strong>[Insert Support Email / Phone / Operating Hours]</strong>
-        </div>
-      </div>
-
       <button class="primary-btn" id="submitBtn" type="submit">
         <span class="btn-text">CREATE MY ACCOUNT&nbsp; →</span>
         <span class="loader" hidden></span>
@@ -515,6 +542,20 @@ a:hover{text-decoration:underline}
 
       <p id="message" class="message" role="status"></p>
       <p class="login-line" id="loginLine">Already have an account? <a href="#" onclick="showLogin(event)">Log In</a></p>
+
+      <!-- Icon-only Telegram Button: opens Blue Horizon AI official customer service directly -->
+      <div class="tg-only-wrap">
+        <a
+          href="tg://resolve?domain=Blue_Horizon_Service1"
+          onclick="openOfficialTelegram(event)"
+          class="tg-launch-btn"
+          aria-label="Telegram"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l16.01-6.17c.73-.29 1.38.15 1.14 1.27l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.05-2 1.92c-.22.22-.41.41-.83.41z"/>
+          </svg>
+        </a>
+      </div>
     </form>
 
     <div class="divider"></div>
@@ -534,7 +575,7 @@ a:hover{text-decoration:underline}
         <div class="about-item"><h4>7. Member Responsibilities</h4><ul><li>Provide accurate registration information.</li><li>Protect account access and personal information.</li><li>Follow current published company policies.</li><li>Complete assigned work honestly and accurately.</li><li>Use authorized company communication channels.</li><li>Submit genuine task reports and evidence.</li></ul></div>
         <div class="about-item"><h4>8. Member Rights</h4><ul><li>Receive clear information about applicable terms.</li><li>Be treated fairly and respectfully.</li><li>Understand payment calculations and conditions.</li><li>Access relevant transaction records.</li><li>Ask questions and raise genuine complaints.</li><li>Have personal information handled securely.</li><li>Decide voluntarily whether to participate.</li></ul></div>
         <div class="about-item"><h4>9. Transparency and Accountability</h4><p>Important announcements, task instructions, payment conditions, and policy changes should be communicated clearly. Transactions and records should be accurate and verifiable.</p></div>
-        <div class="about-item"><h4>10. Customer Support</h4><p>Members should use the company's authorized support channels for questions, account concerns, transaction issues, and complaints.</p></div>
+        <div class="about-item"><h4>10. Customer Support</h4><p>Members should use the company's authorized Telegram channel for questions, account concerns, transaction issues, and complaints.</p></div>
         <div class="about-note"><strong>Important information:</strong> This profile describes Blue Horizon AI's stated goals and operating principles. Specific services, eligibility, deposits, withdrawals, rewards, and payment conditions must be checked against current official written policies. No income is guaranteed. Members should understand the terms and verify information before making financial decisions.</div>
       </div>
     </details>
@@ -543,6 +584,54 @@ a:hover{text-decoration:underline}
 </main>
 
 <script>
+function openOfficialTelegram(event){
+  if(event)event.preventDefault();
+  const handle="Blue_Horizon_Service1";
+  const appUrl="tg://resolve?domain="+handle;
+  const webUrl="https://t.me/"+handle;
+  window.location.href=appUrl;
+  setTimeout(()=>{
+    if(!document.hidden){
+      window.open(webUrl,"_blank","noopener,noreferrer");
+    }
+  },650);
+}
+
+// Privacy & screen-capture deterrents
+(function setupPrivacyGuards(){
+  const overlay=document.getElementById("watermarkOverlay");
+  if(overlay){
+    for(let i=0;i<16;i++){
+      const el=document.createElement("div");
+      el.className="watermark-item";
+      el.textContent="BLUE HORIZON AI • OFFICIAL PORTAL";
+      overlay.appendChild(el);
+    }
+  }
+  document.addEventListener("visibilitychange",()=>{
+    document.body.classList.toggle("privacy-blur",document.hidden);
+  });
+  window.addEventListener("blur",()=>{
+    document.body.classList.add("privacy-blur");
+  });
+  window.addEventListener("focus",()=>{
+    document.body.classList.remove("privacy-blur");
+  });
+  document.addEventListener("contextmenu",e=>e.preventDefault());
+  document.addEventListener("keydown",e=>{
+    if(
+      e.key==="PrintScreen"||
+      (e.ctrlKey&&["p","s","u","c"].includes(e.key.toLowerCase()))||
+      (e.ctrlKey&&e.shiftKey&&["i","j","c"].includes(e.key.toLowerCase()))||
+      e.key==="F12"
+    ){
+      e.preventDefault();
+      document.body.classList.add("privacy-blur");
+      setTimeout(()=>document.body.classList.remove("privacy-blur"),1200);
+    }
+  });
+})();
+
 const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -719,7 +808,6 @@ function showRegister(event){
   document.getElementById("passwordField").style.display="";
   document.getElementById("confirmField").style.display="";
   document.getElementById("loginExtras").style.display="none";
-  document.getElementById("customerServiceBox").style.display="none";
 
   document.getElementById("fullName").required=true;
   document.getElementById("referralCode").required=true;
@@ -752,7 +840,6 @@ function showLogin(event){
   document.getElementById("passwordField").style.display="";
   document.getElementById("confirmField").style.display="none";
   document.getElementById("loginExtras").style.display="flex";
-  document.getElementById("customerServiceBox").style.display="none";
 
   document.getElementById("fullName").required=false;
   document.getElementById("referralCode").required=false;
@@ -782,7 +869,6 @@ function showForgotPassword(event){
   document.getElementById("passwordField").style.display="";
   document.getElementById("confirmField").style.display="";
   document.getElementById("loginExtras").style.display="none";
-  document.getElementById("customerServiceBox").style.display="";
 
   document.getElementById("fullName").required=false;
   document.getElementById("referralCode").required=false;
@@ -898,13 +984,12 @@ form.onsubmit=async function(event){
       if(newPassword.length<6)throw new Error("New password must contain at least 6 characters.");
       if(newPassword!==confirmNewPassword)throw new Error("New passwords do not match.");
 
-      // Signs in using the reset password issued by Customer Service, then updates to the member's new password.
       const {data:resetAuthData,error:resetSignInError}=await supabaseClient.auth.signInWithPassword({
         phone,
         password:csResetCode
       });
       if(resetSignInError||!resetAuthData.user){
-        throw new Error("Could not verify the Customer Service reset password. Please check the code or visit the Customer Service address listed below.");
+        throw new Error("Could not verify the Customer Service reset password. Please check the code or tap the Telegram button below.");
       }
 
       const {error:updateError}=await supabaseClient.auth.updateUser({password:newPassword});
