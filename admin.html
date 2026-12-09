@@ -279,6 +279,160 @@ body{
 th{background:linear-gradient(180deg,#f2f6fc,#e8eff9);color:#425877}
 tbody tr:nth-child(even) td{background:#fafcff}
 tbody tr:hover td{background:#f2f7ff}
+
+/* Vibrant Member Notifications Studio & Dispatch Feed */
+.notify-studio-banner{
+  background:
+    radial-gradient(circle at 12% 18%, rgba(6,182,212,.34), transparent 44%),
+    radial-gradient(circle at 86% 24%, rgba(236,72,153,.28), transparent 46%),
+    radial-gradient(circle at 72% 92%, rgba(245,158,11,.26), transparent 45%),
+    linear-gradient(125deg,#07132a 0%,#122857 48%,#2b1d63 100%);
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:20px;
+  padding:22px 24px;
+  color:#fff;
+  margin-bottom:16px;
+  box-shadow:0 18px 42px rgba(18,40,87,.22);
+  position:relative;
+  overflow:hidden;
+}
+.notify-studio-banner:after{
+  content:"";
+  position:absolute;
+  right:-45px;
+  top:-65px;
+  width:210px;
+  height:210px;
+  border-radius:50%;
+  border:1px solid rgba(103,232,249,.35);
+  box-shadow:0 0 0 24px rgba(244,114,182,.09);
+  pointer-events:none;
+}
+.notify-pill-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 12px;
+  border-radius:999px;
+  background:linear-gradient(90deg,rgba(6,182,212,.25),rgba(236,72,153,.25));
+  border:1px solid rgba(255,255,255,.28);
+  color:#fde68a;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.4px;
+  margin-bottom:10px;
+}
+.notify-stats{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-top:16px;
+  position:relative;
+  z-index:1;
+}
+.notify-stat{
+  border-radius:13px;
+  padding:11px 14px;
+  border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(6px);
+}
+.notify-stat:nth-child(1){background:linear-gradient(135deg,rgba(6,182,212,.28),rgba(37,99,235,.16))}
+.notify-stat:nth-child(2){background:linear-gradient(135deg,rgba(16,185,129,.28),rgba(5,150,105,.16))}
+.notify-stat:nth-child(3){background:linear-gradient(135deg,rgba(244,63,94,.28),rgba(192,38,211,.18))}
+.notify-stat span{display:block;font-size:9px;letter-spacing:1px;color:#e0f2fe;font-weight:800}
+.notify-stat strong{display:block;font-size:18px;color:#fff;margin-top:4px;font-weight:900}
+
+.btn.rainbow-send{
+  background:linear-gradient(115deg,#06b6d4 0%,#2563eb 36%,#9333ea 72%,#ec4899 100%);
+  background-size:180% 180%;
+  color:#fff;
+  box-shadow:0 12px 26px rgba(147,51,234,.28);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),background-position .45s ease,box-shadow .2s ease;
+}
+.btn.rainbow-send:hover{
+  transform:translateY(-2px);
+  background-position:100% 0;
+  box-shadow:0 16px 32px rgba(236,72,153,.32);
+}
+
+.target-mode-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-bottom:12px;
+}
+.target-choice{
+  border:1px solid #d5e2f2;
+  background:linear-gradient(145deg,#f8fbff,#eef5ff);
+  border-radius:12px;
+  padding:11px 12px;
+  text-align:left;
+  color:var(--navy);
+  font-size:11px;
+  font-weight:800;
+  transition:all .18s ease;
+}
+.target-choice small{display:block;font-size:10px;font-weight:600;color:#64748b;margin-top:2px}
+.target-choice.active{
+  background:linear-gradient(125deg,#0f2952,#1d4ed8 65%,#7c3aed);
+  color:#fff;
+  border-color:#93c5fd;
+  box-shadow:0 8px 20px rgba(29,78,216,.22);
+}
+.target-choice.active small{color:#dbeafe}
+
+.member-notify-card{
+  border:1px solid #dbe6f4;
+  border-left:5px solid #06b6d4;
+  border-radius:16px;
+  padding:16px 18px;
+  background:linear-gradient(165deg,#ffffff 0%,#f7fbff 62%,#f3f0ff 100%);
+  box-shadow:0 10px 24px rgba(15,41,82,.06);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
+}
+.member-notify-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 30px rgba(15,41,82,.1);
+}
+.member-notify-card.promo{border-left-color:#10b981;background:linear-gradient(165deg,#ffffff 0%,#f2fdf8 65%,#ecfeff 100%)}
+.member-notify-card.warning{border-left-color:#f59e0b;background:linear-gradient(165deg,#ffffff 0%,#fffbeb 65%,#fef3c7 100%)}
+.member-notify-card.urgent{border-left-color:#ec4899;background:linear-gradient(165deg,#ffffff 0%,#fff1f2 65%,#fae8ff 100%)}
+
+.recipient-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  background:linear-gradient(90deg,#e0f2fe,#ede9fe);
+  color:#1e3a8a;
+  border:1px solid #c7d2fe;
+}
+.dispatch-preview-box{
+  border-radius:18px;
+  padding:18px;
+  background:linear-gradient(145deg,#07132a 0%,#122958 55%,#3b1969 100%);
+  border:1px solid rgba(255,255,255,.24);
+  color:#fff;
+  box-shadow:0 16px 34px rgba(18,41,88,.22);
+}
+.dispatch-preview-inner{
+  background:linear-gradient(180deg,#ffffff 0%,#f8faff 100%);
+  color:var(--ink);
+  border-radius:14px;
+  padding:15px 16px;
+  border-left:5px solid #06b6d4;
+  transition:border-color .22s ease;
+}
+.dispatch-preview-inner.promo{border-left-color:#10b981}
+.dispatch-preview-inner.warning{border-left-color:#f59e0b}
+.dispatch-preview-inner.urgent{border-left-color:#ec4899}
+@media(max-width:760px){
+  .notify-stats,.target-mode-grid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -320,6 +474,7 @@ tbody tr:hover td{background:#f2f7ff}
  <nav class="nav">
   <button class="active" data-page="overview"><span class="ico">⌂</span>Overview</button>
   <button data-page="notifications"><span class="ico">🔔</span>Announcements</button>
+  <button data-page="memberNotifications"><span class="ico">📨</span>Member Notifications</button>
   <button data-page="members"><span class="ico">♙</span>Members</button>
   <button data-page="membership"><span class="ico">♛</span>VIP Levels</button>
   <button data-page="controls"><span class="ico">◈</span>Balance & Bans</button>
@@ -348,7 +503,8 @@ tbody tr:hover td{background:#f2f7ff}
   <div class="two-col">
    <div class="panel"><div class="panel-head"><div><h3>Management Snapshot</h3><p class="sub">Latest counts retrieved from your connected database.</p></div><span class="status active" id="connectionStatus">Checking connection</span></div><div id="overviewSnapshot" class="loading">Loading management summary...</div></div>
    <div class="panel"><div class="panel-head"><div><h3>Quick Actions</h3><p class="sub">Jump directly to common administration tasks.</p></div></div><div class="quick-grid">
-    <button class="quick" data-jump="notifications"><span>🔔</span>Broadcast Notice</button><button class="quick" data-jump="payments"><span>◇</span>Review Payments</button><button class="quick" data-jump="tasks"><span>✓</span>Create a Task</button><button class="quick" data-jump="controls"><span>◈</span>Balance & Bans</button>
+    <button class="quick" data-jump="notifications"><span>🔔</span>Broadcast Notice</button>
+    <button class="quick" data-jump="memberNotifications"><span>📨</span>Send Notification</button><button class="quick" data-jump="payments"><span>◇</span>Review Payments</button><button class="quick" data-jump="tasks"><span>✓</span>Create a Task</button><button class="quick" data-jump="controls"><span>◈</span>Balance & Bans</button>
    </div></div>
   </div>
   <div class="panel"><div class="panel-head"><div><h3>Recent Payment Requests</h3><p class="sub">Newest submitted requests from members.</p></div><button class="btn secondary" data-jump="payments">VIEW ALL</button></div><div id="recentPayments" class="loading">Loading payment activity...</div></div>
@@ -444,6 +600,126 @@ tbody tr:hover td{background:#f2f7ff}
    <div id="notificationsList" class="card-list"><div class="loading">Loading broadcast history...</div></div>
   </div>
  </section>
+
+ <section class="page" id="memberNotifications">
+  <div class="notify-studio-banner">
+   <div class="lux-desk-top">
+    <div>
+     <div class="notify-pill-badge">✦ DIRECT MEMBER NOTIFICATION DISPATCH</div>
+     <h2>Send Notifications to Members</h2>
+     <p>Send dedicated member notifications to all members or a specific member—separate from public announcements—with live preview and instant delivery tracking.</p>
+    </div>
+    <button class="btn refresh-gold" id="reloadMemberNotifications">↻ REFRESH SENT</button>
+   </div>
+   <div class="notify-stats">
+    <div class="notify-stat"><span>TOTAL SENT</span><strong id="mnotifTotalCount">0</strong></div>
+    <div class="notify-stat"><span>TO ALL MEMBERS</span><strong id="mnotifAllCount">0</strong></div>
+    <div class="notify-stat"><span>DIRECT / PRIORITY</span><strong id="mnotifDirectCount">0</strong></div>
+   </div>
+  </div>
+
+  <div class="mere-notif" style="background:linear-gradient(90deg,#ecfeff,#fdf2f8);border-color:#bae6fd;color:#0f294e" role="note">
+   <div class="mere-notif-left">
+    <span class="mere-notif-dot" style="background:#ec4899;box-shadow:0 0 0 3px rgba(236,72,153,.24)" aria-hidden="true"></span>
+    <span><strong>Member Notifications:</strong> Dedicated notifications sent to members appear in the member notification feed without altering your Announcements feed or member dashboard core logic.</span>
+   </div>
+  </div>
+
+  <div class="two-col">
+   <div class="panel">
+    <h3>Compose Member Notification</h3>
+    <p class="sub">Choose whether to notify every member or target a single registered member.</p>
+    <form id="memberNotifForm" style="margin-top:15px">
+     <div class="field">
+      <label>RECIPIENT AUDIENCE</label>
+      <div class="target-mode-grid" role="group" aria-label="Recipient audience">
+       <button type="button" class="target-choice active" id="targetModeAll" data-target-mode="ALL">
+        🌐 All Members
+        <small>Send to every registered member</small>
+       </button>
+       <button type="button" class="target-choice" id="targetModeSingle" data-target-mode="SINGLE">
+        👤 Single Member
+        <small>Send to a specific member</small>
+       </button>
+      </div>
+     </div>
+
+     <div id="singleMemberPickerBox" style="display:none">
+      <div class="field">
+       <label>SEARCH RECIPIENT BY NAME, PHONE, OR UUID</label>
+       <input id="mnotifMemberSearch" autocomplete="off" placeholder="Search member name, phone, or UUID...">
+      </div>
+      <div id="mnotifSearchResults" class="vip-search-results" style="display:none"></div>
+      <div class="field">
+       <label>SELECTED MEMBER ID (UUID)</label>
+       <input id="mnotifTargetUserId" placeholder="Select a member above or paste member UUID">
+      </div>
+      <div id="mnotifMemberPreview" class="member-preview-box" style="display:none"></div>
+     </div>
+
+     <div class="split-form">
+      <div class="field">
+       <label>NOTIFICATION TITLE</label>
+       <input id="mnotifTitle" maxlength="140" required placeholder="e.g. Account Reward or Action Needed">
+      </div>
+      <div class="field">
+       <label>STYLE / PRIORITY</label>
+       <select id="mnotifType">
+        <option value="info">Cyan Info</option>
+        <option value="promo">Emerald Reward</option>
+        <option value="warning">Amber Reminder</option>
+        <option value="urgent">Magenta Alert</option>
+       </select>
+      </div>
+     </div>
+
+     <div class="field">
+      <label>NOTIFICATION MESSAGE</label>
+      <textarea id="mnotifMessage" maxlength="2000" required placeholder="Write a clear, engaging notification message for members..."></textarea>
+     </div>
+
+     <button class="btn rainbow-send" id="mnotifSubmitBtn" style="width:100%;padding:13px">📨 SEND NOTIFICATION TO MEMBERS</button>
+     <div class="feedback" id="mnotifFeedback" role="status"></div>
+    </form>
+   </div>
+
+   <div class="panel">
+    <h3>Live Notification Preview</h3>
+    <p class="sub">See the exact colorful notification card before dispatching.</p>
+    <div class="dispatch-preview-box" style="margin-top:12px">
+     <div class="notif-preview-cap">
+      <span>MEMBER NOTIFICATION CARD</span>
+      <span id="mnotifPreviewAudience" style="color:#67e8f9">ALL MEMBERS</span>
+     </div>
+     <div class="dispatch-preview-inner info" id="mnotifPreviewCard">
+      <div class="notif-preview-top">
+       <div class="notif-preview-title" id="mnotifPreviewTitle">Member Notification Headline</div>
+       <span class="status info" id="mnotifPreviewBadge">INFO</span>
+      </div>
+      <div class="notif-preview-body" id="mnotifPreviewBody">Your notification message will appear here live as you type...</div>
+      <div class="notif-preview-foot">
+       <span id="mnotifPreviewRecipientLabel">Recipient: All Registered Members</span>
+       <span>Live Preview</span>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head">
+    <div><h3>Sent Member Notifications</h3><p class="sub">Recent notifications dispatched to members, with quick delete/manage controls.</p></div>
+    <div class="lux-filter-pills" id="mnotifFilterGroup" role="tablist" aria-label="Filter sent notifications">
+     <button type="button" class="lux-filter-pill active" data-mnotif-filter="" aria-selected="true">All</button>
+     <button type="button" class="lux-filter-pill" data-mnotif-filter="ALL_MEMBERS" aria-selected="false">All Members</button>
+     <button type="button" class="lux-filter-pill" data-mnotif-filter="DIRECT" aria-selected="false">Single Member</button>
+     <button type="button" class="lux-filter-pill" data-mnotif-filter="urgent" aria-selected="false">Alerts</button>
+    </div>
+   </div>
+   <div id="memberNotificationsList" class="card-list"><div class="loading">Loading sent member notifications...</div></div>
+  </div>
+ </section>
+
 
  <section class="page" id="members">
   <div class="page-head"><div><h1>Member Management</h1><p>Search registered accounts, inspect member balance/status/VIP level, or delete a member record.</p></div><button class="btn secondary" id="reloadMembers">↻ REFRESH MEMBERS</button></div>
@@ -750,7 +1026,7 @@ const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const PROFILE_PHOTO_BUCKET="member-profile-photos";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], notificationRows=[], activeSubmissionFilter="", activeNotifFilter="", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
+let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], notificationRows=[], memberNotificationRows=[], activeSubmissionFilter="", activeNotifFilter="", activeMemberNotifFilter="", memberNotifTargetMode="ALL", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
 const TASK_PROOF_BUCKET="task-screenshots";
 const LEVEL_DAILY_INCOME={1:22,2:44,3:88,4:308,5:440,6:1100,7:2640,8:3300};
 const $=id=>document.getElementById(id);
@@ -918,6 +1194,7 @@ function showPage(id){
  const titles={
   overview:"Administrator Overview",
   notifications:"Global Member Announcements",
+  memberNotifications:"Member Notifications Studio",
   members:"Member Management",
   membership:"VIP Membership Management",
   controls:"Balance & Withdrawal Bans",
@@ -1030,7 +1307,7 @@ async function checkSession(){
 async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
-  await Promise.allSettled([loadMembers(),loadNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings()]);
+  await Promise.allSettled([loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings()]);
   $("connectionStatus").textContent="Database connected";
   $("connectionStatus").className="status active";
   renderOverview();
@@ -1051,6 +1328,247 @@ function updateNotifPreview(){
  if($("notifPreviewBody"))$("notifPreviewBody").textContent=msg;
  if(badge){badge.className="status "+type;badge.textContent=typeLabels[type]||"INFO";}
  if(pinBadge)pinBadge.style.display=pinned?"inline":"none";
+}
+
+
+/* Dedicated Member Notifications (separate from Announcements) */
+function setMemberNotifTargetMode(mode){
+ memberNotifTargetMode=mode==="SINGLE"?"SINGLE":"ALL";
+ const allBtn=$("targetModeAll"),singleBtn=$("targetModeSingle"),picker=$("singleMemberPickerBox");
+ if(allBtn)allBtn.classList.toggle("active",memberNotifTargetMode==="ALL");
+ if(singleBtn)singleBtn.classList.toggle("active",memberNotifTargetMode==="SINGLE");
+ if(picker)picker.style.display=memberNotifTargetMode==="SINGLE"?"block":"none";
+ if($("mnotifTargetUserId"))$("mnotifTargetUserId").required=memberNotifTargetMode==="SINGLE";
+ updateMemberNotifPreview();
+}
+
+function renderMemberNotifSearch(){
+ const input=$("mnotifMemberSearch"),box=$("mnotifSearchResults");
+ if(!input||!box)return;
+ const q=input.value.trim();
+ if(!q){box.style.display="none";box.innerHTML="";return;}
+ const matches=memberRows.filter(m=>matchesMemberQuery(m,q)).slice(0,25);
+ box.style.display="grid";
+ if(!matches.length){
+  box.innerHTML='<div class="vip-search-empty">No matching member found. Try name, phone number, or UUID.</div>';
+  return;
+ }
+ box.innerHTML=matches.map(m=>{
+  const phone=getMemberPhone(m)||"No phone";
+  return '<button type="button" class="vip-search-result" data-mnotif-pick="'+esc(m.id)+'"><span><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(phone)+' · '+esc(money(m.balance||0))+'</small></span><span><small>MEMBER ID</small><small>'+esc(String(m.id).slice(0,8))+'…</small></span></button>';
+ }).join("");
+ box.querySelectorAll("[data-mnotif-pick]").forEach(btn=>btn.addEventListener("click",()=>{
+  const picked=memberRows.find(m=>String(m.id)===String(btn.dataset.mnotifPick));
+  if(!picked)return;
+  if($("mnotifTargetUserId"))$("mnotifTargetUserId").value=String(picked.id);
+  const phone=getMemberPhone(picked);
+  input.value=(picked["Full name"]||"Member")+(phone?" · "+phone:"");
+  box.style.display="none";box.innerHTML="";
+  updateMemberNotifPreview();
+ }));
+}
+
+function updateMemberNotifPreview(){
+ const title=$("mnotifTitle")?.value.trim()||"Member Notification Headline";
+ const body=$("mnotifMessage")?.value.trim()||"Your notification message will appear here live as you type...";
+ const type=$("mnotifType")?.value||"info";
+ const badgeLabels={info:"CYAN INFO",promo:"REWARD",warning:"REMINDER",urgent:"ALERT"};
+ const card=$("mnotifPreviewCard"),badge=$("mnotifPreviewBadge"),aud=$("mnotifPreviewAudience"),rec=$("mnotifPreviewRecipientLabel");
+ if(card)card.className="dispatch-preview-inner "+type;
+ if($("mnotifPreviewTitle"))$("mnotifPreviewTitle").textContent=title;
+ if($("mnotifPreviewBody"))$("mnotifPreviewBody").textContent=body;
+ if(badge){badge.className="status "+type;badge.textContent=badgeLabels[type]||"INFO";}
+
+ if(memberNotifTargetMode==="SINGLE"){
+  const uid=($("mnotifTargetUserId")?.value||"").trim();
+  const found=memberRows.find(m=>String(m.id).toLowerCase()===uid.toLowerCase());
+  const label=found?(found["Full name"]||"Member")+(getMemberPhone(found)?" ("+getMemberPhone(found)+")":""):(uid?("Member "+uid.slice(0,8)+"…"):"Select a member");
+  if(aud)aud.textContent="SINGLE MEMBER";
+  if(rec)rec.textContent="Recipient: "+label;
+  const prev=$("mnotifMemberPreview");
+  if(prev){
+   if(!uid){prev.style.display="none";prev.innerHTML="";}
+   else{
+    prev.style.display="block";
+    prev.innerHTML=found
+     ?'<strong>Recipient:</strong> '+esc(found["Full name"]||"Member")+' · <span>'+esc(getMemberPhone(found)||"No phone")+'</span><br><strong>User ID:</strong> <code>'+esc(found.id)+'</code>'
+     :'<strong>Target UUID:</strong> <code>'+esc(uid)+'</code>';
+   }
+  }
+ }else{
+  if(aud)aud.textContent="ALL MEMBERS";
+  if(rec)rec.textContent="Recipient: All Registered Members";
+  const prev=$("mnotifMemberPreview");
+  if(prev){prev.style.display="none";prev.innerHTML="";}
+ }
+}
+
+async function loadMemberNotifications(){
+ const {data,error}=await supabaseClient
+  .from("member_notifications")
+  .select("id,user_id,target_user_id,title,body,message,type,is_read,created_by,created_at")
+  .order("created_at",{ascending:false})
+  .limit(120);
+ if(error){
+  if($("memberNotificationsList"))$("memberNotificationsList").innerHTML='<div class="empty">Could not load member notifications: '+esc(error.message)+'</div>';
+  return;
+ }
+ memberNotificationRows=data||[];
+ renderMemberNotifications();
+}
+
+function renderMemberNotifications(){
+ const box=$("memberNotificationsList");
+ if(!box)return;
+ const isDirect=n=>!!(n.target_user_id||n.user_id);
+ const total=memberNotificationRows.length;
+ const allCount=memberNotificationRows.filter(n=>!isDirect(n)).length;
+ const directCount=memberNotificationRows.filter(n=>isDirect(n)).length;
+ if($("mnotifTotalCount"))$("mnotifTotalCount").textContent=total;
+ if($("mnotifAllCount"))$("mnotifAllCount").textContent=allCount;
+ if($("mnotifDirectCount"))$("mnotifDirectCount").textContent=directCount;
+
+ const rows=memberNotificationRows.filter(n=>{
+  if(!activeMemberNotifFilter)return true;
+  if(activeMemberNotifFilter==="ALL_MEMBERS")return !isDirect(n);
+  if(activeMemberNotifFilter==="DIRECT")return isDirect(n);
+  return String(n.type||"info").toLowerCase()===activeMemberNotifFilter.toLowerCase();
+ });
+
+ const memberMap=new Map(memberRows.map(m=>[String(m.id),m["Full name"]||"Member"]));
+ const typeLabels={info:"CYAN INFO",promo:"REWARD",warning:"REMINDER",urgent:"ALERT"};
+
+ box.innerHTML=rows.length?rows.map(n=>{
+  const id=String(n.id);
+  const t=String(n.type||"info").toLowerCase();
+  const uid=n.target_user_id||n.user_id||"";
+  const msgText=n.message??n.body??"";
+  const recipientHtml=uid
+   ?memberBadge(uid,memberMap)
+   :'<div class="member-meta-row"><span class="recipient-chip">🌐 All Registered Members</span></div>';
+  return '<article class="member-notify-card '+esc(t)+'">'+
+   '<div class="record-top"><div><h4>'+esc(n.title||"Member Notification")+'</h4>'+
+   recipientHtml+
+   '<div class="meta-time">Sent: '+dateFmt(n.created_at)+'</div></div>'+
+   '<span class="status '+esc(t)+'">'+esc(typeLabels[t]||"INFO")+'</span></div>'+
+   '<p style="margin-top:10px;padding:11px 13px;background:rgba(255,255,255,.85);border:1px solid #dce6f4;border-radius:11px;color:#1e293b;white-space:pre-line">'+esc(msgText)+'</p>'+
+   '<div class="actions" style="margin-top:12px">'+
+   '<button type="button" class="btn secondary" data-mnotif-resend="'+esc(id)+'">↻ RE-SEND</button>'+
+   '<button type="button" class="btn decline-lux" data-mnotif-del="'+esc(id)+'" data-mnotif-title="'+esc(n.title||"Notification")+'">✕ DELETE</button>'+
+   '</div></article>';
+ }).join(""):'<div class="empty">No sent member notifications match this filter.</div>';
+
+ box.querySelectorAll("[data-mnotif-del]").forEach(b=>b.addEventListener("click",()=>deleteMemberNotification(b.dataset.mnotifDel,b.dataset.mnotifTitle)));
+ box.querySelectorAll("[data-mnotif-resend]").forEach(b=>b.addEventListener("click",()=>resendMemberNotification(b.dataset.mnotifResend)));
+}
+
+async function sendMemberNotification(e){
+ e.preventDefault();
+ const btn=$("mnotifSubmitBtn");
+ try{
+  requireManagement();
+  const title=$("mnotifTitle").value.trim();
+  const bodyText=$("mnotifMessage").value.trim();
+  const type=$("mnotifType").value||"info";
+  if(!title||!bodyText)return;
+
+  let targetUid=null;
+  let recipientSummary="All Registered Members";
+  if(memberNotifTargetMode==="SINGLE"){
+   const rawUid=($("mnotifTargetUserId")?.value||"").trim();
+   if(!isUuid(rawUid))throw new Error("Please select a valid member or enter a valid member UUID.");
+   targetUid=rawUid;
+   const found=memberRows.find(m=>String(m.id).toLowerCase()===rawUid.toLowerCase());
+   recipientSummary=found?(found["Full name"]||"Member")+" ("+rawUid.slice(0,8)+"…)":rawUid;
+  }
+
+  const ok=await askConfirm({
+   kicker:"MEMBER NOTIFICATION DISPATCH",
+   title:"Send Member Notification",
+   desc:"Dispatch this notification to "+recipientSummary+".",
+   rows:[
+    {label:"Title",value:title},
+    {label:"Recipient",value:recipientSummary},
+    {label:"Style",value:type.toUpperCase()}
+   ],
+   confirmText:"📨 SEND NOW",
+   danger:false
+  });
+  if(!ok)return;
+
+  if(btn){btn.disabled=true;btn.textContent="SENDING...";}
+  const payload={
+   title,
+   body:bodyText,
+   message:bodyText,
+   type,
+   user_id:targetUid,
+   target_user_id:targetUid,
+   created_by:currentUser.id
+  };
+  const {error}=await supabaseClient.from("member_notifications").insert(payload);
+  if(error)throw error;
+
+  $("memberNotifForm").reset();
+  syncCustomSelect($("mnotifType"));
+  setMemberNotifTargetMode("ALL");
+  updateMemberNotifPreview();
+  const doneMsg="✓ Notification sent to "+recipientSummary+".";
+  feedback("mnotifFeedback",doneMsg,false);
+  showToast(doneMsg,"success");
+  await loadMemberNotifications();
+ }catch(err){
+  const msg="Could not send notification: "+(err.message||"Error");
+  feedback("mnotifFeedback",msg,true);
+  showToast(msg,"error");
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent="📨 SEND NOTIFICATION TO MEMBERS";}
+ }
+}
+
+async function resendMemberNotification(id){
+ try{
+  requireManagement();
+  const item=memberNotificationRows.find(r=>String(r.id)===String(id));
+  if(!item)return;
+  const uid=item.target_user_id||item.user_id||null;
+  const text=item.message??item.body??"";
+  const {error}=await supabaseClient.from("member_notifications").insert({
+   title:item.title,
+   body:text,
+   message:text,
+   type:item.type||"info",
+   user_id:uid,
+   target_user_id:uid,
+   created_by:currentUser.id
+  });
+  if(error)throw error;
+  showToast("Notification re-sent to members.","success");
+  await loadMemberNotifications();
+ }catch(err){
+  showToast("Re-send failed: "+(err.message||"Error"),"error");
+ }
+}
+
+async function deleteMemberNotification(id,title){
+ try{
+  requireManagement();
+  const ok=await askConfirm({
+   kicker:"DELETE MEMBER NOTIFICATION",
+   title:"Delete Sent Notification",
+   desc:"Remove this notification from the member notifications history.",
+   rows:[{label:"Title",value:title}],
+   confirmText:"✕ DELETE",
+   danger:true
+  });
+  if(!ok)return;
+  const {error}=await supabaseClient.from("member_notifications").delete().eq("id",id);
+  if(error)throw error;
+  showToast("Member notification deleted.","info");
+  await loadMemberNotifications();
+ }catch(err){
+  showToast("Could not delete notification: "+(err.message||"Error"),"error");
+ }
 }
 
 async function loadNotifications(){
@@ -1629,8 +2147,29 @@ async function reviewPayment(id,status,btn){
  }
 }
 async function loadComplaints(){
- const {data,error}=await supabaseClient.from("member_complaints").select("id,user_id,category,subject,message,status,management_note,created_at").order("created_at",{ascending:false}).limit(200);
- if(error)throw error;complaintRows=data||[];renderComplaints();renderOverview();
+ const list=$("complaintsList");
+ if(list)list.innerHTML='<div class="loading">Loading member complaints...</div>';
+ try{
+  const {data,error}=await supabaseClient.from("member_complaints").select("id,user_id,category,subject,message,status,management_note,created_at").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  complaintRows=data||[];
+  renderComplaints();
+  if(!complaintRows.length){
+   const {data:adminMatch,error:adminCheckError}=await supabaseClient.from("admin_users").select("user_id").eq("user_id",currentUser.id).maybeSingle();
+   if(adminCheckError){
+    list.innerHTML='<div class="empty">No complaints were returned. Admin permission check failed: '+esc(adminCheckError.message)+'.</div>';
+   }else if(!adminMatch){
+    list.innerHTML='<div class="empty">No complaints are visible to this admin account. Its login UID is '+esc(currentUser.id)+', but this UID was not found in admin_users. The complaint SELECT policy may be filtering the records. Do not disable RLS.</div>';
+   }else{
+    list.innerHTML='<div class="empty">No complaints were returned for this admin account. The admin account is listed in admin_users, so the complaint SELECT policy or its condition needs checking.</div>';
+   }
+  }
+  renderOverview();
+ }catch(e){
+  complaintRows=[];
+  if(list)list.innerHTML='<div class="empty">Unable to load member complaints: '+esc(e.message||String(e))+'</div>';
+  console.error("Complaint loading failed:",e);
+ }
 }
 function renderComplaints(){
  const q=($("complaintSearch")?.value||"").toLowerCase(),f=$("complaintFilter")?.value||"";
@@ -1754,82 +2293,155 @@ function renderBankRequests(){
 }
 async function reviewBankRequest(id,status,btn){
  const origText=btn?.textContent||(status==="APPROVED"?"✓ APPROVE":"✕ DECLINE");
+
  try{
   requireManagement();
+
   const req=bankRows.find(r=>String(r.id)===String(id));
   if(!req)throw new Error("Request record not found.");
+
   const key=domKey(id);
   const shortId=String(id).slice(0,8).toUpperCase();
   const note=$("bankNote_"+key)?.value.trim()||"";
-  const bankName=req.requested_bank_name||req.new_bank_name||req.bank_name||"—";
-  const holder=req.requested_account_holder||req.new_account_holder||req.account_holder||req.account_holder_name||"—";
-  const accNum=req.requested_account_number||req.new_account_number||req.account_number||"—";
   const isApprove=status==="APPROVED";
+
+  const resolvedBank=(
+   req.requested_bank_name||
+   req.new_bank_name||
+   req.bank_name||
+   req.bank||
+   ""
+  ).trim();
+
+  const resolvedHolder=(
+   req.requested_account_holder||
+   req.new_account_holder||
+   req.account_holder||
+   req.account_holder_name||
+   ""
+  ).trim();
+
+  const resolvedAcc=(
+   req.requested_account_number||
+   req.new_account_number||
+   req.account_number||
+   ""
+  ).trim();
+
+  if(isApprove){
+   if(!req.user_id)throw new Error("Member user ID is missing.");
+   if(!resolvedBank||resolvedBank==="—")
+    throw new Error("New bank name is missing.");
+   if(!resolvedHolder||resolvedHolder==="—")
+    throw new Error("New account holder name is missing.");
+   if(!resolvedAcc||resolvedAcc==="—")
+    throw new Error("New account number is missing.");
+  }
 
   const ok=await askConfirm({
    kicker:"BANK REQUEST · REF #"+shortId,
    title:isApprove?"Approve & Sync Bank Account":"Decline Bank Change Request",
    desc:isApprove
-    ?"This will approve the request and automatically update the member's registered bank account."
+    ?"This will replace the member's registered bank details and approve the request."
     :"This will mark the member's bank account change request as declined.",
    rows:[
-    {label:"Bank",value:bankName},
-    {label:"Account Holder",value:holder},
-    {label:"Account Number",value:accNum},
+    {label:"Bank",value:resolvedBank||"—"},
+    {label:"Account Holder",value:resolvedHolder||"—"},
+    {label:"Account Number",value:resolvedAcc||"—"},
     ...(note?[{label:"Reviewer Note",value:note}]:[])
    ],
    confirmText:isApprove?"✓ APPROVE & SYNC":"✕ DECLINE",
    danger:!isApprove
   });
+
   if(!ok)return;
 
-  if(btn){btn.disabled=true;btn.textContent=isApprove?"SYNCING...":"DECLINING...";}
+  if(btn){
+   btn.disabled=true;
+   btn.textContent=isApprove?"SYNCING...":"DECLINING...";
+  }
+
   const cardEl=$("bankCard_"+key);
   if(cardEl)cardEl.style.opacity="0.72";
 
-  const {error}=await supabaseClient
-   .from("bank_account_change_requests")
-   .update({status,reviewer_note:note||null,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()})
-   .eq("id",id);
-  if(error)throw error;
-
+  // STEP 1: Update the member's registered bank details.
   if(isApprove){
-   const resolvedBank=(req.requested_bank_name||req.new_bank_name||req.bank_name||req.bank||"").trim();
-   const resolvedHolder=(req.requested_account_holder||req.new_account_holder||req.account_holder||req.account_holder_name||"").trim();
-   const resolvedAcc=(req.requested_account_number||req.new_account_number||req.account_number||"").trim();
-   if(!resolvedBank || resolvedBank==="—"){
-    throw new Error("Cannot sync bank account: bank_name is missing on request #" + shortId + ".");
+   const {data:memberData,error:memberErr}=await supabaseClient
+    .from("Members")
+    .update({
+     bank_name:resolvedBank,
+     account_holder:resolvedHolder,
+     account_number:resolvedAcc,
+     bank_account:resolvedAcc
+    })
+    .eq("id",req.user_id)
+    .select("id")
+    .maybeSingle();
+
+   if(memberErr)throw memberErr;
+
+   if(!memberData){
+    throw new Error("Member record was not found. Bank details were not synchronized.");
    }
-   if(!resolvedAcc || resolvedAcc==="—"){
-    throw new Error("Cannot sync bank account: account_number is missing on request #" + shortId + ".");
-   }
+
+   // STEP 2: Synchronize the bank_accounts record.
    const {error:bankSyncErr}=await supabaseClient
     .from("bank_accounts")
     .upsert({
      user_id:req.user_id,
      bank_name:resolvedBank,
-     account_holder:resolvedHolder||"Account Holder",
+     account_holder:resolvedHolder,
      account_number:resolvedAcc,
      registered_at:new Date().toISOString()
     },{onConflict:"user_id"});
+
    if(bankSyncErr)throw bankSyncErr;
   }
 
+  // STEP 3: Only mark the request approved after synchronization succeeds.
+  const {data:updatedRequest,error:reqErr}=await supabaseClient
+   .from("bank_account_change_requests")
+   .update({
+    status,
+    reviewer_note:note||null,
+    reviewed_by:currentUser.id,
+    reviewed_at:new Date().toISOString()
+   })
+   .eq("id",id)
+   .select("id")
+   .maybeSingle();
+
+  if(reqErr)throw reqErr;
+  if(!updatedRequest)throw new Error("Request status was not updated.");
+
   const msg=isApprove
-   ?"✓ Request #"+shortId+" approved and member's registered bank account synced."
+   ?"✓ Request #"+shortId+" approved. Member bank details synchronized successfully."
    :"✕ Request #"+shortId+" declined.";
+
   feedback("bankFeedback",msg,false);
   showToast(msg,isApprove?"success":"info");
-  await loadBankRequests();
+
+  await Promise.allSettled([
+   loadBankRequests(),
+   loadMembers()
+  ]);
+
  }catch(e){
   console.error(e);
+
   const errMsg="Unable to update bank request: "+(e.message||"Permission denied.");
+
   feedback("bankFeedback",errMsg,true);
   showToast(errMsg,"error");
+
  }finally{
   const cardEl=$("bankCard_"+domKey(id));
   if(cardEl)cardEl.style.opacity="1";
-  if(btn){btn.disabled=false;btn.textContent=origText;}
+
+  if(btn){
+   btn.disabled=false;
+   btn.textContent=origText;
+  }
  }
 }
 async function loadTaskSubmissions(){
@@ -2063,6 +2675,26 @@ async function handleLogout(){
 $("logoutButton").addEventListener("click",handleLogout);
 $("topLogoutButton")?.addEventListener("click",handleLogout);
 $("refreshAll").addEventListener("click",refreshAll);
+$("reloadMemberNotifications")?.addEventListener("click",loadMemberNotifications);
+$("memberNotifForm")?.addEventListener("submit",sendMemberNotification);
+$("targetModeAll")?.addEventListener("click",()=>setMemberNotifTargetMode("ALL"));
+$("targetModeSingle")?.addEventListener("click",()=>setMemberNotifTargetMode("SINGLE"));
+$("mnotifMemberSearch")?.addEventListener("input",renderMemberNotifSearch);
+$("mnotifTargetUserId")?.addEventListener("input",updateMemberNotifPreview);
+$("mnotifTitle")?.addEventListener("input",updateMemberNotifPreview);
+$("mnotifMessage")?.addEventListener("input",updateMemberNotifPreview);
+$("mnotifType")?.addEventListener("change",updateMemberNotifPreview);
+document.querySelectorAll("[data-mnotif-filter]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  activeMemberNotifFilter=btn.dataset.mnotifFilter||"";
+  document.querySelectorAll("[data-mnotif-filter]").forEach(b=>{
+   const isAct=b===btn;
+   b.classList.toggle("active",isAct);
+   b.setAttribute("aria-selected",String(isAct));
+  });
+  renderMemberNotifications();
+ });
+});
 $("reloadNotifications")?.addEventListener("click",loadNotifications);
 $("notifForm")?.addEventListener("submit",publishNotification);
 $("notifTitle")?.addEventListener("input",updateNotifPreview);
