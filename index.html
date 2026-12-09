@@ -1513,7 +1513,7 @@ body{
 
 <section class="page" id="tasks">
     <h2 class="page-title">Daily Tasks</h2><p class="page-description">View published tasks, tick that you have seen the video, and submit your screenshot proof for owner review.</p>
-    <div class="bank-hero"><h3>BLUE HORIZON AI TASK CENTER</h3><p>Watch the task video, tick "I seen the video", and upload a screenshot as proof to submit to the owner.</p></div>
+    <div class="bank-hero"><h3>BLUE HORIZON AI TASK CENTER</h3><p>Watch the task video, tick "I have seen the video", and upload a screenshot as proof to submit to the owner.</p></div>
     <div class="task-toolbar"><div><strong style="color:#102447;font-size:14px">Available Tasks</strong><div class="task-count" id="taskCount">Loading tasks...</div></div><button class="task-refresh" id="taskRefreshButton" onclick="loadTasks()">&#8635; REFRESH TASKS</button></div>
     <div id="taskList"><div class="task-loading">Loading published tasks...</div></div>
 </section>
@@ -1534,11 +1534,7 @@ body{
         <label for="depositPaymentMethod">PAYMENT METHOD</label>
         <div class="premium-select-wrap"><span class="premium-select-icon">&#127974;</span>
             <select id="depositPaymentMethod" class="premium-payment-select" onchange="loadOwnerPaymentDetails()">
-                <option value="">Choose your preferred payment method</option>
-                <option value="CBE">Commercial Bank of Ethiopia (CBE)</option>
-                <option value="BOA">Bank of Abyssinia (BOA)</option>
-                <option value="Awash Bank">Awash Bank</option>
-                <option value="Telebirr">Telebirr</option>
+                <option value="">Loading available payment methods...</option>
             </select>
             <span class="premium-select-chevron">&#8964;</span>
         </div>
@@ -1717,7 +1713,7 @@ body{
     <div id="adminAnnouncementHistory"><div class="announcement-feed-empty">Loading announcements...</div></div>
   </div>
 
-  <div class="management-panel"><h3>Task Submissions Review</h3><p>Check whether members ticked "I seen the video", view their submitted screenshots, and approve or reject submissions.</p><div id="adminTaskSubmissions">Loading task submissions...</div></div>
+  <div class="management-panel"><h3>Task Submissions Review</h3><p>Check whether members ticked "I have seen the video", view their submitted screenshots, and approve or reject submissions.</p><div id="adminTaskSubmissions">Loading task submissions...</div></div>
   <div class="management-panel"><h3>Deposit &amp; Withdrawal Requests</h3><p>Approve or decline member requests. Approving a deposit credits the member's balance automatically; withdrawals deduct immediately on submission and refund if declined.</p><div id="adminPaymentRequests">Loading payment requests...</div></div>
   <div class="management-panel"><h3>Bank Account Change Requests</h3><p>When a request is approved, the member's saved bank account will be updated automatically by the database.</p><div id="adminBankRequests">Loading bank change requests...</div></div>
   <div class="management-panel"><h3>Member Complaints</h3><p>Review private complaints and update their status.</p><div id="adminComplaints">Loading complaints...</div></div>
@@ -1830,6 +1826,29 @@ const VIP_MEMBERSHIP_PLANS = {
   8: { payment: 75000, daily: 3300, days: 50 }
 };
 
+const LEVEL_PRICES = Object.freeze(
+  Object.fromEntries(
+    Object.entries(VIP_MEMBERSHIP_PLANS).map(([lvl, cfg]) => [Number(lvl), Number(cfg.payment)])
+  )
+);
+
+function syncUnifiedOwnedLevels(userId, levelsArr, highestLevel = 0) {
+  const merged = new Set(readUnifiedOwnedLevels(userId, highestLevel));
+  if (Array.isArray(levelsArr)) {
+    for (const item of levelsArr) {
+      const n = normalizeVipLevelNum(item);
+      if (n !== null) merged.add(n);
+    }
+  }
+  const sorted = Array.from(merged).sort((a, b) => a - b);
+  writeUnifiedOwnedLevels(userId, sorted);
+  try {
+    localStorage.setItem("bh_purchased_levels_" + (userId || "guest"), JSON.stringify(sorted));
+  } catch (_e) {}
+  dashVipOwnedSet = new Set(sorted);
+  return sorted;
+}
+
 let dashVipAvailableBalance = 0;
 let dashVipCurrentLevel = 0;
 let dashVipOwnedSet = new Set();
@@ -1889,12 +1908,22 @@ function showDashVipFeedback(type, text){
 }
 
 function getCurrentDashboardBalanceValue(){
-  const balEl = document.getElementById("accountBalance") || document.getElementById("homeBalance");
+  const balEl = document.getElementById("homeBalance") || document.getElementById("accountBalance");
   if(balEl){
-    const cleaned = Number(String(balEl.textContent || "").replace(/[^0-9.-]/g, ""));
-    if(Number.isFinite(cleaned)) return cleaned;
+    if(balEl.dataset && balEl.dataset.rawBalance !== undefined && balEl.dataset.rawBalance !== ""){
+      const rawNum = Number(balEl.dataset.rawBalance);
+      if(Number.isFinite(rawNum)) return rawNum;
+    }
+    const txt = String(balEl.textContent || "");
+    if(!txt.includes("*")){
+      const cleaned = Number(txt.replace(/[^0-9.-]/g, ""));
+      if(Number.isFinite(cleaned)) return cleaned;
+    }
   }
-  return dashVipAvailableBalance;
+  if(Number.isFinite(Number(dashVipAvailableBalance)) && Number(dashVipAvailableBalance) > 0){
+    return Number(dashVipAvailableBalance);
+  }
+  return 0;
 }
 
 function renderDashboardVipLevels(){
@@ -2535,7 +2564,7 @@ function renderTaskCard(task,submission,index){
         submissionHTML='<div class="task-upload-area"><span class="task-status expired">DEADLINE PASSED</span><div class="notice" style="margin-top:13px">The submission deadline for this task has passed. New submissions are closed.</div></div>';
     }else{
         const seenCheckboxHTML=hasVideo
-            ?'<label class="task-confirm"><input type="checkbox" id="taskVideoSeen_'+index+'" required><span><strong>I seen the video</strong> &mdash; I have watched the task video.</span></label>'
+            ?'<label class="task-confirm"><input type="checkbox" id="taskVideoSeen_'+index+'" required><span><strong>I have seen the video</strong> &mdash; I have watched the task video.</span></label>'
             :'';
         submissionHTML='<div class="task-upload-area"><span class="task-status available">AVAILABLE</span><form onsubmit="submitTask(event,\''+escapeHTML(String(task.id))+'\')"><label for="taskFile_'+index+'">Upload Task Screenshot Proof</label><input type="file" id="taskFile_'+index+'" accept="image/jpeg,image/png,image/webp,image/gif" required><div class="task-file-hint">Accepted formats: JPG, PNG, WEBP or GIF. Maximum file size: 8 MB.</div>'+seenCheckboxHTML+'<label class="task-confirm"><input type="checkbox" id="taskConfirm_'+index+'" required><span>I confirm that I have completed this task and that my screenshot proof is ready to submit to the owner.</span></label><button type="submit" class="task-submit" id="taskSubmit_'+index+'">SUBMIT TASK TO OWNER</button><div class="task-message" id="taskMessage_'+index+'" role="status"></div></form></div>';
     }
@@ -2555,7 +2584,7 @@ async function submitTask(event,taskId){
     const button=document.getElementById("taskSubmit_"+taskIndex);
     const message=document.getElementById("taskMessage_"+taskIndex);
     if(!fileInput||!fileInput.files||!fileInput.files.length){message.className="task-message error";message.textContent="Please select a screenshot before submitting.";return}
-    if(seenInput&&!seenInput.checked){message.className="task-message error";message.textContent='Please tick "I seen the video" after watching the video.';return}
+    if(seenInput&&!seenInput.checked){message.className="task-message error";message.textContent='Please tick "I have seen the video" after watching the video.';return}
     if(!confirmInput.checked){message.className="task-message error";message.textContent="Please confirm that you have completed this task.";return}
     const file=fileInput.files[0];
     const allowedTypes=["image/jpeg","image/png","image/webp","image/gif"];
@@ -2628,25 +2657,75 @@ function selectPaymentType(type){
     const message=document.getElementById("paymentMessage");
     message.className="payment-message";message.textContent="";
 }
+let activeDepositDestinations=[];
+let depositDestinationsChannel=null;
+
+function renderDepositDestinationOptions(){
+    const select=document.getElementById("depositPaymentMethod");
+    if(!select)return;
+    const previous=select.value;
+    select.innerHTML='<option value="">Choose your preferred payment method</option>';
+    activeDepositDestinations.forEach(row=>{
+        const option=document.createElement("option");
+        option.value=String(row.id);
+        option.textContent=String(row.bank_service||row.code||"Payment method");
+        option.dataset.bankName=String(row.bank_service||row.code||"Payment method");
+        select.appendChild(option);
+    });
+    if(previous&&activeDepositDestinations.some(row=>String(row.id)===previous))select.value=previous;
+    if(typeof refreshPremiumPaymentOptions==="function")refreshPremiumPaymentOptions();
+    if(select.value)loadOwnerPaymentDetails();
+    else document.getElementById("ownerPaymentDetails").style.display="none";
+}
+
+async function loadDepositDestinations(){
+    const select=document.getElementById("depositPaymentMethod");
+    if(!select)return;
+    try{
+        const {data,error}=await supabaseClient.from("deposit_destinations")
+            .select("id,code,bank_service,account_holder,account_number,is_active")
+            .eq("is_active",true).order("bank_service",{ascending:true});
+        if(error)throw error;
+        activeDepositDestinations=Array.isArray(data)?data:[];
+        renderDepositDestinationOptions();
+        if(!activeDepositDestinations.length){
+            select.innerHTML='<option value="">No deposit methods are currently available</option>';
+            if(typeof refreshPremiumPaymentOptions==="function")refreshPremiumPaymentOptions();
+        }
+    }catch(error){
+        console.error("Deposit destinations could not be loaded:",error);
+        select.innerHTML='<option value="">Payment methods temporarily unavailable</option>';
+        if(typeof refreshPremiumPaymentOptions==="function")refreshPremiumPaymentOptions();
+        const panel=document.getElementById("ownerPaymentDetails");
+        if(panel){panel.style.display="block";document.getElementById("ownerBankName").textContent="Unavailable";document.getElementById("ownerBankHolder").textContent="Unable to load payment methods";document.getElementById("ownerBankNumber").textContent="Please try again later";}
+    }
+}
+
 async function loadOwnerPaymentDetails(){
-    const method=document.getElementById("depositPaymentMethod").value;
+    const methodId=document.getElementById("depositPaymentMethod").value;
     const panel=document.getElementById("ownerPaymentDetails");
-    if(!method){panel.style.display="none";return}
+    if(!methodId){panel.style.display="none";return}
     panel.style.display="block";
-    document.getElementById("ownerBankName").textContent=method;
+    document.getElementById("ownerBankName").textContent="Loading...";
     document.getElementById("ownerBankHolder").textContent="Loading...";
     document.getElementById("ownerBankNumber").textContent="Loading...";
-    const keys={"CBE":["owner_cbe_account_name","owner_cbe_account_number"],"BOA":["owner_boa_account_name","owner_boa_account_number"],"Awash Bank":["owner_awash_account_name","owner_awash_account_number"],"Telebirr":["owner_telebirr_account_name","owner_telebirr_account_number"]};
     try{
-        const [nameKey,numberKey]=keys[method];
-        const {data,error}=await supabaseClient.from("app_settings").select("key_name,setting_value").in("key_name",[nameKey,numberKey]);
-        if(error)throw error;
-        const values={};(data||[]).forEach(row=>values[row.key_name]=row.setting_value);
-        if(!values[nameKey]||!values[numberKey])throw new Error("Registered account details are incomplete. Contact customer service.");
-        document.getElementById("ownerBankName").textContent=method;
-        document.getElementById("ownerBankHolder").textContent=values[nameKey];
-        document.getElementById("ownerBankNumber").textContent=values[numberKey];
-    }catch(error){console.error("Owner payment details error:",error);document.getElementById("ownerBankHolder").textContent=error.message||"Unable to load account details";document.getElementById("ownerBankNumber").textContent="—"}
+        let row=activeDepositDestinations.find(item=>String(item.id)===String(methodId));
+        if(!row){
+            const {data,error}=await supabaseClient.from("deposit_destinations")
+                .select("id,code,bank_service,account_holder,account_number,is_active")
+                .eq("id",methodId).eq("is_active",true).maybeSingle();
+            if(error)throw error;row=data;
+        }
+        if(!row||!row.account_holder||!row.account_number)throw new Error("Account details are incomplete. Please contact customer service.");
+        document.getElementById("ownerBankName").textContent=row.bank_service||row.code||"Payment method";
+        document.getElementById("ownerBankHolder").textContent=row.account_holder;
+        document.getElementById("ownerBankNumber").textContent=row.account_number;
+    }catch(error){
+        console.error("Owner payment details error:",error);
+        document.getElementById("ownerBankHolder").textContent=error.message||"Unable to load account details";
+        document.getElementById("ownerBankNumber").textContent="—";
+    }
 }
 function updatePaymentSummary(){
     const type=document.getElementById("paymentType").value;
@@ -2715,7 +2794,7 @@ async function submitPaymentRequest(){
     const button=document.getElementById("paymentSubmitButton");
     const type=document.getElementById("paymentType").value;
     const amount=Number(document.getElementById("paymentAmount").value);
-    const method=type==="Deposit"?document.getElementById("depositPaymentMethod").value:null;
+    const method=type==="Deposit"?(document.getElementById("depositPaymentMethod").selectedOptions[0]?.textContent||null):null;
     const rawFtCode=type==="Deposit"?(document.getElementById("ftTransactionCode")?.value||""):null;
     const receipt=type==="Deposit"?document.getElementById("depositReceipt").files[0]:null;
     if(!currentUser){showPaymentMessage("error","Your login session has expired. Please sign in again.");return}
@@ -2884,6 +2963,7 @@ async function loadPaymentHistory(){
 
 document.addEventListener("DOMContentLoaded",()=>{
     initializePremiumPaymentSelector();
+    loadDepositDestinations();
     const ftInput=document.getElementById("ftTransactionCode");
     const ftHint=document.getElementById("ftCodeHint");
     if(ftInput){
@@ -2926,27 +3006,44 @@ function initializePremiumPaymentSelector(){
     const picker=document.createElement("div");picker.className="payment-method-picker";
     const trigger=document.createElement("button");trigger.type="button";trigger.className="payment-method-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
     const menu=document.createElement("div");menu.className="payment-method-menu";menu.setAttribute("role","listbox");
-    const labels={CBE:["Commercial Bank of Ethiopia (CBE)","Official bank transfer"],BOA:["Bank of Abyssinia (BOA)","Official bank transfer"],"Awash Bank":["Awash Bank","Official bank transfer"],Telebirr:["Telebirr","Mobile money transfer"]};
-    const symbols={CBE:"🏛️",BOA:"🏦","Awash Bank":"🏛️",Telebirr:"📱"};
+    const symbols={CBE:"🏛️",BOA:"🏦",AWASH:"🏛️",TELEBIRR:"📱"};
     function renderTrigger(){
-        const value=select.value;const title=value?labels[value][0]:"Choose your payment method";const subtitle=value?labels[value][1]:"Select a secure deposit destination";
-        trigger.innerHTML='<span class="payment-method-trigger-main"><span class="payment-method-symbol">'+(symbols[value]||"💳")+'</span><span><span class="payment-method-trigger-title"></span><span class="payment-method-trigger-subtitle"></span></span></span><span class="payment-method-chevron">&#8964;</span>';
-        trigger.querySelector(".payment-method-trigger-title").textContent=title;trigger.querySelector(".payment-method-trigger-subtitle").textContent=subtitle;
+        const selected=select.options[select.selectedIndex];
+        const value=select.value;
+        const title=value?(selected?.dataset.bankName||selected?.textContent||"Payment method"):"Choose your payment method";
+        const subtitle=value?"Official deposit destination":"Select a secure deposit destination";
+        trigger.innerHTML='<span class="payment-method-trigger-main"><span class="payment-method-symbol">'+(symbols[String(selected?.dataset.code||title).toUpperCase()]||"💳")+'</span><span><span class="payment-method-trigger-title"></span><span class="payment-method-trigger-subtitle"></span></span></span><span class="payment-method-chevron">&#8964;</span>';
+        trigger.querySelector(".payment-method-trigger-title").textContent=title;
+        trigger.querySelector(".payment-method-trigger-subtitle").textContent=subtitle;
         menu.querySelectorAll(".payment-method-option").forEach(option=>{const active=option.dataset.value===value;option.classList.toggle("selected",active);option.setAttribute("aria-selected",active?"true":"false")});
     }
-    Array.from(select.options).filter(option=>option.value).forEach(option=>{
-        const item=document.createElement("button");item.type="button";item.className="payment-method-option";item.dataset.value=option.value;item.setAttribute("role","option");
-        const symbol=document.createElement("span");symbol.className="payment-method-symbol";symbol.textContent=symbols[option.value]||"💳";
-        const text=document.createElement("span");const strong=document.createElement("strong");strong.textContent=labels[option.value]?.[0]||option.textContent;const small=document.createElement("small");small.textContent=labels[option.value]?.[1]||"Deposit payment method";text.append(strong,small);
-        const check=document.createElement("span");check.className="payment-method-check";check.innerHTML="&#10003;";item.append(symbol,text,check);
-        item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));picker.classList.remove("open");trigger.setAttribute("aria-expanded","false");renderTrigger()});menu.appendChild(item);
-    });
+    function rebuildMenu(){
+        menu.innerHTML="";
+        Array.from(select.options).filter(option=>option.value).forEach(option=>{
+            const item=document.createElement("button");item.type="button";item.className="payment-method-option";item.dataset.value=option.value;item.setAttribute("role","option");
+            const symbol=document.createElement("span");symbol.className="payment-method-symbol";symbol.textContent=symbols[String(option.dataset.code||option.textContent).toUpperCase()]||"💳";
+            const text=document.createElement("span");const strong=document.createElement("strong");strong.textContent=option.textContent;const small=document.createElement("small");small.textContent="Official deposit destination";text.append(strong,small);
+            const check=document.createElement("span");check.className="payment-method-check";check.innerHTML="&#10003;";item.append(symbol,text,check);
+            item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));picker.classList.remove("open");trigger.setAttribute("aria-expanded","false");renderTrigger()});menu.appendChild(item);
+        });
+        renderTrigger();
+    }
     trigger.addEventListener("click",()=>{const open=!picker.classList.contains("open");document.querySelectorAll(".payment-method-picker.open").forEach(node=>node.classList.remove("open"));picker.classList.toggle("open",open);trigger.setAttribute("aria-expanded",open?"true":"false")});
     document.addEventListener("click",event=>{if(!picker.contains(event.target)){picker.classList.remove("open");trigger.setAttribute("aria-expanded","false")}});
     const originalWrap=select.parentNode;
     originalWrap.querySelectorAll(".premium-select-icon,.premium-select-chevron").forEach(node=>node.remove());
-    originalWrap.insertBefore(picker,select);picker.append(select,trigger,menu);renderTrigger();
+    originalWrap.insertBefore(picker,select);picker.append(select,trigger,menu);
     select.addEventListener("change",renderTrigger);
+    window.refreshPremiumPaymentOptions=rebuildMenu;
+    rebuildMenu();
+}
+function subscribeToDepositDestinationChanges(){
+    try{
+        if(depositDestinationsChannel)supabaseClient.removeChannel(depositDestinationsChannel);
+        depositDestinationsChannel=supabaseClient.channel("member-deposit-destinations")
+            .on("postgres_changes",{event:"*",schema:"public",table:"deposit_destinations"},()=>loadDepositDestinations())
+            .subscribe();
+    }catch(error){console.warn("Deposit destination live updates unavailable:",error)}
 }
 
 function subscribeToBankAccountChanges(){
@@ -3422,6 +3519,8 @@ async function loadDashboard(){
 
         loadAccountBalance(mergedMember);
         subscribeToBankAccountChanges();
+        subscribeToDepositDestinationChanges();
+        loadDepositDestinations();
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
         subscribeToTeamMembersRealtime();
@@ -4893,4 +4992,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-        </html>
+    </html>
