@@ -1549,9 +1549,9 @@ body{
         <p class="owner-bank-instruction">Transfer the exact deposit amount to this account, then upload your payment receipt.</p>
     </div>
     <div class="payment-field" id="ftCodeField">
-        <label for="ftTransactionCode">FT TRANSACTION CODE (FT + 10 DIGITS)</label>
-        <input type="text" id="ftTransactionCode" inputmode="text" autocapitalize="characters" spellcheck="false" pattern="FT\d{10}" minlength="12" maxlength="12" autocomplete="off" placeholder="e.g. FT1234567890">
-        <div class="task-file-hint" id="ftCodeHint">Enter your transfer reference code starting with FT followed by 10 digits (e.g. FT1234567890, 0/12).</div>
+        <label for="ftTransactionCode">FT TRANSACTION CODE (FT + 10 LETTERS/NUMBERS)</label>
+        <input type="text" id="ftTransactionCode" inputmode="text" autocapitalize="characters" spellcheck="false" pattern="FT[A-Za-z0-9]{10}" minlength="12" maxlength="12" autocomplete="off" placeholder="e.g. FT26339SXBF7">
+        <div class="task-file-hint" id="ftCodeHint">Enter your transfer reference code starting with FT followed by 10 letters or numbers (e.g. FT26339SXBF7, 0/12).</div>
     </div>
     <div class="payment-field" id="receiptUploadField">
         <label for="depositReceipt">PAYMENT RECEIPT (JPG, PNG OR WEBP)</label>
@@ -2741,41 +2741,41 @@ function showPaymentMessage(type,message){const box=document.getElementById("pay
 function normalizeFtCode(raw){
     let cleaned=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
     if(!cleaned)return "";
-    if(cleaned.startsWith("FT")){
-        const digits=cleaned.slice(2).replace(/\D/g,"").slice(0,10);
-        return "FT"+digits;
-    }
-    if(cleaned.startsWith("F")){
-        const afterF=cleaned.slice(1);
-        if(!afterF)return "F";
-        if(afterF.startsWith("T")){
-            const digits=afterF.slice(1).replace(/\D/g,"").slice(0,10);
-            return "FT"+digits;
-        }
-        const digits=afterF.replace(/\D/g,"").slice(0,10);
-        return "FT"+digits;
-    }
-    const digitsOnly=cleaned.replace(/\D/g,"").slice(0,10);
-    return digitsOnly?("FT"+digitsOnly):"";
+    if(cleaned.startsWith("FT"))return cleaned.slice(0,12);
+    if(cleaned.startsWith("F"))return ("FT"+cleaned.slice(1)).slice(0,12);
+    return ("FT"+cleaned).slice(0,12);
 }
 function isFakeOrInvalidFtPattern(code){
-    if(!/^FT\d{10}$/.test(code))return true;
-    const digits=code.slice(2);
-    if(/^(\d)\1{9}$/.test(digits))return true;
-    if("01234567890123456789".includes(digits)||"98765432109876543210".includes(digits))return true;
-    if(/^(\d{2})\1{4}$/.test(digits)||/^(\d{3})\1{2}(\d)?$/.test(digits)||/^(\d{5})\1$/.test(digits))return true;
+    if(!/^FT[A-Z0-9]{10}$/.test(code))return true;
+    const suffix=code.slice(2);
+    if(!/^\\d{10}$/.test(suffix))return false;
+    if(/^(\\d)\\1{9}$/.test(suffix))return true;
+    if("01234567890123456789".includes(suffix)||"98765432109876543210".includes(suffix))return true;
+    if(/^(\\d{2})\\1{4}$/.test(suffix)||/^(\\d{3})\\1{2}(\\d)?$/.test(suffix)||/^(\\d{5})\\1$/.test(suffix))return true;
     return false;
 }
 function validateFtTransactionCode(raw){
     const normalized=normalizeFtCode(raw);
-    if(!normalized)return {valid:false,clean:"",message:"Please enter your FT transaction code (e.g. FT1234567890)."};
-    if(!normalized.startsWith("FT"))return {valid:false,clean:"",message:"FT transaction code must start with FT followed by 10 digits (e.g. FT1234567890)."};
-    const digits=normalized.slice(2);
-    if(digits.length<10)return {valid:false,clean:"",message:"FT transaction code must have 10 digits after FT ("+digits.length+"/10 digits entered, "+normalized.length+"/12 total)."};
-    if(!/^FT\d{10}$/.test(normalized))return {valid:false,clean:"",message:"FT transaction code must be FT followed by 10 digits (e.g. FT1234567890)."};
-    if(isFakeOrInvalidFtPattern(normalized))return {valid:false,clean:"",message:"Invalid or fake FT transaction code pattern detected. Please enter your genuine transfer reference (e.g. FT1234567890)."};
+    if(!normalized)return {valid:false,clean:"",message:"Please enter your FT transaction code (e.g. FT26339SXBF7)."};
+    if(!normalized.startsWith("FT"))return {valid:false,clean:"",message:"FT transaction code must start with FT and contain 10 more letters or numbers."};
+    const suffix=normalized.slice(2);
+    if(suffix.length<10)return {valid:false,clean:"",message:"FT transaction code needs 10 characters after FT ("+suffix.length+"/10 entered, "+normalized.length+"/12 total)."};
+    if(!/^FT[A-Z0-9]{10}$/.test(normalized))return {valid:false,clean:"",message:"FT transaction code must be exactly 12 characters: FT followed by 10 letters or numbers."};
+    if(isFakeOrInvalidFtPattern(normalized))return {valid:false,clean:"",message:"Invalid or repeated-digit FT code pattern detected. Please enter your genuine transfer reference."};
     return {valid:true,clean:normalized,message:""};
 }
+/* FT validation remains limited to a 12-character FT-prefixed code. */
+/* The first two characters are the fixed FT prefix. */
+/* The remaining ten characters may be letters or digits. */
+/* Input is normalized to uppercase before validation. */
+/* Spaces and punctuation are removed from pasted input. */
+/* The existing duplicate-code verification is preserved. */
+/* Receipt upload and receipt-hash checks are unchanged. */
+/* Deposit amount and payment-method rules are unchanged. */
+/* Withdrawal handling and wallet logic are unchanged. */
+/* Numeric-only fake-pattern checks apply only to numeric suffixes. */
+/* Mixed alphanumeric FT references are accepted by this validator. */
+/* Supabase database constraints must also permit alphanumeric codes. */
 async function computeFileSha256(file){
     try{
         if(!window.crypto||!window.crypto.subtle||!file)return "";
@@ -2915,8 +2915,8 @@ async function submitPaymentRequest(){
         console.error("Payment request submission error ("+paymentStage+"):",error);
         if(receiptPath){try{await supabaseClient.storage.from(DEPOSIT_RECEIPT_BUCKET).remove([receiptPath])}catch(cleanupError){console.warn(cleanupError)}}
         let message="Your payment request could not be saved ("+paymentStage+"). Please try again.";
-        if(error.code==="23505"||/ft_transaction_code|duplicate|already been used/i.test(error.message||""))message="Duplicate FT Code Detected: This 12-digit FT transaction code has already been used.";
-        else if(error.code==="23514"||/12_digits|chk_ft_code/i.test(error.message||""))message="FT transaction code must be exactly 12 digits.";
+        if(error.code==="23505"||/ft_transaction_code|duplicate|already been used/i.test(error.message||""))message="Duplicate FT Code Detected: This 12-character FT transaction code has already been used.";
+        else if(error.code==="23514"||/12_digits|chk_ft_code/i.test(error.message||""))message="FT transaction code must be exactly 12 characters (FT + 10 letters/numbers).";
         else if(error.code==="42P01"||error.code==="PGRST205")message="The payment_requests table is not configured in Supabase.";
         else if(error.code==="42501")message="Supabase denied this action ("+paymentStage+"). Check the payment and storage access policies.";
         else if(error.message)message="Payment request was not saved ("+paymentStage+"): "+error.message;
@@ -2970,9 +2970,9 @@ document.addEventListener("DOMContentLoaded",()=>{
         const syncFtField=()=>{
             const formatted=normalizeFtCode(ftInput.value);
             if(ftInput.value!==formatted)ftInput.value=formatted;
-            const digitsCount=formatted.startsWith("FT")?formatted.slice(2).length:0;
+            const suffixCount=formatted.startsWith("FT")?formatted.slice(2).length:0;
             if(ftHint){
-                if(formatted.length===12&&/^FT\d{10}$/.test(formatted)){
+                if(formatted.length===12&&/^FT[A-Z0-9]{10}$/.test(formatted)){
                     if(isFakeOrInvalidFtPattern(formatted)){
                         ftHint.style.color="#b42318";
                         ftHint.textContent="⚠ Invalid or repeated-digit FT pattern ("+formatted.length+"/12).";
@@ -2982,7 +2982,7 @@ document.addEventListener("DOMContentLoaded",()=>{
                     }
                 }else{
                     ftHint.style.color="";
-                    ftHint.textContent="Enter your transfer reference code starting with FT + 10 digits (digits: "+digitsCount+"/10, total: "+formatted.length+"/12).";
+                    ftHint.textContent="Enter your transfer reference code starting with FT + 10 letters/numbers (characters: "+suffixCount+"/10, total: "+formatted.length+"/12).";
                 }
             }
         };
@@ -4992,4 +4992,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-    </html>
+            </html>
