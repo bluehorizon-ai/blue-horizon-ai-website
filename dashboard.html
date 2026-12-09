@@ -2746,13 +2746,9 @@ function normalizeFtCode(raw){
     return ("FT"+cleaned).slice(0,12);
 }
 function isFakeOrInvalidFtPattern(code){
-    if(!/^FT[A-Z0-9]{10}$/.test(code))return true;
-    const suffix=code.slice(2);
-    if(!/^\\d{10}$/.test(suffix))return false;
-    if(/^(\\d)\\1{9}$/.test(suffix))return true;
-    if("01234567890123456789".includes(suffix)||"98765432109876543210".includes(suffix))return true;
-    if(/^(\\d{2})\\1{4}$/.test(suffix)||/^(\\d{3})\\1{2}(\\d)?$/.test(suffix)||/^(\\d{5})\\1$/.test(suffix))return true;
-    return false;
+    // Format-only validation: accept any 10 letters/digits after the FT prefix.
+    // Duplicate checking is performed separately against existing payment requests.
+    return !/^FT[A-Z0-9]{10}$/.test(String(code||""));
 }
 function validateFtTransactionCode(raw){
     const normalized=normalizeFtCode(raw);
@@ -2893,10 +2889,11 @@ async function submitPaymentRequest(){
             if(receiptHash)request.receipt_hash=receiptHash;
         }
         let {error}=await supabaseClient.from("payment_requests").insert(request);
-        if(error&&(/ft_transaction_code|receipt_hash/i.test(error.message||""))){
+        if(error&&/receipt_hash/i.test(error.message||"")){
+            // Retry only when the optional receipt_hash column is unavailable.
+            // Never remove the required FT code from a deposit request.
             const fallbackRequest={...request};
-            if(/receipt_hash/i.test(error.message||""))delete fallbackRequest.receipt_hash;
-            if(/ft_transaction_code/i.test(error.message||""))delete fallbackRequest.ft_transaction_code;
+            delete fallbackRequest.receipt_hash;
             const retry=await supabaseClient.from("payment_requests").insert(fallbackRequest);
             error=retry.error;
         }
@@ -2916,7 +2913,7 @@ async function submitPaymentRequest(){
         if(receiptPath){try{await supabaseClient.storage.from(DEPOSIT_RECEIPT_BUCKET).remove([receiptPath])}catch(cleanupError){console.warn(cleanupError)}}
         let message="Your payment request could not be saved ("+paymentStage+"). Please try again.";
         if(error.code==="23505"||/ft_transaction_code|duplicate|already been used/i.test(error.message||""))message="Duplicate FT Code Detected: This 12-character FT transaction code has already been used.";
-        else if(error.code==="23514"||/12_digits|chk_ft_code/i.test(error.message||""))message="FT transaction code must be exactly 12 characters (FT + 10 letters/numbers).";
+        else if(error.code==="23514"||/12_digits|chk_ft_code|followed by 10 digits|10 digits/i.test(error.message||""))message="Your FT code format is valid, but the Supabase database still has an old numbers-only rule. Update the payment_requests FT-code constraint to allow FT plus any 10 letters or numbers.";
         else if(error.code==="42P01"||error.code==="PGRST205")message="The payment_requests table is not configured in Supabase.";
         else if(error.code==="42501")message="Supabase denied this action ("+paymentStage+"). Check the payment and storage access policies.";
         else if(error.message)message="Payment request was not saved ("+paymentStage+"): "+error.message;
@@ -4992,4 +4989,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-      </html>
+                </html>
