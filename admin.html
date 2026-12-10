@@ -605,6 +605,25 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 .community-admin-image-link{display:block;background:#f5f8fb;border:1px solid #e2eaf2;border-radius:12px;padding:8px;margin:12px 0}
 .community-admin-image{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:8px}
 .community-admin-media-note{font-size:12px;color:#8b6b42;background:#f8f5ed;border-radius:10px;padding:10px;margin:10px 0}
+/* Live new-member registration bell */
+.registration-notif-wrap{position:relative}
+.registration-bell{position:relative;width:42px;height:42px;border:1px solid #dce4f0;border-radius:13px;background:linear-gradient(145deg,#fff,#f4f7fc);color:#173d68;font-size:22px;box-shadow:0 5px 15px #10244712}
+.registration-bell:hover{border-color:#d8bd79;background:#fffdf7;transform:translateY(-1px)}
+.registration-unread-badge{position:absolute;right:-6px;top:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#e23d54;color:#fff;border:2px solid #fff;font-size:10px;font-weight:900;display:grid;place-items:center}
+.registration-unread-badge[hidden]{display:none}
+.registration-notif-panel{position:absolute;right:0;top:50px;width:min(360px,calc(100vw - 28px));max-height:440px;overflow:hidden;background:#fff;border:1px solid #dfe7f1;border-radius:17px;box-shadow:0 18px 50px #07172f2b;z-index:100}
+.registration-notif-panel[hidden]{display:none}
+.registration-notif-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border-bottom:1px solid #edf1f6;background:linear-gradient(120deg,#f8fbff,#fff)}
+.registration-notif-head strong{display:block;color:#102b50;font-size:13px}
+.registration-notif-head small{display:block;color:#8492a5;font-size:10px;margin-top:4px}
+.registration-notif-head button{border:0;background:transparent;color:#1769c2;font-size:10px;font-weight:800;white-space:nowrap}
+.registration-notif-list{max-height:355px;overflow:auto;padding:7px}
+.registration-notif-item{display:flex;gap:10px;padding:11px;border-radius:11px;border-bottom:1px solid #f0f3f7}
+.registration-notif-item.unread{background:#f0f6ff}
+.registration-notif-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#102b50,#2879d4);color:#fff;font-weight:900}
+.registration-notif-item strong{display:block;font-size:11px;color:#1b3554}
+.registration-notif-item small{display:block;font-size:10px;color:#8190a5;margin-top:4px;line-height:1.45}
+@media(max-width:520px){.registration-notif-panel{right:-94px}.registration-bell{width:38px;height:38px}}
 /* CEO community moderation and member-photo gallery */
 .community-admin-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid #e5edf6}
 .community-admin-delete{border:1px solid #f2c9c9!important;background:#fff5f5!important;color:#a62e38!important;border-radius:10px;padding:9px 13px;font-weight:850;cursor:pointer}
@@ -612,7 +631,7 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 .community-admin-delete:disabled{opacity:.55;cursor:wait}
 .community-admin-card{position:relative}
 .member-photo-admin-card{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #e2eaf4;border-radius:16px;background:linear-gradient(135deg,#fff,#f7faff);margin-bottom:12px}
-.member-photo-admin-card img{width:88px;height:88px;object-fit:cover;border-radius:18px;border:2px solid #dbe8f7;box-shadow:0 7px 18px rgba(23,57,99,.12)}
+.member-photo-admin-card img{width:88px;height:88px;object-fit:contain;background:#f2f6fb;border-radius:18px;border:2px solid #dbe8f7;box-shadow:0 7px 18px rgba(23,57,99,.12)}
 .member-photo-admin-meta{min-width:0;flex:1}
 .member-photo-admin-meta strong{display:block;color:#102b4c;font-size:14px}
 .member-photo-admin-meta small{display:block;color:#71839a;margin-top:5px;overflow-wrap:anywhere}
@@ -929,7 +948,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <div class="sidebar-bottom"><div class="role-chip">SIGNED IN AS<br><strong id="roleName">Management</strong><br><span id="adminEmail"></span></div><button class="logout" id="logoutButton">↪ Log Out</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
+ <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="New member registrations" aria-expanded="false">♧<span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>New Registrations</strong><small id="registrationNotifSummary">Recent member sign-ups</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
 
  <section class="page active" id="overview">
   <div class="hero"><div class="kicker">✦ BLUE HORIZON AI · MANAGEMENT PORTAL</div><h1>Administration Command Center</h1><p>Monitor member accounts, review payment requests, manage VIP levels and tasks, and respond to member concerns from one secure workspace.</p><div class="hero-foot"><span>SECURE OPERATIONS</span><span>ACCOUNTABILITY · TRANSPARENCY</span></div></div>
@@ -1513,6 +1532,42 @@ const isUuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 const dateFmt=v=>v?new Date(v).toLocaleString(undefined,{year:"numeric",month:"short",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
 const money=v=>Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";
 const roleOf=u=>String(u?.app_metadata?.role||"").toLowerCase();
+const REG_READ_KEY="bhai_admin_registration_reads_v1";
+let registrationRealtimeChannel=null;
+function getRegistrationReads(){try{return new Set(JSON.parse(localStorage.getItem(REG_READ_KEY)||"[]").map(String));}catch(_e){return new Set();}}
+function saveRegistrationReads(ids){try{localStorage.setItem(REG_READ_KEY,JSON.stringify(Array.from(ids)));}catch(_e){}}
+function registrationDate(m){return m.created_at||m.createdAt||m.registered_at||null;}
+function renderRegistrationNotifications(){
+ const list=$("registrationNotifList"),badge=$("registrationUnreadBadge");
+ if(!list||!badge)return;
+ const reads=getRegistrationReads();
+ const rows=[...memberRows].filter(m=>registrationDate(m)).sort((a,b)=>new Date(registrationDate(b))-new Date(registrationDate(a)));
+ const unread=rows.filter(m=>!reads.has(String(m.id)));
+ badge.textContent=unread.length>99?"99+":String(unread.length);badge.hidden=unread.length===0;
+ $("registrationNotifSummary").textContent=unread.length?unread.length+" unread · "+rows.length+" registrations":"All caught up · "+rows.length+" registrations";
+ list.innerHTML=rows.length?rows.slice(0,100).map(m=>{
+  const name=m["Full name"]||m.full_name||m.name||"New member";
+  const phone=m.phone||m.Phone||m.phone_number||"";
+  const isUnread=!reads.has(String(m.id));
+  return '<article class="registration-notif-item '+(isUnread?"unread":"")+'"><div class="registration-notif-avatar">✦</div><div><strong>'+esc(name)+(isUnread?' · NEW':'')+'</strong><small>'+esc(phone)+'<br>Registered '+esc(dateFmt(registrationDate(m)))+'</small></div></article>';
+ }).join(""):'<div class="empty">No registration dates are available yet.</div>';
+}
+function markRegistrationNotificationsRead(){
+ const reads=getRegistrationReads();memberRows.forEach(m=>{if(registrationDate(m))reads.add(String(m.id));});
+ saveRegistrationReads(reads);renderRegistrationNotifications();
+}
+function setupRegistrationRealtime(){
+ if(registrationRealtimeChannel)return;
+ registrationRealtimeChannel=supabaseClient.channel("admin-member-registration-feed")
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"Members"},payload=>{
+   const m=payload.new||{};
+   if(m.id&&!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.unshift(m);
+   renderRegistrationNotifications();renderOverview();
+   showToast("New member registered: "+(m["Full name"]||m.full_name||"New member"),"success");
+   void loadMembers();
+  }).subscribe();
+}
+
 
 /* Premium Custom Dropdown Controller synced with native <select> */
 const selectTriggers=new WeakMap();
@@ -2243,7 +2298,7 @@ async function deleteNotification(id,title){
 }
 
 async function loadMembers(){
- const {data,error}=await supabaseClient.from("Members").select("*").limit(500);
+ const {data,error}=await supabaseClient.from("Members").select("*").order("created_at",{ascending:false}).limit(500);
  if(error)throw error;
  memberRows=data||[];
  memberPurchasedLevels=new Map();
@@ -2264,7 +2319,7 @@ async function loadMembers(){
    });
   }catch(err){console.warn("Could not read membership levels from "+table,err);}
  }
- renderMembers();updateVipMemberPreview();updateBalMemberPreview();renderBankRequests();renderPayments();renderComplaints();renderOverview();renderSummaryAndSettings();renderLevelBalancePage();
+ renderMembers();updateVipMemberPreview();updateBalMemberPreview();renderBankRequests();renderPayments();renderComplaints();renderOverview();renderSummaryAndSettings();renderLevelBalancePage();renderRegistrationNotifications();
 }
 function renderMembers(){
  const q=($("memberSearch")?.value||"").toLowerCase(),f=$("memberStatusFilter")?.value||"";
@@ -3471,6 +3526,16 @@ async function handleLogout(){
 $("logoutButton").addEventListener("click",handleLogout);
 $("topLogoutButton")?.addEventListener("click",handleLogout);
 $("refreshAll").addEventListener("click",refreshAll);
+$("registrationBell")?.addEventListener("click",()=>{
+ const panel=$("registrationNotifPanel"),opening=panel.hidden;
+ panel.hidden=!opening;$("registrationBell").setAttribute("aria-expanded",String(opening));
+ if(opening)renderRegistrationNotifications();
+});
+$("markRegistrationsRead")?.addEventListener("click",markRegistrationNotificationsRead);
+document.addEventListener("click",e=>{
+ const wrap=document.querySelector(".registration-notif-wrap");
+ if(wrap&&!wrap.contains(e.target)){const panel=$("registrationNotifPanel");if(panel)panel.hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");}
+});
 $("reloadPhotos")?.addEventListener("click",loadPhotos);
 $("reloadMemberNotifications")?.addEventListener("click",loadMemberNotifications);
 $("memberNotifForm")?.addEventListener("submit",sendMemberNotification);
