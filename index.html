@@ -2057,8 +2057,15 @@ async function loadLiveVipPlans(){
 }
 
 function syncUnifiedOwnedLevels(userId, levelsArr, currentLevel = 0) {
-  const level = normalizeVipLevelNum(currentLevel) ?? (Array.isArray(levelsArr) ? levelsArr.map(normalizeVipLevelNum).filter(Boolean).slice(-1)[0] : null);
-  const owned = level ? [level] : [];
+  // Merge levels; never replace the member's earlier purchases with the newest level.
+  const existing = readUnifiedOwnedLevels(userId, 0);
+  const incoming = Array.isArray(levelsArr) ? levelsArr : [];
+  const fallback = normalizeVipLevelNum(currentLevel);
+  const owned = [...new Set([
+    ...existing,
+    ...incoming.map(normalizeVipLevelNum).filter(Boolean),
+    ...(fallback ? [fallback] : [])
+  ])].sort((a,b)=>a-b);
   writeUnifiedOwnedLevels(userId, owned);
   dashVipOwnedSet = new Set(owned);
   return owned;
@@ -2190,6 +2197,10 @@ async function syncVipSectionState(memberObj=null){
     dashVipAvailableBalance = getCurrentDashboardBalanceValue();
   }
   if(currentUser?.id){
+    // vip_memberships is the source of truth for every independently purchased level.
+    // Refresh it before drawing the VIP cards so older active levels remain visible.
+    try{ await loadMyVipPurchaseProgress(); }
+    catch(e){ console.warn("Could not refresh activated VIP levels:",e); }
     const ownedArr = readUnifiedOwnedLevels(currentUser.id, dashVipCurrentLevel);
     dashVipOwnedSet = new Set(ownedArr);
     writeUnifiedOwnedLevels(currentUser.id, dashVipOwnedSet);
@@ -2313,16 +2324,24 @@ async function loadMyVipPurchaseProgress(){
         let planNames={};
         if(planIds.length){
             const {data:plans,error:planError}=await supabaseClient.from("vip_plans").select("id,name").in("id",planIds);
-            if(!planError)(plans||[]).forEach(p=>planNames[p.id]=p.name);
+            if(planError)throw planError;
+            (plans||[]).forEach(p=>planNames[p.id]=p.name);
         }
-        const purchasedLevels=purchases.filter(p=>String(p.status||"").toUpperCase()==="ACTIVE").map(p=>{
-            const m=String(planNames[p.plan_id]||"").match(/LEVEL\s*(\d+)/i);
-            return m?Number(m[1]):0;
-        }).filter(n=>Number.isInteger(n)&&n>0);
+        const getPurchasedLevel=p=>{
+            const planName=String(planNames[p.plan_id]||"");
+            const match=planName.match(/(?:LEVEL|TIER)\s*(\d+)/i)||planName.match(/\b(\d+)\b/);
+            return match?Number(match[1]):0;
+        };
+        const purchasedLevels=purchases
+            .filter(p=>String(p.status||"").toUpperCase()==="ACTIVE")
+            .map(getPurchasedLevel)
+            .filter(n=>Number.isInteger(n)&&n>0);
         dashVipOwnedSet=new Set(purchasedLevels);
         writeUnifiedOwnedLevels(currentUser.id,dashVipOwnedSet);
         renderDashboardVipLevels();
         box.innerHTML=purchases.map(p=>{
+            const purchasedLevel=getPurchasedLevel(p);
+            const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(planNames[p.plan_id]||"VIP Membership");
             const duration=Math.max(1,Number(p.duration_days||0));
             const completed=Math.min(duration,Math.max(0,Number(p.working_days_completed||0)));
             const remaining=Math.max(0,duration-completed);
@@ -2331,7 +2350,7 @@ async function loadMyVipPurchaseProgress(){
             const statusColor=status==="COMPLETED"?"#16834a":status==="ACTIVE"?"#1769d2":"#64748b";
             const started=p.starts_at?new Date(p.starts_at).toLocaleDateString():"—";
             return '<article style="border:1px solid #e2eaf5;border-radius:14px;padding:14px;margin-top:10px;background:#fbfdff">'+
-              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447">'+escapeHTML(planNames[p.plan_id]||"VIP Membership")+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.6px;color:'+statusColor+'">'+escapeHTML(status)+'</span></div>'+
+              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.6px;color:'+statusColor+'">'+escapeHTML(status)+'</span></div>'+
               '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;color:#607086;font-size:12px"><span><b style="color:#16345b">Day '+completed+' of '+duration+'</b></span><span>'+remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
               '<div style="height:9px;background:#e8eef7;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1769d2,#36a3ff);border-radius:20px"></div></div>'+
               '</article>';
