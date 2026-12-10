@@ -2275,7 +2275,7 @@ function renderSummaryAndSettings(){
 }
 
 async function loadPayments(){
- const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,reviewed_at,payment_method,ft_transaction_code,receipt_path,receipt_url,screenshot_url").order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,reviewed_at,payment_method,ft_transaction_code,telebirr_transaction_id,receipt_path,receipt_url,screenshot_url").order("created_at",{ascending:false}).limit(200);
  if(error)throw error;paymentRows=data||[];renderPayments();renderOverview();renderSummaryAndSettings();
 }
 function renderPayments(){
@@ -2283,7 +2283,7 @@ function renderPayments(){
  const memberMap=new Map(memberRows.map(m=>[String(m.id),m["Full name"]||"Member"]));
  const rows=paymentRows.filter(x=>{
   const isDeposit=String(x.request_type||"").toLowerCase().includes("deposit");
-  const searchable=[x.user_id,x.request_type,isDeposit?x.ft_transaction_code:""].join(" ").toLowerCase();
+  const searchable=[x.user_id,x.request_type,isDeposit?[x.ft_transaction_code,x.telebirr_transaction_id].join(" "):""].join(" ").toLowerCase();
   return (!q||searchable.includes(q))&&(!f||String(x.status).toUpperCase()===f);
  });
  $("paymentsList").innerHTML=rows.length?'<div class="card-list">'+rows.map(x=>{
@@ -2292,11 +2292,13 @@ function renderPayments(){
   const st=String(x.status||"").toUpperCase();
   const isDeposit=String(x.request_type||"").toLowerCase().includes("deposit");
   const ftCode=isDeposit?String(x.ft_transaction_code||"").trim().toUpperCase():"";
+  const telebirrId=isDeposit?String(x.telebirr_transaction_id||"").trim().toUpperCase():"";
   const cardCls=st==="APPROVED"?"approved":(st==="REJECTED"?"rejected":"");
-  const ftMarkup=isDeposit?'<div class="ft-code-panel"><div class="ft-code-heading"><span class="ft-code-icon">⌁</span><span>DEPOSIT FT TRANSACTION CODE</span><span class="ft-code-tag">DEPOSIT ONLY</span></div><div class="ft-code-value-row"><strong class="ft-code-value">'+(ftCode?esc(ftCode):'NOT PROVIDED')+'</strong>'+(ftCode?'<button type="button" class="ft-copy-btn" data-copy-ft="'+esc(ftCode)+'" aria-label="Copy FT transaction code">▣ COPY</button>':'')+'</div><p class="ft-code-caption">Submitted by the member · Verify this code before approving the deposit.</p></div>':'';
+  const ftMarkup=isDeposit&&ftCode?'<div class="ft-code-panel"><div class="ft-code-heading"><span class="ft-code-icon">⌁</span><span>DEPOSIT FT TRANSACTION CODE</span><span class="ft-code-tag">BANK TRANSFER</span></div><div class="ft-code-value-row"><strong class="ft-code-value">'+esc(ftCode)+'</strong><button type="button" class="ft-copy-btn" data-copy-ft="'+esc(ftCode)+'" aria-label="Copy FT transaction code">▣ COPY</button></div><p class="ft-code-caption">Submitted by the member · Verify this code before approving the deposit.</p></div>':'';
+  const telebirrMarkup=isDeposit&&telebirrId?'<div class="ft-code-panel telebirr-code-panel"><div class="ft-code-heading"><span class="ft-code-icon">T</span><span>TELEBIRR TRANSACTION ID</span><span class="ft-code-tag">TELEBIRR</span></div><div class="ft-code-value-row"><strong class="ft-code-value">'+esc(telebirrId)+'</strong><button type="button" class="ft-copy-btn" data-copy-ft="'+esc(telebirrId)+'" aria-label="Copy Telebirr transaction ID">▣ COPY</button></div><p class="ft-code-caption">Submitted by the member · Match this ID with the uploaded Telebirr receipt.</p></div>':'';
   const hasReceipt=!!(x.receipt_url||x.screenshot_url||x.receipt_path);
   const receiptMarkup=hasReceipt?'<button type="button" class="receipt-preview-btn" data-view-payment-receipt="'+esc(id)+'">▧ VIEW PAYMENT RECEIPT · OPEN FULL SCREEN</button>':'<div class="receipt-missing">No payment receipt file is linked to this request.</div>';
-  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+ftMarkup+receiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
+  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+ftMarkup+telebirrMarkup+receiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
  }).join("")+'</div>':'<div class="empty">No payment requests match this filter.</div>';
  document.querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>reviewPayment(b.dataset.payment,b.dataset.status,b)));
  document.querySelectorAll("[data-remove-payment]").forEach(b=>b.addEventListener("click",()=>removePaymentRequest(b.dataset.removePayment,b)));
@@ -2310,7 +2312,7 @@ function renderPayments(){
     const copied=document.execCommand("copy");temp.remove();if(!copied)throw new Error("Copy unavailable");
    }
    const old=b.textContent;b.textContent="✓ COPIED";b.classList.add("copied");setTimeout(()=>{b.textContent=old;b.classList.remove("copied")},1500);
-   showToast("FT transaction code copied.","success");
+   showToast("Transaction reference copied.","success");
   }catch(e){showToast("Could not copy the FT code. Please select it manually.","error")}
  }));
 }
@@ -2366,7 +2368,7 @@ async function removePaymentRequest(id,btn){
     {label:"Type",value:item.request_type||"—"},
     {label:"Amount",value:money(item.amount||0)},
     {label:"Status",value:String(item.status||"PENDING").toUpperCase()},
-    ...(String(item.request_type||"").toLowerCase().includes("deposit")?[{label:"FT Code",value:item.ft_transaction_code||"—"}]:[])
+    ...(String(item.request_type||"").toLowerCase().includes("deposit")?[{label:"FT Code",value:item.ft_transaction_code||"—"},{label:"Telebirr ID",value:item.telebirr_transaction_id||"—"}]:[])
    ],
    confirmText:"⌫ PERMANENTLY REMOVE",
    danger:true
