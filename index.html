@@ -1707,6 +1707,13 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     </div>
     <div id="dashVipFeedback" class="dash-vip-feedback" role="status" aria-live="polite"></div>
     <div class="dash-vip-grid" id="dashVipLevelsGrid"></div>
+    <section class="panel" id="myActivatedMembershipsPanel" style="margin-top:20px;padding:18px;border:1px solid #dbe7f5;border-radius:16px;background:#fff">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><h3 style="margin:0;color:#12345b;font-size:18px">My Activated Levels</h3><p style="margin:5px 0 0;color:#64748b;font-size:12px">Every membership purchase is listed separately with its own working-day progress.</p></div>
+        <button type="button" class="task-refresh" onclick="loadMyVipPurchaseProgress()">↻ Refresh</button>
+      </div>
+      <div id="myVipPurchaseProgress" aria-live="polite"><div class="task-loading">Loading your activated levels...</div></div>
+    </section>
     <div class="panel" style="margin-top:18px"><p style="font-size:12px;color:#7b8798;line-height:1.7">Membership details are based on your account record. Review the official plan terms before making a deposit.</p></div>
 </section>
 
@@ -2071,20 +2078,19 @@ function getUnifiedOwnedLevelsKey(userId){
 }
 
 function readUnifiedOwnedLevels(userId, currentLevel=0){
-  const level = normalizeVipLevelNum(currentLevel);
-  return level === null ? [] : [level];
+  const levels = Array.from(dashVipOwnedSet || []).map(normalizeVipLevelNum).filter(Boolean);
+  const fallback = normalizeVipLevelNum(currentLevel);
+  if(!levels.length && fallback) levels.push(fallback);
+  return [...new Set(levels)].sort((a,b)=>a-b);
 }
 
 function writeUnifiedOwnedLevels(userId, setOrArr){
   if(!userId) return;
   try{
     const values = Array.isArray(setOrArr) ? setOrArr : Array.from(setOrArr || []);
-    const level = values.map(normalizeVipLevelNum).filter(Boolean).slice(-1)[0];
+    const levels = [...new Set(values.map(normalizeVipLevelNum).filter(Boolean))].sort((a,b)=>a-b);
     const keys = [getUnifiedOwnedLevelsKey(userId), "bh_purchased_levels_" + userId];
-    keys.forEach(key=>{
-      if(level) localStorage.setItem(key, JSON.stringify([level]));
-      else localStorage.removeItem(key);
-    });
+    keys.forEach(key=>localStorage.setItem(key, JSON.stringify(levels)));
   }catch(_e){}
 }
 
@@ -2125,13 +2131,13 @@ function renderDashboardVipLevels(){
   if(pill) pill.textContent = "Balance: " + formatETB(bal);
 
   const stored = readUnifiedOwnedLevels(currentUser?.id, dashVipCurrentLevel);
-  dashVipOwnedSet = new Set(stored);
+  if(stored.length) dashVipOwnedSet = new Set(stored);
 
   let html = "";
   for(const lvl of Object.keys(VIP_MEMBERSHIP_PLANS).map(Number).filter(n=>Number.isInteger(n)&&n>=1).sort((a,b)=>a-b)){
     const plan = VIP_MEMBERSHIP_PLANS[lvl];
     if(!plan || plan.active===false) continue;
-    const isOwned = dashVipCurrentLevel === lvl;
+    const isOwned = dashVipOwnedSet.has(lvl);
     const canAfford = bal >= plan.payment;
     const estTotal = plan.daily * plan.days;
     const roiPct = Math.round((estTotal / plan.payment) * 100);
@@ -2242,8 +2248,8 @@ window.activateDashboardVipLevel = async function(levelNum, btnEl){
 
     dashVipCurrentLevel = confirmedLevel;
     dashVipAvailableBalance = confirmedBalance;
-    dashVipOwnedSet = new Set([confirmedLevel]);
-    writeUnifiedOwnedLevels(currentUser.id, dashVipOwnedSet);
+    // Do not replace the member's previously purchased levels with the latest level.
+    // The purchase-history table is authoritative and is reloaded below.
 
     if(typeof setDisplayedBalance === "function") setDisplayedBalance(confirmedBalance);
     const idsLvl = ["homeMembership","accountLevel","membershipLevel","profileLevel","membershipHeroLevel"];
@@ -2314,6 +2320,7 @@ async function loadMyVipPurchaseProgress(){
             return m?Number(m[1]):0;
         }).filter(n=>Number.isInteger(n)&&n>0);
         dashVipOwnedSet=new Set(purchasedLevels);
+        writeUnifiedOwnedLevels(currentUser.id,dashVipOwnedSet);
         renderDashboardVipLevels();
         box.innerHTML=purchases.map(p=>{
             const duration=Math.max(1,Number(p.duration_days||0));
@@ -5227,4 +5234,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-    </html>
+                                                                 </html>
