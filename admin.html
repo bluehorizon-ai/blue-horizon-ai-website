@@ -623,6 +623,245 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 @media(max-width:760px){.community-admin-summary{grid-template-columns:1fr 1fr}.community-admin-summary>div:last-child{grid-column:1/-1}.community-admin-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 
+
+/* =========================================================
+   BLUE HORIZON AI — PREMIUM ADMIN FINISH
+   Visual-only overrides: existing HTML, JavaScript, Supabase
+   calls, authentication, IDs and business logic are untouched.
+   ========================================================= */
+:root{
+  --bg:#f2f5fa;
+  --ink:#14263f;
+  --muted:#74849a;
+  --line:#e3eaf3;
+  --shadow:0 12px 34px rgba(10,31,61,.075);
+}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(42,105,181,.075),transparent 34rem),
+    linear-gradient(180deg,#f7f9fd 0%,#eef3f9 100%);
+}
+button{
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(59,130,246,.3);
+  outline-offset:2px;
+}
+.app{isolation:isolate}
+.sidebar{
+  background:
+    radial-gradient(circle at 95% 4%,rgba(36,111,184,.25),transparent 24rem),
+    linear-gradient(160deg,#06152c 0%,#0b2343 54%,#123d62 100%);
+  border-right:1px solid rgba(216,189,121,.18);
+}
+.brand{border-bottom-color:rgba(255,255,255,.12)}
+.brand-mark{
+  box-shadow:0 8px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.nav button{
+  min-height:43px;
+  border-radius:12px;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.nav button:active{transform:scale(.985)}
+.nav button.active{
+  background:linear-gradient(100deg,rgba(255,255,255,.17),rgba(216,189,121,.13));
+  border-color:rgba(216,189,121,.48);
+  box-shadow:inset 3px 0 0 #d8bd79,0 7px 18px rgba(0,0,0,.12);
+}
+.main{padding-top:clamp(18px,3vw,30px)}
+.topbar{
+  padding:0 0 18px;
+  border-bottom-color:#dce5f0;
+}
+.topbar h2{font-weight:850;letter-spacing:-.7px}
+.topbar p{line-height:1.5}
+.admin-chip{
+  border-color:#e1e8f1;
+  box-shadow:0 7px 20px rgba(16,36,71,.055);
+}
+.icon-btn,.btn{
+  min-height:42px;
+  border-radius:12px;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;
+}
+.icon-btn:active,.btn:active,.quick:active{transform:scale(.975)}
+.hero{
+  border-radius:23px;
+  background:
+    radial-gradient(circle at 92% 4%,rgba(26,184,174,.34),transparent 36%),
+    radial-gradient(circle at 0% 100%,rgba(28,105,197,.35),transparent 42%),
+    linear-gradient(120deg,#06172f 0%,#0d3763 58%,#087f83 100%);
+  box-shadow:0 20px 48px rgba(7,23,47,.16),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.stat{
+  border-radius:19px;
+  border:1px solid rgba(220,229,240,.95);
+  border-top:2px solid rgba(216,189,121,.72);
+  box-shadow:0 9px 26px rgba(16,36,71,.055);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+.stat:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(16,36,71,.09)}
+.stat-value{letter-spacing:-.7px}
+.panel{
+  border-radius:19px;
+  border-color:#e3eaf3;
+  box-shadow:0 9px 28px rgba(16,36,71,.05);
+}
+.panel-head{gap:14px}
+.quick{
+  min-height:94px;
+  border-radius:15px;
+  background:linear-gradient(145deg,#fff,#f7faff);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.quick:hover{
+  border-color:rgba(200,173,108,.8);
+  box-shadow:0 9px 20px rgba(16,36,71,.07);
+}
+.field input,.field select,.field textarea,.search{
+  min-height:43px;
+  border-radius:12px;
+}
+.page.active{animation:premiumPageIn .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes premiumPageIn{
+  from{opacity:0;transform:translate3d(0,7px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+
+/* Mobile menu becomes a polished full-screen navigation drawer.
+   Existing toggle and page-navigation handlers remain unchanged. */
+@media(max-width:760px){
+  .sidebar{
+    position:sticky;
+    top:0;
+    z-index:100;
+    width:100%;
+    min-height:0;
+    padding:11px 13px 10px;
+    border-right:0;
+    border-bottom:1px solid rgba(216,189,121,.28);
+    border-radius:0 0 17px 17px;
+    box-shadow:0 9px 28px rgba(5,20,43,.17);
+    transition:box-shadow .22s ease,border-radius .22s ease;
+  }
+  .brand{padding:0 2px 1px;gap:11px}
+  .brand-mark{
+    width:42px;height:42px;flex:0 0 42px;
+    border-radius:13px;font-size:17px;
+  }
+  .brand h1{font-size:14px;letter-spacing:1.05px}
+  .brand p{font-size:8px;letter-spacing:2px}
+  .mobile-nav-toggle{
+    width:46px;height:46px;flex-basis:46px;
+    border-radius:14px;
+    border:1px solid rgba(235,211,148,.65);
+    background:linear-gradient(145deg,#1b4774,#07172f);
+    color:#f5dfaa;
+    box-shadow:0 7px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.16);
+    font-size:25px;
+    transition:transform .2s ease,background .2s ease,box-shadow .2s ease;
+  }
+  .mobile-nav-toggle:active{transform:scale(.94)}
+  .sidebar.mobile-nav-open{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:calc(13px + env(safe-area-inset-top)) 15px calc(18px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    border-radius:0;
+    border:0;
+    box-shadow:0 25px 80px rgba(0,0,0,.38);
+    animation:premiumDrawerIn .25s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes premiumDrawerIn{
+    from{opacity:.75;transform:translate3d(0,-9px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  .sidebar.mobile-nav-open .brand{
+    padding:5px 2px 17px;
+    margin-bottom:17px;
+    border-bottom:1px solid rgba(255,255,255,.14);
+  }
+  .sidebar.mobile-nav-open .brand-mark{width:46px;height:46px;flex-basis:46px}
+  .sidebar.mobile-nav-open .brand h1{font-size:15px}
+  .sidebar.mobile-nav-open .brand p{font-size:9px}
+  .sidebar.mobile-nav-open .mobile-nav-toggle{
+    position:relative;
+    background:linear-gradient(145deg,#8b6b32,#4b3819);
+    border-color:rgba(255,226,164,.72);
+    color:#fff6df;
+  }
+  .sidebar.mobile-nav-open .nav-label{
+    display:block;
+    padding:0 4px 12px;
+    color:#e2c987;
+    font-size:10px;
+    letter-spacing:2px;
+  }
+  .sidebar.mobile-nav-open .nav{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+    width:100%;
+    padding:0 0 12px;
+    overflow:visible;
+  }
+  .sidebar.mobile-nav-open .nav button{
+    min-height:54px;
+    padding:11px 12px;
+    border:1px solid rgba(255,255,255,.11);
+    border-radius:14px;
+    background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));
+    color:#eaf1fb;
+    font-size:11px;
+    line-height:1.3;
+    gap:9px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+  }
+  .sidebar.mobile-nav-open .nav button.active{
+    border-color:rgba(235,211,148,.58);
+    background:linear-gradient(110deg,rgba(216,189,121,.2),rgba(42,111,179,.23));
+    box-shadow:inset 3px 0 0 #e6ca87,0 7px 18px rgba(0,0,0,.13);
+  }
+  .sidebar.mobile-nav-open .nav .ico{
+    width:21px;flex:0 0 21px;
+    color:#e7cc8e;font-size:16px;
+  }
+  .main{padding:17px 13px calc(30px + env(safe-area-inset-bottom))}
+  .topbar{align-items:flex-start;gap:10px;padding-bottom:14px}
+  .topbar h2{font-size:19px;line-height:1.2}
+  .topbar p{font-size:10px;line-height:1.45}
+  .top-actions{gap:7px}
+  .admin-chip{display:none}
+  .hero{padding:22px 19px;border-radius:20px}
+  .hero h1{font-size:22px;line-height:1.2}
+  .hero p{font-size:12px;line-height:1.65}
+  .grid{gap:10px}
+  .stat{border-radius:16px;padding:14px}
+  .panel{border-radius:17px;padding:15px}
+  .quick{min-height:86px;padding:12px}
+}
+@media(max-width:390px){
+  .sidebar.mobile-nav-open .nav{grid-template-columns:1fr}
+  .sidebar.mobile-nav-open .nav button{min-height:48px}
+  .brand h1{font-size:12px}
+  .mobile-nav-toggle{width:43px;height:43px;flex-basis:43px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .page.active,.sidebar.mobile-nav-open{animation:none!important}
+  .sidebar,.nav button,.mobile-nav-toggle,.stat,.quick,.icon-btn,.btn{transition:none!important}
+}
+
 </style>
 </head>
 <body>
