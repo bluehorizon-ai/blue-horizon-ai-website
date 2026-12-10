@@ -679,6 +679,7 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
   <button data-page="levelBalance"><span class="ico">♛</span>Level & Balance</button>
   <button data-page="tasks"><span class="ico">✓</span>Tasks</button>
   <button data-page="submissions"><span class="ico">✦</span>Task Credits</button>
+  <button data-page="earnings"><span class="ico">▥</span>Member Earnings</button>
   <button data-page="payments"><span class="ico">◇</span>Payments</button>
   <button data-page="complaints"><span class="ico">✉</span>Complaints</button>
   <button data-page="bank"><span class="ico">▤</span>Bank Changes</button>
@@ -944,6 +945,12 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
    <button type="button" class="btn" id="createVipPlanBtn">＋ CREATE MEMBERSHIP LEVEL</button>
   </div>
   <div class="feedback" id="vipPlanFeedback" role="status"></div>
+ </div>
+ <div class="panel" id="vipPurchaseDaysPanel">
+  <div class="panel-head"><div><h3>Individual Membership Purchase Working Days</h3><p class="sub">Adjust remaining working days for one specific purchase. Other purchases belonging to the same member are not changed.</p></div><button type="button" class="btn secondary" id="reloadVipPurchaseDays">↻ REFRESH PURCHASES</button></div>
+  <input id="vipPurchaseDaysSearch" class="search" placeholder="Search member name, phone, level, or purchase ID" style="margin:10px 0;width:100%">
+  <div id="vipPurchaseDaysList" class="loading">Loading individual membership purchases...</div>
+  <div class="feedback" id="vipPurchaseDaysFeedback" role="status"></div>
  </div>
  <div class="panel"><h3>Manual Member VIP Level</h3><p class="sub">Find a registered member by name, phone number, or member UUID. Verify the matched account before saving.</p><form id="vipForm" style="margin-top:17px">
    <div class="field"><label>SEARCH MEMBER</label><input id="vipMemberSearch" autocomplete="off" placeholder="Search by member name, phone number, or UUID"></div>
@@ -1231,6 +1238,20 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
   </div>
  </section>
 
+ <section class="page" id="earnings">
+  <div class="page-head"><div><h1>Member Earnings & Income Sources</h1><p>Trace each credited amount to its referral deposit or approved task. Figures are read from the existing credit ledgers.</p></div><button type="button" class="btn secondary" id="earningsRefresh">↻ REFRESH EARNINGS</button></div>
+  <div class="grid">
+   <div class="stat"><div class="stat-top">INVITATION REWARDS</div><div class="stat-value" id="earnReferralTotal">—</div><div class="stat-note" id="earnReferralCount">Credited referral records</div></div>
+   <div class="stat"><div class="stat-top">TASK EARNINGS</div><div class="stat-value" id="earnTaskTotal">—</div><div class="stat-note" id="earnTaskCount">Applied task-income credits</div></div>
+   <div class="stat"><div class="stat-top">COMBINED EARNINGS</div><div class="stat-value" id="earnCombinedTotal">—</div><div class="stat-note">Referral rewards + task credits</div></div>
+   <div class="stat"><div class="stat-top">MEMBERS WITH EARNINGS</div><div class="stat-value" id="earnMemberCount">—</div><div class="stat-note">Unique earning members</div></div>
+  </div>
+  <div class="mere-notif"><div class="mere-notif-left"><span class="mere-notif-dot"></span><span><strong>Ledger note:</strong> Referral rewards shown here have already been credited. This page is a report only; it does not approve, reject, remove, or reverse payments.</span></div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Earnings by Member</h3><p class="sub">Separate referral and task totals for each earner.</p></div></div><input class="search" id="earnMemberSearch" placeholder="Search member name or ID"><div id="earnMemberTable" class="loading">Load the earnings report to view member totals.</div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Invitation / Referral Rewards</h3><p class="sub">Who earned the reward, which invited member triggered it, their level, amount, and credited date.</p></div></div><input class="search" id="earnReferralSearch" placeholder="Search earner, invited member, or tier"><div id="earnReferralTable" class="loading">Referral reward records will appear here.</div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Task Earnings</h3><p class="sub">Member, task title, credited membership level, amount, and credit date.</p></div></div><input class="search" id="earnTaskSearch" placeholder="Search member, task, or level"><div id="earnTaskTable" class="loading">Applied task-income records will appear here.</div></div>
+  <div class="feedback" id="earningsFeedback" role="status"></div>
+ </section>
  <div class="footer">© 2026 Blue Horizon AI Company · Secure Administration Workspace</div>
 </main>
 </div>
@@ -1239,6 +1260,7 @@ const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const PROFILE_PHOTO_BUCKET="member-profile-photos";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let earningsReport=null, earningsLoading=false;
 let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], notificationRows=[], memberNotificationRows=[], activeSubmissionFilter="", activeNotifFilter="", activeMemberNotifFilter="", memberNotifTargetMode="ALL", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
 const TASK_PROOF_BUCKET="task-screenshots";
 const PAYMENT_RECEIPT_BUCKET="deposit-receipts";
@@ -1416,6 +1438,7 @@ function showPage(id){
   levelBalance:"Member Level & Balance Management",
   tasks:"Task Management",
   submissions:"Task Credits & Daily Income",
+  earnings:"Member Earnings & Income Sources",
   payments:"Payment Review Center",
   complaints:"Customer Support",
   bank:"Bank Change Requests",
@@ -1426,12 +1449,13 @@ function showPage(id){
  $("topTitle").textContent=titles[id]||"Administration";
  if(id==="notifications")renderNotifications();
  if(id==="members")renderMembers();
- if(id==="membership")updateVipMemberPreview();
+ if(id==="membership"){updateVipMemberPreview();loadVipPurchaseDayAdjustments();}
  if(id==="controls"){updateBalMemberPreview();renderBannedAccounts();}
  if(id==="payments")renderPayments();
  if(id==="complaints")renderComplaints();
  if(id==="bank")renderBankRequests();
  if(id==="submissions")renderTaskSubmissions();
+ if(id==="earnings")loadEarningsReport();
  if(id==="levelBalance")renderLevelBalancePage();
  if(id==="community")loadCommunityBoard();
  if(id==="settings")renderSummaryAndSettings();
@@ -1549,6 +1573,41 @@ async function refreshAll(){
   renderSummaryAndSettings();
  }catch(e){$("connectionStatus").textContent="Connection issue";$("connectionStatus").className="status pending";console.error(e)}
 }
+
+/* CEO earnings report: reads only credited referral rewards and applied task-income credits. */
+function earningsMoney(v){return money(Number(v||0));}
+function earningsDate(v){return v?dateFmt(v):"—";}
+function renderEarningsReport(){
+ const data=earningsReport||{};
+ const referrals=Array.isArray(data.referral_rewards)?data.referral_rewards:[];
+ const tasks=Array.isArray(data.task_earnings)?data.task_earnings:[];
+ const referralTotal=referrals.reduce((a,x)=>a+Number(x.amount||0),0);
+ const taskTotal=tasks.reduce((a,x)=>a+Number(x.amount||0),0);
+ const memberMap=new Map();
+ const add=(id,name,type,amount)=>{const key=String(id||name||"unknown");if(!memberMap.has(key))memberMap.set(key,{id:key,name:name||"Registered Member",referral:0,task:0});const row=memberMap.get(key);row[type]+=Number(amount||0);if(name)row.name=name;};
+ referrals.forEach(x=>add(x.earner_id,x.earner_name,"referral",x.amount));
+ tasks.forEach(x=>add(x.user_id,x.member_name,"task",x.amount));
+ const members=[...memberMap.values()].sort((a,b)=>(b.referral+b.task)-(a.referral+a.task));
+ $("earnReferralTotal").textContent=earningsMoney(referralTotal);$("earnTaskTotal").textContent=earningsMoney(taskTotal);$("earnCombinedTotal").textContent=earningsMoney(referralTotal+taskTotal);$("earnMemberCount").textContent=String(members.length);
+ $("earnReferralCount").textContent=referrals.length+" credited records";$("earnTaskCount").textContent=tasks.length+" applied credits";
+ const memberQ=( $("earnMemberSearch")?.value||"").trim().toLowerCase();
+ const memberRowsHtml=members.filter(x=>(x.name+" "+x.id).toLowerCase().includes(memberQ)).map(x=>'<tr><td>'+esc(x.name)+'</td><td><small>'+esc(x.id)+'</small></td><td>'+earningsMoney(x.referral)+'</td><td>'+earningsMoney(x.task)+'</td><td><strong>'+earningsMoney(x.referral+x.task)+'</strong></td></tr>').join("");
+ $("earnMemberTable").innerHTML=members.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>MEMBER ID</th><th>INVITATION</th><th>TASKS</th><th>TOTAL</th></tr></thead><tbody>'+memberRowsHtml+'</tbody></table></div>':'<div class="empty">No credited earnings found.</div>';
+ const rq=($("earnReferralSearch")?.value||"").trim().toLowerCase();
+ const referralHtml=referrals.filter(x=>([x.earner_name,x.invited_member,x.team_tier,x.earner_id,x.source_user_id].join(" ")).toLowerCase().includes(rq)).map(x=>'<tr><td>'+esc(x.earner_name||"Unknown member")+'</td><td>'+esc(x.invited_member||"Unknown invited member")+'</td><td>'+esc(x.invited_level==null?"—":"Level "+x.invited_level)+'</td><td>'+esc(x.team_tier||"—")+'</td><td><strong>'+earningsMoney(x.amount)+'</strong></td><td>'+esc(earningsDate(x.created_at))+'</td><td><small>'+esc(x.payment_request_id??"—")+'</small></td></tr>').join("");
+ $("earnReferralTable").innerHTML=referrals.length?'<div class="table-wrap"><table><thead><tr><th>EARNER</th><th>INVITED MEMBER</th><th>INVITED LEVEL</th><th>TIER</th><th>REWARD</th><th>DATE CREDITED</th><th>PAYMENT ID</th></tr></thead><tbody>'+referralHtml+'</tbody></table></div>':'<div class="empty">No referral reward records found.</div>';
+ const tq=($("earnTaskSearch")?.value||"").trim().toLowerCase();
+ const taskHtml=tasks.filter(x=>([x.member_name,x.task_title,x.user_id,x.membership_level].join(" ")).toLowerCase().includes(tq)).map(x=>'<tr><td>'+esc(x.member_name||"Unknown member")+'</td><td>'+esc(x.task_title||"Task name unavailable")+'</td><td>'+esc(x.membership_level==null?"—":"Level "+x.membership_level)+'</td><td><strong>'+earningsMoney(x.amount)+'</strong></td><td>'+esc(earningsDate(x.applied_at))+'</td><td><small>'+esc(x.submission_id||"—")+'</small></td></tr>').join("");
+ $("earnTaskTable").innerHTML=tasks.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>TASK</th><th>LEVEL</th><th>INCOME</th><th>DATE CREDITED</th><th>SUBMISSION ID</th></tr></thead><tbody>'+taskHtml+'</tbody></table></div>':'<div class="empty">No applied task-income credits found.</div>';
+}
+async function loadEarningsReport(){
+ if(earningsLoading)return;earningsLoading=true;feedback("earningsFeedback","Loading credited earnings...");
+ try{requireManagement();const {data,error}=await supabaseClient.rpc("admin_get_earnings_report");if(error)throw error;earningsReport=data||{};renderEarningsReport();feedback("earningsFeedback","Earnings report updated successfully.");}
+ catch(e){feedback("earningsFeedback","Could not load earnings. Run the supplied earnings-report SQL migration in Supabase first. Details: "+(e.message||"Unknown error"),true);["earnMemberTable","earnReferralTable","earnTaskTable"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty error">Earnings report unavailable. Check the SQL migration and administrator permissions.</div>';});}
+ finally{earningsLoading=false;}
+}
+["earnMemberSearch","earnReferralSearch","earnTaskSearch"].forEach(id=>$(id)?.addEventListener("input",()=>{if(earningsReport)renderEarningsReport();}));
+$("earningsRefresh")?.addEventListener("click",loadEarningsReport);
 
 /* Global Announcements / Broadcasts */
 function updateNotifPreview(){
@@ -1975,9 +2034,9 @@ function renderMembers(){
   const levels=Array.from(memberPurchasedLevels.get(String(m.id))||[]).sort((a,b)=>a-b);
   return levels.length?levels.map(n=>"Level "+n).join(", "):"Level 0";
  };
- $("membersTable").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>MEMBER ID</th><th>BALANCE</th><th>VIP LEVELS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(m=>{
+ $("membersTable").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>GENDER</th><th>MEMBER ID</th><th>BALANCE</th><th>VIP LEVELS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(m=>{
   const isBanned=!!m.withdrawal_banned;
-  return '<tr><td><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||"")+(isBanned?' · Withdrawals Banned':'')+'</small></td><td><small>'+esc(m.id)+'</small></td><td><strong>'+money(m.balance||0)+'</strong></td><td>'+esc(levelLabel(m))+'</td><td>'+statusPill(isBanned?"BANNED":m.account_status)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" data-vipid="'+esc(m.id)+'">EDIT VIP</button><button class="btn danger" data-delmember="'+esc(m.id)+'" data-delname="'+esc(m["Full name"]||"Member")+'">DELETE</button></div></td></tr>';
+  return '<tr><td><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||"")+(isBanned?' · Withdrawals Banned':'')+'</small></td><td>'+esc(m.gender||'Not provided')+'</td><td><small>'+esc(m.id)+'</small></td><td><strong>'+money(m.balance||0)+'</strong></td><td>'+esc(levelLabel(m))+'</td><td>'+statusPill(isBanned?"BANNED":m.account_status)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" data-vipid="'+esc(m.id)+'">EDIT VIP</button><button class="btn danger" data-delmember="'+esc(m.id)+'" data-delname="'+esc(m["Full name"]||"Member")+'">DELETE</button></div></td></tr>';
  }).join("")+'</tbody></table></div>':'<div class="empty">No matching member records were found.</div>';
  document.querySelectorAll("[data-vipid]").forEach(b=>b.addEventListener("click",()=>{showPage("membership");$("vipMemberId").value=b.dataset.vipid;updateVipMemberPreview();}));
  document.querySelectorAll("[data-delmember]").forEach(b=>b.addEventListener("click",()=>deleteMemberRow(b.dataset.delmember,b.dataset.delname)));
@@ -2663,6 +2722,58 @@ async function createVipPlan(){
 $("createVipPlanBtn")?.addEventListener("click",createVipPlan);
 $("reloadVipPlans")?.addEventListener("click",loadVipPlanSettings);
 
+let vipPurchaseDayRows=[];
+async function loadVipPurchaseDayAdjustments(){
+ const box=$("vipPurchaseDaysList");if(!box)return;
+ box.innerHTML='<div class="loading">Loading individual membership purchases...</div>';
+ try{
+  requireManagement();
+  const {data,error}=await supabaseClient.from("vip_memberships")
+   .select("id,user_id,plan_id,status,duration_days,working_days_completed,created_at")
+   .order("created_at",{ascending:false}).limit(500);
+  if(error)throw error;
+  const rows=data||[];
+  const planIds=[...new Set(rows.map(r=>r.plan_id).filter(Boolean))];
+  const planNames={};
+  if(planIds.length){const {data:plans,error:planError}=await supabaseClient.from("vip_plans").select("id,name").in("id",planIds);if(planError)throw planError;(plans||[]).forEach(p=>planNames[p.id]=p.name);}
+  const memberMap=new Map((memberRows||[]).map(m=>[String(m.id),m]));
+  vipPurchaseDayRows=rows.map(r=>{const m=memberMap.get(String(r.user_id))||{};return {...r,plan_name:planNames[r.plan_id]||"VIP Membership",member_name:m["Full name"]||m.full_name||m.name||m.phone||m.Phone||r.user_id,member_phone:m.phone||m.Phone||""};});
+  renderVipPurchaseDayAdjustments();
+ }catch(e){box.innerHTML='<div class="empty">Could not load membership purchases: '+esc(e.message||"Error")+'</div>';}
+}
+function renderVipPurchaseDayAdjustments(){
+ const box=$("vipPurchaseDaysList");if(!box)return;
+ const q=String($("vipPurchaseDaysSearch")?.value||"").trim().toLowerCase();
+ const rows=vipPurchaseDayRows.filter(r=>[r.member_name,r.member_phone,r.user_id,r.id,r.plan_name,r.status].join(" ").toLowerCase().includes(q));
+ if(!rows.length){box.innerHTML='<div class="empty">No individual membership purchases match this search.</div>';return;}
+ box.innerHTML='<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>LEVEL / PURCHASE</th><th>STATUS</th><th>COMPLETED</th><th>REMAINING DAYS</th><th>NEW REMAINING DAYS</th><th>NOTE</th><th>ACTION</th></tr></thead><tbody>'+rows.map(r=>{
+  const total=Number(r.duration_days||0),completed=Number(r.working_days_completed||0),remaining=Math.max(0,total-completed),id=esc(r.id);
+  return '<tr><td><strong>'+esc(r.member_name)+'</strong><small>'+esc(r.member_phone||r.user_id)+'</small></td><td><strong>'+esc(r.plan_name)+'</strong><small>'+id+'</small></td><td>'+statusPill(r.status)+'</td><td>'+completed+' / '+total+'</td><td><strong>'+remaining+'</strong></td><td><input type="number" min="0" max="3650" step="1" id="vipDaysNew_'+id+'" value="'+remaining+'" style="width:90px"></td><td><input id="vipDaysNote_'+id+'" placeholder="Optional reason" style="min-width:130px"></td><td><button type="button" class="btn" data-vip-days-save="'+id+'">SAVE</button></td></tr>';
+ }).join("")+'</tbody></table></div>';
+ box.querySelectorAll('[data-vip-days-save]').forEach(b=>b.addEventListener('click',()=>saveVipPurchaseRemainingDays(b.dataset.vipDaysSave,b)));
+}
+async function saveVipPurchaseRemainingDays(id,button){
+ try{
+  requireManagement();
+  const input=$("vipDaysNew_"+id),note=$("vipDaysNote_"+id)?.value||"";
+  const remaining=Number(input?.value);
+  const row=vipPurchaseDayRows.find(r=>String(r.id)===String(id));
+  if(!row)throw new Error("Membership purchase was not found. Refresh the list.");
+  if(!Number.isInteger(remaining)||remaining<0||remaining>3650)throw new Error("Enter a whole number from 0 to 3650.");
+  const ok=await askConfirm({kicker:"INDIVIDUAL PURCHASE ADJUSTMENT",title:"Update remaining working days?",desc:"Only this membership purchase will be adjusted. Other purchases for this member will remain unchanged.",rows:[{label:"Member",value:row.member_name},{label:"Purchase",value:row.plan_name+" · "+row.id},{label:"Current remaining",value:String(Math.max(0,Number(row.duration_days)-Number(row.working_days_completed)))},{label:"New remaining",value:String(remaining)}],confirmText:"SAVE WORKING DAYS",danger:false});
+  if(!ok)return;
+  if(button){button.disabled=true;button.textContent="SAVING...";}
+  const {data,error}=await supabaseClient.rpc("admin_adjust_vip_membership_remaining_days",{p_membership_id:id,p_new_remaining_days:remaining,p_note:note});
+  if(error)throw error;
+  if(!data?.success)throw new Error("The database did not confirm the adjustment.");
+  feedback("vipPurchaseDaysFeedback","✓ "+row.plan_name+" updated: "+remaining+" working days remaining. Only this purchase was changed.",false);
+  await loadVipPurchaseDayAdjustments();
+ }catch(e){feedback("vipPurchaseDaysFeedback","Could not adjust this purchase: "+(e.message||"Error"),true);}
+ finally{if(button){button.disabled=false;button.textContent="SAVE";}}
+}
+$("reloadVipPurchaseDays")?.addEventListener("click",loadVipPurchaseDayAdjustments);
+$("vipPurchaseDaysSearch")?.addEventListener("input",renderVipPurchaseDayAdjustments);
+
 async function updateVIP(e){
  e.preventDefault();requireManagement();const id=$("vipMemberId").value.trim(),rawVal=$("vipLevel").value,level=Number(rawVal);
  if(!id||rawVal==="")return;
@@ -2957,29 +3068,19 @@ function extractLevelFromRow(row){
 }
 
 async function resolveSubmissionMemberLevels(userId,fallbackMember){
- const levelsSet=new Set();
- const directLevel=extractLevelFromRow(fallbackMember);
- if(directLevel>=1)levelsSet.add(directLevel);
-
- for(const tbl of ["member_memberships","member_membership_purchases"]){
-  try{
-   const {data:rowsByUser}=await supabaseClient.from(tbl).select("*").eq("user_id",userId);
-   (rowsByUser||[]).forEach(r=>{
-    const lvl=extractLevelFromRow(r);
-    if(lvl>=1)levelsSet.add(lvl);
-   });
-  }catch(_){}
-  try{
-   const {data:rowsByMember}=await supabaseClient.from(tbl).select("*").eq("member_id",userId);
-   (rowsByMember||[]).forEach(r=>{
-    const lvl=extractLevelFromRow(r);
-    if(lvl>=1)levelsSet.add(lvl);
-   });
-  }catch(_){}
- }
-
- const levels=Array.from(levelsSet).sort((a,b)=>a-b);
- const dailyCredit=levels.reduce((sum,lvl)=>sum+(Number(LEVEL_DAILY_INCOME[lvl])||0),0);
+ const {data:purchases,error}=await supabaseClient.from("vip_memberships")
+  .select("plan_id,status,duration_days,working_days_completed,starts_at")
+  .eq("user_id",userId).eq("status","ACTIVE");
+ if(error)throw error;
+ const active=(purchases||[]).filter(p=>Number(p.duration_days||0)>Number(p.working_days_completed||0)&&(!p.starts_at||new Date(p.starts_at)<=new Date()));
+ const planIds=[...new Set(active.map(p=>p.plan_id).filter(Boolean))];
+ const planLevel={};
+ if(planIds.length){const {data:plans,error:planError}=await supabaseClient.from("vip_plans").select("id,name").in("id",planIds);if(planError)throw planError;(plans||[]).forEach(p=>{const m=String(p.name||"").match(/LEVEL\s*(\d+)/i);if(m)planLevel[p.id]=Number(m[1]);});}
+ const {data:settings,error:settingsError}=await supabaseClient.from("vip_plan_settings").select("level,daily_income");
+ if(settingsError)throw settingsError;
+ const dailyByLevel=Object.fromEntries((settings||[]).map(x=>[Number(x.level),Number(x.daily_income)||0]));
+ const levels=active.map(p=>planLevel[p.plan_id]).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b);
+ const dailyCredit=levels.reduce((sum,lvl)=>sum+(dailyByLevel[lvl]||0),0);
  const levelLabel=levels.length?levels.map(lvl=>"Level "+lvl).join(", "):"Level 0";
  return {levels,levelLabel,dailyCredit};
 }
@@ -3008,7 +3109,7 @@ async function creditTaskIncome(submissionId,btn){
    desc:"Credit the member's level daily income directly to their dashboard balance. Existing credit records will be safely reconciled without paying twice.",
    rows:[
     {label:"Member ID",value:sub.user_id},
-    {label:"VIP Level",value:"Level "+level},
+    {label:"Active Purchases",value:levelLabel},
     {label:"Daily Income Credit",value:money(creditAmount)},
     {label:"Note",value:note}
    ],
@@ -3019,22 +3120,21 @@ async function creditTaskIncome(submissionId,btn){
 
   if(btn){btn.disabled=true;btn.textContent="PROCESSING...";}
 
-  const {error:logErr}=await supabaseClient.from("member_daily_income_credits").insert({
-   user_id:sub.user_id,
-   submission_id:idStr,
-   membership_level:level,
-   amount:creditAmount,
-   credited_by:currentUser.id
-  });
-  if(logErr && logErr.code!=="23505")throw logErr;
-
   const {error:finalizeErr}=await supabaseClient.rpc("finalize_member_daily_income_credit",{
    p_submission_id:idStr,
    p_note:note
   });
   if(finalizeErr)throw finalizeErr;
-
-  const msg="✓ Daily income reconciled: "+money(creditAmount)+" (Level "+level+"). Task approved and member balance updated.";
+  const {data:finalizedRow,error:finalizedReadError}=await supabaseClient.from("task_submissions")
+   .select("status,credited,credited_amount,reviewer_note").eq("id",idStr).single();
+  if(finalizedReadError)throw finalizedReadError;
+  const didCredit=finalizedRow?.credited===true&&Number(finalizedRow?.credited_amount||0)>0;
+  const finalizedNote=String(finalizedRow?.reviewer_note||"");
+  const msg=didCredit
+   ?"✓ Daily income credited: "+money(finalizedRow.credited_amount)+" across the member's active purchases. Task approved."
+   :(/Monday-Friday/i.test(finalizedNote)
+      ?"✓ Task approved. Daily income credits are processed Monday-Friday only; no weekend payment was added."
+      :"✓ Task approved. The member's daily income was already credited today, so no second daily payment was added.");
   feedback("submissionFeedback",msg,false);
   showToast(msg,"success");
   await loadTaskSubmissions();
