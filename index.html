@@ -1275,6 +1275,8 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(218,190,120,.13),transpar
 .payment-hero:after,.bank-hero:after,.membership-hero:after,.invite-hero:after{content:"";position:absolute;right:-55px;bottom:-105px;width:230px;height:230px;border:1px solid rgba(255,255,255,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 45px rgba(255,255,255,.025);pointer-events:none}
 .payment-panel{padding:26px;background:linear-gradient(150deg,#fff 0%,#fbfdff 100%)}.payment-panel h3{font-size:18px;letter-spacing:-.02em}.payment-description{font-size:12px;color:#71819a;line-height:1.75}
 .payment-type-grid{gap:14px}.payment-type-option{position:relative;min-height:118px;padding:20px;border-radius:17px;background:linear-gradient(145deg,#fff,#f5f8ff);border-color:#dce6f4;box-shadow:0 7px 18px rgba(12,38,78,.045)}.payment-type-option.active{background:radial-gradient(circle at 100% 0%,rgba(241,211,136,.2),transparent 45%),linear-gradient(130deg,#081a36,#123d78 58%,#235db1);border-color:#d9bf7e;box-shadow:0 14px 28px rgba(18,61,120,.20)}.payment-type-option.active:after{content:"SELECTED";position:absolute;right:12px;top:12px;border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:4px 7px;color:#f5dfaa;font-size:8px;font-weight:900;letter-spacing:1px}
+.telebirr-id-field{padding:16px;border:1px solid rgba(22,119,221,.22);border-radius:16px;background:linear-gradient(135deg,#f4f9ff 0%,#eef5ff 55%,#f8fbff 100%);box-shadow:0 10px 28px rgba(20,74,145,.07)}
+.telebirr-id-field label{color:#164b8c!important;letter-spacing:1px}.telebirr-input-shell{display:flex;align-items:center;gap:10px;padding:5px 12px;border:1px solid #c9dcf4;border-radius:13px;background:#fff;transition:border-color .2s,box-shadow .2s}.telebirr-input-shell:focus-within{border-color:#2678d5;box-shadow:0 0 0 4px rgba(38,120,213,.12)}.telebirr-input-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#1265bd,#39a0ed);color:#fff;font-weight:900}.telebirr-input-shell input{flex:1;min-width:0;border:0!important;box-shadow:none!important;background:transparent!important;padding:12px 2px!important;min-height:42px!important;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
 .payment-field{margin-bottom:21px}.payment-field label{font-size:10px;letter-spacing:.9px;font-weight:900;color:#53647d}.payment-field input,.payment-field select,.payment-field input[type=file]{min-height:52px;border:1px solid #dce5f1;border-radius:13px;background:#fbfcff;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}.payment-field input:focus,.payment-field select:focus{border-color:#5b9bea;box-shadow:0 0 0 4px rgba(23,105,224,.10);background:white}
 .payment-summary{position:relative;overflow:hidden;border:1px solid #e4d9bd;border-radius:17px;padding:21px;background:radial-gradient(circle at 100% 0%,rgba(216,189,120,.22),transparent 42%),linear-gradient(125deg,#f0f6ff,#fffaf0 58%,#f6f2ff)}.payment-summary-amount{font-size:32px;letter-spacing:-.04em;color:#0b2c5a}.payment-submit,.bank-submit,.primary-button{min-height:52px;border-radius:13px;background:linear-gradient(110deg,#071a36 0%,#1555a7 52%,#276fe0 78%,#5b42a5 100%);box-shadow:0 11px 24px rgba(23,85,167,.22);letter-spacing:.35px;transition:transform .25s var(--ease-lux),box-shadow .25s var(--ease-lux),filter .25s ease}.payment-submit:hover,.bank-submit:hover,.primary-button:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(23,85,167,.28);filter:saturate(1.08)}
 .payment-history-section{margin-top:18px;padding:17px;border:1px solid #e4eaf3;border-radius:16px;background:linear-gradient(145deg,#fff,#f8faff)}.payment-history-section-head{margin-bottom:12px}.payment-history-section-title{font-weight:900;letter-spacing:.03em;color:#17365f}.payment-history-empty,.announcement-feed-empty{padding:22px;border:1px dashed #d5dfed;border-radius:14px;background:#f9fbff;color:#8290a4;text-align:center;font-size:12px;line-height:1.7}
@@ -1600,6 +1602,11 @@ input,select,textarea,button{font-family:inherit}button,a{-webkit-tap-highlight-
         <label for="ftTransactionCode">FT TRANSACTION CODE (FT + 10 LETTERS/NUMBERS)</label>
         <input type="text" id="ftTransactionCode" inputmode="text" autocapitalize="characters" spellcheck="false" pattern="FT[A-Za-z0-9]{10}" minlength="12" maxlength="12" autocomplete="off" placeholder="e.g. FT26339SXBF7">
         <div class="task-file-hint" id="ftCodeHint">Enter your transfer reference code starting with FT followed by 10 letters or numbers (e.g. FT26339SXBF7, 0/12).</div>
+    </div>
+    <div class="payment-field telebirr-id-field" id="telebirrIdField" style="display:none">
+        <label for="telebirrTransactionId">TELEBIRR TRANSACTION ID</label>
+        <div class="telebirr-input-shell"><span class="telebirr-input-mark">T</span><input type="text" id="telebirrTransactionId" inputmode="text" autocapitalize="characters" spellcheck="false" pattern="[A-Za-z0-9]{10}" minlength="10" maxlength="10" autocomplete="off" placeholder="Enter your 10-character Telebirr ID"></div>
+        <div class="task-file-hint" id="telebirrIdHint">Enter exactly 10 letters and/or numbers from your Telebirr transaction receipt.</div>
     </div>
     <div class="payment-field" id="receiptUploadField">
         <label for="depositReceipt">PAYMENT RECEIPT (JPG, PNG OR WEBP)</label>
@@ -2692,6 +2699,24 @@ async function submitTask(event,taskId){
 
 function formatETB(amount){return Number(amount||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}
 function calculateWithdrawal(amount){const fee=Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2));const net=Number((amount-fee).toFixed(2));return {requested:amount,fee,net};}
+function isSelectedPaymentMethodTelebirr(){
+    const select=document.getElementById("depositPaymentMethod");
+    const selectedText=String(select?.selectedOptions?.[0]?.textContent||"");
+    const row=activeDepositDestinations.find(item=>String(item.id)===String(select?.value||""));
+    const service=String(row?.bank_service||row?.code||"");
+    return /tele\s*birr|telebirr/i.test(selectedText+" "+service);
+}
+function syncDepositReferenceFields(){
+    const isDeposit=document.getElementById("paymentType")?.value==="Deposit";
+    const isTelebirr=isDeposit&&isSelectedPaymentMethodTelebirr();
+    const teleField=document.getElementById("telebirrIdField");
+    const ftField=document.getElementById("ftCodeField");
+    if(teleField)teleField.style.display=isTelebirr?"block":"none";
+    if(ftField)ftField.style.display=isDeposit&&!isTelebirr?"block":"none";
+    if(!isTelebirr){const teleInput=document.getElementById("telebirrTransactionId");if(teleInput)teleInput.value="";}
+}
+function normalizeTelebirrId(raw){return String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,10)}
+function validateTelebirrId(raw){const clean=normalizeTelebirrId(raw);if(!clean)return {valid:false,clean,message:"Please enter your Telebirr Transaction ID."};if(!/^[A-Z0-9]{10}$/.test(clean))return {valid:false,clean,message:"Telebirr Transaction ID must be exactly 10 letters/numbers."};return {valid:true,clean,message:""}}
 function selectPaymentType(type){
     document.getElementById("paymentType").value=type;
     document.getElementById("depositChoice").classList.toggle("active",type==="Deposit");
@@ -2702,8 +2727,7 @@ function selectPaymentType(type){
     amountInput.placeholder=isDeposit?("Minimum "+MIN_DEPOSIT+" ETB"):("Minimum "+MIN_WITHDRAWAL+" ETB");
     document.getElementById("depositMethodField").style.display=isDeposit?"block":"none";
     document.getElementById("ownerPaymentDetails").style.display="none";
-    const ftField=document.getElementById("ftCodeField");
-    if(ftField)ftField.style.display=isDeposit?"block":"none";
+    syncDepositReferenceFields();
     document.getElementById("receiptUploadField").style.display=isDeposit?"block":"none";
     if(!isDeposit){
         const methodSelect=document.getElementById("depositPaymentMethod");
@@ -2856,18 +2880,26 @@ async function submitPaymentRequest(){
     const type=document.getElementById("paymentType").value;
     const amount=Number(document.getElementById("paymentAmount").value);
     const method=type==="Deposit"?(document.getElementById("depositPaymentMethod").selectedOptions[0]?.textContent||null):null;
-    const rawFtCode=type==="Deposit"?(document.getElementById("ftTransactionCode")?.value||""):null;
+    const isTelebirr=type==="Deposit"&&isSelectedPaymentMethodTelebirr();
+    const rawFtCode=type==="Deposit"&&!isTelebirr?(document.getElementById("ftTransactionCode")?.value||""):null;
+    const rawTelebirrId=type==="Deposit"&&isTelebirr?(document.getElementById("telebirrTransactionId")?.value||""):null;
     const receipt=type==="Deposit"?document.getElementById("depositReceipt").files[0]:null;
     if(!currentUser){showPaymentMessage("error","Your login session has expired. Please sign in again.");return}
     if(!Number.isFinite(amount)||amount<=0){showPaymentMessage("error","Please enter a valid amount.");return}
     if(type==="Deposit"&&amount<MIN_DEPOSIT){showPaymentMessage("error","The minimum deposit request is "+MIN_DEPOSIT+" ETB.");return}
     if(type==="Withdrawal"&&amount<MIN_WITHDRAWAL){showPaymentMessage("error","The minimum withdrawal request is "+MIN_WITHDRAWAL+" ETB.");return}
     if(type==="Deposit"&&!method){showPaymentMessage("error","Please select a deposit payment method.");return}
-    let ftCode=null;
+    let ftCode=null,telebirrId=null;
     if(type==="Deposit"){
-        const ftCheck=validateFtTransactionCode(rawFtCode);
-        if(!ftCheck.valid){showPaymentMessage("error",ftCheck.message);document.getElementById("ftTransactionCode")?.focus();return}
-        ftCode=ftCheck.clean;
+        if(isTelebirr){
+            const teleCheck=validateTelebirrId(rawTelebirrId);
+            if(!teleCheck.valid){showPaymentMessage("error",teleCheck.message);document.getElementById("telebirrTransactionId")?.focus();return}
+            telebirrId=teleCheck.clean;
+        }else{
+            const ftCheck=validateFtTransactionCode(rawFtCode);
+            if(!ftCheck.valid){showPaymentMessage("error",ftCheck.message);document.getElementById("ftTransactionCode")?.focus();return}
+            ftCode=ftCheck.clean;
+        }
         const issue=validateReceiptFile(receipt);
         if(issue){showPaymentMessage("error",issue);return}
     }
@@ -2899,6 +2931,12 @@ async function submitPaymentRequest(){
 
         let receiptHash="";
         if(type==="Deposit"){
+            if(isTelebirr){
+                paymentStage="Telebirr ID verification";
+                const {data:existingTeleRows,error:teleLookupErr}=await supabaseClient.from("payment_requests").select("id,status").eq("telebirr_transaction_id",telebirrId).neq("status","DECLINED").neq("status","REJECTED").limit(1);
+                if(!teleLookupErr&&Array.isArray(existingTeleRows)&&existingTeleRows.length){showPaymentMessage("error","This Telebirr Transaction ID has already been submitted. Please check your receipt and enter the correct ID.");return}
+                if(teleLookupErr&&!/telebirr_transaction_id|column .* does not exist|schema cache/i.test(teleLookupErr.message||""))throw teleLookupErr;
+            }else{
             paymentStage="ft code verification";
             let isDuplicateFt=false;
             try{
@@ -2920,6 +2958,7 @@ async function submitPaymentRequest(){
             if(isDuplicateFt){
                 showPaymentMessage("error","Duplicate FT Code Detected: This FT transaction code ("+ftCode+") has already been used. Submitting used or fake FT codes is strictly prohibited.");
                 return;
+            }
             }
 
             receiptHash=await computeFileSha256(receipt);
@@ -2949,7 +2988,8 @@ async function submitPaymentRequest(){
         const request={member_id:currentUser.id,user_id:currentUser.id,request_type:type,amount,withdrawal_fee:fee,net_amount:net,status:"PENDING"};
         if(type==="Deposit"){
             request.payment_method=method;
-            request.ft_transaction_code=ftCode;
+            if(ftCode)request.ft_transaction_code=ftCode;
+            if(telebirrId)request.telebirr_transaction_id=telebirrId;
             request.receipt_path=receiptPath;
             if(receiptHash)request.receipt_hash=receiptHash;
         }
@@ -2966,6 +3006,8 @@ async function submitPaymentRequest(){
         if(type==="Deposit"){
             const ftInput=document.getElementById("ftTransactionCode");
             if(ftInput)ftInput.value="";
+            const teleInput=document.getElementById("telebirrTransactionId");
+            if(teleInput)teleInput.value="";
             document.getElementById("depositReceipt").value="";
             document.getElementById("receiptPreview").textContent="";
         }
@@ -2976,7 +3018,8 @@ async function submitPaymentRequest(){
         console.error("Payment request submission error ("+paymentStage+"):",error);
         if(receiptPath){try{await supabaseClient.storage.from(DEPOSIT_RECEIPT_BUCKET).remove([receiptPath])}catch(cleanupError){console.warn(cleanupError)}}
         let message="Your payment request could not be saved ("+paymentStage+"). Please try again.";
-        if(error.code==="23505"||/ft_transaction_code|duplicate|already been used/i.test(error.message||""))message="Duplicate FT Code Detected: This 12-character FT transaction code has already been used.";
+        if(/telebirr_transaction_id/i.test(error.message||""))message="This Telebirr Transaction ID has already been submitted. Please verify the ID and try again.";
+        else if(error.code==="23505"||/ft_transaction_code|duplicate|already been used/i.test(error.message||""))message="Duplicate FT Code Detected: This 12-character FT transaction code has already been used.";
         else if(error.code==="23514"||/12_digits|chk_ft_code/i.test(error.message||""))message="FT transaction code must be exactly 12 characters (FT + 10 letters/numbers).";
         else if(error.code==="42P01"||error.code==="PGRST205")message="The payment_requests table is not configured in Supabase.";
         else if(error.code==="42501")message="Supabase denied this action ("+paymentStage+"). Check the payment and storage access policies.";
@@ -3002,7 +3045,7 @@ async function loadPaymentHistory(){
     if(refresh){refresh.disabled=true;refresh.textContent="LOADING..."}
     history.innerHTML='<div class="payment-history-empty">Loading your transactions...</div>';
     try{
-        const {data,error}=await supabaseClient.from("payment_requests").select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note").or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id).order("created_at",{ascending:false});
+        const {data,error}=await supabaseClient.from("payment_requests").select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note,telebirr_transaction_id").or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id).order("created_at",{ascending:false});
         if(error)throw error;const items=data||[];
         const makeSection=(type,icon)=>{
             const selected=items.filter(x=>String(x.request_type||"").toLowerCase()===type.toLowerCase());
@@ -3013,7 +3056,8 @@ async function loadPaymentHistory(){
                 const net=type==="Withdrawal"?formatETB(item.net_amount??item.amount):formatETB(item.amount);
                 const method=type==="Deposit"?(item.payment_method||"Payment method not specified"):"Registered bank account";
                 const note=item.reviewer_note?'<div class="payment-review-note"><strong>Management update:</strong> '+escapeHTML(item.reviewer_note)+'</div>':'';
-                return '<article class="payment-transaction"><div class="payment-transaction-main"><div class="payment-transaction-amount">'+escapeHTML(formatETB(item.amount))+'</div><div class="payment-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div></div><span class="payment-status '+paymentStatusClass(status)+'">'+escapeHTML(status)+'</span><div class="payment-transaction-meta"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span><span><strong>Method:</strong> '+escapeHTML(method)+'</span></div>'+note+'</article>';
+                const transactionRef=item.telebirr_transaction_id?'<div class="payment-transaction-meta"><span><strong>Telebirr ID:</strong> '+escapeHTML(item.telebirr_transaction_id)+'</span></div>':'';
+                return '<article class="payment-transaction"><div class="payment-transaction-main"><div class="payment-transaction-amount">'+escapeHTML(formatETB(item.amount))+'</div><div class="payment-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div></div><span class="payment-status '+paymentStatusClass(status)+'">'+escapeHTML(status)+'</span><div class="payment-transaction-meta"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span><span><strong>Method:</strong> '+escapeHTML(method)+'</span></div>'+transactionRef+note+'</article>';
             }):[];
             const content=selected.length?renderSeeMoreList(cards,'payment-'+type.toLowerCase(),type.toUpperCase()+' REQUESTS',3):'<div class="payment-history-empty">No '+type.toLowerCase()+' requests yet. Your submitted requests will appear here.</div>';
             return '<section class="payment-history-section"><div class="payment-history-section-head"><h4 class="payment-history-section-title">'+icon+' '+type.toUpperCase()+' HISTORY</h4><span class="payment-history-count">'+selected.length+' '+(selected.length===1?'REQUEST':'REQUESTS')+'</span></div>'+content+'</section>';
@@ -3026,6 +3070,19 @@ async function loadPaymentHistory(){
 document.addEventListener("DOMContentLoaded",()=>{
     initializePremiumPaymentSelector();
     loadDepositDestinations();
+    const methodSelect=document.getElementById("depositPaymentMethod");
+    if(methodSelect)methodSelect.addEventListener("change",syncDepositReferenceFields);
+    const teleInput=document.getElementById("telebirrTransactionId");
+    const teleHint=document.getElementById("telebirrIdHint");
+    if(teleInput){
+        const syncTelebirr=()=>{
+            const clean=normalizeTelebirrId(teleInput.value);
+            if(teleInput.value!==clean)teleInput.value=clean;
+            if(teleHint){teleHint.style.color=clean.length===10?"#166534":"";teleHint.textContent=clean.length===10?"✓ 10-character ID format complete.":"Enter exactly 10 letters and/or numbers ("+clean.length+"/10)."}
+        };
+        teleInput.addEventListener("input",syncTelebirr);
+        teleInput.addEventListener("paste",()=>setTimeout(syncTelebirr,0));
+    }
     const ftInput=document.getElementById("ftTransactionCode");
     const ftHint=document.getElementById("ftCodeHint");
     if(ftInput){
