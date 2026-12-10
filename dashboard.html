@@ -1714,6 +1714,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <h2 class="page-title">Daily Tasks</h2><p class="page-description">View published tasks, tick that you have seen the video, and submit your screenshot proof for owner review.</p>
     <div class="bank-hero"><h3>BLUE HORIZON AI TASK CENTER</h3><p>Watch the task video, tick "I have seen the video", and upload a screenshot as proof to submit to the owner.</p></div>
     <div class="task-toolbar"><div><strong style="color:#102447;font-size:14px">Available Tasks</strong><div class="task-count" id="taskCount">Loading tasks...</div></div><button class="task-refresh" id="taskRefreshButton" onclick="loadTasks()">&#8635; REFRESH TASKS</button></div>
+    <div class="task-file-hint" style="margin:0 0 12px">Member task hours: Monday-Friday, 3:00 AM-10:00 PM Ethiopia time. No task access on Saturday or Sunday.</div>
     <div id="taskList"><div class="task-loading">Loading published tasks...</div></div>
 </section>
 
@@ -1770,6 +1771,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
         <div class="payment-summary-detail" id="paymentSummaryType">Deposit request &middot; Minimum deposit: 500 ETB</div>
     </div>
     <button type="button" class="payment-submit" id="paymentSubmitButton" onclick="submitPaymentRequest()">SUBMIT PAYMENT REQUEST &rarr;</button>
+    <div class="task-file-hint" id="withdrawalScheduleHint" style="margin-top:8px">Withdrawal hours: Monday-Friday, 9:00 AM-10:00 PM Ethiopia time. Saturday and Sunday are closed.</div>
     <div class="payment-message" id="paymentMessage" role="status"></div>
     <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer">&#9992; CONTACT OFFICIAL CUSTOMER SERVICE</a>
     <div class="payment-disclaimer"><strong>Important:</strong> Submitting a withdrawal immediately deducts the requested amount from your balance so it cannot be spent twice; if declined by management, the amount is refunded. A 15% platform withdrawal fee is deducted from the requested withdrawal amount. The estimated net payout is 85% of the requested amount.</div>
@@ -2300,13 +2302,19 @@ async function loadMyVipPurchaseProgress(){
             .eq("user_id",currentUser.id).order("created_at",{ascending:false});
         if(error)throw error;
         const purchases=rows||[];
-        if(!purchases.length){box.innerHTML='<div class="payment-history-empty">No purchased memberships were found yet.</div>';return;}
+        if(!purchases.length){dashVipOwnedSet=new Set();renderDashboardVipLevels();box.innerHTML='<div class="payment-history-empty">No purchased memberships were found yet.</div>';return;}
         const planIds=[...new Set(purchases.map(x=>x.plan_id).filter(Boolean))];
         let planNames={};
         if(planIds.length){
             const {data:plans,error:planError}=await supabaseClient.from("vip_plans").select("id,name").in("id",planIds);
             if(!planError)(plans||[]).forEach(p=>planNames[p.id]=p.name);
         }
+        const purchasedLevels=purchases.filter(p=>String(p.status||"").toUpperCase()==="ACTIVE").map(p=>{
+            const m=String(planNames[p.plan_id]||"").match(/LEVEL\s*(\d+)/i);
+            return m?Number(m[1]):0;
+        }).filter(n=>Number.isInteger(n)&&n>0);
+        dashVipOwnedSet=new Set(purchasedLevels);
+        renderDashboardVipLevels();
         box.innerHTML=purchases.map(p=>{
             const duration=Math.max(1,Number(p.duration_days||0));
             const completed=Math.min(duration,Math.max(0,Number(p.working_days_completed||0)));
@@ -2734,6 +2742,13 @@ async function loadTasks(){
     list.innerHTML='<div class="task-loading">Loading published tasks...</div>';
     count.textContent="Checking for available tasks...";
     try{
+        const scheduleNow=getEthiopiaScheduleNow();
+        if(scheduleNow.day<1||scheduleNow.day>5||scheduleNow.minutes<180||scheduleNow.minutes>=1320){
+            count.textContent="Task access is currently closed";
+            list.innerHTML='<div class="task-empty"><div class="task-empty-icon">&#128274;</div><h3>Task Access Closed</h3><p>Members can view and receive tasks Monday-Friday, 3:00 AM-10:00 PM Ethiopia time. Please return during the task schedule.</p></div>';
+            taskListCache=[];
+            return;
+        }
         const {data:tasks,error:taskError}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,created_at,published_at").eq("status","PUBLISHED").order("published_at",{ascending:false});
         if(taskError)throw taskError;
         const activeTasks=(tasks||[]).filter(task=>!isTaskExpired(task));
@@ -3033,6 +3048,16 @@ function validateReceiptFile(file){
     if(file.size>MAX_DEPOSIT_RECEIPT_SIZE)return "Receipt file must be 8 MB or smaller.";
     return "";
 }
+function getEthiopiaScheduleNow(){
+    const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Addis_Ababa",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+    const get=k=>parts.find(p=>p.type===k)?.value||"";
+    const day={Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7}[get("weekday")]||0;
+    return {day,minutes:(Number(get("hour"))*60)+Number(get("minute"))};
+}
+function isWithinEthiopiaWithdrawalHours(){
+    const t=getEthiopiaScheduleNow();
+    return t.day>=1&&t.day<=5&&t.minutes>=540&&t.minutes<1320;
+}
 async function submitPaymentRequest(){
     const button=document.getElementById("paymentSubmitButton");
     const type=document.getElementById("paymentType").value;
@@ -3043,6 +3068,10 @@ async function submitPaymentRequest(){
     const rawTelebirrId=type==="Deposit"&&isTelebirr?(document.getElementById("telebirrTransactionId")?.value||""):null;
     const receipt=type==="Deposit"?document.getElementById("depositReceipt").files[0]:null;
     if(!currentUser){showPaymentMessage("error","Your login session has expired. Please sign in again.");return}
+    if(type==="Withdrawal"&&!isWithinEthiopiaWithdrawalHours()){
+        showPaymentMessage("error","Withdrawals are available Monday-Friday, 9:00 AM-10:00 PM Ethiopia time. Please submit during those hours.");
+        return;
+    }
     if(!Number.isFinite(amount)||amount<=0){showPaymentMessage("error","Please enter a valid amount.");return}
     if(type==="Deposit"&&amount<MIN_DEPOSIT){showPaymentMessage("error","The minimum deposit request is "+MIN_DEPOSIT+" ETB.");return}
     if(type==="Withdrawal"&&amount<MIN_WITHDRAWAL){showPaymentMessage("error","The minimum withdrawal request is "+MIN_WITHDRAWAL+" ETB.");return}
@@ -4826,153 +4855,35 @@ function applyAllPurchasedLevelsToDOM(ownedLevels, fallbackLevel=0){
 
     window.purchaseMembershipLevel=async function(targetLevel){
         const levelNum=Number(targetLevel);
-        if(!Number.isInteger(levelNum)||levelNum<1){
-            return {ok:false,message:"Invalid membership level."};
+        if(!Number.isInteger(levelNum)||levelNum<1)return {ok:false,message:"Invalid membership level."};
+        if(!currentUser?.id)return {ok:false,message:"Please sign in again before purchasing a membership level."};
+        try{await loadLiveVipPlans();}catch(e){return {ok:false,message:"Membership settings could not be loaded. Please try again."};}
+        const plan=VIP_MEMBERSHIP_PLANS[levelNum];
+        if(!plan||plan.active===false||!Number.isFinite(Number(plan.payment))||Number(plan.payment)<=0){
+            return {ok:false,message:"This membership level is not available."};
         }
-        if(!currentUser){
-            return {ok:false,message:"Please sign in again before purchasing a membership level."};
-        }
-
-        let price=Number(LEVEL_PRICES[levelNum]??0);
-        if(!price||price<=0){
-            try{
-                const {data:planRow}=await supabaseClient
-                    .from("membership_levels")
-                    .select("price,amount,cost")
-                    .eq("level",levelNum)
-                    .maybeSingle();
-                if(planRow){
-                    price=Number(planRow.price??planRow.amount??planRow.cost??0);
-                }
-            }catch(_e){}
-        }
-
-        if(!Number.isFinite(price)||price<=0){
-            return {ok:false,message:"Price for Level "+levelNum+" is not configured."};
-        }
-
-        function applyLevelAndStatusToDOM(levelValue, statusValue="Active"){
-            const lvl=Number(levelValue)||0;
-            const st=normalizeAccountStatus(statusValue,lvl);
-            const idsLvl=["homeMembership","accountLevel","membershipLevel","profileLevel","membershipHeroLevel"];
-            idsLvl.forEach(id=>{
-                const el=document.getElementById(id);
-                if(el)el.textContent="Level "+lvl;
-            });
-            const idsStatus=["homeStatus","accountStatus","membershipStatus"];
-            idsStatus.forEach(id=>{
-                const el=document.getElementById(id);
-                if(el)el.textContent=st;
-            });
-            saveInstantProfileCache({userId:currentUser.id,status:st,level:lvl});
-        }
-
         try{
-            const {data:rpcResult,error:rpcError}=await supabaseClient.rpc("purchase_membership_level",{
-                p_target_level:levelNum,
-                p_price:price
+            const {data,error}=await supabaseClient.rpc("purchase_vip_level",{
+                p_level:levelNum,
+                p_plan_name:"LEVEL "+levelNum,
+                p_amount:Number(plan.payment),
+                p_daily_income:Number(plan.daily),
+                p_duration_days:Number(plan.days)
             });
-            if(!rpcError&&rpcResult){
-                const owned=saveStoredOwnedLevel(currentUser.id,levelNum,levelNum);
-                const unlockedLevel=levelNum;
-                const rawNewBal=rpcResult.new_balance??rpcResult.balance;
-                const parsedNewBal=Number(rawNewBal);
-                const finalNewBal=Number.isFinite(parsedNewBal)?Math.max(0,Number(parsedNewBal.toFixed(2))):null;
-                const nextStatus=normalizeAccountStatus(rpcResult.account_status||"Active",unlockedLevel);
-
-                try{
-                    await supabaseClient
-                        .from("Members")
-                        .update({membership_level:unlockedLevel,account_status:nextStatus,...(finalNewBal!==null?{balance:finalNewBal}:{})})
-                        .eq("id",currentUser.id);
-                }catch(_mUpdErr){}
-
-                if(finalNewBal!==null){
-                    setDisplayedBalance(finalNewBal);
-                }
-                applyAllPurchasedLevelsToDOM(owned,unlockedLevel);
-                applyLevelAndStatusToDOM(unlockedLevel,nextStatus);
-                await loadEarningsLedger();
-
-                return {
-                    ok:true,
-                    message:"Level "+unlockedLevel+" purchased and account activated! "+formatETB(price)+" deducted."+(finalNewBal!==null?" Remaining balance: "+formatETB(finalNewBal)+".":""),
-                    newBalance:finalNewBal,
-                    ownedLevels:owned
-                };
-            }
-            if(rpcError){
-                console.warn("purchase_membership_level RPC fallback:",rpcError.message||rpcError);
-            }
-        }catch(_rpcErr){
-            console.warn("purchase_membership_level RPC exception:",_rpcErr);
-        }
-
-        try{
-            const [{data:memRow,error:memErr},{data:balRow}] = await Promise.all([
-                supabaseClient.from("Members").select("*").eq("id",currentUser.id).maybeSingle(),
-                supabaseClient.from("member_balances").select("balance").eq("user_id",currentUser.id).maybeSingle()
-            ]);
-            if(memErr)throw memErr;
-
-            const mBal=extractBalanceValue(memRow);
-            const tBal=extractBalanceValue(balRow);
-            const currentBal=mBal!==null?mBal:(tBal!==null?tBal:0);
-            if(currentBal<price){
-                return {
-                    ok:false,
-                    message:"Insufficient balance. Level "+levelNum+" costs "+formatETB(price)+", but your available balance is "+formatETB(currentBal)+"."
-                };
-            }
-
-            const nextBal=Number((currentBal-price).toFixed(2));
-            const currentHighest=Number(memRow?.membership_level||0);
-            const nextHighest=levelNum;
-            const nextStatus="Active";
-
-            const {error:updErr}=await supabaseClient
-                .from("Members")
-                .update({balance:nextBal,membership_level:nextHighest,account_status:nextStatus})
-                .eq("id",currentUser.id);
-            if(updErr)throw updErr;
-
-            try{
-                await supabaseClient
-                    .from("member_balances")
-                    .upsert({user_id:currentUser.id,balance:nextBal,updated_at:new Date().toISOString()},{onConflict:"user_id"});
-            }catch(_bErr){}
-
-            try{
-                await supabaseClient
-                    .from("membership_purchases")
-                    .insert({
-                        user_id:currentUser.id,
-                        level:nextHighest,
-                        price:price,
-                        status:"APPROVED",
-                        created_at:new Date().toISOString()
-                    });
-            }catch(_pErr){}
-
-            const owned=saveStoredOwnedLevel(currentUser.id,levelNum,nextHighest);
-            setDisplayedBalance(nextBal);
-            applyAllPurchasedLevelsToDOM(owned,nextHighest);
-            applyLevelAndStatusToDOM(nextHighest,nextStatus);
-
+            if(error)throw error;
+            if(!data||data.status!=="ACTIVE")throw new Error(data?.message||"The database did not confirm this purchase.");
+            const {data:memberRow,error:memberError}=await supabaseClient.from("Members")
+                .select("id,balance,membership_level,vip_level,account_status").eq("id",currentUser.id).single();
+            if(memberError)throw memberError;
+            const newBalance=Number(memberRow.balance??data.new_balance);
+            if(!Number.isFinite(newBalance))throw new Error("Purchase completed, but the updated balance could not be refreshed.");
+            setDisplayedBalance(newBalance);
+            await loadMyVipPurchaseProgress();
             await loadEarningsLedger();
-
-            return {
-                ok:true,
-                message:"✓ Level "+nextHighest+" activated! "+formatETB(price)+" has been deducted from your balance. Remaining balance: "+formatETB(nextBal)+".",
-                newBalance:nextBal,
-                ownedLevels:owned
-            };
+            return {ok:true,message:"Level "+levelNum+" purchased. "+formatETB(Number(data.deducted??plan.payment))+" deducted. Remaining balance: "+formatETB(newBalance)+".",newBalance};
         }catch(err){
             console.error("Membership level purchase error:",err);
-            return {
-                ok:false,
-                message:err.message||"Unable to complete Level "+levelNum+" purchase."
-            };
+            return {ok:false,message:err?.message||"Unable to complete this membership purchase."};
         }
     };
 
@@ -5316,4 +5227,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-      </html>
+                                                                                                        </html>
