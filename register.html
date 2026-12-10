@@ -482,6 +482,16 @@ a:hover{text-decoration:underline}
         <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" maxlength="100" required>
       </div>
 
+      <div class="field" id="genderField">
+        <label for="memberGenderRegister">GENDER <span class="mandatory-badge">MANDATORY</span></label>
+        <select id="memberGenderRegister" required aria-required="true">
+          <option value="" selected disabled>Select your gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+        <p class="phone-note">Please select Male or Female to complete registration.</p>
+      </div>
+
       <div class="field" id="phoneField">
         <label for="countryCode">PHONE NUMBER</label>
         <div class="phone-row">
@@ -775,7 +785,7 @@ function animateFormSwap(){
   showMessage("");
 }
 
-async function createMemberRecord(user,fullName,referralCode){
+async function createMemberRecord(user,fullName,referralCode,gender){
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
   const session=sessionData.session;
@@ -786,6 +796,7 @@ async function createMemberRecord(user,fullName,referralCode){
     id:session.user.id,
     "Full name":fullName,
     phone:session.user.phone,
+    gender:gender,
     membership_level:0,
     account_status:"pending",
     referral_code_used:referralCode
@@ -803,6 +814,8 @@ function showRegister(event){
   document.getElementById("formSubtitle").textContent="Join Blue Horizon AI today. Complete your details and enter a valid invitation code to get started.";
 
   document.getElementById("fullNameField").style.display="";
+  document.getElementById("genderField").style.display="";
+  document.getElementById("memberGenderRegister").required=true;
   document.getElementById("referralField").style.display="";
   document.getElementById("csResetCodeField").style.display="none";
   document.getElementById("passwordField").style.display="";
@@ -835,6 +848,8 @@ function showLogin(event){
   document.getElementById("formSubtitle").textContent="Sign in to continue to your Blue Horizon AI Company account.";
 
   document.getElementById("fullNameField").style.display="none";
+  document.getElementById("genderField").style.display="none";
+  document.getElementById("memberGenderRegister").required=false;
   document.getElementById("referralField").style.display="none";
   document.getElementById("csResetCodeField").style.display="none";
   document.getElementById("passwordField").style.display="";
@@ -864,6 +879,8 @@ function showForgotPassword(event){
   document.getElementById("formSubtitle").textContent="Enter your phone number, the reset password given by Customer Service, and set your new password.";
 
   document.getElementById("fullNameField").style.display="none";
+  document.getElementById("genderField").style.display="none";
+  document.getElementById("memberGenderRegister").required=false;
   document.getElementById("referralField").style.display="none";
   document.getElementById("csResetCodeField").style.display="";
   document.getElementById("passwordField").style.display="";
@@ -897,6 +914,8 @@ form.onsubmit=async function(event){
     try{
       const fullName=document.getElementById("fullName").value.trim();
       if(fullName.length<2)throw new Error("Please enter your full name.");
+      const gender=document.getElementById("memberGenderRegister").value;
+      if(!["Male","Female"].includes(gender))throw new Error("Please select Male or Female before registering.");
       const password=document.getElementById("password").value;
       const confirmPassword=document.getElementById("confirmPassword").value;
       if(password!==confirmPassword)throw new Error("Passwords do not match.");
@@ -913,7 +932,7 @@ form.onsubmit=async function(event){
         showMessage("Your account was created. Complete the phone verification step if prompted, then sign in to finish setting up your member profile.",false);
         return;
       }
-      await createMemberRecord(data.user,fullName,referralCode);
+      await createMemberRecord(data.user,fullName,referralCode,gender);
       const successMsg="You are successfully registered to Blue Horizon AI Company successfully";
       showNotification(successMsg,4200);
       showMessage(successMsg,false);
