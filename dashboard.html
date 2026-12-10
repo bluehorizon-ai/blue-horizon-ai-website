@@ -2359,7 +2359,8 @@ async function loadMyVipPurchaseProgress(){
         renderDashboardVipLevels();
         box.innerHTML=purchases.map(p=>{
             const purchasedLevel=getPurchasedLevel(p);
-            const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(planNames[p.plan_id]||"VIP Membership");
+            const purchasePlan=planById[p.plan_id];
+            const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(purchasePlan?.name||"VIP Membership");
             const duration=Math.max(1,Number(p.duration_days||0));
             const completed=Math.min(duration,Math.max(0,Number(p.working_days_completed||0)));
             const remaining=Math.max(0,duration-completed);
