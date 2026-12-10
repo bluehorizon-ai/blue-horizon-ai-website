@@ -987,7 +987,7 @@ body{
 
 .profile-photo-panel{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#eef5ff 0%,#fffdf5 55%,#f5efff 100%);border:1px solid #dfd5bd;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 6px 20px rgba(16,36,71,.04)}
 .profile-photo-frame{width:104px;height:104px;border-radius:50%;border:3px solid var(--gold-bright);background:linear-gradient(135deg,#dbeafe,#ede9fe);display:grid;place-items:center;overflow:hidden;color:#17365f;font-size:32px;font-weight:900;flex-shrink:0;box-shadow:0 8px 20px rgba(23,105,224,.15)}
-.profile-photo-frame img{width:100%;height:100%;object-fit:cover}
+.profile-photo-frame img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#f8fafc}
 .profile-photo-copy{flex:1;min-width:180px}.profile-photo-copy h3{color:#102447;font-size:15px;margin-bottom:6px;font-weight:800}.profile-photo-copy p{color:#7b8798;font-size:12px;line-height:1.6;margin-bottom:12px}
 .profile-photo-button,.bank-change-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(120deg,#102447,#1769e0 55%,#7c3aed);color:white;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 6px 14px rgba(23,105,224,.2)}
 .profile-photo-status,.bank-change-status{font-size:12px;line-height:1.6;margin-top:10px;color:#53647a}
@@ -1565,6 +1565,13 @@ html body #profile .profile-photo-panel{
 html body #profile .profile-photo-panel:after{
   content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-85px;bottom:-135px;
   border:1px solid rgba(226,195,125,.3);border-radius:50%;box-shadow:0 0 0 18px rgba(226,195,125,.035),0 0 0 38px rgba(226,195,125,.025);
+}
+html body #profile .profile-photo-frame{
+  width:108px;height:108px;border:3px solid #d7b86f!important;overflow:hidden;background:#f8fafc!important;
+}
+html body #profile .profile-photo-frame img{
+  width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
+  border-radius:50%!important;background:#f8fafc!important;
 }
 html body #profile .profile-photo-frame{
   width:108px;height:108px;border:3px solid #d7b86f!important;
@@ -4648,7 +4655,7 @@ async function loadProfilePhoto(){
         if(error)throw error;
         if(data&&data.profile_photo_path){
             const signedUrl=await createSafeSignedUrl(PROFILE_PHOTO_BUCKET,data.profile_photo_path,1800);
-            if(signedUrl)frame.innerHTML='<img src="'+escapeHTML(signedUrl)+'" alt="Your profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+            if(signedUrl)frame.innerHTML='<img src="'+escapeHTML(signedUrl)+'" alt="Your profile photo" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#f8fafc">';
         }else{
             const initial=document.getElementById("profilePhotoInitial")?.textContent||"BH";
             frame.textContent=initial;
@@ -5624,4 +5631,4 @@ html body #tasks .bank-hero p{
 </style>
 
 </body>
-                               </html>
+    </html>
