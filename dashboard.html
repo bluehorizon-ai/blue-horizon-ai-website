@@ -4802,13 +4802,31 @@ function getOwnedLevelsStorageKey(userId){
     return "bh_purchased_levels_"+(userId||"guest");
 }
 function getStoredOwnedLevels(userId, fallbackLevel=0){
-    const lvl=Number(fallbackLevel||0);
-    return Number.isInteger(lvl)&&lvl>=1?[lvl]:[];
+    const keys=[getOwnedLevelsStorageKey(userId),"bh_owned_levels_"+(userId||"guest")];
+    const levels=new Set();
+    try{
+        keys.forEach(key=>{
+            const raw=localStorage.getItem(key);
+            if(!raw)return;
+            const parsed=JSON.parse(raw);
+            if(Array.isArray(parsed)){
+                parsed.forEach(value=>{
+                    const n=Number(value);
+                    if(Number.isInteger(n)&&n>=1)levels.add(n);
+                });
+            }
+        });
+    }catch(_e){}
+    const fallback=Number(fallbackLevel||0);
+    if(!levels.size&&Number.isInteger(fallback)&&fallback>=1)levels.add(fallback);
+    return [...levels].sort((a,b)=>a-b);
 }
 function saveStoredOwnedLevel(userId, levelNum, currentMaxLevel=0){
     const k=Number(levelNum);
     const level=Number.isInteger(k)&&k>=1?k:null;
-    const arr=level?[level]:[];
+    const arr=getStoredOwnedLevels(userId,currentMaxLevel);
+    if(level&&!arr.includes(level))arr.push(level);
+    arr.sort((a,b)=>a-b);
     try{
         if(userId){
             localStorage.setItem(getOwnedLevelsStorageKey(userId),JSON.stringify(arr));
@@ -5234,4 +5252,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-          </html>
+    </html>
