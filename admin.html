@@ -607,9 +607,11 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 .community-admin-media-note{font-size:12px;color:#8b6b42;background:#f8f5ed;border-radius:10px;padding:10px;margin:10px 0}
 /* Live new-member registration bell */
 .registration-notif-wrap{position:relative}
-.registration-bell{position:relative;width:42px;height:42px;border:1px solid #dce4f0;border-radius:13px;background:linear-gradient(145deg,#fff,#f4f7fc);color:#173d68;font-size:22px;box-shadow:0 5px 15px #10244712}
-.registration-bell:hover{border-color:#d8bd79;background:#fffdf7;transform:translateY(-1px)}
-.registration-unread-badge{position:absolute;right:-6px;top:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#e23d54;color:#fff;border:2px solid #fff;font-size:10px;font-weight:900;display:grid;place-items:center}
+.registration-bell{position:relative;display:grid;place-items:center;width:46px;height:46px;border:1px solid #d9b96e;border-radius:15px;background:linear-gradient(145deg,#183e68 0%,#0b2342 100%);color:#f7d98b;box-shadow:0 7px 20px #0b234238,inset 0 1px 0 #ffffff30;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.registration-bell:hover{border-color:#f3d58d;transform:translateY(-2px);box-shadow:0 10px 25px #0b23424a,inset 0 1px 0 #ffffff40}
+.registration-bell:active{transform:scale(.96)}
+.registration-bell svg{width:23px;height:23px;display:block;filter:drop-shadow(0 2px 3px #0004)}
+.registration-unread-badge{position:absolute;right:-7px;top:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:linear-gradient(145deg,#ff5368,#d7193f);color:#fff;border:2px solid #fff;font-size:10px;font-weight:950;display:grid;place-items:center;box-shadow:0 3px 9px #a9122f55;line-height:1}
 .registration-unread-badge[hidden]{display:none}
 .registration-notif-panel{position:absolute;right:0;top:50px;width:min(360px,calc(100vw - 28px));max-height:440px;overflow:hidden;background:#fff;border:1px solid #dfe7f1;border-radius:17px;box-shadow:0 18px 50px #07172f2b;z-index:100}
 .registration-notif-panel[hidden]{display:none}
@@ -623,7 +625,7 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 .registration-notif-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#102b50,#2879d4);color:#fff;font-weight:900}
 .registration-notif-item strong{display:block;font-size:11px;color:#1b3554}
 .registration-notif-item small{display:block;font-size:10px;color:#8190a5;margin-top:4px;line-height:1.45}
-@media(max-width:520px){.registration-notif-panel{right:-94px}.registration-bell{width:38px;height:38px}}
+@media(max-width:520px){.registration-notif-panel{right:-94px}.registration-bell{width:42px;height:42px}}
 /* CEO community moderation and member-photo gallery */
 .community-admin-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid #e5edf6}
 .community-admin-delete{border:1px solid #f2c9c9!important;background:#fff5f5!important;color:#a62e38!important;border-radius:10px;padding:9px 13px;font-weight:850;cursor:pointer}
@@ -948,7 +950,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <div class="sidebar-bottom"><div class="role-chip">SIGNED IN AS<br><strong id="roleName">Management</strong><br><span id="adminEmail"></span></div><button class="logout" id="logoutButton">↪ Log Out</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="New member registrations" aria-expanded="false">♧<span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>New Registrations</strong><small id="registrationNotifSummary">Recent member sign-ups</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
+ <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="New member registrations" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="currentColor"/><path d="M9.5 20a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>New Registrations</strong><small id="registrationNotifSummary">Recent member sign-ups</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
 
  <section class="page active" id="overview">
   <div class="hero"><div class="kicker">✦ BLUE HORIZON AI · MANAGEMENT PORTAL</div><h1>Administration Command Center</h1><p>Monitor member accounts, review payment requests, manage VIP levels and tasks, and respond to member concerns from one secure workspace.</p><div class="hero-foot"><span>SECURE OPERATIONS</span><span>ACCOUNTABILITY · TRANSPARENCY</span></div></div>
