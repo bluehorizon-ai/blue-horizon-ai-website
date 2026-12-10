@@ -2341,7 +2341,8 @@ async function loadMyVipPurchaseProgress(){
         renderDashboardVipLevels();
         box.innerHTML=purchases.map(p=>{
             const purchasedLevel=getPurchasedLevel(p);
-            const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(planNames[p.plan_id]||"VIP Membership");
+            const purchaseTitle="VIP Membership";
+            const purchasedLevelLabel=purchasedLevel?"Level "+purchasedLevel:(planNames[p.plan_id]||"—");
             const duration=Math.max(1,Number(p.duration_days||0));
             const completed=Math.min(duration,Math.max(0,Number(p.working_days_completed||0)));
             const remaining=Math.max(0,duration-completed);
@@ -2350,6 +2351,7 @@ async function loadMyVipPurchaseProgress(){
             const statusColor=status==="COMPLETED"?"#16834a":status==="ACTIVE"?"#1769d2":"#64748b";
             const started=p.starts_at?new Date(p.starts_at).toLocaleDateString():"—";
             return '<article style="border:1px solid #e2eaf5;border-radius:14px;padding:14px;margin-top:10px;background:#fbfdff">'+
+              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:#607086">LEVEL PURCHASED</span><strong style="color:#1769d2;font-size:13px">'+escapeHTML(purchasedLevelLabel)+'</strong></div>'+
               '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.6px;color:'+statusColor+'">'+escapeHTML(status)+'</span></div>'+
               '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;color:#607086;font-size:12px"><span><b style="color:#16345b">Day '+completed+' of '+duration+'</b></span><span>'+remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
               '<div style="height:9px;background:#e8eef7;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1769d2,#36a3ff);border-radius:20px"></div></div>'+
@@ -5271,4 +5273,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-                        </html>
+      </html>
