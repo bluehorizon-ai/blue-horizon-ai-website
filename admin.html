@@ -884,6 +884,19 @@ body{
   <div class="panel" id="vipPlanEditorPanel">
   <div class="panel-head"><div><h3>CEO VIP Plan Settings</h3><p class="sub">Edit official payment, daily income, duration, and availability. Saved changes publish to the member dashboard.</p></div><button type="button" class="btn secondary" id="reloadVipPlans">↻ REFRESH PLANS</button></div>
   <div id="vipPlanEditorList" class="loading">Loading VIP plan settings...</div>
+  <div class="panel" style="margin-top:16px;padding:16px;border:1px solid rgba(80,150,255,.25)">
+   <h4 style="margin:0 0 8px">Create a New Membership Level</h4>
+   <p class="sub">Add Level 9, Level 10, Level 11, or any higher unused level. New levels appear in the Members Dashboard after saving.</p>
+   <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+    <div class="field"><label>LEVEL NUMBER</label><input id="vipNewLevel" type="number" min="1" step="1" placeholder="e.g. 9"></div>
+    <div class="field"><label>PAYMENT (ETB)</label><input id="vipNewPay" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>DAILY INCOME (ETB)</label><input id="vipNewDaily" type="number" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="field"><label>DURATION (DAYS)</label><input id="vipNewDays" type="number" min="1" step="1" placeholder="50"></div>
+    <div class="field"><label>MAX PURCHASES / MEMBER</label><input id="vipNewLimit" type="number" min="0" step="1" value="0"><small>0 = unlimited</small></div>
+    <div class="field"><label>STATUS</label><select id="vipNewActive"><option value="true">ACTIVE</option><option value="false">INACTIVE</option></select></div>
+   </div>
+   <button type="button" class="btn" id="createVipPlanBtn">＋ CREATE MEMBERSHIP LEVEL</button>
+  </div>
   <div class="feedback" id="vipPlanFeedback" role="status"></div>
  </div>
  <div class="panel"><h3>Manual Member VIP Level</h3><p class="sub">Find a registered member by name, phone number, or member UUID. Verify the matched account before saving.</p><form id="vipForm" style="margin-top:17px">
@@ -891,7 +904,7 @@ body{
    <div id="vipSearchResults" class="vip-search-results" style="display:none"></div>
    <div class="field"><label>MEMBER ID (UUID)</label><input id="vipMemberId" required placeholder="Select a member or paste the member UUID"></div>
    <div id="vipMemberPreview" class="member-preview-box" style="display:none"></div>
-   <div class="field"><label>NEW VIP LEVEL</label><select id="vipLevel" required><option value="">Choose a level</option><option value="0">Level 0 (Reset / Remove VIP)</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option><option value="5">Level 5</option><option value="6">Level 6</option><option value="7">Level 7</option><option value="8">Level 8</option></select></div>
+   <div class="field"><label>NEW VIP LEVEL</label><select id="vipLevel" required><option value="">Choose a level</option><option value="0">Level 0 (Reset / Remove VIP)</option></select></div>
    <button class="btn">SAVE MEMBERSHIP LEVEL</button><div class="feedback" id="vipFeedback"></div>
   </form></div>
   <div class="notice warn">Only use this control after verifying that the member has met the company's published eligibility and payment requirements. This panel updates the membership level field only; it does not collect or verify deposits.</div>
@@ -1096,9 +1109,9 @@ body{
   <div class="lux-desk-banner">
    <div class="lux-desk-top">
     <div>
-     <div class="lux-badge">✦ ADMIN CONTROLS · LEVELS 0–8 & BALANCE</div>
+     <div class="lux-badge">✦ ADMIN CONTROLS · DYNAMIC LEVELS & BALANCE</div>
      <h2>Member Level & Balance Management</h2>
-     <p>Set or reset a member's tier (Level 0 through Level 8) and add ETB balance directly to their account.</p>
+     <p>Set or reset a member's tier using any CEO-configured level and add ETB balance directly to their account.</p>
     </div>
     <button class="btn refresh-gold" id="lbRefreshBtn">↻ REFRESH MEMBER DATA</button>
    </div>
@@ -1126,20 +1139,10 @@ body{
   </div>
 
   <div class="panel">
-   <h3>2. Change Membership Level (Level 0 to Level 8)</h3>
+   <h3>2. Change Membership Level</h3>
    <div class="field" style="margin-top:12px">
     <label>TARGET LEVEL (0 = RESET / NONE, 1–8 = VIP TIER)</label>
-    <select id="lbTargetLevel">
-     <option value="0">Level 0 (Reset / No Active VIP)</option>
-     <option value="1">Level 1</option>
-     <option value="2">Level 2</option>
-     <option value="3">Level 3</option>
-     <option value="4">Level 4</option>
-     <option value="5">Level 5</option>
-     <option value="6">Level 6</option>
-     <option value="7">Level 7</option>
-     <option value="8">Level 8</option>
-    </select>
+    <select id="lbTargetLevel"><option value="0">Level 0 (Reset / No Active VIP)</option></select>
    </div>
    <div class="field">
     <label>SYNC BEHAVIOR</label>
@@ -1893,7 +1896,7 @@ async function loadMembers(){
  memberPurchasedLevels=new Map();
  memberRows.forEach(m=>{
   const n=Number(m.membership_level);
-  if(Number.isInteger(n)&&n>=1&&n<=8)memberPurchasedLevels.set(String(m.id),new Set([n]));
+  if(Number.isInteger(n)&&n>=1)memberPurchasedLevels.set(String(m.id),new Set([n]));
  });
  for(const table of ["member_membership_purchases","member_memberships"]){
   try{
@@ -1902,7 +1905,7 @@ async function loadMembers(){
    (rows||[]).forEach(row=>{
     const uid=String(row.user_id||row.member_id||"");
     const level=Number(row.level);
-    if(!uid||!Number.isInteger(level)||level<1||level>8)return;
+    if(!uid||!Number.isInteger(level)||level<1)return;
     if(!memberPurchasedLevels.has(uid))memberPurchasedLevels.set(uid,new Set());
     memberPurchasedLevels.get(uid).add(level);
    });
@@ -2487,30 +2490,25 @@ async function createTask(e){
  if(error){feedback("taskFeedback","Task could not be saved: "+error.message,true);return}
  $("taskForm").reset();syncCustomSelect($("taskPublish"));feedback("taskFeedback","Task saved successfully.");showToast("Task saved successfully.","success");await loadTasks();
 }
-const VIP_PLANS={
- 1:{payment:500,daily:22,days:46},
- 2:{payment:1000,daily:44,days:46},
- 3:{payment:2000,daily:88,days:50},
- 4:{payment:7000,daily:308,days:50},
- 5:{payment:10000,daily:440,days:50},
- 6:{payment:25000,daily:1100,days:50},
- 7:{payment:60000,daily:2640,days:50},
- 8:{payment:75000,daily:3300,days:50}
-};
+const VIP_PLANS={};
 let vipPlanRows=[];
 function renderVipPlanEditor(){
  const box=$("vipPlanEditorList");if(!box)return;
- if(!vipPlanRows.length){box.innerHTML='<div class="empty">No VIP plan settings returned. Check vip_plan_settings and its SELECT policy.</div>';return;}
- box.innerHTML='<div class="table-wrap"><table><thead><tr><th>Level</th><th>Payment ETB</th><th>Daily income ETB</th><th>Duration days</th><th>Availability</th><th>Action</th></tr></thead><tbody>'+vipPlanRows.map(p=>'<tr><td><strong>LEVEL '+Number(p.level)+'</strong></td><td><input type="number" min="0" step="0.01" id="vipPay_'+p.level+'" value="'+esc(p.payment_amount)+'" style="width:110px"></td><td><input type="number" min="0" step="0.01" id="vipDaily_'+p.level+'" value="'+esc(p.daily_income)+'" style="width:110px"></td><td><input type="number" min="1" step="1" id="vipDays_'+p.level+'" value="'+esc(p.duration_days)+'" style="width:90px"></td><td><select id="vipActive_'+p.level+'" style="min-width:105px"><option value="true" '+(p.is_active?'selected':'')+'>ACTIVE</option><option value="false" '+(!p.is_active?'selected':'')+'>INACTIVE</option></select></td><td><button type="button" class="btn" data-save-vip-plan="'+p.level+'">SAVE LEVEL '+p.level+'</button></td></tr>').join('')+'</tbody></table></div>';
+ if(!vipPlanRows.length){box.innerHTML='<div class="empty">No VIP plan settings returned. Create your first level below, or check vip_plan_settings permissions.</div>';}
+ else box.innerHTML='<div class="table-wrap"><table><thead><tr><th>Level</th><th>Payment ETB</th><th>Daily income ETB</th><th>Duration days</th><th>Max purchases / member</th><th>Availability</th><th>Action</th></tr></thead><tbody>'+vipPlanRows.map(p=>'<tr><td><strong>LEVEL '+Number(p.level)+'</strong></td><td><input type="number" min="0" step="0.01" id="vipPay_'+p.level+'" value="'+esc(p.payment_amount)+'" style="width:110px"></td><td><input type="number" min="0" step="0.01" id="vipDaily_'+p.level+'" value="'+esc(p.daily_income)+'" style="width:110px"></td><td><input type="number" min="1" step="1" id="vipDays_'+p.level+'" value="'+esc(p.duration_days)+'" style="width:90px"></td><td><input type="number" min="0" step="1" id="vipLimit_'+p.level+'" value="'+esc(p.max_purchases_per_member??0)+'" style="width:100px"><small>0 = unlimited</small></td><td><select id="vipActive_'+p.level+'" style="min-width:105px"><option value="true" '+(p.is_active?'selected':'')+'>ACTIVE</option><option value="false" '+(!p.is_active?'selected':'')+'>INACTIVE</option></select></td><td><button type="button" class="btn" data-save-vip-plan="'+p.level+'">SAVE LEVEL '+p.level+'</button></td></tr>').join('')+'</tbody></table></div>';
  box.querySelectorAll('[data-save-vip-plan]').forEach(b=>b.addEventListener('click',()=>saveVipPlan(Number(b.dataset.saveVipPlan),b)));
+ const options='<option value="0">Level 0 (Reset / None)</option>'+vipPlanRows.map(p=>'<option value="'+Number(p.level)+'">Level '+Number(p.level)+'</option>').join('');
+ ['vipLevel','lbTargetLevel'].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML=options;if([...el.options].some(o=>o.value===old))el.value=old;});
 }
 async function loadVipPlanSettings(){
  const box=$("vipPlanEditorList");if(box)box.textContent="Loading VIP plan settings...";
  try{
   requireManagement();
-  const {data,error}=await supabaseClient.from("vip_plan_settings").select("level,payment_amount,daily_income,duration_days,is_active,updated_at").order("level");
+  const {data,error}=await supabaseClient.from("vip_plan_settings").select("level,payment_amount,daily_income,duration_days,is_active,max_purchases_per_member,updated_at").order("level");
   if(error)throw error;
   vipPlanRows=data||[];
+  Object.keys(VIP_PLANS).forEach(k=>delete VIP_PLANS[k]);
+  vipPlanRows.forEach(p=>{VIP_PLANS[Number(p.level)]={payment:Number(p.payment_amount),daily:Number(p.daily_income),days:Number(p.duration_days)};});
   LEVEL_DAILY_INCOME=Object.fromEntries(vipPlanRows.map(p=>[Number(p.level),Number(p.daily_income)||0]));
   renderVipPlanEditor();
  }catch(e){if(box)box.innerHTML='<div class="empty">Could not load VIP plans: '+esc(e.message||"Error")+'</div>';}
@@ -2518,10 +2516,10 @@ async function loadVipPlanSettings(){
 async function saveVipPlan(level,button){
  try{
   requireManagement();
-  const payment=Number($("vipPay_"+level)?.value),daily=Number($("vipDaily_"+level)?.value),days=Number($("vipDays_"+level)?.value),active=$("vipActive_"+level)?.value==="true";
-  if(!Number.isFinite(payment)||payment<0||!Number.isFinite(daily)||daily<0||!Number.isInteger(days)||days<1)throw new Error("Enter valid payment, daily income, and duration values.");
+  const payment=Number($("vipPay_"+level)?.value),daily=Number($("vipDaily_"+level)?.value),days=Number($("vipDays_"+level)?.value),limit=Number($("vipLimit_"+level)?.value??0),active=$("vipActive_"+level)?.value==="true";
+  if(!Number.isFinite(payment)||payment<0||!Number.isFinite(daily)||daily<0||!Number.isInteger(days)||days<1||!Number.isInteger(limit)||limit<0)throw new Error("Enter valid payment, daily income, duration, and purchase-limit values.");
   if(button){button.disabled=true;button.textContent="SAVING...";}
-  const {data,error}=await supabaseClient.rpc("admin_save_vip_plan",{p_level:level,p_payment:payment,p_daily_income:daily,p_duration_days:days,p_is_active:active});
+  const {data,error}=await supabaseClient.rpc("admin_save_vip_plan",{p_level:level,p_payment:payment,p_daily_income:daily,p_duration_days:days,p_is_active:active,p_max_purchases:limit});
   if(error)throw error;
   if(!data?.success)throw new Error("The database did not confirm the VIP plan update.");
   feedback("vipPlanFeedback","✓ Level "+level+" saved. The member dashboard will use the updated settings.",false);
@@ -2529,13 +2527,23 @@ async function saveVipPlan(level,button){
  }catch(e){feedback("vipPlanFeedback","Could not save Level "+level+": "+(e.message||"Error"),true);}
  finally{if(button){button.disabled=false;button.textContent="SAVE LEVEL "+level;}}
 }
+async function createVipPlan(){
+ const level=Number($("vipNewLevel")?.value),payment=Number($("vipNewPay")?.value),daily=Number($("vipNewDaily")?.value),days=Number($("vipNewDays")?.value),limit=Number($("vipNewLimit")?.value||0),active=$("vipNewActive")?.value==="true";
+ if(!Number.isInteger(level)||level<1||vipPlanRows.some(p=>Number(p.level)===level)){feedback("vipPlanFeedback","Enter a new, unused positive level number.",true);return;}
+ if(!Number.isFinite(payment)||payment<0||!Number.isFinite(daily)||daily<0||!Number.isInteger(days)||days<1||!Number.isInteger(limit)||limit<0){feedback("vipPlanFeedback","Enter valid payment, daily income, duration, and purchase-limit values.",true);return;}
+ const b=$("createVipPlanBtn");if(b){b.disabled=true;b.textContent="CREATING...";}
+ try{requireManagement();const {data,error}=await supabaseClient.rpc("admin_save_vip_plan",{p_level:level,p_payment:payment,p_daily_income:daily,p_duration_days:days,p_is_active:active,p_max_purchases:limit});if(error)throw error;if(!data?.success)throw new Error("Database did not confirm level creation.");["vipNewLevel","vipNewPay","vipNewDaily","vipNewDays"].forEach(id=>{const el=$(id);if(el)el.value="";});$("vipNewLimit").value="0";feedback("vipPlanFeedback","✓ Level "+level+" created and published to the Members Dashboard.",false);await loadVipPlanSettings();}
+ catch(e){feedback("vipPlanFeedback","Could not create Level "+level+": "+(e.message||"Error"),true);}
+ finally{if(b){b.disabled=false;b.textContent="＋ CREATE MEMBERSHIP LEVEL";}}
+}
+$("createVipPlanBtn")?.addEventListener("click",createVipPlan);
 $("reloadVipPlans")?.addEventListener("click",loadVipPlanSettings);
 
 async function updateVIP(e){
  e.preventDefault();requireManagement();const id=$("vipMemberId").value.trim(),rawVal=$("vipLevel").value,level=Number(rawVal);
  if(!id||rawVal==="")return;
  if(!isUuid(id)){feedback("vipFeedback","Please select a member or enter a valid member UUID.",true);showToast("A valid member UUID is required.","error");return;}
- if(!Number.isInteger(level)||level<0||level>8){feedback("vipFeedback","Choose a valid VIP level from Level 0 to Level 8.",true);return;}
+ if(!Number.isInteger(level)||level<0||(level>0&&!vipPlanRows.some(p=>Number(p.level)===level))){feedback("vipFeedback","Choose Level 0 or a level configured in CEO VIP Plan Settings.",true);return;}
  const found=memberRows.find(m=>String(m.id).toLowerCase()===id.toLowerCase());
  const ok=await askConfirm({
   kicker:"VIP MEMBERSHIP UPDATE",
@@ -2819,7 +2827,7 @@ function extractLevelFromRow(row){
  if(!row||typeof row!=="object")return 0;
  for(const key of ["level","membership_level","vip_level"]){
   const n=Number(row[key]);
-  if(Number.isInteger(n)&&n>=1&&n<=8)return n;
+  if(Number.isInteger(n)&&n>=1)return n;
  }
  return 0;
 }
@@ -2827,21 +2835,21 @@ function extractLevelFromRow(row){
 async function resolveSubmissionMemberLevels(userId,fallbackMember){
  const levelsSet=new Set();
  const directLevel=extractLevelFromRow(fallbackMember);
- if(directLevel>=1&&directLevel<=8)levelsSet.add(directLevel);
+ if(directLevel>=1)levelsSet.add(directLevel);
 
  for(const tbl of ["member_memberships","member_membership_purchases"]){
   try{
    const {data:rowsByUser}=await supabaseClient.from(tbl).select("*").eq("user_id",userId);
    (rowsByUser||[]).forEach(r=>{
     const lvl=extractLevelFromRow(r);
-    if(lvl>=1&&lvl<=8)levelsSet.add(lvl);
+    if(lvl>=1)levelsSet.add(lvl);
    });
   }catch(_){}
   try{
    const {data:rowsByMember}=await supabaseClient.from(tbl).select("*").eq("member_id",userId);
    (rowsByMember||[]).forEach(r=>{
     const lvl=extractLevelFromRow(r);
-    if(lvl>=1&&lvl<=8)levelsSet.add(lvl);
+    if(lvl>=1)levelsSet.add(lvl);
    });
   }catch(_){}
  }
@@ -3138,7 +3146,7 @@ async function applyLbLevel(forcedLevel){
   const m=getSelectedLbMember();
   if(!m)throw new Error("Please select a member first.");
   const level=typeof forcedLevel==="number"?forcedLevel:Number($("lbTargetLevel")?.value);
-  if(!Number.isInteger(level)||level<0||level>8)throw new Error("Level must be between 0 and 8.");
+  if(!Number.isInteger(level)||level<0||(level>0&&!vipPlanRows.some(p=>Number(p.level)===level)))throw new Error("Choose Level 0 or a level configured in CEO VIP Plan Settings.");
   const ok=await askConfirm({
    kicker:"MEMBER LEVEL & BALANCE MANAGEMENT",
    title:level===0?"Reset Member to Level 0":"Update Member Tier to Level "+level,
