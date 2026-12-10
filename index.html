@@ -1949,12 +1949,13 @@ const VIP_MEMBERSHIP_PLANS = {
 const LEVEL_PRICES = Object.fromEntries(Object.entries(VIP_MEMBERSHIP_PLANS).map(([lvl,cfg])=>[Number(lvl),Number(cfg.payment)]));
 let vipPlansLoadedFromServer=false;
 async function loadLiveVipPlans(){
-  const {data,error}=await supabaseClient.from("vip_plan_settings").select("level,payment_amount,daily_income,duration_days,is_active").order("level");
+  const {data,error}=await supabaseClient.from("vip_plan_settings").select("level,payment_amount,daily_income,duration_days,is_active,max_purchases_per_member").order("level");
   if(error) throw error;
+  Object.keys(VIP_MEMBERSHIP_PLANS).forEach(k=>{delete VIP_MEMBERSHIP_PLANS[k];delete LEVEL_PRICES[k];});
   (data||[]).forEach(row=>{
     const lvl=Number(row.level);
-    if(!Number.isInteger(lvl)||lvl<1||lvl>8)return;
-    VIP_MEMBERSHIP_PLANS[lvl]={payment:Number(row.payment_amount),daily:Number(row.daily_income),days:Number(row.duration_days),active:row.is_active===true};
+    if(!Number.isInteger(lvl)||lvl<1)return;
+    VIP_MEMBERSHIP_PLANS[lvl]={payment:Number(row.payment_amount),daily:Number(row.daily_income),days:Number(row.duration_days),maxPurchases:Number(row.max_purchases_per_member||0),active:row.is_active===true};
     LEVEL_PRICES[lvl]=Number(row.payment_amount);
   });
   vipPlansLoadedFromServer=true;
@@ -1976,7 +1977,7 @@ let dashVipOwnedSet = new Set();
 
 function normalizeVipLevelNum(val){
   const n = Number(val);
-  return Number.isInteger(n) && n >= 1 && n <= 8 ? n : null;
+  return Number.isInteger(n) && n >= 1 ? n : null;
 }
 
 function getUnifiedOwnedLevelsKey(userId){
@@ -2041,7 +2042,7 @@ function renderDashboardVipLevels(){
   dashVipOwnedSet = new Set(stored);
 
   let html = "";
-  for(let lvl = 1; lvl <= 8; lvl++){
+  for(const lvl of Object.keys(VIP_MEMBERSHIP_PLANS).map(Number).filter(n=>Number.isInteger(n)&&n>=1).sort((a,b)=>a-b)){
     const plan = VIP_MEMBERSHIP_PLANS[lvl];
     if(!plan || plan.active===false) continue;
     const isOwned = dashVipCurrentLevel === lvl;
@@ -2074,6 +2075,7 @@ function renderDashboardVipLevels(){
       '<div class="dash-vip-row"><span>Plan price</span><strong>' + plan.payment.toLocaleString() + ' ETB</strong></div>' +
       '<div class="dash-vip-row"><span>Daily income</span><strong>' + plan.daily.toLocaleString() + ' ETB</strong></div>' +
       '<div class="dash-vip-row"><span>Duration</span><strong>' + plan.days + ' days</strong></div>' +
+      '<div class="dash-vip-row"><span>Purchase limit</span><strong>' + (Number(plan.maxPurchases)>0 ? Number(plan.maxPurchases)+' per member' : 'Unlimited') + '</strong></div>' +
       '<div class="dash-vip-row"><span>Est. total cycle</span><strong>' + estTotal.toLocaleString() + ' ETB</strong></div>' +
       noteHtml +
       '<div class="dash-vip-spacer"></div>' +
@@ -4597,11 +4599,11 @@ function getOwnedLevelsStorageKey(userId){
 }
 function getStoredOwnedLevels(userId, fallbackLevel=0){
     const lvl=Number(fallbackLevel||0);
-    return Number.isInteger(lvl)&&lvl>=1&&lvl<=8?[lvl]:[];
+    return Number.isInteger(lvl)&&lvl>=1?[lvl]:[];
 }
 function saveStoredOwnedLevel(userId, levelNum, currentMaxLevel=0){
     const k=Number(levelNum);
-    const level=Number.isInteger(k)&&k>=1&&k<=8?k:null;
+    const level=Number.isInteger(k)&&k>=1?k:null;
     const arr=level?[level]:[];
     try{
         if(userId){
@@ -4656,7 +4658,7 @@ function applyAllPurchasedLevelsToDOM(ownedLevels, fallbackLevel=0){
 
     window.purchaseMembershipLevel=async function(targetLevel){
         const levelNum=Number(targetLevel);
-        if(!Number.isInteger(levelNum)||levelNum<1||levelNum>8){
+        if(!Number.isInteger(levelNum)||levelNum<1){
             return {ok:false,message:"Invalid membership level."};
         }
         if(!currentUser){
@@ -4823,7 +4825,7 @@ function applyAllPurchasedLevelsToDOM(ownedLevels, fallbackLevel=0){
                     for(const row of levelRows){
                         const lvlNum=Number(row.level??row.membership_level??row.target_level??0);
                         const amt=Number(row.price??row.amount??row.cost??0);
-                        if(lvlNum>=1&&lvlNum<=8){
+                        if(lvlNum>=1){
                             saveStoredOwnedLevel(currentUser.id,lvlNum,maxLvl);
                             if(lvlNum>maxLvl)maxLvl=lvlNum;
                         }
