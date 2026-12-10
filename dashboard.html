@@ -1897,12 +1897,21 @@ async function loadLiveVipPlans(){
   return data||[];
 }
 
-function syncUnifiedOwnedLevels(userId, levelsArr, currentLevel = 0) {
-  const level = normalizeVipLevelNum(currentLevel) ?? (Array.isArray(levelsArr) ? levelsArr.map(normalizeVipLevelNum).filter(Boolean).slice(-1)[0] : null);
-  const owned = level ? [level] : [];
-  writeUnifiedOwnedLevels(userId, owned);
-  dashVipOwnedSet = new Set(owned);
-  return owned;
+function syncUnifiedOwnedLevels(userId, levelsArr, highestLevel = 0) {
+  const merged = new Set(readUnifiedOwnedLevels(userId, highestLevel));
+  if (Array.isArray(levelsArr)) {
+    for (const item of levelsArr) {
+      const n = normalizeVipLevelNum(item);
+      if (n !== null) merged.add(n);
+    }
+  }
+  const sorted = Array.from(merged).sort((a, b) => a - b);
+  writeUnifiedOwnedLevels(userId, sorted);
+  try {
+    localStorage.setItem("bh_purchased_levels_" + (userId || "guest"), JSON.stringify(sorted));
+  } catch (_e) {}
+  dashVipOwnedSet = new Set(sorted);
+  return sorted;
 }
 
 let dashVipAvailableBalance = 0;
@@ -1918,21 +1927,41 @@ function getUnifiedOwnedLevelsKey(userId){
   return "bh_owned_levels_" + (userId || "guest");
 }
 
-function readUnifiedOwnedLevels(userId, currentLevel=0){
-  const level = normalizeVipLevelNum(currentLevel);
-  return level === null ? [] : [level];
+function readUnifiedOwnedLevels(userId, highestLevel=0){
+  const set = new Set();
+  const hi = normalizeVipLevelNum(highestLevel);
+  if(hi !== null) set.add(hi);
+
+  // Also migrate any legacy bh_purchased_levels_<userId> entries if present
+  const keysToCheck = [getUnifiedOwnedLevelsKey(userId)];
+  if(userId) keysToCheck.push("bh_purchased_levels_" + userId);
+
+  for(const k of keysToCheck){
+    try{
+      const raw = localStorage.getItem(k);
+      if(!raw) continue;
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed)){
+        parsed.forEach(item => {
+          const lvl = normalizeVipLevelNum(item);
+          if(lvl !== null) set.add(lvl);
+        });
+      }
+    }catch(_e){}
+  }
+  return Array.from(set).sort((a,b) => a - b);
 }
 
 function writeUnifiedOwnedLevels(userId, setOrArr){
   if(!userId) return;
   try{
-    const values = Array.isArray(setOrArr) ? setOrArr : Array.from(setOrArr || []);
-    const level = values.map(normalizeVipLevelNum).filter(Boolean).slice(-1)[0];
-    const keys = [getUnifiedOwnedLevelsKey(userId), "bh_purchased_levels_" + userId];
-    keys.forEach(key=>{
-      if(level) localStorage.setItem(key, JSON.stringify([level]));
-      else localStorage.removeItem(key);
-    });
+    const arr = Array.from(new Set(Array.isArray(setOrArr) ? setOrArr : Array.from(setOrArr || [])))
+      .map(normalizeVipLevelNum)
+      .filter(n => n !== null)
+      .sort((a,b) => a - b);
+    const key = getUnifiedOwnedLevelsKey(userId);
+    if(!arr.length) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(arr));
   }catch(_e){}
 }
 
@@ -1979,7 +2008,7 @@ function renderDashboardVipLevels(){
   for(let lvl = 1; lvl <= 8; lvl++){
     const plan = VIP_MEMBERSHIP_PLANS[lvl];
     if(!plan || plan.active===false) continue;
-    const isOwned = dashVipCurrentLevel === lvl;
+    const isOwned = dashVipOwnedSet.has(lvl) || dashVipCurrentLevel === lvl;
     const canAfford = bal >= plan.payment;
     const estTotal = plan.daily * plan.days;
     const roiPct = Math.round((estTotal / plan.payment) * 100);
@@ -2022,7 +2051,7 @@ async function syncVipSectionState(memberObj=null){
   try{await loadLiveVipPlans();}catch(e){console.warn("Could not refresh CEO VIP plan settings:",e);}
   const lvlFromMember = normalizeVipLevelNum(memberObj?.membership_level);
   if(lvlFromMember !== null){
-    dashVipCurrentLevel = lvlFromMember;
+    dashVipCurrentLevel = Math.max(dashVipCurrentLevel, lvlFromMember);
   }
   const balFromMember = memberObj ? extractBalanceValue(memberObj) : null;
   if(balFromMember !== null && Number.isFinite(Number(balFromMember))){
@@ -2082,14 +2111,18 @@ window.activateDashboardVipLevel = async function(levelNum, btnEl){
     if(!memberRow) throw new Error("Purchase was processed, but your member record could not be reloaded. Please sync your dashboard.");
 
     const confirmedBalance = Number(memberRow.balance ?? purchaseResult.new_balance);
-    const confirmedLevel = normalizeVipLevelNum(memberRow.membership_level) || normalizeVipLevelNum(memberRow.vip_level) || lvl;
+    const confirmedLevel = Math.max(
+      Number(memberRow.membership_level || 0),
+      Number(memberRow.vip_level || 0),
+      lvl
+    );
     if(!Number.isFinite(confirmedBalance)){
       throw new Error("Purchase was processed, but the updated balance could not be read. Please sync your dashboard.");
     }
 
     dashVipCurrentLevel = confirmedLevel;
     dashVipAvailableBalance = confirmedBalance;
-    dashVipOwnedSet = new Set([confirmedLevel]);
+    dashVipOwnedSet.add(lvl);
     writeUnifiedOwnedLevels(currentUser.id, dashVipOwnedSet);
 
     if(typeof setDisplayedBalance === "function") setDisplayedBalance(confirmedBalance);
@@ -3248,7 +3281,9 @@ function normalizeAccountStatus(rawStatus, levelNum){
 function applyMemberProfileUI(member){
     if(!member)return;
     const fullName=member["Full name"]||member.full_name||"Member";
-    const membershipLevel=Number(member.membership_level??member.vip_level??0)||0;
+    const storedOwned=getStoredOwnedLevels(currentUser?.id||member?.id,member.membership_level??0);
+    const highestOwned=storedOwned.length?Math.max(...storedOwned):0;
+    const membershipLevel=Math.max(Number(member.membership_level??0),highestOwned);
     const accountStatus=normalizeAccountStatus(member.account_status,membershipLevel);
     const phone=currentUser?.phone||member.phone||"Not available";
     const memberID=currentUser?.id||member.id||"Loading...";
@@ -3926,8 +3961,8 @@ async function loadAccountBalance(preloadedMember=null){
         setDisplayedBalance(Math.max(0,Number(finalBal.toFixed(2))));
 
         const rawLvl=memberData&&(memberData.membership_level!==undefined&&memberData.membership_level!==null)?Number(memberData.membership_level):0;
-        const effLvl=rawLvl;
-        const owned=getStoredOwnedLevels(currentUser.id,effLvl);
+        const owned=getStoredOwnedLevels(currentUser.id,rawLvl);
+        const effLvl=Math.max(rawLvl,owned.length?Math.max(...owned):0);
         applyAllPurchasedLevelsToDOM(owned,effLvl);
         const hm=document.getElementById("homeMembership");
         if(hm)hm.textContent="Level "+effLvl;
@@ -4531,22 +4566,35 @@ function getOwnedLevelsStorageKey(userId){
     return "bh_purchased_levels_"+(userId||"guest");
 }
 function getStoredOwnedLevels(userId, fallbackLevel=0){
-    const lvl=Number(fallbackLevel||0);
-    return Number.isInteger(lvl)&&lvl>=1&&lvl<=8?[lvl]:[];
+    const set=new Set();
+    const lvlNum=Number(fallbackLevel||0);
+    if(lvlNum>0){
+        for(let i=1;i<=lvlNum;i++)set.add(i);
+    }
+    try{
+        const raw=localStorage.getItem(getOwnedLevelsStorageKey(userId));
+        if(raw){
+            const parsed=JSON.parse(raw);
+            if(Array.isArray(parsed)){
+                parsed.forEach(n=>{
+                    const k=Number(n);
+                    if(Number.isInteger(k)&&k>=1&&k<=8)set.add(k);
+                });
+            }
+        }
+    }catch(_e){}
+    return Array.from(set).sort((a,b)=>a-b);
 }
 function saveStoredOwnedLevel(userId, levelNum, currentMaxLevel=0){
+    const currentSet=new Set(getStoredOwnedLevels(userId, currentMaxLevel));
     const k=Number(levelNum);
-    const level=Number.isInteger(k)&&k>=1&&k<=8?k:null;
-    const arr=level?[level]:[];
+    if(Number.isInteger(k)&&k>=1&&k<=8)currentSet.add(k);
+    const arr=Array.from(currentSet).sort((a,b)=>a-b);
     try{
-        if(userId){
-            localStorage.setItem(getOwnedLevelsStorageKey(userId),JSON.stringify(arr));
-            localStorage.setItem("bh_owned_levels_"+userId,JSON.stringify(arr));
-        }
+        localStorage.setItem(getOwnedLevelsStorageKey(userId),JSON.stringify(arr));
     }catch(_e){}
     return arr;
 }
-
 function formatLevelsDisplay(ownedLevels, fallbackLevel=0){
     const levels=Array.isArray(ownedLevels)&&ownedLevels.length
         ? ownedLevels
@@ -4639,7 +4687,7 @@ function applyAllPurchasedLevelsToDOM(ownedLevels, fallbackLevel=0){
             });
             if(!rpcError&&rpcResult){
                 const owned=saveStoredOwnedLevel(currentUser.id,levelNum,levelNum);
-                const unlockedLevel=levelNum;
+                const unlockedLevel=Math.max(levelNum,Number(rpcResult.membership_level??rpcResult.level??levelNum)||levelNum);
                 const rawNewBal=rpcResult.new_balance??rpcResult.balance;
                 const parsedNewBal=Number(rawNewBal);
                 const finalNewBal=Number.isFinite(parsedNewBal)?Math.max(0,Number(parsedNewBal.toFixed(2))):null;
@@ -4692,7 +4740,7 @@ function applyAllPurchasedLevelsToDOM(ownedLevels, fallbackLevel=0){
 
             const nextBal=Number((currentBal-price).toFixed(2));
             const currentHighest=Number(memRow?.membership_level||0);
-            const nextHighest=levelNum;
+            const nextHighest=Math.max(currentHighest,levelNum);
             const nextStatus="Active";
 
             const {error:updErr}=await supabaseClient
@@ -4775,9 +4823,10 @@ function applyAllPurchasedLevelsToDOM(ownedLevels, fallbackLevel=0){
                             });
                         }
                     }
-                    const currentLevelText=document.getElementById("accountLevel")?.textContent||"";
-                    const currentLevel=Number(String(currentLevelText).replace(/\D/g,""))||0;
-                    applyAllPurchasedLevelsToDOM(getStoredOwnedLevels(currentUser.id,currentLevel),currentLevel);
+                    if(maxLvl>0){
+                        const owned=getStoredOwnedLevels(currentUser.id,maxLvl);
+                        applyAllPurchasedLevelsToDOM(owned,maxLvl);
+                    }
                     earningsLedgerEntries.sort((a,b)=>{
                         const ta=a.timestamp?new Date(a.timestamp).getTime():0;
                         const tb=b.timestamp?new Date(b.timestamp).getTime():0;
@@ -5081,4 +5130,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-                </html>
+                    </html>
