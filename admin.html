@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07172f">
-<title>Blue Horizon AI | Admin Command Center</title>
+<title>Blue Horizon AI | CEO Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#07172f;--navy2:#102b50;--blue:#1769e0;--blue2:#3b82f6;--gold:#d8bd79;--gold2:#ebd394;--bg:#f3f6fb;--ink:#1c2b42;--muted:#8190a5;--line:#e6ebf3;--white:#fff;--green:#13845b;--red:#c33c4b;--amber:#a87516;--shadow:0 12px 35px rgba(12,35,69,.07)}
@@ -433,6 +433,151 @@ tbody tr:hover td{background:#f2f7ff}
   .notify-stats,.target-mode-grid{grid-template-columns:1fr}
 }
 
+
+
+/* BLUE HORIZON AI · SIGNATURE PREMIUM VISUAL FINISH */
+:root{
+ --bh-electric:#2563eb;--bh-cyan:#06b6d4;--bh-purple:#7c3aed;
+ --bh-mint:#10b981;--bh-coral:#f43f5e;--bh-amber:#f59e0b;
+ --bh-glass:rgba(255,255,255,.78);
+}
+body{
+ background:
+  radial-gradient(ellipse at 4% 0%,rgba(37,99,235,.13),transparent 31%),
+  radial-gradient(ellipse at 96% 7%,rgba(124,58,237,.10),transparent 29%),
+  radial-gradient(ellipse at 82% 94%,rgba(6,182,212,.09),transparent 34%),
+  linear-gradient(145deg,#f4f7ff 0%,#f7f8fc 48%,#f1f7ff 100%);
+}
+.sidebar{box-shadow:12px 0 38px rgba(5,18,43,.22);border-right:1px solid rgba(235,211,148,.24)}
+.brand-mark{box-shadow:0 0 0 5px rgba(216,189,121,.08),0 9px 24px rgba(0,0,0,.25)}
+.nav button{border-radius:12px}
+.nav button:hover,.nav button.active{transform:translateX(2px);box-shadow:0 8px 22px rgba(0,0,0,.16),inset 0 0 0 1px rgba(255,255,255,.08)}
+.main{max-width:1900px}
+.topbar{border-bottom-color:rgba(148,163,184,.25)}
+.topbar h2{background:linear-gradient(100deg,#07172f 0%,#1d4ed8 55%,#8b5cf6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero,.lux-desk-banner,.notify-studio-banner{box-shadow:0 22px 48px rgba(7,23,47,.20),inset 0 1px 0 rgba(255,255,255,.12)}
+.panel{border-color:rgba(205,216,233,.85);box-shadow:0 12px 32px rgba(15,41,82,.065),inset 0 1px 0 #fff;backdrop-filter:blur(8px)}
+.stat{border-radius:17px;box-shadow:0 10px 25px rgba(15,41,82,.07),inset 0 1px 0 #fff}
+.stat-value{letter-spacing:-.8px}
+.btn{box-shadow:0 7px 17px rgba(16,43,80,.14)}
+.btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 11px 23px rgba(16,43,80,.20)}
+.btn.gold,.btn.refresh-gold{box-shadow:0 8px 20px rgba(181,146,71,.24)}
+.record,.lux-record{border-radius:18px;box-shadow:0 12px 30px rgba(10,29,58,.075),inset 0 1px 0 #fff}
+.record:hover,.lux-record:hover{transform:translateY(-2px);box-shadow:0 17px 36px rgba(10,29,58,.11)}
+.record.approved{background:linear-gradient(145deg,#fff 0%,#f1fcf6 100%)}
+.record.rejected{background:linear-gradient(145deg,#fff 0%,#fff4f5 100%)}
+.field input,.field select,.field textarea,.search{border-color:#d6e1f0;box-shadow:0 2px 7px rgba(15,41,82,.025)}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{box-shadow:0 0 0 4px rgba(37,99,235,.10),0 7px 18px rgba(37,99,235,.07)}
+.status{box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.ft-code-panel{position:relative;overflow:hidden;margin:15px 0 12px;padding:15px 16px;border:1px solid rgba(6,182,212,.34);border-radius:15px;background:radial-gradient(circle at 95% 0%,rgba(124,58,237,.14),transparent 42%),linear-gradient(125deg,#effaff 0%,#f3f1ff 54%,#fff8e8 100%);box-shadow:0 9px 22px rgba(37,99,235,.08),inset 0 1px 0 #fff}
+.ft-code-panel:after{content:"";position:absolute;right:-36px;bottom:-64px;width:125px;height:125px;border:1px solid rgba(37,99,235,.14);border-radius:50%;box-shadow:0 0 0 16px rgba(124,58,237,.035),0 0 0 34px rgba(6,182,212,.03);pointer-events:none}
+.ft-code-heading{display:flex;align-items:center;gap:8px;color:#17406e;font-size:9px;font-weight:900;letter-spacing:1.1px;position:relative;z-index:1}
+.ft-code-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:linear-gradient(135deg,#0891b2,#4f46e5);color:#fff;font-size:17px;box-shadow:0 5px 12px rgba(79,70,229,.22)}
+.ft-code-tag{margin-left:auto;padding:4px 8px;border-radius:999px;background:linear-gradient(90deg,#dbeafe,#ede9fe);border:1px solid #c7d2fe;color:#4338ca;font-size:8px;letter-spacing:.8px;white-space:nowrap}
+.ft-code-value-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;position:relative;z-index:1}
+.ft-code-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(17px,3vw,22px);font-weight:900;letter-spacing:1.5px;color:#092b54;overflow-wrap:anywhere}
+.ft-copy-btn{flex:0 0 auto;border:1px solid #a5b4fc;border-radius:9px;padding:8px 11px;background:linear-gradient(120deg,#312e81,#2563eb 58%,#0891b2);color:#fff;font-size:9px;font-weight:900;letter-spacing:.5px;box-shadow:0 6px 14px rgba(37,99,235,.2);transition:transform .15s ease,filter .15s ease}
+.ft-copy-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.ft-copy-btn.copied{background:linear-gradient(120deg,#047857,#10b981);border-color:#6ee7b7}
+.ft-code-caption{margin-top:8px!important;color:#526b8b!important;font-size:10px!important;position:relative;z-index:1}
+@media(max-width:480px){.ft-code-panel{padding:12px}.ft-code-value{font-size:16px;letter-spacing:1px}.ft-copy-btn{padding:8px 9px}}
+
+/* PAYMENT REVIEW — FULL-WIDTH RESPONSIVE LAYOUT */
+#payments{width:100%;max-width:none}
+#payments>.page-head,#payments>.panel{width:100%;max-width:none}
+#payments>.panel{padding:clamp(10px,1.8vw,19px)}
+#payments .card-list{width:100%;grid-template-columns:minmax(0,1fr)}
+#payments .record{width:100%;max-width:none;min-width:0;padding:clamp(12px,1.8vw,18px)}
+#payments .record-top,#payments .ft-code-value-row{min-width:0}
+#payments .record-top>div{min-width:0;flex:1}
+#payments .record h4{overflow-wrap:anywhere}
+#payments .bank-card-box{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+#payments .bank-card-box>div{min-width:0}
+#payments .bank-card-box strong{overflow-wrap:anywhere}
+#payments .actions.three{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#payments .actions .btn{min-width:0;width:100%;white-space:normal;overflow-wrap:anywhere;padding:10px 6px;font-size:clamp(8px,1vw,10px)}
+@media(max-width:760px){
+ .main{width:100%;max-width:none;padding:12px 7px 28px}
+ #payments{width:100%;margin:0}
+ #payments>.page-head{padding:0 5px}
+ #payments>.panel{width:100%;margin:0;padding:8px;border-radius:13px}
+ #payments .toolbar{width:100%;gap:7px}
+ #payments .toolbar .search{min-width:0;width:100%;max-width:none}
+ #payments .record{width:100%;margin:0;border-radius:14px;padding:12px}
+ #payments .ft-code-panel{width:100%;padding:11px}
+ #payments .bank-card-box{grid-template-columns:1fr}
+ #payments .bank-card-box>div{width:100%}
+ #payments .actions.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #payments .actions .btn{min-height:42px;padding:9px 4px;font-size:8px;letter-spacing:0;line-height:1.2}
+}
+@media(max-width:380px){
+ #payments .actions.three{grid-template-columns:1fr 1fr}
+ #payments .actions [data-remove-payment]{grid-column:1/-1}
+}
+
+
+
+/* MOBILE NAVIGATION: VERTICAL TWO-COLUMN GRID */
+@media(max-width:760px){
+ .nav{
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-flow:row;
+  gap:7px;
+  overflow:visible;
+  width:100%;
+  padding:7px 0 2px;
+ }
+ .nav button{
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  white-space:normal;
+  flex:initial;
+  justify-content:flex-start;
+  padding:9px 10px;
+  font-size:11px;
+  line-height:1.25;
+  text-align:left;
+ }
+ .nav .ico{width:19px;flex:0 0 19px;text-align:center}
+}
+
+/* COLLAPSIBLE MOBILE ADMIN NAVIGATION */
+.mobile-nav-toggle{display:none}
+@media(max-width:760px){
+ .sidebar{position:sticky;top:0;z-index:100;width:100%;height:auto;min-height:0;padding:10px 12px 9px;display:block;overflow:visible;box-shadow:0 8px 24px rgba(7,23,47,.18)}
+ .brand{display:flex;align-items:center;gap:10px;padding:0 3px 8px;margin:0;border:0}
+ .brand-mark{width:34px;height:34px;margin:0;border-radius:10px;flex:0 0 34px}
+ .brand h1{font-size:13px}.brand p{font-size:8px;margin-top:3px}
+ .mobile-nav-toggle{display:grid;place-items:center;width:42px;height:42px;margin:0 0 0 auto;flex:0 0 42px;border:1px solid rgba(216,189,121,.65);border-radius:12px;background:linear-gradient(145deg,#173e6b,#07172f);color:#f4dfaa;font-size:25px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+ .mobile-nav-toggle:active{transform:scale(.96)}
+ .nav-label{display:none}
+ .nav{display:none !important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;padding:10px 2px 3px;overflow:visible}
+ .sidebar.mobile-nav-open .nav{display:grid !important}
+ .nav button{width:100%;min-width:0;min-height:42px;white-space:normal;padding:9px 10px;font-size:11px;line-height:1.25;text-align:left;justify-content:flex-start}
+ .nav .ico{width:19px;flex:0 0 19px;text-align:center}
+ .sidebar-bottom{display:none}
+ .main{margin:0;padding:18px 13px 30px;max-width:none}
+}
+
+/* FULL-SCREEN PAYMENT RECEIPT PREVIEW */
+.receipt-preview-backdrop{position:fixed;inset:0;z-index:10050;background:rgba(3,10,24,.94);display:none;align-items:center;justify-content:center;padding:10px}
+.receipt-preview-backdrop.open{display:flex}
+.receipt-preview-dialog{width:min(1100px,100%);height:min(96dvh,100%);display:flex;flex-direction:column;background:#07172f;border:1px solid rgba(216,189,121,.5);border-radius:16px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.receipt-preview-head{min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;background:linear-gradient(110deg,#102d52,#07172f);color:#f5e5b8}
+.receipt-preview-head strong{font-size:13px;letter-spacing:.7px}
+.receipt-preview-actions{display:flex;align-items:center;gap:8px}
+.receipt-preview-actions a,.receipt-preview-close{border:1px solid rgba(216,189,121,.5);border-radius:9px;padding:8px 11px;color:#f5e5b8;background:#173b66;text-decoration:none;font-size:12px;font-weight:800}
+.receipt-preview-close{font-size:20px;line-height:1;min-width:38px;cursor:pointer}
+.receipt-preview-content{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#030914;overflow:auto}
+.receipt-preview-content img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.receipt-preview-content iframe{width:100%;height:100%;border:0;background:#fff}
+.receipt-preview-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin:12px 0;padding:12px 15px;border:1px solid #8ab6ed;border-radius:13px;background:linear-gradient(110deg,#eaf4ff,#f5f0ff);color:#0b3970;font-size:13px;font-weight:900;letter-spacing:.45px;cursor:pointer;box-shadow:0 8px 20px rgba(25,91,160,.1)}
+.receipt-preview-btn:active{transform:scale(.99)}
+.receipt-missing{margin:12px 0;padding:12px;border:1px dashed #c8d5e5;border-radius:12px;color:#718096;background:#f7faff;font-size:12px;text-align:center;font-weight:700}
+@media(max-width:600px){.receipt-preview-backdrop{padding:0}.receipt-preview-dialog{width:100%;height:100dvh;border-radius:0;border:0}.receipt-preview-head{padding:10px 12px}.receipt-preview-content img{max-width:100%;max-height:100%;object-fit:contain}}
+
 </style>
 </head>
 <body>
@@ -449,6 +594,13 @@ tbody tr:hover td{background:#f2f7ff}
    <button type="button" class="btn secondary" id="luxModalCancel">CANCEL</button>
    <button type="button" class="btn approve-lux" id="luxModalConfirm">CONFIRM</button>
   </div>
+ </div>
+</div>
+
+<div id="paymentReceiptModal" class="receipt-preview-backdrop" role="dialog" aria-modal="true" aria-label="Payment receipt preview">
+ <div class="receipt-preview-dialog">
+  <div class="receipt-preview-head"><strong>BLUE HORIZON AI · PAYMENT RECEIPT</strong><div class="receipt-preview-actions"><a id="receiptOpenOriginal" href="#" target="_blank" rel="noopener noreferrer">OPEN ORIGINAL ↗</a><button type="button" class="receipt-preview-close" id="receiptPreviewClose" aria-label="Close receipt">×</button></div></div>
+  <div class="receipt-preview-content"><img id="paymentReceiptImage" alt="Member submitted payment receipt" hidden><iframe id="paymentReceiptFrame" title="Payment receipt document" hidden></iframe></div>
  </div>
 </div>
 
@@ -469,9 +621,10 @@ tbody tr:hover td{background:#f2f7ff}
 </div>
 <div class="app" id="app" hidden>
 <aside class="sidebar">
- <div class="brand"><div class="brand-mark">BH</div><div><h1>BLUE HORIZON AI</h1><p>ADMIN COMMAND CENTER</p></div><button type="button" class="top-logout-btn" id="topLogoutButton" title="Log Out">↪ Out</button></div>
+ <div class="brand"><div class="brand-mark">BH</div><div><h1>BLUE HORIZON AI</h1><p>CEO COMMAND CENTER</p></div><button type="button" class="top-logout-btn" id="topLogoutButton" title="Log Out">↪ Out</button></div>
+ <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="adminNavigation">☰</button>
  <div class="nav-label">MANAGEMENT WORKSPACE</div>
- <nav class="nav">
+ <nav class="nav" id="adminNavigation">
   <button class="active" data-page="overview"><span class="ico">⌂</span>Overview</button>
   <button data-page="notifications"><span class="ico">🔔</span>Announcements</button>
   <button data-page="memberNotifications"><span class="ico">📨</span>Member Notifications</button>
@@ -728,7 +881,12 @@ tbody tr:hover td{background:#f2f7ff}
 
  <section class="page" id="membership">
   <div class="page-head"><div><h1>VIP Membership Management</h1><p>Update a member's membership level using their registered member ID.</p></div></div>
-  <div class="panel"><h3>Update VIP Level</h3><p class="sub">Find a registered member by name, phone number, or member UUID. Verify the matched account before saving.</p><form id="vipForm" style="margin-top:17px">
+  <div class="panel" id="vipPlanEditorPanel">
+  <div class="panel-head"><div><h3>CEO VIP Plan Settings</h3><p class="sub">Edit official payment, daily income, duration, and availability. Saved changes publish to the member dashboard.</p></div><button type="button" class="btn secondary" id="reloadVipPlans">↻ REFRESH PLANS</button></div>
+  <div id="vipPlanEditorList" class="loading">Loading VIP plan settings...</div>
+  <div class="feedback" id="vipPlanFeedback" role="status"></div>
+ </div>
+ <div class="panel"><h3>Manual Member VIP Level</h3><p class="sub">Find a registered member by name, phone number, or member UUID. Verify the matched account before saving.</p><form id="vipForm" style="margin-top:17px">
    <div class="field"><label>SEARCH MEMBER</label><input id="vipMemberSearch" autocomplete="off" placeholder="Search by member name, phone number, or UUID"></div>
    <div id="vipSearchResults" class="vip-search-results" style="display:none"></div>
    <div class="field"><label>MEMBER ID (UUID)</label><input id="vipMemberId" required placeholder="Select a member or paste the member UUID"></div>
@@ -846,7 +1004,7 @@ tbody tr:hover td{background:#f2f7ff}
  <section class="page" id="payments">
   <div class="page-head"><div><h1>Payment Review Center</h1><p>Review deposits and withdrawals. Approve or reject requests with a written management note.</p></div><button class="btn secondary" id="reloadPayments">↻ REFRESH</button></div>
   <div class="notice warn">Approval changes the request status in the database. It does not initiate a bank transfer. Verify the actual transfer independently before marking a withdrawal as approved.</div>
-  <div class="panel"><div class="toolbar"><input class="search" id="paymentSearch" placeholder="Search member ID or request type"><select class="search" id="paymentFilter"><option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select></div><div id="paymentsList" class="loading">Loading payment requests...</div></div>
+  <div class="panel"><div class="toolbar"><input class="search" id="paymentSearch" placeholder="Search member ID, request type or deposit FT code"><select class="search" id="paymentFilter"><option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select></div><div id="paymentsList" class="loading">Loading payment requests...</div></div>
  </section>
 
  <section class="page" id="complaints">
@@ -1028,7 +1186,8 @@ const PROFILE_PHOTO_BUCKET="member-profile-photos";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], notificationRows=[], memberNotificationRows=[], activeSubmissionFilter="", activeNotifFilter="", activeMemberNotifFilter="", memberNotifTargetMode="ALL", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
 const TASK_PROOF_BUCKET="task-screenshots";
-const LEVEL_DAILY_INCOME={1:22,2:44,3:88,4:308,5:440,6:1100,7:2640,8:3300};
+const PAYMENT_RECEIPT_BUCKET="deposit-receipts";
+let LEVEL_DAILY_INCOME={1:22,2:44,3:88,4:308,5:440,6:1100,7:2640,8:3300};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const jsAttrStr=v=>esc(JSON.stringify(String(v??"")));
@@ -1220,7 +1379,24 @@ function showPage(id){
  if(id==="settings")renderSummaryAndSettings();
  window.scrollTo({top:0,behavior:"smooth"})
 }
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+const mobileNavToggle=$("mobileNavToggle");
+if(mobileNavToggle){
+ mobileNavToggle.addEventListener("click",()=>{
+  const sidebar=mobileNavToggle.closest(".sidebar");
+  const isOpen=sidebar.classList.toggle("mobile-nav-open");
+  mobileNavToggle.textContent=isOpen?"×":"☰";
+  mobileNavToggle.setAttribute("aria-expanded",String(isOpen));
+  mobileNavToggle.setAttribute("aria-label",isOpen?"Close navigation menu":"Open navigation menu");
+ });
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{
+ showPage(b.dataset.page);
+ const sidebar=b.closest(".sidebar");
+ if(sidebar&&window.matchMedia("(max-width:760px)").matches){
+  sidebar.classList.remove("mobile-nav-open");
+  if(mobileNavToggle){mobileNavToggle.textContent="☰";mobileNavToggle.setAttribute("aria-expanded","false");mobileNavToggle.setAttribute("aria-label","Open navigation menu");}
+ }
+}));
 document.querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.jump)));
 $("dismissMereNotice")?.addEventListener("click",()=>{const n=$("announcementMereNotice");if(n)n.style.display="none";});
 function requireManagement(){if(!currentUser||!["owner","supervisor","admin"].includes(roleOf(currentUser)))throw new Error("Your account is not authorized for administration.")}
@@ -1307,6 +1483,7 @@ async function checkSession(){
 async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
+  await loadVipPlanSettings();
   await Promise.allSettled([loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings()]);
   $("connectionStatus").textContent="Database connected";
   $("connectionStatus").className="status active";
@@ -2098,22 +2275,115 @@ function renderSummaryAndSettings(){
 }
 
 async function loadPayments(){
- const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,reviewed_at,payment_method").order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,reviewed_at,payment_method,ft_transaction_code,receipt_path,receipt_url,screenshot_url").order("created_at",{ascending:false}).limit(200);
  if(error)throw error;paymentRows=data||[];renderPayments();renderOverview();renderSummaryAndSettings();
 }
 function renderPayments(){
  const q=($("paymentSearch")?.value||"").toLowerCase(),f=$("paymentFilter")?.value||"";
  const memberMap=new Map(memberRows.map(m=>[String(m.id),m["Full name"]||"Member"]));
- const rows=paymentRows.filter(x=>(!q||String(x.user_id).toLowerCase().includes(q)||String(x.request_type).toLowerCase().includes(q))&&(!f||String(x.status).toUpperCase()===f));
+ const rows=paymentRows.filter(x=>{
+  const isDeposit=String(x.request_type||"").toLowerCase().includes("deposit");
+  const searchable=[x.user_id,x.request_type,isDeposit?x.ft_transaction_code:""].join(" ").toLowerCase();
+  return (!q||searchable.includes(q))&&(!f||String(x.status).toUpperCase()===f);
+ });
  $("paymentsList").innerHTML=rows.length?'<div class="card-list">'+rows.map(x=>{
   const id=String(x.id);
   const key=domKey(id);
   const st=String(x.status||"").toUpperCase();
+  const isDeposit=String(x.request_type||"").toLowerCase().includes("deposit");
+  const ftCode=isDeposit?String(x.ft_transaction_code||"").trim().toUpperCase():"";
   const cardCls=st==="APPROVED"?"approved":(st==="REJECTED"?"rejected":"");
-  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div><div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button></div></article>';
+  const ftMarkup=isDeposit?'<div class="ft-code-panel"><div class="ft-code-heading"><span class="ft-code-icon">⌁</span><span>DEPOSIT FT TRANSACTION CODE</span><span class="ft-code-tag">DEPOSIT ONLY</span></div><div class="ft-code-value-row"><strong class="ft-code-value">'+(ftCode?esc(ftCode):'NOT PROVIDED')+'</strong>'+(ftCode?'<button type="button" class="ft-copy-btn" data-copy-ft="'+esc(ftCode)+'" aria-label="Copy FT transaction code">▣ COPY</button>':'')+'</div><p class="ft-code-caption">Submitted by the member · Verify this code before approving the deposit.</p></div>':'';
+  const hasReceipt=!!(x.receipt_url||x.screenshot_url||x.receipt_path);
+  const receiptMarkup=hasReceipt?'<button type="button" class="receipt-preview-btn" data-view-payment-receipt="'+esc(id)+'">▧ VIEW PAYMENT RECEIPT · OPEN FULL SCREEN</button>':'<div class="receipt-missing">No payment receipt file is linked to this request.</div>';
+  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+ftMarkup+receiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
  }).join("")+'</div>':'<div class="empty">No payment requests match this filter.</div>';
  document.querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>reviewPayment(b.dataset.payment,b.dataset.status,b)));
+ document.querySelectorAll("[data-remove-payment]").forEach(b=>b.addEventListener("click",()=>removePaymentRequest(b.dataset.removePayment,b)));
+ document.querySelectorAll("[data-view-payment-receipt]").forEach(b=>b.addEventListener("click",()=>openPaymentReceipt(b.dataset.viewPaymentReceipt,b)));
+ document.querySelectorAll("[data-copy-ft]").forEach(b=>b.addEventListener("click",async()=>{
+  const code=b.dataset.copyFt||"";
+  try{
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(code);
+   else{
+    const temp=document.createElement("textarea");temp.value=code;temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();
+    const copied=document.execCommand("copy");temp.remove();if(!copied)throw new Error("Copy unavailable");
+   }
+   const old=b.textContent;b.textContent="✓ COPIED";b.classList.add("copied");setTimeout(()=>{b.textContent=old;b.classList.remove("copied")},1500);
+   showToast("FT transaction code copied.","success");
+  }catch(e){showToast("Could not copy the FT code. Please select it manually.","error")}
+ }));
 }
+async function openPaymentReceipt(id,btn){
+ const item=paymentRows.find(r=>String(r.id)===String(id));
+ if(!item){showToast("Payment request not found. Refresh and try again.","error");return;}
+ const closeBtn=$("receiptPreviewClose"),modal=$("paymentReceiptModal"),img=$("paymentReceiptImage"),frame=$("paymentReceiptFrame"),openLink=$("receiptOpenOriginal");
+ const original=btn?.textContent||"▧ VIEW PAYMENT RECEIPT · OPEN FULL SCREEN";
+ try{
+  if(btn){btn.disabled=true;btn.textContent="LOADING RECEIPT...";}
+  let source=String(item.receipt_url||item.screenshot_url||item.receipt_path||"").trim();
+  if(!source)throw new Error("No receipt path or URL was saved with this payment request.");
+  let url=source;
+  if(!/^https?:\/\//i.test(source)){
+   let path=source.replace(/^\/+/,"");
+   if(path.startsWith(PAYMENT_RECEIPT_BUCKET+"/"))path=path.slice(PAYMENT_RECEIPT_BUCKET.length+1);
+   const {data,error}=await supabaseClient.storage.from(PAYMENT_RECEIPT_BUCKET).createSignedUrl(path,3600);
+   if(error)throw error;
+   if(!data?.signedUrl)throw new Error("Supabase did not return a receipt link.");
+   url=data.signedUrl;
+  }
+  img.hidden=true;frame.hidden=true;img.removeAttribute("src");frame.removeAttribute("src");
+  openLink.href=url;
+  const isPdf=/\.pdf(?:$|[?#])/i.test(source)||/\.pdf(?:$|[?#])/i.test(url);
+  if(isPdf){frame.src=url;frame.hidden=false;}else{img.onload=()=>{img.hidden=false;};img.onerror=()=>{img.hidden=true;frame.src=url;frame.hidden=false;};img.src=url;}
+  modal.classList.add("open");document.body.style.overflow="hidden";
+ }catch(e){showToast("Unable to open payment receipt: "+(e.message||"Unknown error"),"error");}
+ finally{if(btn){btn.disabled=false;btn.textContent=original;}}
+}
+function closePaymentReceipt(){
+ const modal=$("paymentReceiptModal");if(!modal)return;
+ modal.classList.remove("open");document.body.style.overflow="";
+ const img=$("paymentReceiptImage"),frame=$("paymentReceiptFrame");
+ if(img){img.onload=null;img.onerror=null;img.removeAttribute("src");img.hidden=true;}
+ if(frame){frame.removeAttribute("src");frame.hidden=true;}
+}
+$("receiptPreviewClose")?.addEventListener("click",closePaymentReceipt);
+$("paymentReceiptModal")?.addEventListener("click",e=>{if(e.target===$("paymentReceiptModal"))closePaymentReceipt();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePaymentReceipt();});
+
+async function removePaymentRequest(id,btn){
+ const original=btn?.textContent||"⌫ REMOVE";
+ try{
+  requireManagement();
+  const item=paymentRows.find(r=>String(r.id)===String(id));
+  if(!item)throw new Error("Payment request was not found. Refresh the list and try again.");
+  if(String(item.status||"").toUpperCase()==="APPROVED")throw new Error("Approved payment requests are protected from removal to preserve the payment and wallet audit history.");
+  const ok=await askConfirm({
+   kicker:"PAYMENT REVIEW · #"+String(id).slice(0,8),
+   title:"Remove Payment Request",
+   desc:"This permanently deletes this pending or rejected payment request from the payment_requests table. This does not change any member wallet balance. This action cannot be undone.",
+   rows:[
+    {label:"Type",value:item.request_type||"—"},
+    {label:"Amount",value:money(item.amount||0)},
+    {label:"Status",value:String(item.status||"PENDING").toUpperCase()},
+    ...(String(item.request_type||"").toLowerCase().includes("deposit")?[{label:"FT Code",value:item.ft_transaction_code||"—"}]:[])
+   ],
+   confirmText:"⌫ PERMANENTLY REMOVE",
+   danger:true
+  });
+  if(!ok)return;
+  if(btn){btn.disabled=true;btn.textContent="REMOVING...";}
+  const {error}=await supabaseClient.from("payment_requests").delete().eq("id",id);
+  if(error)throw error;
+  await loadPayments();
+  showToast("Payment request removed.","success");
+ }catch(e){
+  showToast("Unable to remove payment request: "+(e.message||"Error"),"error");
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=original;}
+ }
+}
+
 async function reviewPayment(id,status,btn){
  const origText=btn?.textContent||(status==="APPROVED"?"✓ APPROVE":"✕ REJECT");
  try{
@@ -2225,6 +2495,40 @@ const VIP_PLANS={
  7:{payment:60000,daily:2640,days:50},
  8:{payment:75000,daily:3300,days:50}
 };
+let vipPlanRows=[];
+function renderVipPlanEditor(){
+ const box=$("vipPlanEditorList");if(!box)return;
+ if(!vipPlanRows.length){box.innerHTML='<div class="empty">No VIP plan settings returned. Check vip_plan_settings and its SELECT policy.</div>';return;}
+ box.innerHTML='<div class="table-wrap"><table><thead><tr><th>Level</th><th>Payment ETB</th><th>Daily income ETB</th><th>Duration days</th><th>Availability</th><th>Action</th></tr></thead><tbody>'+vipPlanRows.map(p=>'<tr><td><strong>LEVEL '+Number(p.level)+'</strong></td><td><input type="number" min="0" step="0.01" id="vipPay_'+p.level+'" value="'+esc(p.payment_amount)+'" style="width:110px"></td><td><input type="number" min="0" step="0.01" id="vipDaily_'+p.level+'" value="'+esc(p.daily_income)+'" style="width:110px"></td><td><input type="number" min="1" step="1" id="vipDays_'+p.level+'" value="'+esc(p.duration_days)+'" style="width:90px"></td><td><select id="vipActive_'+p.level+'" style="min-width:105px"><option value="true" '+(p.is_active?'selected':'')+'>ACTIVE</option><option value="false" '+(!p.is_active?'selected':'')+'>INACTIVE</option></select></td><td><button type="button" class="btn" data-save-vip-plan="'+p.level+'">SAVE LEVEL '+p.level+'</button></td></tr>').join('')+'</tbody></table></div>';
+ box.querySelectorAll('[data-save-vip-plan]').forEach(b=>b.addEventListener('click',()=>saveVipPlan(Number(b.dataset.saveVipPlan),b)));
+}
+async function loadVipPlanSettings(){
+ const box=$("vipPlanEditorList");if(box)box.textContent="Loading VIP plan settings...";
+ try{
+  requireManagement();
+  const {data,error}=await supabaseClient.from("vip_plan_settings").select("level,payment_amount,daily_income,duration_days,is_active,updated_at").order("level");
+  if(error)throw error;
+  vipPlanRows=data||[];
+  LEVEL_DAILY_INCOME=Object.fromEntries(vipPlanRows.map(p=>[Number(p.level),Number(p.daily_income)||0]));
+  renderVipPlanEditor();
+ }catch(e){if(box)box.innerHTML='<div class="empty">Could not load VIP plans: '+esc(e.message||"Error")+'</div>';}
+}
+async function saveVipPlan(level,button){
+ try{
+  requireManagement();
+  const payment=Number($("vipPay_"+level)?.value),daily=Number($("vipDaily_"+level)?.value),days=Number($("vipDays_"+level)?.value),active=$("vipActive_"+level)?.value==="true";
+  if(!Number.isFinite(payment)||payment<0||!Number.isFinite(daily)||daily<0||!Number.isInteger(days)||days<1)throw new Error("Enter valid payment, daily income, and duration values.");
+  if(button){button.disabled=true;button.textContent="SAVING...";}
+  const {data,error}=await supabaseClient.rpc("admin_save_vip_plan",{p_level:level,p_payment:payment,p_daily_income:daily,p_duration_days:days,p_is_active:active});
+  if(error)throw error;
+  if(!data?.success)throw new Error("The database did not confirm the VIP plan update.");
+  feedback("vipPlanFeedback","✓ Level "+level+" saved. The member dashboard will use the updated settings.",false);
+  await loadVipPlanSettings();
+ }catch(e){feedback("vipPlanFeedback","Could not save Level "+level+": "+(e.message||"Error"),true);}
+ finally{if(button){button.disabled=false;button.textContent="SAVE LEVEL "+level;}}
+}
+$("reloadVipPlans")?.addEventListener("click",loadVipPlanSettings);
+
 async function updateVIP(e){
  e.preventDefault();requireManagement();const id=$("vipMemberId").value.trim(),rawVal=$("vipLevel").value,level=Number(rawVal);
  if(!id||rawVal==="")return;
