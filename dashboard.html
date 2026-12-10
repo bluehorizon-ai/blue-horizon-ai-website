@@ -987,7 +987,7 @@ body{
 
 .profile-photo-panel{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#eef5ff 0%,#fffdf5 55%,#f5efff 100%);border:1px solid #dfd5bd;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 6px 20px rgba(16,36,71,.04)}
 .profile-photo-frame{width:104px;height:104px;border-radius:50%;border:3px solid var(--gold-bright);background:linear-gradient(135deg,#dbeafe,#ede9fe);display:grid;place-items:center;overflow:hidden;color:#17365f;font-size:32px;font-weight:900;flex-shrink:0;box-shadow:0 8px 20px rgba(23,105,224,.15)}
-.profile-photo-frame img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#f8fafc}
+.profile-photo-frame img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit;background:linear-gradient(135deg,#dbeafe,#ede9fe)}
 .profile-photo-copy{flex:1;min-width:180px}.profile-photo-copy h3{color:#102447;font-size:15px;margin-bottom:6px;font-weight:800}.profile-photo-copy p{color:#7b8798;font-size:12px;line-height:1.6;margin-bottom:12px}
 .profile-photo-button,.bank-change-button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(120deg,#102447,#1769e0 55%,#7c3aed);color:white;font-weight:700;font-size:12px;cursor:pointer;box-shadow:0 6px 14px rgba(23,105,224,.2)}
 .profile-photo-status,.bank-change-status{font-size:12px;line-height:1.6;margin-top:10px;color:#53647a}
@@ -1567,13 +1567,6 @@ html body #profile .profile-photo-panel:after{
   border:1px solid rgba(226,195,125,.3);border-radius:50%;box-shadow:0 0 0 18px rgba(226,195,125,.035),0 0 0 38px rgba(226,195,125,.025);
 }
 html body #profile .profile-photo-frame{
-  width:108px;height:108px;border:3px solid #d7b86f!important;overflow:hidden;background:#f8fafc!important;
-}
-html body #profile .profile-photo-frame img{
-  width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;
-  border-radius:50%!important;background:#f8fafc!important;
-}
-html body #profile .profile-photo-frame{
   width:108px;height:108px;border:3px solid #d7b86f!important;
   background:linear-gradient(145deg,#f8e8bd,#c49b4e)!important;color:#102447!important;
   box-shadow:0 0 0 6px rgba(215,184,111,.12),0 12px 30px rgba(0,0,0,.25)!important;
@@ -2126,7 +2119,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 
 <section class="page" id="profile">
     <h2 class="page-title">My Profile</h2><p class="page-description">Your personal information and profile photo.</p>
-    <div class="profile-photo-panel"><div class="profile-photo-frame" id="profilePhotoFrame"><span id="profilePhotoInitial">BH</span></div><div class="profile-photo-copy"><h3>Profile Picture</h3><p>Upload a clear photo for your member profile. The owner and authorized supervisors can review it.</p><input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" style="display:none"><button type="button" class="profile-photo-button" onclick="document.getElementById('profilePhotoInput').click()">UPLOAD PROFILE PHOTO</button><div id="profilePhotoStatus" class="profile-photo-status" role="status">JPG, PNG or WEBP &middot; Maximum 5 MB</div></div></div>
+    <div class="profile-photo-panel"><div class="profile-photo-frame" id="profilePhotoFrame"><span id="profilePhotoInitial">BH</span></div><div class="profile-photo-copy"><h3>Profile Picture</h3><p>Upload a clear photo for your member profile. The owner and authorized supervisors can review it.</p><input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" style="display:none"><button type="button" class="profile-photo-button" onclick="document.getElementById('profilePhotoInput').click()">UPLOAD PROFILE PHOTO</button><div id="profilePhotoStatus" class="profile-photo-status" role="status">JPG, PNG or WEBP &middot; Maximum 10 MB</div></div></div>
     <div class="panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div><div class="info-row"><span>Gender</span><span id="profileGenderDisplay">Not specified</span></div></div>
 </section>
 
@@ -2320,7 +2313,7 @@ const DEPOSIT_RECEIPT_BUCKET="deposit-receipts";
 const PROFILE_PHOTO_BUCKET="member-profile-photos";
 const ANNOUNCEMENT_BUCKET="member-announcements";
 const COMMUNITY_RECEIPT_BUCKET="community-withdrawal-receipts";
-const MAX_PROFILE_PHOTO_SIZE=5*1024*1024;
+const MAX_PROFILE_PHOTO_SIZE=10*1024*1024;
 const MAX_DEPOSIT_RECEIPT_SIZE=8*1024*1024;
 const MAX_TASK_IMAGE_SIZE=8*1024*1024;
 const MAX_ANNOUNCEMENT_ATTACHMENT_SIZE=10*1024*1024;
@@ -4655,7 +4648,7 @@ async function loadProfilePhoto(){
         if(error)throw error;
         if(data&&data.profile_photo_path){
             const signedUrl=await createSafeSignedUrl(PROFILE_PHOTO_BUCKET,data.profile_photo_path,1800);
-            if(signedUrl)frame.innerHTML='<img src="'+escapeHTML(signedUrl)+'" alt="Your profile photo" style="width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#f8fafc">';
+            if(signedUrl)frame.innerHTML='<img src="'+escapeHTML(signedUrl)+'" alt="Your profile photo" style="width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit;background:linear-gradient(135deg,#dbeafe,#ede9fe)">';
         }else{
             const initial=document.getElementById("profilePhotoInitial")?.textContent||"BH";
             frame.textContent=initial;
@@ -4666,7 +4659,7 @@ document.getElementById("profilePhotoInput").addEventListener("change",async fun
     const status=document.getElementById("profilePhotoStatus"),file=this.files[0];
     if(!file||!currentUser)return;
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Choose a JPG, PNG or WEBP image.";return}
-    if(file.size>MAX_PROFILE_PHOTO_SIZE){status.textContent="Photo must be 5 MB or smaller.";return}
+    if(file.size>MAX_PROFILE_PHOTO_SIZE){status.textContent="Photo must be 10 MB or smaller.";return}
     status.textContent="Uploading photo...";
     try{
         const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
@@ -5631,4 +5624,4 @@ html body #tasks .bank-hero p{
 </style>
 
 </body>
-    </html>
+                    </html>
