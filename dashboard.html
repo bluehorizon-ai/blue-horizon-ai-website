@@ -886,6 +886,7 @@ body{
 .owner-bank-card{display:none;background:linear-gradient(145deg,#f3f8ff,#fffaf0 65%,#f5f0ff);border:1px solid #e3d7b8;border-radius:16px;padding:18px;margin:0 0 19px;box-shadow:0 8px 22px rgba(16,36,71,.06)}
 .owner-bank-card-kicker{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#7c3aed;margin-bottom:7px}
 .owner-bank-card h4{color:#102447;margin-bottom:12px;font-size:13px;letter-spacing:.2px;font-weight:800}
+.owner-bank-brand{display:flex;align-items:center;gap:12px;margin:2px 0 14px}.owner-bank-logo{width:54px;height:54px;object-fit:contain;border-radius:13px;background:#fff;border:1px solid #e0e8f2;padding:5px;box-shadow:0 4px 12px rgba(16,36,71,.08)}.owner-bank-brand h4{margin:0}
 .owner-bank-instruction{font-size:11px;color:#68778c;line-height:1.7;margin-top:12px}
 .owner-bank-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e5ebf5;font-size:12px;color:#52627a}
 .owner-bank-row span:last-child{font-weight:700;color:#102447;text-align:right;overflow-wrap:anywhere}
@@ -1749,7 +1750,10 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     </div>
     <div id="ownerPaymentDetails" class="owner-bank-card" style="display:none">
         <div class="owner-bank-card-kicker">VERIFIED PAYMENT DESTINATION</div>
-        <h4>BLUE HORIZON AI &middot; OFFICIAL ACCOUNT</h4>
+        <div class="owner-bank-brand">
+            <img id="ownerBankLogo" class="owner-bank-logo" alt="Bank logo" style="display:none">
+            <h4>BLUE HORIZON AI &middot; OFFICIAL ACCOUNT</h4>
+        </div>
         <div class="owner-bank-row"><span>Bank / Service</span><span id="ownerBankName">&mdash;</span></div>
         <div class="owner-bank-row"><span>Account Holder</span><span id="ownerBankHolder">&mdash;</span></div>
         <div class="owner-bank-row"><span>Account Number</span><span id="ownerBankNumber">&mdash;</span></div>
@@ -2987,7 +2991,7 @@ async function loadDepositDestinations(){
     if(!select)return;
     try{
         const {data,error}=await supabaseClient.from("deposit_destinations")
-            .select("id,code,bank_service,account_holder,account_number,is_active")
+            .select("id,code,bank_service,account_holder,account_number,is_active,logo_url")
             .eq("is_active",true).order("bank_service",{ascending:true});
         if(error)throw error;
         activeDepositDestinations=Array.isArray(data)?data:[];
@@ -3011,18 +3015,25 @@ async function loadOwnerPaymentDetails(){
     if(!methodId){panel.style.display="none";return}
     panel.style.display="block";
     document.getElementById("ownerBankName").textContent="Loading...";
+    const loadingLogo=document.getElementById("ownerBankLogo");
+    if(loadingLogo){loadingLogo.removeAttribute("src");loadingLogo.style.display="none";}
     document.getElementById("ownerBankHolder").textContent="Loading...";
     document.getElementById("ownerBankNumber").textContent="Loading...";
     try{
         let row=activeDepositDestinations.find(item=>String(item.id)===String(methodId));
         if(!row){
             const {data,error}=await supabaseClient.from("deposit_destinations")
-                .select("id,code,bank_service,account_holder,account_number,is_active")
+                .select("id,code,bank_service,account_holder,account_number,is_active,logo_url")
                 .eq("id",methodId).eq("is_active",true).maybeSingle();
             if(error)throw error;row=data;
         }
         if(!row||!row.account_holder||!row.account_number)throw new Error("Account details are incomplete. Please contact customer service.");
         document.getElementById("ownerBankName").textContent=row.bank_service||row.code||"Payment method";
+        const logo=document.getElementById("ownerBankLogo");
+        if(logo){
+            if(row.logo_url){logo.src=row.logo_url;logo.alt=(row.bank_service||row.code||"Bank")+" logo";logo.style.display="block";}
+            else{logo.removeAttribute("src");logo.alt="Bank logo unavailable";logo.style.display="none";}
+        }
         document.getElementById("ownerBankHolder").textContent=row.account_holder;
         document.getElementById("ownerBankNumber").textContent=row.account_number;
     }catch(error){
@@ -5291,4 +5302,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-        </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </html>
