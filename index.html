@@ -1238,6 +1238,90 @@ body{
 .team-member-status.active{background:#dcfce7;color:#166534}
 .team-member-status.pending{background:#fff4d6;color:#986500}
 
+
+
+/* BLUE HORIZON AI — CALM PREMIUM VISUAL REFINEMENT */
+:root{
+  --navy:#102746;
+  --text:#20334d;
+  --muted:#718198;
+  --border:#dfe7f1;
+  --bh-blue:#2563a6;
+  --bh-teal:#168b91;
+  --bh-soft:#f3f7fb;
+  --bh-shadow:0 10px 28px rgba(18,43,76,.065);
+}
+html{scroll-behavior:smooth}
+body{
+  background:linear-gradient(180deg,#f7f9fc 0%,#f1f5fa 58%,#f7f9fc 100%) !important;
+  color:#20334d !important;
+}
+.sidebar{
+  background:linear-gradient(165deg,#10233f 0%,#15365d 58%,#174b67 100%) !important;
+  border-right:1px solid rgba(255,255,255,.08) !important;
+  box-shadow:8px 0 28px rgba(13,34,61,.12) !important;
+}
+.sidebar .nav-button.active,.sidebar .nav-button[aria-current="page"]{
+  background:rgba(89,178,190,.17) !important;
+  border-color:rgba(119,205,211,.28) !important;
+  color:#fff !important;
+}
+.sidebar .nav-button:hover{background:rgba(255,255,255,.075) !important}
+.main,.content,.page{color:#20334d}
+.page{will-change:auto !important}
+.page.active{animation:bhPageFade .16s ease-out both !important}
+.page.closing{animation:none !important}
+@keyframes bhPageFade{from{opacity:.92}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.page.active{animation:none !important}*{scroll-behavior:auto !important;transition:none !important}}
+.panel,.payment-panel,.bank-form,.management-panel,.membership-mini,.invite-card,.task-card,.earnings-ledger-panel{
+  background:#fff !important;
+  border-color:#e1e8f1 !important;
+  box-shadow:0 8px 24px rgba(17,42,74,.055) !important;
+}
+.panel:hover,.payment-panel:hover{box-shadow:0 12px 28px rgba(17,42,74,.075) !important;border-color:#cfdae8 !important}
+.premium-welcome,.payment-hero,.bank-hero,.membership-hero,.invite-hero,.bonus-hero,.complaint-hero{
+  background:linear-gradient(122deg,#102746 0%,#174b78 58%,#167c88 100%) !important;
+  border:1px solid rgba(255,255,255,.13) !important;
+  box-shadow:0 16px 36px rgba(15,48,79,.16) !important;
+}
+.premium-welcome:before,.premium-welcome:after{opacity:.18 !important}
+.quick-actions button,.btn,.task-submit,.task-refresh{box-shadow:0 5px 14px rgba(20,61,96,.09) !important}
+.btn-primary,.task-submit,.task-refresh{
+  background:linear-gradient(135deg,#245f9e,#16858e) !important;
+  border-color:transparent !important;color:#fff !important;
+}
+.task-toolbar{align-items:center;gap:12px;margin-bottom:18px}
+.task-refresh{border-radius:11px;padding:11px 16px;font-weight:750;letter-spacing:.02em}
+.task-card{
+  position:relative;
+  background:linear-gradient(180deg,#fff 0%,#fbfdff 100%) !important;
+  border:1px solid #dfe8f2 !important;
+  border-left:4px solid #398caa !important;
+  border-radius:18px !important;
+  padding:23px !important;
+  margin:0 0 17px !important;
+  box-shadow:0 9px 25px rgba(22,48,78,.055) !important;
+  transition:box-shadow .18s ease,border-color .18s ease !important;
+}
+.task-card:hover{box-shadow:0 13px 30px rgba(22,48,78,.085) !important;border-color:#cbdbe9 !important}
+.task-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.task-card h3{font-size:18px !important;line-height:1.4;color:#173653 !important;font-weight:800 !important;letter-spacing:-.02em}
+.task-number{font-size:10px !important;letter-spacing:1.15px;color:#23818c !important;font-weight:850 !important}
+.task-deadline{background:#f0f5fa !important;color:#52677f !important;border:1px solid #e3ebf3;border-radius:10px !important;padding:8px 11px;font-weight:650}
+.task-instructions{color:#52647a !important;font-size:13px;line-height:1.85 !important}
+.task-video{background:#edf5fa !important;color:#1b6685 !important;border:1px solid #d9e8f1 !important;border-radius:10px !important;font-weight:750 !important}
+.task-video:hover{background:#e5f0f6 !important;filter:none !important}
+.task-upload-area{background:#f7f9fc !important;border:1px solid #e5ebf2 !important;border-radius:14px !important;padding:15px !important}
+.task-status{border:1px solid transparent}
+.task-status.pending{background:#f5f2e9 !important;color:#78633b !important;border-color:#eee5d3 !important}
+.task-status.approved{background:#eaf5f0 !important;color:#287453 !important;border-color:#d7eadf !important}
+.task-status.rejected{background:#f8eeee !important;color:#9a5555 !important;border-color:#efdede !important}
+.task-empty,.task-loading{background:#fff !important;border:1px dashed #d8e2ed !important;border-radius:16px;padding:26px !important;color:#64758b !important}
+.task-instructions,.task-card,.task-upload-area{backdrop-filter:none !important;filter:none !important}
+.community-post{background:#fff !important;border:1px solid #e1e8f1 !important;box-shadow:0 7px 22px rgba(17,42,74,.05) !important}
+/* Keep every screen crisp: remove blur-based transitions and backdrop effects. */
+.page.active,.page.closing{filter:none !important;backdrop-filter:none !important}
+
 </style>
 
 <style id="bh-see-more-styles">
@@ -4115,13 +4199,20 @@ window.addEventListener("pageshow", function(event){
 
 async function loadProfilePhoto(){
     if(!currentUser)return;
-    const {data}=await supabaseClient.from("Members").select("profile_photo_path").eq("id",currentUser.id).single();
-    if(data&&data.profile_photo_path){
-        const signedUrl=await createSafeSignedUrl(PROFILE_PHOTO_BUCKET,data.profile_photo_path,900);
-        if(signedUrl)document.getElementById("profilePhotoFrame").innerHTML='<img src="'+escapeHTML(signedUrl)+'" alt="Profile photo">';
-    }
+    const frame=document.getElementById("profilePhotoFrame");
+    if(!frame)return;
+    try{
+        const {data,error}=await supabaseClient.from("Members").select("profile_photo_path").eq("id",currentUser.id).single();
+        if(error)throw error;
+        if(data&&data.profile_photo_path){
+            const signedUrl=await createSafeSignedUrl(PROFILE_PHOTO_BUCKET,data.profile_photo_path,1800);
+            if(signedUrl)frame.innerHTML='<img src="'+escapeHTML(signedUrl)+'" alt="Your profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+        }else{
+            const initial=document.getElementById("profilePhotoInitial")?.textContent||"BH";
+            frame.textContent=initial;
+        }
+    }catch(error){console.warn("Profile photo could not be loaded:",error);}
 }
-
 document.getElementById("profilePhotoInput").addEventListener("change",async function(){
     const status=document.getElementById("profilePhotoStatus"),file=this.files[0];
     if(!file||!currentUser)return;
@@ -4131,11 +4222,14 @@ document.getElementById("profilePhotoInput").addEventListener("change",async fun
     try{
         const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
         const path=currentUser.id+"/avatar_"+Date.now()+"."+ext;
-        const {error:upErr}=await supabaseClient.storage.from(PROFILE_PHOTO_BUCKET).upload(path,file,{upsert:true,contentType:file.type});
+        const {error:upErr}=await supabaseClient.storage.from(PROFILE_PHOTO_BUCKET).upload(path,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
         if(upErr)throw upErr;
         const {error:dbErr}=await supabaseClient.from("Members").update({profile_photo_path:path}).eq("id",currentUser.id);
-        if(dbErr)throw dbErr;
-        status.textContent="✓ Profile photo updated.";
+        if(dbErr){
+            await supabaseClient.storage.from(PROFILE_PHOTO_BUCKET).remove([path]);
+            throw dbErr;
+        }
+        status.textContent="✓ Profile photo uploaded and saved to your account.";
         await loadProfilePhoto();
     }catch(error){status.textContent=error.message||"Could not upload photo."}
     finally{this.value=""}
