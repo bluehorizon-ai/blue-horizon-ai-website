@@ -578,6 +578,51 @@ body{
 .receipt-missing{margin:12px 0;padding:12px;border:1px dashed #c8d5e5;border-radius:12px;color:#718096;background:#f7faff;font-size:12px;text-align:center;font-weight:700}
 @media(max-width:600px){.receipt-preview-backdrop{padding:0}.receipt-preview-dialog{width:100%;height:100dvh;border-radius:0;border:0}.receipt-preview-head{padding:10px 12px}.receipt-preview-content img{max-width:100%;max-height:100%;object-fit:contain}}
 
+
+
+/* BLUE HORIZON AI — CALM EXECUTIVE VISUAL REFINEMENT */
+:root{--bh-exec-navy:#102746;--bh-exec-blue:#245f9e;--bh-exec-teal:#16858e;--bh-exec-muted:#718198;--bh-exec-border:#e0e8f1}
+body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color:#20334d !important}
+.sidebar{background:linear-gradient(165deg,#10233f 0%,#15365d 62%,#174b67 100%) !important;border-right:1px solid rgba(255,255,255,.08) !important;box-shadow:8px 0 28px rgba(13,34,61,.12) !important}
+.nav button.active{background:rgba(89,178,190,.17) !important;border-color:rgba(119,205,211,.28) !important}
+.hero{background:linear-gradient(122deg,#102746 0%,#174b78 58%,#167c88 100%) !important;box-shadow:0 16px 36px rgba(15,48,79,.15) !important}
+.panel,.stat,.card,.table-wrap{box-shadow:0 8px 24px rgba(17,42,74,.055) !important;border-color:#e1e8f1 !important}
+.btn.primary,.btn:not(.secondary):not(.danger){background:linear-gradient(135deg,#245f9e,#16858e) !important;border-color:transparent !important}
+.page{filter:none !important;backdrop-filter:none !important}
+.community-admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 18px}
+.community-admin-summary>div{background:#fff;border:1px solid #e1e8f1;border-radius:15px;padding:17px 18px;box-shadow:0 7px 20px rgba(17,42,74,.045);display:flex;flex-direction:column;gap:5px}
+.community-admin-summary strong{font-size:25px;line-height:1.2;color:#173653;font-weight:850}
+.community-admin-summary span{font-size:10px;letter-spacing:.09em;font-weight:800;color:#718198}
+.community-admin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.community-admin-card{min-width:0;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid #e1e8f1;border-radius:16px;padding:17px;box-shadow:0 7px 20px rgba(17,42,74,.045)}
+.community-admin-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.community-admin-card-top time{font-size:11px;color:#78879b;text-align:right}
+.community-admin-type{display:inline-flex;border-radius:30px;padding:6px 9px;font-size:9px;font-weight:850;letter-spacing:.08em}
+.community-admin-type.blog{background:#edf4fa;color:#35678b;border:1px solid #dce9f3}
+.community-admin-type.receipt{background:#edf6f4;color:#28786f;border:1px solid #d8ebe6}
+.community-admin-card h3{font-size:16px;color:#183653;margin:0 0 8px;overflow-wrap:anywhere}
+.community-admin-card p{font-size:13px;line-height:1.75;color:#596b80;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
+.community-admin-image-link{display:block;background:#f5f8fb;border:1px solid #e2eaf2;border-radius:12px;padding:8px;margin:12px 0}
+.community-admin-image{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:8px}
+.community-admin-media-note{font-size:12px;color:#8b6b42;background:#f8f5ed;border-radius:10px;padding:10px;margin:10px 0}
+/* CEO community moderation and member-photo gallery */
+.community-admin-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid #e5edf6}
+.community-admin-delete{border:1px solid #f2c9c9!important;background:#fff5f5!important;color:#a62e38!important;border-radius:10px;padding:9px 13px;font-weight:850;cursor:pointer}
+.community-admin-delete:hover{background:#fee9e9!important}
+.community-admin-delete:disabled{opacity:.55;cursor:wait}
+.community-admin-card{position:relative}
+.member-photo-admin-card{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid #e2eaf4;border-radius:16px;background:linear-gradient(135deg,#fff,#f7faff);margin-bottom:12px}
+.member-photo-admin-card img{width:88px;height:88px;object-fit:cover;border-radius:18px;border:2px solid #dbe8f7;box-shadow:0 7px 18px rgba(23,57,99,.12)}
+.member-photo-admin-meta{min-width:0;flex:1}
+.member-photo-admin-meta strong{display:block;color:#102b4c;font-size:14px}
+.member-photo-admin-meta small{display:block;color:#71839a;margin-top:5px;overflow-wrap:anywhere}
+.member-photo-admin-meta a{display:inline-flex;margin-top:9px;color:#1766b2;font-weight:800;text-decoration:none}
+.member-photo-placeholder{width:88px;height:88px;flex:0 0 88px;display:grid;place-items:center;border-radius:18px;background:#edf3fa;color:#71839a;font-size:10px;font-weight:900;text-align:center;border:1px dashed #c8d6e7}
+@media(max-width:520px){.member-photo-admin-card{align-items:flex-start}.member-photo-admin-card img{width:68px;height:68px;border-radius:14px}}
+.community-admin-member{font-size:9px;letter-spacing:.07em;color:#8290a2;font-weight:800;border-top:1px solid #edf1f5;padding-top:11px;margin-top:12px}
+@media(max-width:760px){.community-admin-summary{grid-template-columns:1fr 1fr}.community-admin-summary>div:last-child{grid-column:1/-1}.community-admin-list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+
 </style>
 </head>
 <body>
@@ -638,6 +683,7 @@ body{
   <button data-page="complaints"><span class="ico">✉</span>Complaints</button>
   <button data-page="bank"><span class="ico">▤</span>Bank Changes</button>
   <button data-page="photos"><span class="ico">▣</span>Member Photos</button>
+  <button data-page="community"><span class="ico">▤</span>Blog & Receipt Board</button>
   <button data-page="settings"><span class="ico">⚙</span>Summary & Settings</button>
  </nav>
  <div class="sidebar-bottom"><div class="role-chip">SIGNED IN AS<br><strong id="roleName">Management</strong><br><span id="adminEmail"></span></div><button class="logout" id="logoutButton">↪ Log Out</button></div>
@@ -1061,6 +1107,12 @@ body{
   <div class="panel"><div id="photosList" class="card-list"><div class="loading">Loading profile photos...</div></div></div>
  </section>
 
+ <section class="page" id="community">
+  <div class="page-head"><div><h1>Member Blog & Receipt Board</h1><p>Review blog posts and withdrawal receipts shared by members in the community area.</p></div><button class="btn secondary" id="reloadCommunity">↻ REFRESH BOARD</button></div>
+  <div class="community-admin-summary"><div><strong id="communityPostCount">—</strong><span>COMMUNITY POSTS</span></div><div><strong id="communityBlogCount">—</strong><span>BLOG POSTS</span></div><div><strong id="communityReceiptCount">—</strong><span>SHARED RECEIPTS</span></div></div>
+  <div class="panel"><div class="panel-head"><h3>Latest Member Posts</h3><span class="subtle">Newest first · Up to 100 records</span></div><div id="communityBoardList" class="community-admin-list"><div class="loading">Loading community board...</div></div></div>
+ </section>
+
  <section class="page" id="settings">
   <div class="page-head"><div><h1>Recharge & Withdraw Summary + Platform Settings</h1><p>View approved totals, inspect approved withdrawals, and save platform locks or support links.</p></div><button class="btn secondary" id="reloadSettings">↻ REFRESH SUMMARY</button></div>
 
@@ -1190,6 +1242,7 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], notificationRows=[], memberNotificationRows=[], activeSubmissionFilter="", activeNotifFilter="", activeMemberNotifFilter="", memberNotifTargetMode="ALL", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
 const TASK_PROOF_BUCKET="task-screenshots";
 const PAYMENT_RECEIPT_BUCKET="deposit-receipts";
+const COMMUNITY_RECEIPT_BUCKET="community-withdrawal-receipts";
 let LEVEL_DAILY_INCOME={1:22,2:44,3:88,4:308,5:440,6:1100,7:2640,8:3300};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1367,6 +1420,7 @@ function showPage(id){
   complaints:"Customer Support",
   bank:"Bank Change Requests",
   photos:"Member Profile Photos",
+  community:"Member Blog & Receipt Board",
   settings:"Recharge & Withdraw Summary + Settings"
  };
  $("topTitle").textContent=titles[id]||"Administration";
@@ -1379,6 +1433,7 @@ function showPage(id){
  if(id==="bank")renderBankRequests();
  if(id==="submissions")renderTaskSubmissions();
  if(id==="levelBalance")renderLevelBalancePage();
+ if(id==="community")loadCommunityBoard();
  if(id==="settings")renderSummaryAndSettings();
  window.scrollTo({top:0,behavior:"smooth"})
 }
@@ -1487,7 +1542,7 @@ async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
   await loadVipPlanSettings();
-  await Promise.allSettled([loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings()]);
+  await Promise.allSettled([loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadCommunityBoard()]);
   $("connectionStatus").textContent="Database connected";
   $("connectionStatus").className="status active";
   renderOverview();
@@ -2475,6 +2530,75 @@ async function reviewComplaint(id,status,btn){
   if(btn){btn.disabled=false;btn.textContent=orig;}
  }
 }
+async function loadCommunityBoard(){
+ const box=$("communityBoardList");
+ if(!box)return;
+ box.innerHTML='<div class="loading">Loading community board...</div>';
+ try{
+  const {data,error}=await supabaseClient.from("community_posts").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  const rows=data||[];
+  const blogs=rows.filter(row=>String(row.post_type||"").toLowerCase()==="blog");
+  const receipts=rows.filter(row=>String(row.post_type||"").toLowerCase()==="withdrawal_receipt");
+  $("communityPostCount").textContent=String(rows.length);
+  $("communityBlogCount").textContent=String(blogs.length);
+  $("communityReceiptCount").textContent=String(receipts.length);
+  if(!rows.length){box.innerHTML='<div class="empty">No member blog posts or shared receipts have been published yet.</div>';return;}
+  const cards=await Promise.all(rows.map(async post=>{
+   const isReceipt=String(post.post_type||"").toLowerCase()==="withdrawal_receipt";
+   let media="";
+   if(isReceipt&&post.receipt_path){
+    try{
+     const path=String(post.receipt_path).replace(/^\/+/,"");
+     const {data:signedData,error:signedError}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).createSignedUrl(path,900);
+     if(!signedError&&signedData?.signedUrl){
+      const url=esc(signedData.signedUrl);
+      media='<a class="community-admin-image-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="community-admin-image" src="'+url+'" alt="Member-shared withdrawal receipt" loading="lazy"></a>';
+     }else{media='<div class="community-admin-media-note">Receipt file could not be opened. Check storage access.</div>';}
+    }catch(e){media='<div class="community-admin-media-note">Receipt preview unavailable.</div>';}
+   }
+   const kind=isReceipt?'WITHDRAWAL RECEIPT':'MEMBER BLOG';
+   const member=String(post.user_id||"");
+   const memberShort=member?member.slice(0,8)+"…":"Member";
+   return '<article class="community-admin-card"><div class="community-admin-card-top"><span class="community-admin-type '+(isReceipt?'receipt':'blog')+'">'+kind+'</span><time>'+esc(dateFmt(post.created_at))+'</time></div><h3>'+esc(post.title|| (isReceipt?'Withdrawal Receipt':'Untitled Post'))+'</h3><p>'+esc(post.body||"")+'</p>'+media+'<div class="community-admin-member">MEMBER ID · '+esc(memberShort)+'</div><div class="community-admin-actions"><button type="button" class="community-admin-delete" data-delete-community-post="'+esc(String(post.id))+'" data-post-type="'+(isReceipt?'receipt':'blog')+'">REMOVE '+(isReceipt?'RECEIPT':'BLOG POST')+'</button></div></article>';
+  }));
+  box.innerHTML=cards.join("");
+  box.querySelectorAll("[data-delete-community-post]").forEach(btn=>btn.addEventListener("click",()=>removeCommunityPost(btn.dataset.deleteCommunityPost,btn.dataset.postType,btn)));
+ }catch(e){
+  box.innerHTML='<div class="empty error">Unable to load member blog and receipt board: '+esc(e.message||"Please try again.")+'</div>';
+ }
+}
+async function removeCommunityPost(id,type,btn){
+ try{
+  requireManagement();
+  const isReceipt=type==="receipt";
+  const ok=await askConfirm({
+   kicker:"COMMUNITY MODERATION",
+   title:isReceipt?"Remove shared receipt?":"Remove member blog post?",
+   desc:isReceipt?"This removes the shared withdrawal receipt post from the community board and attempts to delete its uploaded receipt image. It does not change any bank, Telebirr, deposit, or withdrawal transaction.":"This permanently removes the selected blog post from the community board.",
+   confirmText:isReceipt?"REMOVE RECEIPT":"REMOVE POST",
+   danger:true
+  });
+  if(!ok)return;
+  if(btn){btn.disabled=true;btn.textContent="REMOVING...";}
+  const {data:post,error:readError}=await supabaseClient.from("community_posts").select("id,post_type,receipt_path").eq("id",id).maybeSingle();
+  if(readError)throw readError;
+  if(!post)throw new Error("This community post is no longer available.");
+  const {error:deleteError}=await supabaseClient.from("community_posts").delete().eq("id",id);
+  if(deleteError)throw deleteError;
+  let storageNote="";
+  if(String(post.post_type||"").toLowerCase()==="withdrawal_receipt"&&post.receipt_path){
+   const {error:storageError}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).remove([post.receipt_path]);
+   if(storageError)storageNote=" The post was removed, but its stored image could not be deleted: "+storageError.message;
+  }
+  showToast((isReceipt?"Shared receipt":"Blog post")+" removed."+storageNote,storageNote?"info":"success");
+  await loadCommunityBoard();
+ }catch(e){
+  showToast("Could not remove this item: "+(e.message||"Permission or connection error."),"error");
+  if(btn){btn.disabled=false;btn.textContent=type==="receipt"?"REMOVE RECEIPT":"REMOVE BLOG POST";}
+ }
+}
+
 async function loadTasks(){
  const {data,error}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,created_at,published_at").order("created_at",{ascending:false}).limit(150);
  if(error)throw error;taskRows=data||[];
@@ -2958,13 +3082,32 @@ async function declineTaskSubmission(submissionId,btn){
 }
 
 async function loadPhotos(){
- const {data,error}=await supabaseClient.from("member_profile_photos").select("user_id,photo_path,updated_at").order("updated_at",{ascending:false}).limit(100);
- if(error){$("photosList").innerHTML='<div class="empty">Could not load profile photos: '+esc(error.message)+'</div>';return}
- const rows=data||[];
- if(!rows.length){$("photosList").innerHTML='<div class="empty">No profile photos have been uploaded.</div>';return}
- const memberMap=new Map(memberRows.map(m=>[String(m.id),m["Full name"]||"Member"]));
- const cards=await Promise.all(rows.map(async x=>{const {data:signed,error:se}=await supabaseClient.storage.from(PROFILE_PHOTO_BUCKET).createSignedUrl(x.photo_path,600);const url=!se?signed?.signedUrl:"";return '<article class="record"><h4>Member Profile Photo</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Updated: '+dateFmt(x.updated_at)+'</div>'+(url?'<p style="margin-top:10px"><a class="btn secondary" href="'+esc(url)+'" target="_blank" rel="noopener">OPEN PRIVATE PHOTO ↗</a></p>':'<p>Photo preview unavailable or storage permission denied.</p>')+'</article>'}));
- $("photosList").innerHTML=cards.join("");
+ const box=$("photosList");
+ if(!box)return;
+ box.innerHTML='<div class="loading">Loading member profile photos...</div>';
+ try{
+  const {data,error}=await supabaseClient.from("Members")
+   .select('id,"Full name",profile_photo_path')
+   .not("profile_photo_path","is",null)
+   .limit(100);
+  if(error)throw error;
+  const rows=(data||[]).filter(x=>String(x.profile_photo_path||"").trim());
+  if(!rows.length){box.innerHTML='<div class="empty">No member profile photos have been uploaded yet.</div>';return;}
+  const cards=await Promise.all(rows.map(async member=>{
+   let url="";
+   try{
+    const {data:signed,error:signedError}=await supabaseClient.storage.from(PROFILE_PHOTO_BUCKET).createSignedUrl(member.profile_photo_path,900);
+    if(!signedError)url=signed?.signedUrl||"";
+   }catch(_e){}
+   const fullName=member["Full name"]||"Member";
+   return '<article class="member-photo-admin-card">'+
+    (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(url)+'" alt="'+esc(fullName)+' profile photo" loading="lazy"></a>':'<div class="member-photo-placeholder">PHOTO UNAVAILABLE</div>')+
+    '<div class="member-photo-admin-meta"><strong>'+esc(fullName)+'</strong><small>MEMBER ID · '+esc(String(member.id))+'</small>'+
+    (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">OPEN FULL PHOTO ↗</a>':'<small>Private photo could not be opened. Check storage access.</small>')+
+    '</div></article>';
+  }));
+  box.innerHTML=cards.join("");
+ }catch(e){box.innerHTML='<div class="empty error">Unable to load member profile photos: '+esc(e.message||"Please try again.")+'</div>';}
 }
 function renderOverview(){
  $("statMembers").textContent=memberRows.length?String(memberRows.length):"0";
@@ -2989,6 +3132,7 @@ async function handleLogout(){
 $("logoutButton").addEventListener("click",handleLogout);
 $("topLogoutButton")?.addEventListener("click",handleLogout);
 $("refreshAll").addEventListener("click",refreshAll);
+$("reloadPhotos")?.addEventListener("click",loadPhotos);
 $("reloadMemberNotifications")?.addEventListener("click",loadMemberNotifications);
 $("memberNotifForm")?.addEventListener("submit",sendMemberNotification);
 $("targetModeAll")?.addEventListener("click",()=>setMemberNotifTargetMode("ALL"));
@@ -3039,7 +3183,7 @@ document.querySelectorAll("[data-sub-filter]").forEach(btn=>{
   renderTaskSubmissions();
  });
 });
-$("reloadPhotos").addEventListener("click",loadPhotos);
+$("reloadPhotos").addEventListener("click",loadPhotos);$("reloadCommunity")?.addEventListener("click",loadCommunityBoard);
 $("reloadControls")?.addEventListener("click",async()=>{await Promise.all([loadMembers(),loadBannedAccounts()]);});
 $("reloadSettings")?.addEventListener("click",async()=>{await Promise.all([loadPayments(),loadPlatformSettings()]);});
 $("balanceAdjustForm")?.addEventListener("submit",adjustMemberBalance);
