@@ -2259,6 +2259,7 @@ window.activateDashboardVipLevel = async function(levelNum, btnEl){
     }
 
     renderDashboardVipLevels();
+    await loadMyVipPurchaseProgress();
     if(typeof loadEarningsLedger === "function") await loadEarningsLedger();
     showDashVipFeedback("ok", "✓ Level " + lvl + " purchased. " + formatETB(Number(purchaseResult.deducted ?? plan.payment)) + " deducted. Remaining balance: " + formatETB(confirmedBalance) + ".");
   }catch(err){
@@ -2287,6 +2288,45 @@ let paymentRequestsCache=new Map();
 let currentCEOTelegramURL=DEFAULT_CEO_TELEGRAM_URL;
 let pageTransitionTimer=null;
 let programModalTimer=null;
+
+async function loadMyVipPurchaseProgress(){
+    const box=document.getElementById("myVipPurchaseProgress");
+    if(!box)return;
+    if(!currentUser?.id){box.innerHTML='<div class="payment-history-empty">Please sign in to view your purchases.</div>';return;}
+    box.innerHTML='<div class="task-loading">Loading your membership purchases...</div>';
+    try{
+        const {data:rows,error}=await supabaseClient.from("vip_memberships")
+            .select("id,plan_id,status,starts_at,ends_at,duration_days,working_days_completed,created_at")
+            .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+        if(error)throw error;
+        const purchases=rows||[];
+        if(!purchases.length){box.innerHTML='<div class="payment-history-empty">No purchased memberships were found yet.</div>';return;}
+        const planIds=[...new Set(purchases.map(x=>x.plan_id).filter(Boolean))];
+        let planNames={};
+        if(planIds.length){
+            const {data:plans,error:planError}=await supabaseClient.from("vip_plans").select("id,name").in("id",planIds);
+            if(!planError)(plans||[]).forEach(p=>planNames[p.id]=p.name);
+        }
+        box.innerHTML=purchases.map(p=>{
+            const duration=Math.max(1,Number(p.duration_days||0));
+            const completed=Math.min(duration,Math.max(0,Number(p.working_days_completed||0)));
+            const remaining=Math.max(0,duration-completed);
+            const pct=Math.round(completed/duration*100);
+            const status=String(p.status||"ACTIVE").toUpperCase();
+            const statusColor=status==="COMPLETED"?"#16834a":status==="ACTIVE"?"#1769d2":"#64748b";
+            const started=p.starts_at?new Date(p.starts_at).toLocaleDateString():"—";
+            return '<article style="border:1px solid #e2eaf5;border-radius:14px;padding:14px;margin-top:10px;background:#fbfdff">'+
+              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447">'+escapeHTML(planNames[p.plan_id]||"VIP Membership")+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.6px;color:'+statusColor+'">'+escapeHTML(status)+'</span></div>'+
+              '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;color:#607086;font-size:12px"><span><b style="color:#16345b">Day '+completed+' of '+duration+'</b></span><span>'+remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
+              '<div style="height:9px;background:#e8eef7;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1769d2,#36a3ff);border-radius:20px"></div></div>'+
+              '</article>';
+        }).join("");
+    }catch(err){
+        console.error("VIP purchase progress load error:",err);
+        box.innerHTML='<div class="payment-history-empty">Could not load membership progress: '+escapeHTML(err.message||"Please try again.")+'</div>';
+    }
+}
+
 let logoutModalTimer=null;
 
 function refreshMemberNotificationsPage(){
@@ -2329,7 +2369,7 @@ function showPage(pageId,button){
     targetPage.classList.add("active");
     window.scrollTo({top:0,behavior:"smooth"});
 
-    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){syncMemberProfileAndBalance();if(pageId==="home")loadEarningsLedger();if(pageId==="membership")renderDashboardVipLevels();}
+    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){syncMemberProfileAndBalance();if(pageId==="home")loadEarningsLedger();if(pageId==="membership"){renderDashboardVipLevels();loadMyVipPurchaseProgress();}}
     if(pageId==="profile")loadProfilePhoto();
     if(pageId==="bank"||pageId==="account")loadBankAccount();
     if(pageId==="invitation")loadInvitationCenter();
@@ -5276,4 +5316,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-    </html>
+      </html>
