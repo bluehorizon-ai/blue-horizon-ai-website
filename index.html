@@ -1814,7 +1814,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 <section class="page" id="profile">
     <h2 class="page-title">My Profile</h2><p class="page-description">Your personal information and profile photo.</p>
     <div class="profile-photo-panel"><div class="profile-photo-frame" id="profilePhotoFrame"><span id="profilePhotoInitial">BH</span></div><div class="profile-photo-copy"><h3>Profile Picture</h3><p>Upload a clear photo for your member profile. The owner and authorized supervisors can review it.</p><input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" style="display:none"><button type="button" class="profile-photo-button" onclick="document.getElementById('profilePhotoInput').click()">UPLOAD PROFILE PHOTO</button><div id="profilePhotoStatus" class="profile-photo-status" role="status">JPG, PNG or WEBP &middot; Maximum 5 MB</div></div></div>
-    <div class="panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div></div>
+    <div class="panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div><div class="info-row"><span>Gender</span><span id="profileGenderDisplay">Not specified</span></div><div style="margin-top:18px;padding:16px;border:1px solid #dbeafe;border-radius:14px;background:linear-gradient(135deg,#f5f9ff,#ffffff)"><label for="memberGender" style="display:block;font-size:13px;font-weight:800;color:#17365f;margin-bottom:8px">Your Gender</label><select id="memberGender" style="width:100%;max-width:360px;padding:12px 14px;border:1px solid #cbdaf0;border-radius:10px;background:#fff;color:#17365f;font:600 14px Inter,sans-serif"><option value="">Choose not to say</option><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other</option></select><button type="button" id="saveMemberGenderBtn" class="profile-photo-button" style="margin-top:12px" onclick="saveMemberGender()">SAVE GENDER</button><div id="memberGenderStatus" class="profile-photo-status" role="status">Your gender is optional and can be updated anytime.</div></div></div>
 </section>
 
 <section class="page" id="support">
@@ -3423,6 +3423,11 @@ function applyMemberProfileUI(member){
     document.getElementById("profilePhone").textContent=phone;
     document.getElementById("profileID").textContent=memberID;
     document.getElementById("profileLevel").textContent="Level "+membershipLevel;
+    const savedGender=String(member.gender||"");
+    const genderSelect=document.getElementById("memberGender");
+    const genderDisplay=document.getElementById("profileGenderDisplay");
+    if(genderSelect)genderSelect.value=savedGender;
+    if(genderDisplay)genderDisplay.textContent=savedGender||"Not specified";
     document.getElementById("membershipHeroLevel").textContent="Level "+membershipLevel;
     document.getElementById("profilePhotoInitial").textContent=(fullName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("")||"BH").toUpperCase();
     const immediateBalance=extractBalanceValue(member);
@@ -4196,6 +4201,35 @@ window.addEventListener("pageshow", function(event){
         loadDashboard();
     }
 });
+
+
+async function saveMemberGender(){
+    const select=document.getElementById("memberGender");
+    const status=document.getElementById("memberGenderStatus");
+    const button=document.getElementById("saveMemberGenderBtn");
+    if(!currentUser||!select||!status||!button)return;
+    const gender=select.value;
+    if(!["","Female","Male","Other"].includes(gender)){
+        status.textContent="Please choose one of the available options.";
+        return;
+    }
+    button.disabled=true;
+    const original=button.textContent;
+    button.textContent="SAVING...";
+    status.textContent="Saving your profile information...";
+    try{
+        const {error}=await supabaseClient.from("Members").update({gender:gender||null}).eq("id",currentUser.id);
+        if(error)throw error;
+        document.getElementById("profileGenderDisplay").textContent=gender||"Not specified";
+        status.textContent="✓ Gender preference saved to your member profile.";
+    }catch(error){
+        console.error("Gender update failed:",error);
+        status.textContent=error.message||"Could not save gender. Please try again.";
+    }finally{
+        button.disabled=false;
+        button.textContent=original;
+    }
+}
 
 async function loadProfilePhoto(){
     if(!currentUser)return;
