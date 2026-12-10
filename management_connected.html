@@ -120,6 +120,10 @@ footer{color:#65738a;font-size:10px;text-align:center;padding:28px 0 8px}
 .bank-dest-fields input{width:100%;background:#090f1a;color:#f3f7ff;border:1px solid #28364d;border-radius:9px;padding:10px 12px;font-size:12.5px}
 .bank-dest-fields input.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.03em;color:var(--gold-bright)}
 .bank-dest-fields input:focus{outline:none;border-color:var(--gold)}
+.bank-logo-preview{width:44px;height:44px;flex:0 0 44px;object-fit:contain;border-radius:12px;padding:4px;background:#fff;border:1px solid rgba(217,182,111,.45)}
+.bank-logo-upload{display:grid;gap:7px;padding:11px;border:1px dashed rgba(217,182,111,.38);border-radius:10px;background:rgba(217,182,111,.045)}
+.bank-logo-upload input{padding:8px;border:0;background:transparent}
+.bank-logo-help{font-size:10.5px;color:#8798b2;line-height:1.4}
 .bank-dest-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px}
 .bank-dest-status{font-size:11px;color:#8fa1bc}
 
@@ -734,7 +738,7 @@ main{max-width:100%;overflow-x:hidden}
   </div>
  </section>
 
- <!-- COMPANY SETTINGS + LEVEL 1-8 PRICING / DAILY INCOME / DURATION STUDIO + DEPOSIT BANK ACCOUNTS -->
+ <!-- COMPANY SETTINGS + DEPOSIT BANK ACCOUNTS -->
  <section class="section" id="settings">
   <div class="sectionhead"><div><h2>Company settings</h2><p>Organization profile and governance configuration.</p></div></div>
   <div class="panel">
@@ -744,39 +748,7 @@ main{max-width:100%;overflow-x:hidden}
     <div class="field"><label>Minimum deposit & withdrawal fee</label><input value="Min Deposit: 500 ETB · Withdrawal Fee: 15%" disabled></div>
     <div class="field"><label>CEO account</label><input id="settingsCeoEmail" value="Not signed in" disabled></div>
    </div>
-   <p class="muted" style="font-size:11px;margin-top:15px">Organization metadata is read-only; membership tier economics (Levels 1–8) and deposit bank accounts below can be customized and saved live.</p>
-  </div>
-
-  <!-- VIP MEMBERSHIP LEVEL 1 TO 8 STUDIO -->
-  <div class="sectionhead">
-   <div>
-    <h2>Membership Levels 1–8 Studio (Required Payment, Daily Income & Duration)</h2>
-    <p>Customize each level’s required payment (ETB), daily income (ETB/day), and cycle duration (from 1 day up to 365+ days / 1 full year). Total cycle payout and ROI calculate automatically.</p>
-   </div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <button type="button" class="btn" id="resetVipDefaultsBtn">↺ Restore Defaults</button>
-    <button type="button" class="btn gold" id="saveAllVipLevelsBtn">✓ Save All Levels (1–8)</button>
-   </div>
-  </div>
-
-  <div class="panel">
-   <div class="vip-toolbar">
-    <div>
-     <strong style="font:700 13.5px Manrope;color:#fff">Quick Duration Presets (Apply to All Levels)</strong>
-     <div class="hint" style="margin:2px 0 0">Switch durations between short sprints (15 days), standard cycles, or a full year (365 days), then fine-tune any level individually.</div>
-    </div>
-    <div class="vip-preset-group">
-     <button type="button" class="vip-preset-btn" data-preset-days="15">15 Days Sprint</button>
-     <button type="button" class="vip-preset-btn" data-preset-days="30">30 Days Month</button>
-     <button type="button" class="vip-preset-btn" data-preset-days="46">46 Days</button>
-     <button type="button" class="vip-preset-btn" data-preset-days="50">50 Days</button>
-     <button type="button" class="vip-preset-btn" data-preset-days="365">365 Days (1 Year)</button>
-    </div>
-   </div>
-   <div class="notice" id="vipLevelsNotice" style="margin-bottom:0">
-    Changes are saved locally for instant use across the dashboard and synced to Supabase (<code>membership_levels</code>) when available.
-   </div>
-   <div class="vip-tiers-grid" id="vipLevelsEditorGrid"></div>
+   <p class="muted" style="font-size:11px;margin-top:15px">Organization metadata is read-only. Deposit bank accounts below can be managed and saved live.</p>
   </div>
 
   <div class="sectionhead">
@@ -1080,46 +1052,38 @@ document.addEventListener("click", () => {
   });
 });
 
-/* =========================================================
-   MEMBERSHIP LEVELS 1-8 STUDIO (PAYMENT, DAILY INCOME, DURATION)
-   ========================================================= */
+/* READ-ONLY MEMBERSHIP LEVEL DATA (used by member-facing features) */
 const VIP_LEVELS_STORAGE_KEY = "bh_vip_membership_levels_v1";
-
 const DEFAULT_VIP_LEVELS = [
-  { level: 1, name: "Level 1", payment: 500,   daily_income: 22,   duration_days: 46, is_active: true },
-  { level: 2, name: "Level 2", payment: 1000,  daily_income: 44,   duration_days: 46, is_active: true },
-  { level: 3, name: "Level 3", payment: 2000,  daily_income: 88,   duration_days: 50, is_active: true },
-  { level: 4, name: "Level 4", payment: 7000,  daily_income: 308,  duration_days: 50, is_active: true },
-  { level: 5, name: "Level 5", payment: 10000, daily_income: 440,  duration_days: 50, is_active: true },
+  { level: 1, name: "Level 1", payment: 500, daily_income: 22, duration_days: 46, is_active: true },
+  { level: 2, name: "Level 2", payment: 1000, daily_income: 44, duration_days: 46, is_active: true },
+  { level: 3, name: "Level 3", payment: 2000, daily_income: 88, duration_days: 50, is_active: true },
+  { level: 4, name: "Level 4", payment: 7000, daily_income: 308, duration_days: 50, is_active: true },
+  { level: 5, name: "Level 5", payment: 10000, daily_income: 440, duration_days: 50, is_active: true },
   { level: 6, name: "Level 6", payment: 25000, daily_income: 1100, duration_days: 50, is_active: true },
   { level: 7, name: "Level 7", payment: 60000, daily_income: 2640, duration_days: 50, is_active: true },
   { level: 8, name: "Level 8", payment: 75000, daily_income: 3300, duration_days: 50, is_active: true }
 ];
 
 function sanitizeVipLevelRow(def, raw) {
-  const payVal = Number(raw?.payment ?? raw?.price ?? raw?.amount ?? def.payment);
-  const dailyVal = Number(raw?.daily_income ?? raw?.daily ?? def.daily_income);
-  const daysVal = Number(raw?.duration_days ?? raw?.days ?? def.duration_days);
+  const payment = Number(raw?.payment ?? raw?.price ?? raw?.amount ?? def.payment);
+  const daily = Number(raw?.daily_income ?? raw?.daily ?? def.daily_income);
+  const days = Number(raw?.duration_days ?? raw?.days ?? def.duration_days);
   return {
     level: def.level,
     name: String(raw?.name || def.name).trim() || def.name,
-    payment: Number.isFinite(payVal) && payVal >= 0 ? Number(payVal.toFixed(2)) : def.payment,
-    daily_income: Number.isFinite(dailyVal) && dailyVal >= 0 ? Number(dailyVal.toFixed(2)) : def.daily_income,
-    duration_days: Number.isFinite(daysVal) && daysVal >= 1 ? Math.round(daysVal) : def.duration_days,
+    payment: Number.isFinite(payment) && payment >= 0 ? Number(payment.toFixed(2)) : def.payment,
+    daily_income: Number.isFinite(daily) && daily >= 0 ? Number(daily.toFixed(2)) : def.daily_income,
+    duration_days: Number.isFinite(days) && days >= 1 ? Math.round(days) : def.duration_days,
     is_active: raw?.is_active !== undefined ? Boolean(raw.is_active) : def.is_active
   };
 }
 
 function readLocalVipLevels() {
   try {
-    const raw = localStorage.getItem(VIP_LEVELS_STORAGE_KEY);
-    if (!raw) return DEFAULT_VIP_LEVELS.map(x => ({ ...x }));
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(localStorage.getItem(VIP_LEVELS_STORAGE_KEY) || "null");
     if (!Array.isArray(parsed) || !parsed.length) return DEFAULT_VIP_LEVELS.map(x => ({ ...x }));
-    return DEFAULT_VIP_LEVELS.map(def => {
-      const found = parsed.find(p => Number(p?.level) === def.level);
-      return sanitizeVipLevelRow(def, found);
-    });
+    return DEFAULT_VIP_LEVELS.map(def => sanitizeVipLevelRow(def, parsed.find(row => Number(row?.level) === def.level)));
   } catch {
     return DEFAULT_VIP_LEVELS.map(x => ({ ...x }));
   }
@@ -1135,251 +1099,19 @@ async function syncVipLevelsFromSupabase() {
       .order("level", { ascending: true })
       .limit(20);
     if (!error && Array.isArray(data) && data.length) {
-      vipLevels = DEFAULT_VIP_LEVELS.map(def => {
-        const remote = data.find(r => Number(r?.level) === def.level);
-        return sanitizeVipLevelRow(def, remote);
-      });
+      vipLevels = DEFAULT_VIP_LEVELS.map(def => sanitizeVipLevelRow(def, data.find(row => Number(row?.level) === def.level)));
       localStorage.setItem(VIP_LEVELS_STORAGE_KEY, JSON.stringify(vipLevels));
-      renderVipLevelsEditor();
     }
-  } catch {}
-}
-
-function computeLevelMetrics(row) {
-  const pay = Math.max(0, Number(row.payment || 0));
-  const daily = Math.max(0, Number(row.daily_income || 0));
-  const days = Math.max(1, Math.round(Number(row.duration_days || 1)));
-  const totalReturn = Number((daily * days).toFixed(2));
-  const netProfit = Number((totalReturn - pay).toFixed(2));
-  const roiPct = pay > 0 ? ((totalReturn / pay) * 100).toFixed(1) : "0.0";
-  return { pay, daily, days, totalReturn, netProfit, roiPct };
-}
-
-async function persistVipLevelsToCloud(rows, statusEl, noticeEl) {
-  localStorage.setItem(VIP_LEVELS_STORAGE_KEY, JSON.stringify(vipLevels));
-  if (statusEl) statusEl.textContent = "Saved locally · syncing…";
-  try {
-    const payload = rows.map(r => ({
-      level: r.level,
-      name: r.name,
-      payment: r.payment,
-      daily_income: r.daily_income,
-      duration_days: r.duration_days,
-      is_active: r.is_active,
-      updated_at: new Date().toISOString()
-    }));
-    const { error } = await supabaseClient
-      .from("membership_levels")
-      .upsert(payload, { onConflict: "level" });
-    if (error) {
-      if (statusEl) statusEl.textContent = "Saved on device";
-      if (noticeEl) {
-        noticeEl.innerHTML = "<b>Saved locally:</b> Membership levels (1–8) are saved on this device. (Create/enable <code>membership_levels</code> in Supabase for cloud sync.)";
-      }
-      return false;
-    }
-    if (statusEl) statusEl.textContent = "✓ Saved & synced to Supabase";
-    if (noticeEl) {
-      noticeEl.innerHTML = "<b>Saved & Synced:</b> Membership levels (1–8) payments, daily incomes, and durations are saved locally and in Supabase.";
-    }
-    return true;
-  } catch {
-    if (statusEl) statusEl.textContent = "Saved on device";
-    return false;
+  } catch (error) {
+    console.warn("Membership level read-only sync unavailable:", error);
   }
 }
 
-function renderVipLevelsEditor() {
-  const grid = document.getElementById("vipLevelsEditorGrid");
-  if (!grid) return;
-  const frag = document.createDocumentFragment();
-
-  vipLevels.forEach((lvlRow, idx) => {
-    const def = DEFAULT_VIP_LEVELS[idx];
-    const isModified =
-      Number(lvlRow.payment) !== Number(def.payment) ||
-      Number(lvlRow.daily_income) !== Number(def.daily_income) ||
-      Number(lvlRow.duration_days) !== Number(def.duration_days) ||
-      Boolean(lvlRow.is_active) !== Boolean(def.is_active);
-
-    const card = document.createElement("div");
-    card.className = "vip-tier-card" + (isModified ? " custom-edited" : "") + (lvlRow.is_active ? "" : " disabled-tier");
-
-    const top = document.createElement("div");
-    top.className = "vip-tier-top";
-    const badge = document.createElement("span");
-    badge.className = "vip-tier-badge";
-    badge.textContent = `Level ${lvlRow.level}`;
-
-    const statusBtn = document.createElement("button");
-    statusBtn.type = "button";
-    statusBtn.className = "vip-tier-status" + (lvlRow.is_active ? "" : " off");
-    statusBtn.textContent = lvlRow.is_active ? "● Active" : "○ Disabled";
-    statusBtn.addEventListener("click", async () => {
-      lvlRow.is_active = !lvlRow.is_active;
-      renderVipLevelsEditor();
-      const cards = grid.querySelectorAll(".vip-tier-card");
-      const stEl = cards[idx]?.querySelector(".vip-tier-note");
-      await persistVipLevelsToCloud([lvlRow], stEl, document.getElementById("vipLevelsNotice"));
-    });
-    top.append(badge, statusBtn);
-
-    const headWrap = document.createElement("div");
-    const titleEl = document.createElement("div");
-    titleEl.className = "vip-tier-title";
-    titleEl.textContent = `Tier ${lvlRow.level} Plan`;
-    const subEl = document.createElement("div");
-    subEl.className = "vip-tier-sub";
-    subEl.textContent = `Default: ${fmtETB(def.payment)} · ${fmtETB(def.daily_income)}/day · ${def.duration_days}d`;
-    headWrap.append(titleEl, subEl);
-
-    const fields = document.createElement("div");
-    fields.className = "vip-fields";
-
-    const makeNumField = (labelText, unitText, initVal, minVal, stepVal, onVal) => {
-      const f = document.createElement("div");
-      f.className = "vip-field";
-      const lbl = document.createElement("label");
-      lbl.append(document.createTextNode(labelText));
-      const u = document.createElement("span");
-      u.className = "unit";
-      u.textContent = unitText;
-      lbl.append(u);
-
-      const inp = document.createElement("input");
-      inp.type = "number";
-      inp.min = String(minVal);
-      inp.step = String(stepVal);
-      inp.value = String(initVal);
-      inp.addEventListener("input", () => onVal(inp.value));
-      f.append(lbl, inp);
-      return f;
-    };
-
-    const calcBox = document.createElement("div");
-    calcBox.className = "vip-calc-box";
-
-    const rowCycle = document.createElement("div");
-    rowCycle.className = "vip-calc-row";
-    const rowCycleLbl = document.createElement("span");
-    rowCycleLbl.textContent = "Est. total payout";
-    const rowCycleVal = document.createElement("strong");
-    rowCycleVal.className = "accent";
-    rowCycle.append(rowCycleLbl, rowCycleVal);
-
-    const rowNet = document.createElement("div");
-    rowNet.className = "vip-calc-row";
-    const rowNetLbl = document.createElement("span");
-    rowNetLbl.textContent = "Net cycle gain";
-    const rowNetVal = document.createElement("strong");
-    rowNet.append(rowNetLbl, rowNetVal);
-
-    const rowRoi = document.createElement("div");
-    rowRoi.className = "vip-calc-row";
-    const rowRoiLbl = document.createElement("span");
-    rowRoiLbl.textContent = "Cycle return ratio";
-    const rowRoiVal = document.createElement("strong");
-    rowRoiVal.className = "pos";
-    rowRoi.append(rowRoiLbl, rowRoiVal);
-
-    calcBox.append(rowCycle, rowNet, rowRoi);
-
-    const refreshCalc = () => {
-      const m = computeLevelMetrics(lvlRow);
-      rowCycleVal.textContent = fmtETB(m.totalReturn);
-      rowNetVal.textContent = (m.netProfit >= 0 ? "+" : "") + fmtETB(m.netProfit);
-      rowNetVal.className = m.netProfit >= 0 ? "pos" : "";
-      rowRoiVal.textContent = `${m.roiPct}%`;
-    };
-    refreshCalc();
-
-    const fPay = makeNumField("Required Payment", "ETB", lvlRow.payment, 0, "1", v => {
-      const n = Number(v);
-      lvlRow.payment = Number.isFinite(n) && n >= 0 ? Number(n.toFixed(2)) : 0;
-      refreshCalc();
-    });
-
-    const fDaily = makeNumField("Daily Income", "ETB/day", lvlRow.daily_income, 0, "0.5", v => {
-      const n = Number(v);
-      lvlRow.daily_income = Number.isFinite(n) && n >= 0 ? Number(n.toFixed(2)) : 0;
-      refreshCalc();
-    });
-
-    const fDays = makeNumField("Duration", "Days (1–365+)", lvlRow.duration_days, 1, "1", v => {
-      const n = Math.round(Number(v));
-      lvlRow.duration_days = Number.isFinite(n) && n >= 1 ? n : 1;
-      refreshCalc();
-    });
-
-    fields.append(fPay, fDaily, fDays);
-
-    const foot = document.createElement("div");
-    foot.className = "vip-tier-foot";
-    const noteEl = document.createElement("span");
-    noteEl.className = "vip-tier-note";
-    noteEl.textContent = isModified ? "Modified tier" : "Standard tier";
-
-    const saveOneBtn = document.createElement("button");
-    saveOneBtn.type = "button";
-    saveOneBtn.className = "btn gold";
-    saveOneBtn.style.padding = "7px 11px";
-    saveOneBtn.style.fontSize = "11.5px";
-    saveOneBtn.textContent = "Save Level";
-    saveOneBtn.addEventListener("click", async () => {
-      saveOneBtn.disabled = true;
-      await persistVipLevelsToCloud([lvlRow], noteEl, document.getElementById("vipLevelsNotice"));
-      saveOneBtn.disabled = false;
-      renderVipLevelsEditor();
-    });
-
-    foot.append(noteEl, saveOneBtn);
-    card.append(top, headWrap, fields, calcBox, foot);
-    frag.append(card);
-  });
-
-  grid.replaceChildren(frag);
-}
-
-document.getElementById("saveAllVipLevelsBtn")?.addEventListener("click", async () => {
-  const btn = document.getElementById("saveAllVipLevelsBtn");
-  const notice = document.getElementById("vipLevelsNotice");
-  btn.disabled = true;
-  btn.textContent = "Saving All Levels…";
-  await persistVipLevelsToCloud(vipLevels, null, notice);
-  renderVipLevelsEditor();
-  btn.disabled = false;
-  btn.textContent = "✓ Save All Levels (1–8)";
-});
-
-document.getElementById("resetVipDefaultsBtn")?.addEventListener("click", async () => {
-  const btn = document.getElementById("resetVipDefaultsBtn");
-  const notice = document.getElementById("vipLevelsNotice");
-  btn.disabled = true;
-  vipLevels = DEFAULT_VIP_LEVELS.map(x => ({ ...x }));
-  renderVipLevelsEditor();
-  await persistVipLevelsToCloud(vipLevels, null, notice);
-  btn.disabled = false;
-});
-
-document.querySelectorAll(".vip-preset-btn[data-preset-days]").forEach(presetBtn => {
-  presetBtn.addEventListener("click", () => {
-    const days = Math.max(1, Math.round(Number(presetBtn.dataset.presetDays || 30)));
-    vipLevels = vipLevels.map(row => ({ ...row, duration_days: days }));
-    localStorage.setItem(VIP_LEVELS_STORAGE_KEY, JSON.stringify(vipLevels));
-    renderVipLevelsEditor();
-    const notice = document.getElementById("vipLevelsNotice");
-    if (notice) {
-      notice.innerHTML = `<b>Duration preset applied (${days} days):</b> All 8 levels now have a <b>${days}-day</b> duration. Click <b>Save All Levels (1–8)</b> to persist.`;
-    }
-  });
-});
-
 window.BlueHorizonMembershipLevels = {
   getAll: () => readLocalVipLevels(),
-  getByLevel: lvl => readLocalVipLevels().find(x => Number(x.level) === Number(lvl)) || null
+  getByLevel: level => readLocalVipLevels().find(row => Number(row.level) === Number(level)) || null
 };
 
-renderVipLevelsEditor();
 syncVipLevelsFromSupabase();
 
 /* DEPOSIT BANK ACCOUNTS MANAGER (CBE, BOA, AWASH, TELEBIRR) */
@@ -1391,7 +1123,7 @@ async function syncDepositBanksFromSupabase() {
   try {
     const { data, error } = await supabaseClient
       .from("deposit_destinations")
-      .select("id,code,bank_service,account_holder,account_number,is_active")
+      .select("id,code,bank_service,account_holder,account_number,is_active,logo_url")
       .order("code", { ascending: true });
     if (error) throw error;
     depositBanks = (data || []).map(row => ({
@@ -1422,7 +1154,7 @@ async function persistSingleDepositBank(bankObj, statusEl) {
     const { error } = await supabaseClient.from("deposit_destinations").upsert({
       id: bankObj.id, code: bankObj.code, bank_service: bankObj.bank_service,
       account_holder: bankObj.account_holder, account_number: bankObj.account_number,
-      is_active: bankObj.is_active !== false, updated_at: new Date().toISOString()
+      is_active: bankObj.is_active !== false, logo_url: bankObj.logo_url || null, updated_at: new Date().toISOString()
     }, { onConflict: "id" });
     if (error) throw error;
     localStorage.setItem(DEPOSIT_BANKS_STORAGE_KEY, JSON.stringify(depositBanks));
@@ -1443,7 +1175,18 @@ function renderDepositBanksManager() {
     const card = document.createElement("div"); card.className = "bank-dest-card";
     const top = document.createElement("div"); top.className = "bank-dest-top";
     const brand = document.createElement("div"); brand.className = "bank-dest-brand";
-    const ico = document.createElement("div"); ico.className = "bank-dest-ico"; ico.textContent = String(bank.code || "PAY").slice(0,3);
+    let ico;
+    if (bank.logo_url) {
+      ico = document.createElement("img");
+      ico.className = "bank-logo-preview";
+      ico.src = bank.logo_url;
+      ico.alt = (bank.bank_service || bank.code || "Bank") + " logo";
+      ico.loading = "lazy";
+    } else {
+      ico = document.createElement("div");
+      ico.className = "bank-dest-ico";
+      ico.textContent = String(bank.code || "PAY").slice(0,3);
+    }
     const titles = document.createElement("div");
     const strong = document.createElement("strong"); strong.textContent = bank.bank_service || bank.code;
     const small = document.createElement("small"); small.textContent = bank.channel_label;
@@ -1465,6 +1208,55 @@ function renderDepositBanksManager() {
       wrap.append(lab, input); return wrap;
     };
     fields.append(makeField("Method Code (e.g. CBE, BOA, AWASH, TELEBIRR)", "code"), makeField("Bank / Service Label", "bank_service"), makeField("Account Holder Name", "account_holder"), makeField("Account Number / Mobile Number", "account_number", true));
+
+    const logoWrap = document.createElement("div");
+    logoWrap.className = "bank-logo-upload";
+    const logoLabel = document.createElement("label");
+    logoLabel.textContent = "Bank Logo (PNG, JPG or WEBP)";
+    const logoInput = document.createElement("input");
+    logoInput.type = "file";
+    logoInput.accept = "image/png,image/jpeg,image/webp";
+    logoInput.setAttribute("aria-label", "Upload bank logo");
+    const logoHelp = document.createElement("small");
+    logoHelp.className = "bank-logo-help";
+    logoHelp.textContent = bank.logo_url ? "Logo uploaded. Choose another image to replace it." : "Choose a clear square logo. Maximum file size: 2 MB.";
+    logoInput.addEventListener("change", async () => {
+      const file = logoInput.files && logoInput.files[0];
+      if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        logoHelp.textContent = "Please choose a PNG, JPG or WEBP image.";
+        logoInput.value = "";
+        return;
+      }
+      if (file.size > 2 * 1024 * 1024) {
+        logoHelp.textContent = "Image is too large. Maximum size is 2 MB.";
+        logoInput.value = "";
+        return;
+      }
+      logoInput.disabled = true;
+      logoHelp.textContent = "Uploading logo…";
+      try {
+        const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+        const safeId = String(bank.id || bank.code || "bank").replace(/[^a-zA-Z0-9_-]/g, "-");
+        const filePath = safeId + "/" + Date.now() + "." + ext;
+        const { error: uploadError } = await supabaseClient.storage
+          .from("bank-logos")
+          .upload(filePath, file, { upsert: true, contentType: file.type, cacheControl: "3600" });
+        if (uploadError) throw uploadError;
+        const { data: publicData } = supabaseClient.storage.from("bank-logos").getPublicUrl(filePath);
+        bank.logo_url = publicData.publicUrl;
+        const saved = await persistSingleDepositBank(bank, statusTxt);
+        if (!saved) throw new Error("Logo uploaded, but its bank record could not be saved.");
+        renderDepositBanksManager();
+      } catch (error) {
+        logoHelp.textContent = "Logo upload failed: " + (error.message || "Check Storage bucket and permissions.");
+      } finally {
+        logoInput.disabled = false;
+      }
+    });
+    logoWrap.append(logoLabel, logoInput, logoHelp);
+    fields.append(logoWrap);
+
     const foot = document.createElement("div"); foot.className = "bank-dest-foot";
     const statusTxt = document.createElement("span"); statusTxt.className = "bank-dest-status"; statusTxt.textContent = "ID: " + bank.id;
     const saveBtn = document.createElement("button"); saveBtn.type = "button"; saveBtn.className = "btn gold"; saveBtn.textContent = "Save Account";
@@ -1503,7 +1295,7 @@ document.getElementById("depositAddConfirm")?.addEventListener("click", () => {
   const code = (depositAddCode.value || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   if (!code) { depositAddError.textContent = "Please enter a method code first."; depositAddCode.focus(); return; }
   if (depositBanks.some(row => String(row.code).toUpperCase() === code)) { depositAddError.textContent = "That method code already exists. Choose a different code."; depositAddCode.focus(); return; }
-  depositBanks.push({ id: "dest-" + code.toLowerCase(), code, bank_service: "", account_holder: "", account_number: "", is_active: true, channel_label: /TELEBIRR|MOBILE/i.test(code) ? "Mobile money transfer" : "Official bank transfer" });
+  depositBanks.push({ id: "dest-" + code.toLowerCase(), code, bank_service: "", account_holder: "", account_number: "", logo_url: null, is_active: true, channel_label: /TELEBIRR|MOBILE/i.test(code) ? "Mobile money transfer" : "Official bank transfer" });
   renderDepositBanksManager();
   closeDepositAddModal();
   document.getElementById("depositBanksNotice").textContent = "New method created. Enter the real account details on its card, then click Save Account.";
@@ -2264,7 +2056,7 @@ const pageTitles = {
   operations: ["Operations", "Keep teams and services performing."],
   analytics: ["Business intelligence", "Make decisions using verified data."],
   audit: ["Audit & security", "Maintain trust, accountability and control."],
-  settings: ["Company settings", "Configure Levels 1–8 pricing, daily income & duration, and deposit bank accounts."]
+  settings: ["Company settings", "Manage official deposit bank accounts and payment destinations."]
 };
 
 function showPage(id) {
