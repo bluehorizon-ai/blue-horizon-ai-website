@@ -882,6 +882,8 @@ body{
 .premium-select-icon{position:absolute;left:16px;font-size:20px;pointer-events:none;z-index:1}
 .premium-payment-select{appearance:none;-webkit-appearance:none;width:100%;min-height:58px;padding:15px 48px 15px 52px!important;border:0!important;border-radius:14px!important;outline:none;background:transparent!important;color:#102447!important;font-size:15px!important;font-weight:600;cursor:pointer}
 .premium-select-chevron{position:absolute;right:17px;color:#9a7b3e;font-size:25px;line-height:1;pointer-events:none;transform:translateY(-3px)}
+.payment-method-symbol{width:48px;height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:13px;background:#eef3ff;font-size:23px}
+.payment-method-symbol img{width:100%;height:100%;object-fit:contain;padding:5px;border-radius:13px;background:#fff}
 .payment-method-hint{display:block;margin-top:9px;color:#7d899b;font-size:11px;line-height:1.6}
 .owner-bank-card{display:none;background:linear-gradient(145deg,#f3f8ff,#fffaf0 65%,#f5f0ff);border:1px solid #e3d7b8;border-radius:16px;padding:18px;margin:0 0 19px;box-shadow:0 8px 22px rgba(16,36,71,.06)}
 .owner-bank-card-kicker{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#7c3aed;margin-bottom:7px}
@@ -1322,6 +1324,164 @@ body{
 .community-post{background:#fff !important;border:1px solid #e1e8f1 !important;box-shadow:0 7px 22px rgba(17,42,74,.05) !important}
 /* Keep every screen crisp: remove blur-based transitions and backdrop effects. */
 .page.active,.page.closing{filter:none !important;backdrop-filter:none !important}
+
+
+/* Blue Horizon AI — refined Program Highlights presentation */
+.program-overlay{
+  padding:clamp(10px,3vw,22px);
+  background:rgba(4,15,35,.78);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.program-modal{
+  width:min(100%,620px);
+  max-height:min(88vh,900px);
+  max-height:min(88dvh,900px);
+  padding:clamp(16px,3.5vw,25px);
+  border:1px solid rgba(212,182,107,.55);
+  border-radius:24px;
+  background:linear-gradient(155deg,#fff 0%,#fbfcff 58%,#f5f8ff 100%);
+  box-shadow:0 30px 90px rgba(0,12,35,.42),inset 0 1px 0 rgba(255,255,255,.95);
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#b8c8e4 transparent;
+}
+.program-modal::-webkit-scrollbar{width:5px}
+.program-modal::-webkit-scrollbar-thumb{background:#b8c8e4;border-radius:10px}
+.program-header{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(18px,4vw,25px);
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:19px;
+  margin:0 0 16px;
+  background:
+    radial-gradient(circle at 90% 8%,rgba(255,255,255,.22),transparent 35%),
+    radial-gradient(circle at 8% 100%,rgba(212,182,107,.20),transparent 42%),
+    linear-gradient(125deg,#091a35 0%,#1453a2 58%,#5140b7 100%);
+}
+.program-header h2{
+  font-size:clamp(19px,4.8vw,23px);
+  line-height:1.2;
+  letter-spacing:.025em;
+  margin:0 0 11px;
+}
+.program-header p:first-of-type{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 10px;
+  margin:0 0 9px;
+  border:1px solid rgba(241,211,136,.42);
+  border-radius:999px;
+  background:rgba(255,255,255,.10);
+  color:#ffe9b2;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.13em;
+}
+.program-header p:last-of-type{
+  max-width:52ch;
+  margin:0;
+  color:#e6efff;
+  font-size:13px;
+  line-height:1.55;
+}
+.program-item{
+  align-items:flex-start;
+  gap:13px;
+  padding:14px;
+  margin:9px 0;
+  border:1px solid #e5ebf5;
+  border-radius:17px;
+  background:linear-gradient(120deg,#fff 0%,#f8faff 100%);
+  box-shadow:0 4px 14px rgba(16,36,71,.045);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.program-item .emoji{
+  flex:0 0 42px;
+  width:42px;height:42px;
+  border-radius:13px;
+  font-size:21px;
+}
+.program-item h3{
+  margin:1px 0 5px;
+  color:#102447;
+  font-size:14px;
+  line-height:1.35;
+  font-weight:850;
+  letter-spacing:-.01em;
+}
+.program-item p{
+  margin:0;
+  color:#65748a;
+  font-size:12.5px;
+  line-height:1.52;
+  font-weight:500;
+}
+.program-item.highlight-withdrawal,
+.program-item.highlight-timing{
+  border-width:1px;
+}
+.program-disclaimer{
+  padding:13px 14px;
+  border:1px solid #dce6f6;
+  border-radius:14px;
+  background:linear-gradient(120deg,#eef5ff,#f5f2ff);
+  color:#526783;
+  font-size:11px;
+  line-height:1.55;
+}
+.continue-button{
+  min-height:50px;
+  border-radius:14px;
+  letter-spacing:.045em;
+  box-shadow:0 10px 24px rgba(23,105,224,.22);
+}
+@media(max-width:600px){
+  .program-overlay{
+    align-items:center;
+    padding:9px;
+  }
+  .program-modal{
+    width:100%;
+    max-width:100%;
+    max-height:86vh;
+    max-height:86dvh;
+    padding:13px;
+    border-radius:20px;
+  }
+  .program-header{
+    padding:18px 16px;
+    margin-bottom:12px;
+    border-radius:16px;
+  }
+  .program-header h2{font-size:19px;padding-right:34px}
+  .program-header p:last-of-type{font-size:12.5px;line-height:1.5}
+  .modal-close{
+    z-index:2;
+    top:11px;right:11px;
+    width:34px;height:34px;
+  }
+  .program-item{
+    gap:11px;
+    padding:12px;
+    margin:8px 0;
+    border-radius:15px;
+  }
+  .program-item .emoji{
+    flex-basis:40px;
+    width:40px;height:40px;
+    font-size:20px;
+    border-radius:12px;
+  }
+  .program-item h3{font-size:13.5px;line-height:1.32}
+  .program-item p{font-size:12px;line-height:1.48}
+  .program-disclaimer{font-size:10.5px;padding:11px 12px;margin:13px 0}
+  .continue-button{min-height:48px;padding:13px;font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .program-modal,.program-item,.continue-button{transition:none!important}
+}
 
 </style>
 
@@ -2978,6 +3138,8 @@ function renderDepositDestinationOptions(){
         option.value=String(row.id);
         option.textContent=String(row.bank_service||row.code||"Payment method");
         option.dataset.bankName=String(row.bank_service||row.code||"Payment method");
+        option.dataset.code=String(row.code||"");
+        option.dataset.logoUrl=String(row.logo_url||"");
         select.appendChild(option);
     });
     if(previous&&activeDepositDestinations.some(row=>String(row.id)===previous))select.value=previous;
@@ -3370,12 +3532,29 @@ function initializePremiumPaymentSelector(){
     const trigger=document.createElement("button");trigger.type="button";trigger.className="payment-method-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
     const menu=document.createElement("div");menu.className="payment-method-menu";menu.setAttribute("role","listbox");
     const symbols={CBE:"🏛️",BOA:"🏦",AWASH:"🏛️",TELEBIRR:"📱"};
+    function makeSymbol(option){
+        const wrap=document.createElement("span");
+        wrap.className="payment-method-symbol";
+        const logoUrl=String(option?.dataset?.logoUrl||"").trim();
+        if(logoUrl){
+            const img=document.createElement("img");
+            img.src=logoUrl;
+            img.alt="";
+            img.loading="lazy";
+            img.onerror=()=>{wrap.textContent=symbols[String(option?.dataset?.code||option?.textContent||"").toUpperCase()]||"💳";};
+            wrap.appendChild(img);
+        }else{
+            wrap.textContent=symbols[String(option?.dataset?.code||option?.textContent||"").toUpperCase()]||"💳";
+        }
+        return wrap;
+    }
     function renderTrigger(){
         const selected=select.options[select.selectedIndex];
         const value=select.value;
         const title=value?(selected?.dataset.bankName||selected?.textContent||"Payment method"):"Choose your payment method";
         const subtitle=value?"Official deposit destination":"Select a secure deposit destination";
-        trigger.innerHTML='<span class="payment-method-trigger-main"><span class="payment-method-symbol">'+(symbols[String(selected?.dataset.code||title).toUpperCase()]||"💳")+'</span><span><span class="payment-method-trigger-title"></span><span class="payment-method-trigger-subtitle"></span></span></span><span class="payment-method-chevron">&#8964;</span>';
+        trigger.innerHTML='<span class="payment-method-trigger-main"><span class="payment-method-trigger-title"></span><span class="payment-method-trigger-subtitle"></span></span><span class="payment-method-chevron">&#8964;</span>';
+        trigger.querySelector(".payment-method-trigger-main").prepend(makeSymbol(selected));
         trigger.querySelector(".payment-method-trigger-title").textContent=title;
         trigger.querySelector(".payment-method-trigger-subtitle").textContent=subtitle;
         menu.querySelectorAll(".payment-method-option").forEach(option=>{const active=option.dataset.value===value;option.classList.toggle("selected",active);option.setAttribute("aria-selected",active?"true":"false")});
@@ -3384,7 +3563,7 @@ function initializePremiumPaymentSelector(){
         menu.innerHTML="";
         Array.from(select.options).filter(option=>option.value).forEach(option=>{
             const item=document.createElement("button");item.type="button";item.className="payment-method-option";item.dataset.value=option.value;item.setAttribute("role","option");
-            const symbol=document.createElement("span");symbol.className="payment-method-symbol";symbol.textContent=symbols[String(option.dataset.code||option.textContent).toUpperCase()]||"💳";
+            const symbol=makeSymbol(option);
             const text=document.createElement("span");const strong=document.createElement("strong");strong.textContent=option.textContent;const small=document.createElement("small");small.textContent="Official deposit destination";text.append(strong,small);
             const check=document.createElement("span");check.className="payment-method-check";check.innerHTML="&#10003;";item.append(symbol,text,check);
             item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));picker.classList.remove("open");trigger.setAttribute("aria-expanded","false");renderTrigger()});menu.appendChild(item);
@@ -5302,4 +5481,4 @@ async function loadTeamJoinNotifications() {
 })();
 </script>
 </body>
-        </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      </html>
