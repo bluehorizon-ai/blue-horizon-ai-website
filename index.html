@@ -2321,16 +2321,34 @@ async function loadMyVipPurchaseProgress(){
         const purchases=rows||[];
         if(!purchases.length){dashVipOwnedSet=new Set();renderDashboardVipLevels();box.innerHTML='<div class="payment-history-empty">No purchased memberships were found yet.</div>';return;}
         const planIds=[...new Set(purchases.map(x=>x.plan_id).filter(Boolean))];
-        let planNames={};
+        // Resolve each membership by plan_id, then by the plan price configured for its VIP level.
+        // The level does not depend on a display-name guess.
+        let planById={};
+        let levelByPayment={};
         if(planIds.length){
-            const {data:plans,error:planError}=await supabaseClient.from("vip_plans").select("id,name").in("id",planIds);
+            const {data:plans,error:planError}=await supabaseClient.from("vip_plans")
+                .select("id,name,price").in("id",planIds);
             if(planError)throw planError;
-            (plans||[]).forEach(p=>planNames[p.id]=p.name);
+            (plans||[]).forEach(p=>{planById[p.id]=p;});
         }
+        const {data:settings,error:settingsError}=await supabaseClient.from("vip_plan_settings")
+            .select("level,payment_amount");
+        if(settingsError)throw settingsError;
+        (settings||[]).forEach(s=>{
+            const amount=Number(s.payment_amount), level=Number(s.level);
+            if(Number.isFinite(amount)&&Number.isInteger(level)&&level>0)
+                levelByPayment[amount.toFixed(2)]=level;
+        });
         const getPurchasedLevel=p=>{
-            const planName=String(planNames[p.plan_id]||"");
-            const match=planName.match(/(?:LEVEL|TIER)\s*(\d+)/i)||planName.match(/\b(\d+)\b/);
-            return match?Number(match[1]):0;
+            const plan=planById[p.plan_id];
+            if(!plan)return 0;
+            const match=String(plan.name||"").match(/(?:LEVEL|TIER)\s*(\d+)/i);
+            if(match){
+                const n=Number(match[1]);
+                if(Number.isInteger(n)&&n>0)return n;
+            }
+            const price=Number(plan.price);
+            return Number.isFinite(price)?(levelByPayment[price.toFixed(2)]||0):0;
         };
         const purchasedLevels=purchases
             .filter(p=>String(p.status||"").toUpperCase()==="ACTIVE")
@@ -2341,8 +2359,7 @@ async function loadMyVipPurchaseProgress(){
         renderDashboardVipLevels();
         box.innerHTML=purchases.map(p=>{
             const purchasedLevel=getPurchasedLevel(p);
-            const purchaseTitle="VIP Membership";
-            const purchasedLevelLabel=purchasedLevel?"Level "+purchasedLevel:(planNames[p.plan_id]||"—");
+            const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(planNames[p.plan_id]||"VIP Membership");
             const duration=Math.max(1,Number(p.duration_days||0));
             const completed=Math.min(duration,Math.max(0,Number(p.working_days_completed||0)));
             const remaining=Math.max(0,duration-completed);
@@ -2351,7 +2368,7 @@ async function loadMyVipPurchaseProgress(){
             const statusColor=status==="COMPLETED"?"#16834a":status==="ACTIVE"?"#1769d2":"#64748b";
             const started=p.starts_at?new Date(p.starts_at).toLocaleDateString():"—";
             return '<article style="border:1px solid #e2eaf5;border-radius:14px;padding:14px;margin-top:10px;background:#fbfdff">'+
-              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:#607086">LEVEL PURCHASED</span><strong style="color:#1769d2;font-size:13px">'+escapeHTML(purchasedLevelLabel)+'</strong></div>'+
+              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:#64748b">LEVEL PURCHASED</span><strong style="color:#1769d2">'+escapeHTML(purchasedLevel?"Level "+purchasedLevel:"Level unavailable")+'</strong></div>'+
               '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.6px;color:'+statusColor+'">'+escapeHTML(status)+'</span></div>'+
               '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;color:#607086;font-size:12px"><span><b style="color:#16345b">Day '+completed+' of '+duration+'</b></span><span>'+remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
               '<div style="height:9px;background:#e8eef7;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1769d2,#36a3ff);border-radius:20px"></div></div>'+
