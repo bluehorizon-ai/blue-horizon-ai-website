@@ -553,9 +553,9 @@ a:hover{text-decoration:underline}
 
       <!-- Forgot Password fields (hidden unless in forgot-password mode) -->
       <div class="field" id="csResetCodeField" style="display:none">
-        <label for="csResetCode">RESET PASSWORD GIVEN BY CUSTOMER SERVICE</label>
+        <label for="csResetCode">TEMPORARY PASSWORD ISSUED BY ADMIN</label>
         <div class="password-wrap">
-          <input type="password" id="csResetCode" placeholder="Enter temporary/reset password from Customer Service" autocomplete="off">
+          <input type="password" id="csResetCode" placeholder="Enter the temporary password provided by the admin" autocomplete="off">
           <button type="button" class="show-password" onclick="togglePassword('csResetCode',this)">SHOW</button>
         </div>
       </div>
@@ -911,7 +911,7 @@ function showForgotPassword(event){
   currentMode="forgot";
   document.getElementById("formKicker").textContent="PASSWORD RECOVERY";
   document.getElementById("formTitle").textContent="Reset Password";
-  document.getElementById("formSubtitle").textContent="Enter your phone number, the reset password given by Customer Service, and set your new password.";
+  document.getElementById("formSubtitle").textContent="Enter your registered phone number and the temporary password issued by the admin. Then create and confirm your new password.";
 
   document.getElementById("fullNameField").style.display="none";
   document.getElementById("genderField").style.display="none";
@@ -1026,37 +1026,51 @@ form.onsubmit=async function(event){
   }
 
   if(currentMode==="forgot"){
-    setLoading(true,"UPDATING PASSWORD...");
+    setLoading(true,"VERIFYING & UPDATING...");
     showMessage("");
+    let passwordWasUpdated=false;
     try{
       const phone=getInternationalPhone();
-      const csResetCode=document.getElementById("csResetCode").value.trim();
+      const temporaryPassword=document.getElementById("csResetCode").value.trim();
       const newPassword=document.getElementById("password").value;
       const confirmNewPassword=document.getElementById("confirmPassword").value;
 
-      if(!csResetCode)throw new Error("Please enter the reset password given by Customer Service.");
+      if(!temporaryPassword)throw new Error("Please enter the temporary password issued by the admin.");
       if(newPassword.length<6)throw new Error("New password must contain at least 6 characters.");
-      if(newPassword!==confirmNewPassword)throw new Error("New passwords do not match.");
+      if(newPassword!==confirmNewPassword)throw new Error("The new passwords do not match. Please confirm your password again.");
+      if(newPassword===temporaryPassword)throw new Error("Your new password must be different from the temporary password.");
 
+      // The admin-issued temporary password must already be set on this member's Supabase Auth account.
       const {data:resetAuthData,error:resetSignInError}=await supabaseClient.auth.signInWithPassword({
         phone,
-        password:csResetCode
+        password:temporaryPassword
       });
       if(resetSignInError||!resetAuthData.user){
-        throw new Error("Could not verify the Customer Service reset password. Please check the code or tap the Telegram button below.");
+        throw new Error("The temporary password or phone number is incorrect. Please contact the admin if you need a new temporary password.");
       }
 
       const {error:updateError}=await supabaseClient.auth.updateUser({password:newPassword});
       if(updateError)throw updateError;
+      passwordWasUpdated=true;
 
-      showNotification("Password updated successfully — logging into Blue Horizon AI Company",3400);
-      showMessage("Your new password has been set successfully.",false);
-      setTimeout(openDashboardSmoothly,900);
+      // End the temporary-password session so the member can sign in normally with the new password.
+      const {error:signOutError}=await supabaseClient.auth.signOut();
+      if(signOutError)console.warn("Password changed, but sign-out returned an error:",signOutError);
+
+      document.getElementById("csResetCode").value="";
+      document.getElementById("password").value="";
+      document.getElementById("confirmPassword").value="";
+      showNotification("Your password has been changed successfully.",4200);
+      showLogin();
+      showMessage("Password changed successfully. Log in using your new password.",false);
     }catch(error){
       console.error("Password reset error:",error);
-      showMessage(error.message||"Unable to reset password. Please contact Customer Service.",true);
+      showMessage(error.message||"Unable to reset password. Please contact the admin.",true);
     }finally{
-      setLoading(false,"UPDATE PASSWORD →");
+      setLoading(false,currentMode==="login"?"LOG IN →":"UPDATE PASSWORD →");
+      if(passwordWasUpdated){
+        submitBtn.querySelector(".btn-text").innerHTML="LOG IN&nbsp; →";
+      }
     }
   }
 };
