@@ -1616,6 +1616,16 @@ html body #profile #profileGenderDisplay{
   @keyframes bhProfileReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 }
 
+
+/* Premium member notification bell and jewel-tone separator */
+.brand-title-row{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-title-row h2{margin:0;min-width:0}
+.brand-notification-divider{display:inline-block;flex:0 0 auto;font-size:31px;font-weight:300;line-height:1;background:linear-gradient(180deg,#fff4c8 0%,#e9b64f 42%,#79c6ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:0 3px 15px rgba(234,185,82,.24)}
+.member-top-notification{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 43px;width:43px;height:43px;border:1px solid rgba(245,211,137,.72);border-radius:14px;color:#fff3cb;background:linear-gradient(145deg,#2479cf 0%,#123b72 55%,#60428e 100%);box-shadow:0 7px 19px rgba(4,18,44,.28),inset 0 1px 0 rgba(255,255,255,.3),0 0 0 3px rgba(92,166,235,.12)}
+.member-bell-icon{font-size:25px;line-height:1;filter:drop-shadow(0 2px 4px rgba(255,224,150,.42))}
+.member-notification-badge{position:absolute;top:-8px;right:-8px;min-width:21px;height:21px;padding:0 5px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;border-radius:999px;background:linear-gradient(145deg,#ff586e,#d70e3b);color:#fff;font-size:10px;font-weight:950;line-height:1;box-shadow:0 3px 10px rgba(150,0,35,.4)}
+.member-notification-badge[hidden]{display:none}
+@media(max-width:520px){.brand-title-row{gap:8px}.brand-title-row h2{font-size:clamp(16px,4.6vw,22px)}.brand-notification-divider{font-size:27px}.member-top-notification{width:39px;height:39px;flex-basis:39px;border-radius:12px}}
 </style>
 
 <style id="bh-see-more-styles">
@@ -1737,7 +1747,14 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 <div class="layout">
 <aside class="sidebar">
     <div class="brand">
-        <h2>BLUE HORIZON AI</h2>
+        <div class="brand-title-row">
+            <h2>BLUE HORIZON AI</h2>
+            <span class="brand-notification-divider" aria-hidden="true">|</span>
+            <span class="member-top-notification" id="memberTopNotification" role="img" aria-label="Unread notifications" title="Unread notifications">
+                <span class="member-bell-icon" aria-hidden="true">♧</span>
+                <span class="member-notification-badge" id="memberTopNotificationBadge" hidden>0</span>
+            </span>
+        </div>
         <p>CONNECTING MARKETS. DELIVERING TRUST.</p>
     </div>
     <div class="nav-title">MEMBER WORKSPACE</div>
@@ -1751,7 +1768,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
         <button class="nav-button" onclick="showPage('profile',this)">&#9817; Profile</button>
         <button class="nav-button" onclick="showPage('bank',this)">&#9636; Bank Account</button>
         <button class="nav-button" onclick="showPage('complaints',this)">&#9993; Complaint Box</button>
-        <button class="nav-button" onclick="showPage('notifications',this)">&#9671; Notifications</button>
+        <button class="nav-button" id="officialAnnouncementsNav" onclick="showPage('notifications',this)">&#9671; Official Announcements</button>
         <button class="nav-button" onclick="showPage('community',this)">&#9636; Blog &amp; Receipt Board</button>
         <button class="nav-button" onclick="showPage('rules',this)">&#9636; Blue Horizon AI Rules</button>
         <button class="nav-button management-nav" id="managementNav" style="display:none" onclick="showPage('management',this)">&#9881; Management</button>
@@ -2186,12 +2203,10 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 </section>
 
 <section class="page" id="notifications">
-  <h2 class="page-title">Notifications</h2>
-  <p class="page-description">Targeted notifications, broadcasts and official announcements from Blue Horizon AI management.</p>
-  <div id="memberNotificationsFeed"><div class="announcement-feed-empty">Loading notifications...</div></div>
-  <h3 class="section-heading">Official Announcements</h3>
-  <div id="memberAnnouncementFeed"><div class="announcement-feed-empty">Loading announcements...</div></div>
-  <button type="button" class="management-action secondary" onclick="refreshMemberNotificationsPage()">&#8635; REFRESH NOTIFICATIONS</button>
+  <h2 class="page-title">Official Announcements</h2>
+  <p class="page-description">Official messages published by Blue Horizon AI Admin or CEO appear here. Personal notifications are shown separately on the bell above.</p>
+  <div id="memberAnnouncementFeed"><div class="announcement-feed-empty">Loading official announcements...</div></div>
+  <button type="button" class="management-action secondary" onclick="refreshMemberNotificationsPage()">&#8635; REFRESH ANNOUNCEMENTS</button>
   <div class="premium-feedback" id="memberAnnouncementFeedback" role="status"></div>
 </section>
 
@@ -4200,6 +4215,7 @@ async function loadDashboard(){
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
         subscribeToTeamMembersRealtime();
+        setupMemberNotificationUpdates();
         Promise.allSettled([loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadEarningsLedger(),loadProfilePhoto(),loadMemberNotifications(),loadMemberAnnouncements()]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
@@ -4807,28 +4823,49 @@ window.toggleSeeMore=function(key,button){
     button.textContent=expand?'SEE LESS':'SEE MORE '+(button.dataset.seeLabel||'ITEMS')+' ('+count+')';
 };
 
+function updateMemberNotificationBadge(count){
+    const badge=document.getElementById("memberTopNotificationBadge");
+    const bell=document.getElementById("memberTopNotification");
+    if(!badge)return;
+    const unread=Math.max(0,Number(count)||0);
+    badge.textContent=unread>99?"99+":String(unread);
+    badge.hidden=unread===0;
+    if(bell){
+        bell.setAttribute("aria-label",unread+" unread notifications");
+        bell.title=unread+" unread notifications";
+    }
+}
+
 async function loadMemberNotifications(){
-    const box=document.getElementById("memberNotificationsFeed");
-    if(!box||!currentUser)return;
-    box.innerHTML='<div class="announcement-feed-empty">Loading notifications...</div>';
+    if(!currentUser)return;
     try{
-        // The admin page writes to member_notifications. Row-level security
-        // determines which personal and broadcast rows this member can read.
-        const {data,error}=await supabaseClient.from("member_notifications")
-            .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at")
-            .order("created_at",{ascending:false}).limit(100);
+        // Personal/system notifications are counted on the header bell only.
+        // Official announcements are loaded separately from member_announcements.
+        const {count,error}=await supabaseClient.from("member_notifications")
+            .select("id",{count:"exact",head:true})
+            .eq("is_read",false);
         if(error)throw error;
-        if(!data||!data.length){box.innerHTML='<div class="announcement-feed-empty">No notifications yet.</div>';return}
-        const cards=data.map(n=>{
-            const personal=!!(n.target_user_id||n.user_id);
-            const text=n.message||n.body||"";
-            const unread=n.is_read===false;
-            return '<article class="announcement-feed-card"><div class="announcement-feed-meta">'+(personal?'PERSONAL NOTIFICATION':'ALL MEMBERS BROADCAST')+' · '+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':'')+'</div><h3>'+escapeHTML(n.title||"Notification")+'</h3><p>'+escapeHTML(text)+'</p></article>';
-        });
-        box.innerHTML=renderSeeMoreList(cards,'member-notifications','NOTIFICATIONS',3);
+        updateMemberNotificationBadge(count||0);
     }catch(error){
-        console.warn("Member notifications load:",error);
-        box.innerHTML='<div class="announcement-feed-empty">Unable to load notifications: '+escapeHTML(error.message||"Please try again.")+'</div>';
+        console.warn("Member notification badge load:",error);
+    }
+}
+
+let memberNotificationRealtimeChannel=null;
+function setupMemberNotificationUpdates(){
+    if(!currentUser||memberNotificationRealtimeChannel)return;
+    try{
+        memberNotificationRealtimeChannel=supabaseClient
+            .channel("member-notification-badge-"+currentUser.id)
+            .on("postgres_changes",{event:"*",schema:"public",table:"member_notifications"},()=>loadMemberNotifications())
+            .subscribe();
+    }catch(error){
+        console.warn("Member notification realtime subscription unavailable:",error);
+    }
+    if(!window.memberNotificationBadgeTimer){
+        window.memberNotificationBadgeTimer=setInterval(()=>{
+            if(currentUser)loadMemberNotifications();
+        },60000);
     }
 }
 
@@ -5624,4 +5661,4 @@ html body #tasks .bank-hero p{
 </style>
 
 </body>
-    </html>
+                        </html>
