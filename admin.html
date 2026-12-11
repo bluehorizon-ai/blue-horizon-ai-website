@@ -573,6 +573,12 @@ body{
 .receipt-preview-content{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#030914;overflow:auto}
 .receipt-preview-content img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .receipt-preview-content iframe{width:100%;height:100%;border:0;background:#fff}
+
+.management-receipt-upload-panel{margin:12px 0;padding:15px;border:1px solid rgba(16,185,129,.30);border-radius:14px;background:linear-gradient(125deg,#effcf6,#eef6ff 58%,#f7f0ff);box-shadow:0 7px 18px rgba(16,36,71,.05)}
+.management-receipt-heading{font-size:11px;font-weight:900;letter-spacing:.7px;color:#155e75;margin-bottom:8px}
+.management-receipt-saved{font-size:11px;color:#087443;font-weight:700;margin:7px 0 10px}
+.management-receipt-saved.pending{color:#7b6a40}
+.management-receipt-input{display:block;width:100%;margin:9px 0 10px;padding:10px;border:1px dashed #9bb7d8;border-radius:10px;background:#fff;font-size:11px}
 .receipt-preview-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin:12px 0;padding:12px 15px;border:1px solid #8ab6ed;border-radius:13px;background:linear-gradient(110deg,#eaf4ff,#f5f0ff);color:#0b3970;font-size:13px;font-weight:900;letter-spacing:.45px;cursor:pointer;box-shadow:0 8px 20px rgba(25,91,160,.1)}
 .receipt-preview-btn:active{transform:scale(.99)}
 .receipt-missing{margin:12px 0;padding:12px;border:1px dashed #c8d5e5;border-radius:12px;color:#718096;background:#f7faff;font-size:12px;text-align:center;font-weight:700}
@@ -626,6 +632,39 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 .registration-notif-item strong{display:block;font-size:11px;color:#1b3554}
 .registration-notif-item small{display:block;font-size:10px;color:#8190a5;margin-top:4px;line-height:1.45}
 @media(max-width:520px){.registration-notif-panel{right:-94px}.registration-bell{width:42px;height:42px}}
+
+/* Full-screen image viewer for member photos and community receipt images. */
+.bh-image-viewer{position:fixed;inset:0;z-index:10060;display:none;flex-direction:column;background:rgba(4,13,27,.97);color:#fff}
+.bh-image-viewer.open{display:flex}
+.bh-image-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;background:#102d50;border-bottom:1px solid #ffffff30}
+.bh-image-viewer-head strong{font-size:12px;letter-spacing:.06em;text-align:center;flex:1}
+.bh-image-viewer button{border:1px solid #ffffff55;background:#1b456f;color:#fff;border-radius:10px;padding:10px 12px;font-weight:850}
+.bh-image-viewer-controls{display:flex;gap:6px}
+.bh-image-viewer-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:12px}
+.bh-image-viewer-stage img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center}
+.bh-image-viewer-foot{text-align:center;padding:9px 12px 15px;color:#cbd5e1;font-size:11px}
+
+.bh-image-viewer-head{background:linear-gradient(115deg,#102b50,#174b78 58%,#10213d);box-shadow:0 8px 28px #0004}
+.bh-image-viewer-stage{background:radial-gradient(ellipse at center,#142b48 0%,#071426 72%);overscroll-behavior:contain}
+.bh-image-viewer-stage img{max-width:96%;max-height:96%;border-radius:12px;box-shadow:0 18px 55px #0008;will-change:transform;backface-visibility:hidden}
+.bh-image-viewer button{min-height:40px;transition:transform .15s ease,background .15s ease}
+.bh-image-viewer button:active{transform:scale(.96)}
+.bh-image-viewer-download{background:linear-gradient(135deg,#d8b66e,#f4dfaa)!important;color:#102b50!important;border-color:#f5e3b5!important}
+.bh-password-modal{position:fixed;inset:0;z-index:10120;display:none;align-items:center;justify-content:center;padding:18px;background:#061326c9;backdrop-filter:blur(9px)}
+.bh-password-modal.open{display:flex}
+.bh-password-card{width:min(430px,100%);padding:23px;border:1px solid #d8b66e88;border-radius:22px;background:linear-gradient(145deg,#fff,#f3f7fd);box-shadow:0 28px 90px #0006}
+.bh-password-card h3{margin:0 0 6px;color:#102b50;font-size:19px}
+.bh-password-card p{margin:0 0 17px;color:#718096;font-size:12px;line-height:1.55}
+.bh-password-card label{display:block;margin:12px 0 6px;color:#425873;font-size:10px;font-weight:900;letter-spacing:.08em}
+.bh-password-card input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #cfdae8;border-radius:11px;background:#fff;color:#152c49;font-size:15px}
+.bh-password-actions{display:flex;gap:9px;margin-top:18px}
+.bh-password-actions button{flex:1;min-height:44px;border:0;border-radius:11px;font-weight:900;cursor:pointer}
+.bh-password-cancel{background:#e8eef6;color:#344a65}
+.bh-password-save{background:linear-gradient(120deg,#102b50,#2169a8);color:#fff}
+.community-admin-reason{margin-top:13px;padding:12px;border:1px solid #dce6f2;border-radius:12px;background:#f7faff}
+.community-admin-reason label{display:block;margin-bottom:7px;color:#52647b;font-size:10px;font-weight:900;letter-spacing:.06em}
+.community-admin-reason textarea{box-sizing:border-box;width:100%;min-height:68px;resize:vertical;border:1px solid #d4dfed;border-radius:10px;padding:10px 12px;font:inherit;color:#19314e;background:#fff}
+
 /* CEO community moderation and member-photo gallery */
 .community-admin-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px;padding-top:12px;border-top:1px solid #e5edf6}
 .community-admin-delete{border:1px solid #f2c9c9!important;background:#fff5f5!important;color:#a62e38!important;border-radius:10px;padding:9px 13px;font-weight:850;cursor:pointer}
@@ -637,7 +676,7 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 .member-photo-admin-meta{min-width:0;flex:1}
 .member-photo-admin-meta strong{display:block;color:#102b4c;font-size:14px}
 .member-photo-admin-meta small{display:block;color:#71839a;margin-top:5px;overflow-wrap:anywhere}
-.member-photo-admin-meta a{display:inline-flex;margin-top:9px;color:#1766b2;font-weight:800;text-decoration:none}
+.member-photo-admin-meta a,.member-photo-admin-meta button{display:inline-flex;margin-top:9px;color:#1766b2;font-weight:800;text-decoration:none}
 .member-photo-placeholder{width:88px;height:88px;flex:0 0 88px;display:grid;place-items:center;border-radius:18px;background:#edf3fa;color:#71839a;font-size:10px;font-weight:900;text-align:center;border:1px dashed #c8d6e7}
 @media(max-width:520px){.member-photo-admin-card{align-items:flex-start}.member-photo-admin-card img{width:68px;height:68px;border-radius:14px}}
 .community-admin-member{font-size:9px;letter-spacing:.07em;color:#8290a2;font-weight:800;border-top:1px solid #edf1f5;padding-top:11px;margin-top:12px}
@@ -1525,6 +1564,7 @@ let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRow
 const TASK_PROOF_BUCKET="task-screenshots";
 const PAYMENT_RECEIPT_BUCKET="deposit-receipts";
 const COMMUNITY_RECEIPT_BUCKET="community-withdrawal-receipts";
+const WITHDRAWAL_PAYMENT_RECEIPT_BUCKET="withdrawal-payment-receipts";
 let LEVEL_DAILY_INCOME={1:22,2:44,3:88,4:308,5:440,6:1100,7:2640,8:3300};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1676,7 +1716,7 @@ function showToast(msg,type="info"){
  txt.textContent=msg;
  el.className="lux-toast show "+(type||"info");
  clearTimeout(toastTimer);
- toastTimer=setTimeout(()=>el.className="lux-toast",3600);
+ toastTimer=setTimeout(()=>el.className="lux-toast",5000);
 }
 
 function askConfirm({kicker="BLUE HORIZON AI · CONFIRMATION",title="Confirm Action",desc="",rows=[],confirmText="CONFIRM",danger=false}){
@@ -2368,11 +2408,48 @@ function renderMembers(){
  };
  $("membersTable").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>GENDER</th><th>MEMBER ID</th><th>BALANCE</th><th>VIP LEVELS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(m=>{
   const isBanned=!!m.withdrawal_banned;
-  return '<tr><td><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||"")+(isBanned?' · Withdrawals Banned':'')+'</small></td><td>'+esc(m.gender||'Not provided')+'</td><td><small>'+esc(m.id)+'</small></td><td><strong>'+money(m.balance||0)+'</strong></td><td>'+esc(levelLabel(m))+'</td><td>'+statusPill(isBanned?"BANNED":m.account_status)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" data-vipid="'+esc(m.id)+'">EDIT VIP</button><button class="btn danger" data-delmember="'+esc(m.id)+'" data-delname="'+esc(m["Full name"]||"Member")+'">DELETE</button></div></td></tr>';
+  return '<tr><td><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||"")+(isBanned?' · Withdrawals Banned':'')+'</small></td><td>'+esc(m.gender||'Not provided')+'</td><td><small>'+esc(m.id)+'</small></td><td><strong>'+money(m.balance||0)+'</strong></td><td>'+esc(levelLabel(m))+'</td><td>'+statusPill(isBanned?"BANNED":m.account_status)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" data-vipid="'+esc(m.id)+'">EDIT VIP</button><button class="btn secondary" data-reset-member="'+esc(m.id)+'">↻ RESET PASSWORD</button><button class="btn danger" data-delmember="'+esc(m.id)+'" data-delname="'+esc(m["Full name"]||"Member")+'">DELETE</button></div></td></tr>';
  }).join("")+'</tbody></table></div>':'<div class="empty">No matching member records were found.</div>';
  document.querySelectorAll("[data-vipid]").forEach(b=>b.addEventListener("click",()=>{showPage("membership");$("vipMemberId").value=b.dataset.vipid;updateVipMemberPreview();}));
+ document.querySelectorAll("[data-reset-member]").forEach(b=>b.addEventListener("click",()=>sendMemberPasswordReset(b.dataset.resetMember,b)));
  document.querySelectorAll("[data-delmember]").forEach(b=>b.addEventListener("click",()=>deleteMemberRow(b.dataset.delmember,b.dataset.delname)));
 }
+async function sendMemberPasswordReset(memberId,btn){
+ const member=memberRows.find(m=>String(m.id)===String(memberId));
+ if(!member){showToast("Member record not found. Refresh and try again.","error");return;}
+ const newPassword=await requestMemberNewPassword(member);
+ if(!newPassword)return;
+ const old=btn?.textContent||"↻ RESET PASSWORD";
+ try{
+  requireManagement();
+  if(btn){btn.disabled=true;btn.textContent="UPDATING...";}
+  const {error}=await supabaseClient.rpc("admin_set_member_password",{
+   p_member_id:member.id,
+   p_new_password:newPassword
+  });
+  if(error)throw error;
+  showToast("✓ PASSWORD UPDATED — "+(member["Full name"]||"Selected member")+"’s password has been successfully updated.","success");
+ }catch(e){
+  showToast("Could not update password: "+(e.message||"Check that the secure password-reset SQL function has been installed."),"error");
+ }finally{if(btn){btn.disabled=false;btn.textContent=old;}}
+}
+function requestMemberNewPassword(member){
+ return new Promise(resolve=>{
+  const modal=$("memberPasswordModal"),name=$("memberPasswordMember"),pass=$("memberNewPassword"),confirm=$("memberConfirmPassword");
+  if(!modal||!pass||!confirm){showToast("Password reset panel is unavailable. Refresh the admin page.","error");resolve(null);return;}
+  name.textContent=(member["Full name"]||"Member")+" · "+String(member.id).slice(0,8)+"…";
+  pass.value="";confirm.value="";modal.classList.add("open");document.body.style.overflow="hidden";
+  setTimeout(()=>pass.focus(),30);
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;modal.classList.remove("open");document.body.style.overflow="";$("memberPasswordCancel").removeEventListener("click",cancel);$("memberPasswordSave").removeEventListener("click",save);modal.removeEventListener("click",outside);document.removeEventListener("keydown",escape);resolve(value);};
+  const cancel=()=>finish(null);
+  const save=()=>{const a=pass.value,b=confirm.value;if(a.length<8){showToast("Use at least 8 characters for the new password.","error");pass.focus();return;}if(a!==b){showToast("The passwords do not match. Please try again.","error");confirm.focus();return;}finish(a);};
+  const outside=e=>{if(e.target===modal)cancel();};
+  const escape=e=>{if(e.key==="Escape")cancel();if(e.key==="Enter"&&modal.classList.contains("open"))save();};
+  $("memberPasswordCancel").addEventListener("click",cancel);$("memberPasswordSave").addEventListener("click",save);modal.addEventListener("click",outside);document.addEventListener("keydown",escape);
+ });
+}
+
 function getMemberPhone(m){
  return String(m?.phone||m?.Phone||m?.phone_number||m?.mobile||"").trim();
 }
@@ -2724,8 +2801,18 @@ function renderSummaryAndSettings(){
 }
 
 async function loadPayments(){
- const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,reviewed_at,payment_method,ft_transaction_code,telebirr_transaction_id,receipt_path,receipt_url,screenshot_url").order("created_at",{ascending:false}).limit(200);
- if(error)throw error;paymentRows=data||[];renderPayments();renderOverview();renderSummaryAndSettings();
+ const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,reviewed_at,payment_method,ft_transaction_code,telebirr_transaction_id,receipt_path,receipt_url,screenshot_url,management_receipt_path").order("created_at",{ascending:false}).limit(200);
+ if(error)throw error;paymentRows=data||[];
+ // Ensure registered bank details are loaded for the members with withdrawal requests.
+ const withdrawalIds=[...new Set(paymentRows.filter(r=>String(r.request_type||"").toLowerCase().includes("withdraw")).map(r=>r.user_id).filter(Boolean))];
+ if(withdrawalIds.length){
+  const {data:bankMembers,error:bankMembersErr}=await supabaseClient.from("Members").select('id,"Full name",bank_name,account_holder,account_number,bank_account').in("id",withdrawalIds);
+  if(bankMembersErr)throw bankMembersErr;
+  const bankMap=new Map((bankMembers||[]).map(m=>[String(m.id),m]));
+  memberRows=memberRows.map(m=>bankMap.get(String(m.id))?{...m,...bankMap.get(String(m.id))}:m);
+  (bankMembers||[]).forEach(m=>{if(!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.push(m);});
+ }
+ renderPayments();renderOverview();renderSummaryAndSettings();
 }
 function renderPayments(){
  const q=($("paymentSearch")?.value||"").toLowerCase(),f=$("paymentFilter")?.value||"";
@@ -2740,6 +2827,12 @@ function renderPayments(){
   const key=domKey(id);
   const st=String(x.status||"").toUpperCase();
   const isDeposit=String(x.request_type||"").toLowerCase().includes("deposit");
+  const isWithdrawal=String(x.request_type||"").toLowerCase().includes("withdraw");
+  const memberRecord=memberRows.find(m=>String(m.id)===String(x.user_id))||{};
+  const memberBank=String(memberRecord.bank_name||memberRecord.bank||"").trim();
+  const memberHolder=String(memberRecord.account_holder||memberRecord.account_holder_name||memberRecord["Full name"]||"").trim();
+  const memberAccount=String(memberRecord.account_number||memberRecord.bank_account||"").trim();
+  const bankDetailsMarkup=isWithdrawal?'<div class="ft-code-panel" style="border-color:#d8c48b;background:linear-gradient(135deg,#fffdf6,#f4f7ff)"><div class="ft-code-heading"><span class="ft-code-icon">▣</span><span>MEMBER BANK DETAILS · PAYMENT DESTINATION</span></div><div class="bank-card-box"><div><span>BANK NAME</span><strong>'+esc(memberBank||"Not registered")+'</strong></div><div><span>ACCOUNT HOLDER</span><strong>'+esc(memberHolder||"Not registered")+'</strong></div><div><span>ACCOUNT NUMBER</span><strong style="font-size:18px;letter-spacing:.5px;word-break:break-all">'+esc(memberAccount||"Not registered")+'</strong></div></div>'+(memberAccount?'<div class="ft-code-value-row"><button type="button" class="ft-copy-btn" data-copy-bank="'+esc(memberAccount)+'" aria-label="Copy member bank account number" title="Copy account number">⧉ COPY</button></div>':'<p class="ft-code-caption">No registered account number was found for this member. Verify their bank details before paying.</p>')+'</div>':'';
   const ftCode=isDeposit?String(x.ft_transaction_code||"").trim().toUpperCase():"";
   const telebirrId=isDeposit?String(x.telebirr_transaction_id||"").trim().toUpperCase():"";
   const cardCls=st==="APPROVED"?"approved":(st==="REJECTED"?"rejected":"");
@@ -2747,11 +2840,22 @@ function renderPayments(){
   const telebirrMarkup=isDeposit&&telebirrId?'<div class="ft-code-panel telebirr-code-panel"><div class="ft-code-heading"><span class="ft-code-icon">T</span><span>TELEBIRR TRANSACTION ID</span><span class="ft-code-tag">TELEBIRR</span></div><div class="ft-code-value-row"><strong class="ft-code-value">'+esc(telebirrId)+'</strong><button type="button" class="ft-copy-btn" data-copy-ft="'+esc(telebirrId)+'" aria-label="Copy Telebirr transaction ID">▣ COPY</button></div><p class="ft-code-caption">Submitted by the member · Match this ID with the uploaded Telebirr receipt.</p></div>':'';
   const hasReceipt=!!(x.receipt_url||x.screenshot_url||x.receipt_path);
   const receiptMarkup=hasReceipt?'<button type="button" class="receipt-preview-btn" data-view-payment-receipt="'+esc(id)+'">▧ VIEW PAYMENT RECEIPT · OPEN FULL SCREEN</button>':'<div class="receipt-missing">No payment receipt file is linked to this request.</div>';
-  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+ftMarkup+telebirrMarkup+receiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
+  const managementReceiptMarkup=isWithdrawal?'<div class="management-receipt-upload-panel"><div class="management-receipt-heading">✦ MANAGEMENT PAYMENT CONFIRMATION</div>'+(x.management_receipt_path?'<div class="management-receipt-saved">✓ A payment receipt is attached to this withdrawal.</div>':'<div class="management-receipt-saved pending">No management payment receipt uploaded yet.</div>')+'<input type="file" accept="image/*,application/pdf" id="managementReceipt_'+esc(key)+'" class="management-receipt-input"><button type="button" class="btn approve-lux" data-upload-management-receipt="'+esc(id)+'">'+(x.management_receipt_path?'↻ REPLACE PAYMENT RECEIPT':'＋ UPLOAD PAYMENT RECEIPT')+'</button></div>':'';
+  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+ftMarkup+telebirrMarkup+bankDetailsMarkup+receiptMarkup+managementReceiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
  }).join("")+'</div>':'<div class="empty">No payment requests match this filter.</div>';
  document.querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>reviewPayment(b.dataset.payment,b.dataset.status,b)));
  document.querySelectorAll("[data-remove-payment]").forEach(b=>b.addEventListener("click",()=>removePaymentRequest(b.dataset.removePayment,b)));
  document.querySelectorAll("[data-view-payment-receipt]").forEach(b=>b.addEventListener("click",()=>openPaymentReceipt(b.dataset.viewPaymentReceipt,b)));
+ document.querySelectorAll("[data-upload-management-receipt]").forEach(b=>b.addEventListener("click",()=>uploadManagementWithdrawalReceipt(b.dataset.uploadManagementReceipt,b)));
+ document.querySelectorAll("[data-copy-bank]").forEach(b=>b.addEventListener("click",async()=>{
+  const account=b.dataset.copyBank||"";
+  try{
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(account);
+   else{const temp=document.createElement("textarea");temp.value=account;temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();const copied=document.execCommand("copy");temp.remove();if(!copied)throw new Error("Copy unavailable");}
+   const old=b.textContent;b.textContent="✓ ACCOUNT COPIED";b.classList.add("copied");setTimeout(()=>{b.textContent=old;b.classList.remove("copied")},1800);
+   showToast("Member bank account number copied.","success");
+  }catch(e){showToast("Could not copy the account number. Please select it manually.","error");}
+ }));
  document.querySelectorAll("[data-copy-ft]").forEach(b=>b.addEventListener("click",async()=>{
   const code=b.dataset.copyFt||"";
   try{
@@ -2772,13 +2876,16 @@ async function openPaymentReceipt(id,btn){
  const original=btn?.textContent||"▧ VIEW PAYMENT RECEIPT · OPEN FULL SCREEN";
  try{
   if(btn){btn.disabled=true;btn.textContent="LOADING RECEIPT...";}
-  let source=String(item.receipt_url||item.screenshot_url||item.receipt_path||"").trim();
+  const isWithdrawal=String(item.request_type||"").toLowerCase().includes("withdraw");
+  const managementPath=isWithdrawal?String(item.management_receipt_path||"").trim():"";
+  let source=managementPath||String(item.receipt_url||item.screenshot_url||item.receipt_path||"").trim();
   if(!source)throw new Error("No receipt path or URL was saved with this payment request.");
   let url=source;
   if(!/^https?:\/\//i.test(source)){
    let path=source.replace(/^\/+/,"");
-   if(path.startsWith(PAYMENT_RECEIPT_BUCKET+"/"))path=path.slice(PAYMENT_RECEIPT_BUCKET.length+1);
-   const {data,error}=await supabaseClient.storage.from(PAYMENT_RECEIPT_BUCKET).createSignedUrl(path,3600);
+   const bucket=managementPath?WITHDRAWAL_PAYMENT_RECEIPT_BUCKET:PAYMENT_RECEIPT_BUCKET;
+   if(path.startsWith(bucket+"/"))path=path.slice(bucket.length+1);
+   const {data,error}=await supabaseClient.storage.from(bucket).createSignedUrl(path,3600);
    if(error)throw error;
    if(!data?.signedUrl)throw new Error("Supabase did not return a receipt link.");
    url=data.signedUrl;
@@ -2791,6 +2898,32 @@ async function openPaymentReceipt(id,btn){
  }catch(e){showToast("Unable to open payment receipt: "+(e.message||"Unknown error"),"error");}
  finally{if(btn){btn.disabled=false;btn.textContent=original;}}
 }
+async function uploadManagementWithdrawalReceipt(id,button){
+ const key=domKey(id),input=$("managementReceipt_"+key),file=input?.files?.[0];
+ if(!file){showToast("Choose the bank transfer receipt image or PDF first.","error");return;}
+ if(!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)&&file.type!=="application/pdf"){
+  showToast("Choose a JPG, PNG, WEBP, GIF, or PDF receipt.","error");return;
+ }
+ if(file.size>10*1024*1024){showToast("Receipt must be 10 MB or smaller.","error");return;}
+ const item=paymentRows.find(r=>String(r.id)===String(id));
+ if(!item||!String(item.request_type||"").toLowerCase().includes("withdraw")){showToast("Withdrawal request not found.","error");return;}
+ const userId=String(item.user_id||"");
+ if(!userId){showToast("This withdrawal has no member user ID.","error");return;}
+ const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"")||"file";
+ const path=userId+"/"+String(id)+"/management-receipt-"+Date.now()+"."+ext;
+ const original=button?.textContent||"UPLOAD PAYMENT RECEIPT";
+ try{
+  if(button){button.disabled=true;button.textContent="UPLOADING...";}
+  const {error:uploadError}=await supabaseClient.storage.from(WITHDRAWAL_PAYMENT_RECEIPT_BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||undefined});
+  if(uploadError)throw uploadError;
+  const {error:updateError}=await supabaseClient.from("payment_requests").update({management_receipt_path:path}).eq("id",id);
+  if(updateError){await supabaseClient.storage.from(WITHDRAWAL_PAYMENT_RECEIPT_BUCKET).remove([path]);throw updateError;}
+  showToast("Payment receipt uploaded and linked to the member's withdrawal.","success");
+  await loadPayments();
+ }catch(error){console.error("Management withdrawal receipt upload failed:",error);showToast("Receipt upload failed: "+(error.message||"Please try again."),"error");}
+ finally{if(button){button.disabled=false;button.textContent=original;}}
+}
+
 function closePaymentReceipt(){
  const modal=$("paymentReceiptModal");if(!modal)return;
  modal.classList.remove("open");document.body.style.overflow="";
@@ -2921,6 +3054,25 @@ async function reviewComplaint(id,status,btn){
   if(btn){btn.disabled=false;btn.textContent=orig;}
  }
 }
+let bhImageZoom=1,bhImageOldOverflow="",bhImageDownloadUrl="",bhImageDownloadName="member-photo";
+function openBhImageViewer(url,title){
+ const modal=$("bhImageViewer"),img=$("bhImageViewerImg");if(!modal||!img||!url)return;
+ bhImageZoom=1;bhImageDownloadUrl=url;bhImageDownloadName=String(title||"member-photo").replace(/[^a-z0-9_-]+/gi,"-").toLowerCase()+".jpg";
+ img.style.transform="translateZ(0) scale(1)";img.decoding="async";img.loading="eager";img.src=url;img.alt=title||"Expanded image";$("bhImageTitle").textContent=title||"IMAGE PREVIEW";
+ bhImageOldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";modal.classList.add("open");
+}
+function closeBhImageViewer(){const modal=$("bhImageViewer"),img=$("bhImageViewerImg");if(!modal)return;modal.classList.remove("open");if(img)img.removeAttribute("src");bhImageDownloadUrl="";document.body.style.overflow=bhImageOldOverflow;}
+async function downloadBhImage(){
+ if(!bhImageDownloadUrl){showToast("Open a photo first.","error");return;}
+ const btn=$("bhImageDownload");try{if(btn){btn.disabled=true;btn.textContent="DOWNLOADING…";}const response=await fetch(bhImageDownloadUrl,{cache:"force-cache"});if(!response.ok)throw new Error("The image could not be downloaded.");const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement("a");a.href=objectUrl;a.download=bhImageDownloadName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);showToast("Photo download started.","success");}catch(e){window.open(bhImageDownloadUrl,"_blank","noopener");showToast("Opened the original photo. Use your browser's download option.","info");}finally{if(btn){btn.disabled=false;btn.textContent="↓ DOWNLOAD";}}
+}
+$("bhImageDownload")?.addEventListener("click",downloadBhImage);
+$("bhImageBack")?.addEventListener("click",closeBhImageViewer);
+$("bhImageClose")?.addEventListener("click",closeBhImageViewer);
+$("bhImageZoomIn")?.addEventListener("click",()=>{bhImageZoom=Math.min(5,bhImageZoom+.25);$("bhImageViewerImg").style.transform="scale("+bhImageZoom+")";});
+$("bhImageZoomOut")?.addEventListener("click",()=>{bhImageZoom=Math.max(.5,bhImageZoom-.25);$("bhImageViewerImg").style.transform="scale("+bhImageZoom+")";});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("bhImageViewer")?.classList.contains("open"))closeBhImageViewer();});
+
 async function loadCommunityBoard(){
  const box=$("communityBoardList");
  if(!box)return;
@@ -2929,6 +3081,15 @@ async function loadCommunityBoard(){
   const {data,error}=await supabaseClient.from("community_posts").select("*").order("created_at",{ascending:false}).limit(100);
   if(error)throw error;
   const rows=data||[];
+  // Resolve each community post author to the registered member's actual name.
+  const communityAuthors=new Map((memberRows||[]).map(m=>[String(m.id),String(m["Full name"]||m.full_name||"").trim()]));
+  const authorIds=[...new Set(rows.map(post=>String(post.user_id||"")).filter(Boolean))];
+  const missingAuthorIds=authorIds.filter(uid=>!communityAuthors.get(uid));
+  if(missingAuthorIds.length){
+   const {data:authorRows,error:authorError}=await supabaseClient
+    .from("Members").select('id,"Full name"').in("id",missingAuthorIds);
+   if(!authorError)(authorRows||[]).forEach(m=>communityAuthors.set(String(m.id),String(m["Full name"]||"").trim()));
+  }
   const blogs=rows.filter(row=>String(row.post_type||"").toLowerCase()==="blog");
   const receipts=rows.filter(row=>String(row.post_type||"").toLowerCase()==="withdrawal_receipt");
   $("communityPostCount").textContent=String(rows.length);
@@ -2944,17 +3105,19 @@ async function loadCommunityBoard(){
      const {data:signedData,error:signedError}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).createSignedUrl(path,900);
      if(!signedError&&signedData?.signedUrl){
       const url=esc(signedData.signedUrl);
-      media='<a class="community-admin-image-link" href="'+url+'" target="_blank" rel="noopener noreferrer"><img class="community-admin-image" src="'+url+'" alt="Member-shared withdrawal receipt" loading="lazy"></a>';
+      media='<button type="button" class="community-admin-image-link" data-open-bh-image="'+url+'" data-image-title="MEMBER WITHDRAWAL RECEIPT" style="border:0;width:100%;cursor:zoom-in"><img class="community-admin-image" src="'+url+'" alt="Member-shared withdrawal receipt" loading="lazy"></button>';
      }else{media='<div class="community-admin-media-note">Receipt file could not be opened. Check storage access.</div>';}
     }catch(e){media='<div class="community-admin-media-note">Receipt preview unavailable.</div>';}
    }
    const kind=isReceipt?'WITHDRAWAL RECEIPT':'MEMBER BLOG';
    const member=String(post.user_id||"");
-   const memberShort=member?member.slice(0,8)+"…":"Member";
-   return '<article class="community-admin-card"><div class="community-admin-card-top"><span class="community-admin-type '+(isReceipt?'receipt':'blog')+'">'+kind+'</span><time>'+esc(dateFmt(post.created_at))+'</time></div><h3>'+esc(post.title|| (isReceipt?'Withdrawal Receipt':'Untitled Post'))+'</h3><p>'+esc(post.body||"")+'</p>'+media+'<div class="community-admin-member">MEMBER ID · '+esc(memberShort)+'</div><div class="community-admin-actions"><button type="button" class="community-admin-delete" data-delete-community-post="'+esc(String(post.id))+'" data-post-type="'+(isReceipt?'receipt':'blog')+'">REMOVE '+(isReceipt?'RECEIPT':'BLOG POST')+'</button></div></article>';
+   const memberShort=member?member.slice(0,8)+"…":"—";
+   const authorName=communityAuthors.get(member)||"Name unavailable";
+   return '<article class="community-admin-card"><div class="community-admin-card-top"><span class="community-admin-type '+(isReceipt?'receipt':'blog')+'">'+kind+'</span><time>'+esc(dateFmt(post.created_at))+'</time></div><h3>'+esc(post.title|| (isReceipt?'Withdrawal Receipt':'Untitled Post'))+'</h3><p>'+esc(post.body||"")+'</p>'+media+'<div class="community-admin-member"><strong>POSTED BY · '+esc(authorName)+'</strong><br>MEMBER ID · '+esc(memberShort)+'</div><div class="community-admin-reason"><label for="communityRemoveReason_'+esc(String(post.id))+'">REASON FOR REMOVAL · MEMBER WILL BE NOTIFIED</label><textarea id="communityRemoveReason_'+esc(String(post.id))+'" rows="2" placeholder="Explain why this receipt or blog post is being removed..."></textarea></div><div class="community-admin-actions"><button type="button" class="community-admin-delete" data-delete-community-post="'+esc(String(post.id))+'" data-post-type="'+(isReceipt?'receipt':'blog')+'">REMOVE '+(isReceipt?'RECEIPT':'BLOG POST')+'</button></div></article>';
   }));
   box.innerHTML=cards.join("");
   box.querySelectorAll("[data-delete-community-post]").forEach(btn=>btn.addEventListener("click",()=>removeCommunityPost(btn.dataset.deleteCommunityPost,btn.dataset.postType,btn)));
+  box.querySelectorAll("[data-open-bh-image]").forEach(btn=>btn.addEventListener("click",()=>openBhImageViewer(btn.dataset.openBhImage,btn.dataset.imageTitle)));
  }catch(e){
   box.innerHTML='<div class="empty error">Unable to load member blog and receipt board: '+esc(e.message||"Please try again.")+'</div>';
  }
@@ -2963,31 +3126,32 @@ async function removeCommunityPost(id,type,btn){
  try{
   requireManagement();
   const isReceipt=type==="receipt";
-  const ok=await askConfirm({
-   kicker:"COMMUNITY MODERATION",
-   title:isReceipt?"Remove shared receipt?":"Remove member blog post?",
-   desc:isReceipt?"This removes the shared withdrawal receipt post from the community board and attempts to delete its uploaded receipt image. It does not change any bank, Telebirr, deposit, or withdrawal transaction.":"This permanently removes the selected blog post from the community board.",
-   confirmText:isReceipt?"REMOVE RECEIPT":"REMOVE POST",
-   danger:true
-  });
+  const reason=String($("communityRemoveReason_"+String(id))?.value||"").trim();
+  if(!reason){showToast("Please enter a reason so the member knows why this item is being removed.","error");return;}
+  const ok=await askConfirm({kicker:"COMMUNITY MODERATION",title:isReceipt?"Remove shared receipt?":"Remove member blog post?",desc:(isReceipt?"This removes the shared withdrawal receipt. ":"This removes the selected blog post. ")+"A notification must be delivered to the member with this reason: "+reason,confirmText:isReceipt?"REMOVE RECEIPT":"REMOVE POST",danger:true});
   if(!ok)return;
-  if(btn){btn.disabled=true;btn.textContent="REMOVING...";}
-  const {data:post,error:readError}=await supabaseClient.from("community_posts").select("id,post_type,receipt_path").eq("id",id).maybeSingle();
-  if(readError)throw readError;
-  if(!post)throw new Error("This community post is no longer available.");
+  if(btn){btn.disabled=true;btn.textContent="NOTIFYING & REMOVING...";}
+  const {data:post,error:readError}=await supabaseClient.from("community_posts").select("id,user_id,post_type,receipt_path,title").eq("id",id).maybeSingle();
+  if(readError)throw readError;if(!post)throw new Error("This community post is no longer available.");
+  if(!post.user_id)throw new Error("The original member could not be identified. The item was not removed, so no notification is lost.");
+  const label=String(post.post_type||"").toLowerCase()==="withdrawal_receipt"?"withdrawal receipt":"blog post";
+  const title="Your "+label+" was removed";
+  const bodyText="Management removed your "+label+". Reason: "+reason;
+  // Deliver first. If notification insertion fails, do not remove the member's content.
+  const {data:notice,error:notifyError}=await supabaseClient.from("member_notifications").insert({
+   user_id:post.user_id,target_user_id:post.user_id,title,body:bodyText,message:bodyText,type:"warning",is_read:false,created_by:currentUser.id
+  }).select("id").single();
+  if(notifyError)throw new Error("Notification could not be delivered, so the item was kept: "+notifyError.message);
   const {error:deleteError}=await supabaseClient.from("community_posts").delete().eq("id",id);
-  if(deleteError)throw deleteError;
-  let storageNote="";
-  if(String(post.post_type||"").toLowerCase()==="withdrawal_receipt"&&post.receipt_path){
-   const {error:storageError}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).remove([post.receipt_path]);
-   if(storageError)storageNote=" The post was removed, but its stored image could not be deleted: "+storageError.message;
+  if(deleteError){
+   if(notice?.id)await supabaseClient.from("member_notifications").delete().eq("id",notice.id);
+   throw deleteError;
   }
-  showToast((isReceipt?"Shared receipt":"Blog post")+" removed."+storageNote,storageNote?"info":"success");
-  await loadCommunityBoard();
- }catch(e){
-  showToast("Could not remove this item: "+(e.message||"Permission or connection error."),"error");
-  if(btn){btn.disabled=false;btn.textContent=type==="receipt"?"REMOVE RECEIPT":"REMOVE BLOG POST";}
- }
+  let storageNote="";
+  if(String(post.post_type||"").toLowerCase()==="withdrawal_receipt"&&post.receipt_path){const {error:storageError}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).remove([post.receipt_path]);if(storageError)storageNote=" The post was removed and the member notified, but its stored image could not be deleted: "+storageError.message;}
+  showToast((isReceipt?"Shared receipt":"Blog post")+" removed and notification delivered."+storageNote,storageNote?"info":"success");
+  await Promise.all([loadCommunityBoard(),loadMemberNotifications()]);
+ }catch(e){showToast("Could not complete removal: "+(e.message||"Permission or connection error."),"error");if(btn){btn.disabled=false;btn.textContent=type==="receipt"?"REMOVE RECEIPT":"REMOVE BLOG POST";}}
 }
 
 async function loadTasks(){
@@ -3533,12 +3697,13 @@ async function loadPhotos(){
    }catch(_e){}
    const fullName=member["Full name"]||"Member";
    return '<article class="member-photo-admin-card">'+
-    (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(url)+'" alt="'+esc(fullName)+' profile photo" loading="lazy"></a>':'<div class="member-photo-placeholder">PHOTO UNAVAILABLE</div>')+
+    (url?'<button type="button" data-open-bh-image="'+esc(url)+'" data-image-title="'+esc(fullName)+' · PROFILE PHOTO" style="border:0;padding:0;background:transparent;cursor:zoom-in"><img src="'+esc(url)+'" alt="'+esc(fullName)+' profile photo" loading="lazy"></button>':'<div class="member-photo-placeholder">PHOTO UNAVAILABLE</div>')+
     '<div class="member-photo-admin-meta"><strong>'+esc(fullName)+'</strong><small>MEMBER ID · '+esc(String(member.id))+'</small>'+
-    (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">OPEN FULL PHOTO ↗</a>':'<small>Private photo could not be opened. Check storage access.</small>')+
+    (url?'<button type="button" data-open-bh-image="'+esc(url)+'" data-image-title="'+esc(fullName)+' · PROFILE PHOTO" style="display:inline-flex;margin-top:9px;border:0;background:#eaf2ff;color:#1766b2;padding:9px 12px;border-radius:9px;font-weight:800;cursor:pointer">OPEN FULL PHOTO ↗</button>':'<small>Private photo could not be opened. Check storage access.</small>')+
     '</div></article>';
   }));
   box.innerHTML=cards.join("");
+  box.querySelectorAll("[data-open-bh-image]").forEach(btn=>btn.addEventListener("click",()=>openBhImageViewer(btn.dataset.openBhImage,btn.dataset.imageTitle)));
  }catch(e){box.innerHTML='<div class="empty error">Unable to load member profile photos: '+esc(e.message||"Please try again.")+'</div>';}
 }
 function renderOverview(){
@@ -3883,5 +4048,21 @@ loadSavedCredentials();
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(!session?.user){currentUser=null;$("app").hidden=true;$("app").classList.remove("enter");$("loginScreen").hidden=false;loadSavedCredentials();}});
 checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unable to verify session",true)});
 </script>
+
+<div class="bh-image-viewer" id="bhImageViewer" role="dialog" aria-modal="true" aria-label="Image preview">
+ <div class="bh-image-viewer-head"><button type="button" id="bhImageBack">← BACK</button><strong id="bhImageTitle">IMAGE PREVIEW</strong><div class="bh-image-viewer-controls"><button type="button" id="bhImageDownload" class="bh-image-viewer-download">↓ DOWNLOAD</button><button type="button" id="bhImageZoomOut" aria-label="Zoom out">−</button><button type="button" id="bhImageZoomIn" aria-label="Zoom in">+</button><button type="button" id="bhImageClose" aria-label="Close">✕</button></div></div>
+ <div class="bh-image-viewer-stage" id="bhImageStage"><img id="bhImageViewerImg" alt="Expanded image"></div>
+ <div class="bh-image-viewer-foot">Premium photo preview · Zoom in or out · Download original image</div>
+</div>
+<div class="bh-password-modal" id="memberPasswordModal" role="dialog" aria-modal="true" aria-labelledby="memberPasswordHeading">
+ <div class="bh-password-card">
+  <h3 id="memberPasswordHeading">Set a New Member Password</h3>
+  <p id="memberPasswordMember">Selected member</p>
+  <label for="memberNewPassword">NEW PASSWORD</label><input id="memberNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter new password">
+  <label for="memberConfirmPassword">CONFIRM NEW PASSWORD</label><input id="memberConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again">
+  <div class="bh-password-actions"><button type="button" class="bh-password-cancel" id="memberPasswordCancel">CANCEL</button><button type="button" class="bh-password-save" id="memberPasswordSave">UPDATE PASSWORD</button></div>
+ </div>
+</div>
+
 </body>
 </html>
