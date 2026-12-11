@@ -4860,17 +4860,41 @@ async function loadMemberNotifications(){
             .order("created_at",{ascending:false}).limit(100);
         if(error)throw error;
         const rows=data||[];
-        updateMemberNotificationBadge(rows.filter(n=>n.is_read===false).length);
         if(!rows.length){
+            updateMemberNotificationBadge(0);
             box.innerHTML='<div class="announcement-feed-empty">You have no personal notifications yet.</div>';
             return;
         }
+
+        // Opening the bell means the member has viewed the notifications.
+        // Persist the read state in Supabase so the unread badge stays cleared
+        // after refresh or on another device, not just in the current page.
+        const unreadIds=rows.filter(n=>n.is_read===false).map(n=>n.id).filter(id=>id!==null&&id!==undefined);
+        let markReadError=null;
+        if(unreadIds.length){
+            const {error:updateError}=await supabaseClient.from("member_notifications")
+                .update({is_read:true}).in("id",unreadIds);
+            markReadError=updateError||null;
+            if(markReadError){
+                console.warn("Could not mark personal notifications as read:",markReadError.message);
+            }else{
+                rows.forEach(n=>{if(unreadIds.includes(n.id))n.is_read=true;});
+            }
+        }
+        updateMemberNotificationBadge(markReadError?unreadIds.length:0);
+
         const cards=rows.map(n=>{
             const text=n.message||n.body||"";
             const unread=n.is_read===false;
             return '<article class="announcement-feed-card" style="'+(unread?'border-left:4px solid #df3155!important;':'')+'"><div class="announcement-feed-meta">PERSONAL NOTIFICATION · '+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':' · READ')+'</div><h3>'+escapeHTML(n.title||"Notification")+'</h3><p>'+escapeHTML(text)+'</p></article>';
         });
         box.innerHTML=renderSeeMoreList(cards,'member-notifications','NOTIFICATIONS',5);
+        if(markReadError){
+            const note=document.createElement("p");
+            note.className="announcement-feed-empty";
+            note.textContent="Notifications are displayed, but Supabase could not save their read status. Please check the member_notifications UPDATE policy.";
+            box.appendChild(note);
+        }
     }catch(error){
         console.warn("Member notifications load:",error);
         box.innerHTML='<div class="announcement-feed-empty">Unable to load notifications: '+escapeHTML(error.message||"Please try again.")+'</div>';
@@ -5645,8 +5669,10 @@ html body #tasks .bank-hero p{
 }
 
 /* Blue Horizon premium header bell, colorful separator and personal notification modal */
-.brand-title-row{display:flex;align-items:center;gap:16px;min-width:0}
-.brand-title-row h2{margin:0;min-width:0}
+.brand-title-row{display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:14px;min-width:0;width:100%}
+.brand-title-row h2{margin:0;min-width:0;white-space:nowrap;flex:0 0 auto}
+.brand-notification-divider{margin:0 1px;flex:0 0 auto}
+.member-top-notification{flex:0 0 48px;margin:0}
 .brand-notification-divider{display:inline-block;flex:0 0 auto;font-size:34px;font-weight:300;line-height:1;background:linear-gradient(180deg,#fff7d7 0%,#f2c35e 38%,#8dd9ff 72%,#d7b8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 8px rgba(236,185,76,.3))}
 .member-top-notification{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 48px;width:48px;height:48px;padding:10px;border:1px solid rgba(255,221,151,.8);border-radius:16px;color:#fff5d6;background:linear-gradient(145deg,#278ce0 0%,#174b91 48%,#65449b 100%);box-shadow:0 8px 22px rgba(2,19,48,.3),inset 0 1px 0 rgba(255,255,255,.42),0 0 0 3px rgba(111,190,255,.13);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
 .member-top-notification:hover{transform:translateY(-2px);box-shadow:0 11px 27px rgba(2,19,48,.36),0 0 0 4px rgba(255,214,133,.2)}
@@ -5667,7 +5693,7 @@ html body #tasks .bank-hero p{
 .member-notification-modal-feed .announcement-feed-card{margin-bottom:11px;border:1px solid #dbe8f7!important;border-left:4px solid #2186d5!important;border-radius:15px!important;background:#fff!important}
 .member-notification-modal-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #e1eaf5;color:#72839a;font-size:12px;font-weight:700}
 .member-notification-modal-footer button{border:1px solid #c8def4;border-radius:10px;padding:8px 13px;background:linear-gradient(120deg,#eaf5ff,#f4edff);color:#17538e;font-weight:850;cursor:pointer}
-@media(max-width:520px){.brand-title-row{gap:11px}.brand-title-row h2{font-size:clamp(16px,4.5vw,22px)}.brand-notification-divider{font-size:30px}.member-top-notification{width:43px;height:43px;flex-basis:43px;border-radius:14px}.member-notification-overlay{padding:12px}.member-notification-modal{max-height:82vh;border-radius:19px}}
+@media(max-width:520px){.brand-title-row{gap:10px;justify-content:flex-start}.brand-title-row h2{font-size:clamp(16px,4.5vw,22px)}.brand-notification-divider{font-size:30px}.member-top-notification{width:43px;height:43px;flex-basis:43px;border-radius:14px}.member-notification-overlay{padding:12px}.member-notification-modal{max-height:82vh;border-radius:19px}}
 
 </style>
 
@@ -5696,4 +5722,4 @@ html body #tasks .bank-hero p{
   </section>
 </div>
 </body>
-    </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   </html>
