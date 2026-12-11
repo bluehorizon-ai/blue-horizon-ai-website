@@ -1616,6 +1616,13 @@ html body #profile #profileGenderDisplay{
   @keyframes bhProfileReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 }
 
+
+.management-payout-receipt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:13px 14px;border:1px solid #b8e6d2;border-radius:13px;background:linear-gradient(120deg,#effcf5,#eef7ff)}
+.management-payout-receipt strong{display:block;color:#116149;font-size:12px}
+.management-payout-receipt small{display:block;color:#61758a;font-size:10px;margin-top:4px}
+.payment-receipt-view-btn{flex:0 0 auto;border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(120deg,#0c2142,#1769e0 60%,#7c3aed);color:#fff;font-size:10px;font-weight:900;letter-spacing:.4px;cursor:pointer}
+.payment-receipt-view-btn:disabled{opacity:.6;cursor:wait}
+@media(max-width:520px){.management-payout-receipt{align-items:flex-start;flex-direction:column}.payment-receipt-view-btn{width:100%}}
 </style>
 
 <style id="bh-see-more-styles">
@@ -3600,8 +3607,8 @@ async function loadPaymentHistory(){
     if(refresh){refresh.disabled=true;refresh.textContent="LOADING..."}
     history.innerHTML='<div class="payment-history-empty">Loading your transactions...</div>';
     try{
-        const {data,error}=await supabaseClient.from("payment_requests").select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note,telebirr_transaction_id").or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id).order("created_at",{ascending:false});
-        if(error)throw error;const items=data||[];
+        const {data,error}=await supabaseClient.from("payment_requests").select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note,telebirr_transaction_id,management_receipt_path").or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id).order("created_at",{ascending:false});
+        if(error)throw error;const items=data||[];window.__memberPaymentHistoryItems=items;
         const makeSection=(type,icon)=>{
             const selected=items.filter(x=>String(x.request_type||"").toLowerCase()===type.toLowerCase());
             const cards=selected.length?selected.map(item=>{
@@ -3612,14 +3619,30 @@ async function loadPaymentHistory(){
                 const method=type==="Deposit"?(item.payment_method||"Payment method not specified"):"Registered bank account";
                 const note=item.reviewer_note?'<div class="payment-review-note"><strong>Management update:</strong> '+escapeHTML(item.reviewer_note)+'</div>':'';
                 const transactionRef=item.telebirr_transaction_id?'<div class="payment-transaction-meta"><span><strong>Telebirr ID:</strong> '+escapeHTML(item.telebirr_transaction_id)+'</span></div>':'';
-                return '<article class="payment-transaction"><div class="payment-transaction-main"><div class="payment-transaction-amount">'+escapeHTML(formatETB(item.amount))+'</div><div class="payment-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div></div><span class="payment-status '+paymentStatusClass(status)+'">'+escapeHTML(status)+'</span><div class="payment-transaction-meta"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span><span><strong>Method:</strong> '+escapeHTML(method)+'</span></div>'+transactionRef+note+'</article>';
+                const managementReceipt=item.management_receipt_path?'<div class="management-payout-receipt"><div><strong>✓ Payment receipt uploaded by management</strong><small>Your withdrawal payment confirmation is available.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">VIEW RECEIPT</button></div>':'';
+                return '<article class="payment-transaction"><div class="payment-transaction-main"><div class="payment-transaction-amount">'+escapeHTML(formatETB(item.amount))+'</div><div class="payment-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div></div><span class="payment-status '+paymentStatusClass(status)+'">'+escapeHTML(status)+'</span><div class="payment-transaction-meta"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span><span><strong>Method:</strong> '+escapeHTML(method)+'</span></div>'+transactionRef+note+managementReceipt+'</article>';
             }):[];
             const content=selected.length?renderSeeMoreList(cards,'payment-'+type.toLowerCase(),type.toUpperCase()+' REQUESTS',3):'<div class="payment-history-empty">No '+type.toLowerCase()+' requests yet. Your submitted requests will appear here.</div>';
             return '<section class="payment-history-section"><div class="payment-history-section-head"><h4 class="payment-history-section-title">'+icon+' '+type.toUpperCase()+' HISTORY</h4><span class="payment-history-count">'+selected.length+' '+(selected.length===1?'REQUEST':'REQUESTS')+'</span></div>'+content+'</section>';
         };
         history.innerHTML=makeSection("Deposit","↓")+makeSection("Withdrawal","↑");
+        history.querySelectorAll("[data-member-payout-receipt]").forEach(btn=>btn.addEventListener("click",()=>openMemberPayoutReceipt(btn.dataset.memberPayoutReceipt,btn)));
     }catch(error){console.error("Payment history error:",error);history.innerHTML='<div class="payment-history-empty">'+escapeHTML(error.message||"Unable to load transaction history.")+'</div>'}
     finally{if(refresh){refresh.disabled=false;refresh.innerHTML="&#8635; REFRESH HISTORY"}}
+}
+
+async function openMemberPayoutReceipt(requestId,button){
+    const item=(window.__memberPaymentHistoryItems||[]).find(row=>String(row.id)===String(requestId));
+    if(!item||!item.management_receipt_path){alert("The payment receipt is not available yet.");return;}
+    const original=button?.textContent||"VIEW RECEIPT";
+    try{
+        if(button){button.disabled=true;button.textContent="OPENING...";}
+        const {data,error}=await supabaseClient.storage.from("withdrawal-payment-receipts").createSignedUrl(item.management_receipt_path,3600);
+        if(error)throw error;
+        if(!data?.signedUrl)throw new Error("Receipt link could not be created.");
+        window.open(data.signedUrl,"_blank","noopener,noreferrer");
+    }catch(error){console.error("Withdrawal receipt open error:",error);alert("Unable to open the payment receipt: "+(error.message||"Please try again."));}
+    finally{if(button){button.disabled=false;button.textContent=original;}}
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -5819,4 +5842,4 @@ html body #tasks .bank-hero p{
   </section>
 </div>
 </body>
-                                                                                                                                                                                                                                                                                                                                                                  </html>
+            </html>
