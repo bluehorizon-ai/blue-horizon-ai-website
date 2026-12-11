@@ -1744,8 +1744,13 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
                     aria-label="Open personal notifications" title="Personal notifications"
                     onclick="openMemberNotifications()">
                 <svg class="member-bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="memberBellStroke" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#fff8d9"/><stop offset=".48" stop-color="#7de3ff"/><stop offset="1" stop-color="#e7c5ff"/>
+                      </linearGradient>
+                    </defs>
                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"
-                          fill="none" stroke="currentColor" stroke-width="1.9"
+                          fill="none" stroke="url(#memberBellStroke)" stroke-width="1.9"
                           stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <span class="member-notification-badge" id="memberTopNotificationBadge" hidden>0</span>
@@ -5695,6 +5700,67 @@ html body #tasks .bank-hero p{
 .member-notification-modal-footer button{border:1px solid #c8def4;border-radius:10px;padding:8px 13px;background:linear-gradient(120deg,#eaf5ff,#f4edff);color:#17538e;font-weight:850;cursor:pointer}
 @media(max-width:520px){.brand-title-row{gap:10px;justify-content:flex-start}.brand-title-row h2{font-size:clamp(16px,4.5vw,22px)}.brand-notification-divider{font-size:30px}.member-top-notification{width:43px;height:43px;flex-basis:43px;border-radius:14px}.member-notification-overlay{padding:12px}.member-notification-modal{max-height:82vh;border-radius:19px}}
 
+
+/* Final header placement: logo and separator stay left; premium bell sits at the far right. */
+.brand-title-row{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0}
+.brand-title-row h2{flex:0 0 auto;white-space:nowrap}
+.brand-notification-divider{flex:0 0 auto;margin:0 2px;font-size:36px;font-weight:300;line-height:1;background:linear-gradient(180deg,#fff9dc 0%,#f4c65f 35%,#8ce5ff 68%,#d8baff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 7px rgba(111,213,255,.45))}
+.member-top-notification{margin-left:auto!important;position:relative;flex:0 0 58px!important;width:58px!important;height:58px!important;padding:11px!important;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,225,160,.95)!important;border-radius:19px!important;color:#fff!important;background:linear-gradient(145deg,#32b9e8 0%,#236cc2 38%,#5144a2 72%,#8c55bd 100%)!important;box-shadow:0 9px 24px rgba(0,8,35,.42),inset 0 1px 1px rgba(255,255,255,.65),inset 0 -5px 12px rgba(15,24,89,.24),0 0 0 3px rgba(113,205,255,.15),0 0 20px rgba(82,185,255,.22)!important;isolation:isolate;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+.member-top-notification:before{content:"";position:absolute;inset:4px;border:1px solid rgba(255,255,255,.3);border-radius:14px;pointer-events:none}
+.member-top-notification:after{content:"";position:absolute;inset:-5px;border:1px solid rgba(113,211,255,.3);border-radius:23px;pointer-events:none;box-shadow:0 0 15px rgba(77,181,255,.15)}
+.member-top-notification:hover,.member-top-notification:focus-visible{transform:translateY(-2px) scale(1.035);filter:saturate(1.15);box-shadow:0 12px 28px rgba(0,8,35,.48),inset 0 1px 1px rgba(255,255,255,.7),0 0 0 4px rgba(255,218,142,.2),0 0 25px rgba(82,185,255,.35)!important;outline:none}
+.member-bell-icon{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 5px rgba(255,240,194,.72))}
+.member-notification-badge{top:-7px!important;right:-8px!important;min-width:24px!important;height:24px!important;border:2px solid #fff!important;background:linear-gradient(145deg,#ff7588 0%,#f12757 55%,#c80e45 100%)!important;box-shadow:0 4px 13px rgba(190,13,63,.48),0 0 0 2px rgba(255,255,255,.14)!important;font-size:11px!important}
+@media(max-width:520px){.brand-title-row{gap:9px}.brand-title-row h2{font-size:clamp(15px,4.3vw,21px)}.brand-notification-divider{font-size:31px}.member-top-notification{flex-basis:52px!important;width:52px!important;height:52px!important;border-radius:17px!important;padding:10px!important}}
+
+
+
+/* Corrected header layout: generous space, tall separator in the middle, bell at far right. */
+.brand-title-row{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:clamp(18px,5vw,42px)!important;
+  width:100%!important;
+  min-width:0!important;
+}
+.brand-title-row h2{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  margin:0!important;
+}
+.brand-notification-divider{
+  display:block!important;
+  flex:0 0 3px!important;
+  width:3px!important;
+  height:68px!important;
+  margin:0 auto!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:99px!important;
+  background:linear-gradient(180deg,#fff4c7 0%,#f4c45c 27%,#75dfff 62%,#c99bff 100%)!important;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  font-size:0!important;
+  line-height:0!important;
+  box-shadow:0 0 8px rgba(112,211,255,.48),0 0 16px rgba(244,196,92,.2)!important;
+}
+.member-top-notification{
+  margin:0 0 0 auto!important;
+  flex:0 0 60px!important;
+  width:60px!important;
+  height:60px!important;
+}
+@media(max-width:520px){
+  .brand-title-row{gap:clamp(12px,4vw,24px)!important}
+  .brand-title-row h2{font-size:clamp(15px,4.6vw,21px)!important;letter-spacing:.5px!important}
+  .brand-notification-divider{height:62px!important;flex-basis:3px!important;width:3px!important}
+  .member-top-notification{flex-basis:54px!important;width:54px!important;height:54px!important}
+}
 </style>
 
 
@@ -5722,4 +5788,4 @@ html body #tasks .bank-hero p{
   </section>
 </div>
 </body>
-                                                                                                 </html>
+    </html>
