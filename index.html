@@ -3608,7 +3608,20 @@ async function loadPaymentHistory(){
     history.innerHTML='<div class="payment-history-empty">Loading your transactions...</div>';
     try{
         const {data,error}=await supabaseClient.from("payment_requests").select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note,telebirr_transaction_id,management_receipt_path").or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id).order("created_at",{ascending:false});
-        if(error)throw error;const items=data||[];window.__memberPaymentHistoryItems=items;
+        if(error)throw error;const items=data||[];
+        // Fallback: discover management-uploaded proof in this withdrawal's private
+        // storage folder if the path column was not populated on an older request.
+        for(const item of items){
+            if(String(item.request_type||"").toLowerCase()!=="withdrawal"||item.management_receipt_path)continue;
+            const folder=String(currentUser.id)+"/"+String(item.id);
+            try{
+                const {data:files,error:listError}=await supabaseClient.storage.from("withdrawal-payment-receipts").list(folder,{limit:100,sortBy:{column:"name",order:"desc"}});
+                if(listError)throw listError;
+                const match=(files||[]).filter(file=>/^management-receipt-/i.test(file.name||"")).sort((a,b)=>String(b.name).localeCompare(String(a.name)))[0];
+                if(match)item.management_receipt_path=folder+"/"+match.name;
+            }catch(storageLookupError){console.warn("Management receipt fallback lookup skipped for withdrawal",item.id,storageLookupError.message||storageLookupError);}
+        }
+        window.__memberPaymentHistoryItems=items;
         const makeSection=(type,icon)=>{
             const selected=items.filter(x=>String(x.request_type||"").toLowerCase()===type.toLowerCase());
             const cards=selected.length?selected.map(item=>{
@@ -5842,4 +5855,4 @@ html body #tasks .bank-hero p{
   </section>
 </div>
 </body>
-                                      </html>
+                            </html>
