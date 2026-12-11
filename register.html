@@ -1049,7 +1049,10 @@ form.onsubmit=async function(event){
         throw new Error("The temporary password or phone number is incorrect. Please contact the admin if you need a new temporary password.");
       }
 
-      const {error:updateError}=await supabaseClient.auth.updateUser({password:newPassword});
+      const {error:updateError}=await supabaseClient.auth.updateUser({
+        password:newPassword,
+        current_password:temporaryPassword
+      });
       if(updateError)throw updateError;
       passwordWasUpdated=true;
 
