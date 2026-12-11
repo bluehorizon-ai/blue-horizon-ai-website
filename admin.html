@@ -152,6 +152,13 @@ td strong{color:#142b4b}td small{display:block;color:#93a0b1;margin-top:4px;font
 .lux-stat span{display:block;font-size:9px;letter-spacing:1px;color:#c9d6e8;font-weight:800}
 .lux-stat strong{display:block;font-size:18px;color:#fff;margin-top:4px;font-weight:800}
 .bank-card-box{margin-top:12px;padding:12px;border-radius:13px;background:linear-gradient(135deg,#f3f7fd,#edf3fb);border:1px solid #dce6f5;display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}
+.task-proof-preview{margin:13px 0 4px;padding:12px;border:1px solid #dce6f3;border-radius:14px;background:linear-gradient(145deg,#f8fbff,#eef4fb)}
+.task-proof-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#526780;font-size:10px;font-weight:900;letter-spacing:.08em}
+.task-proof-open{display:block;width:100%;padding:0;border:1px solid #d8e2ef;border-radius:11px;overflow:hidden;background:#e8eef6;cursor:zoom-in;touch-action:manipulation}
+.task-proof-open img{display:block;width:100%;height:clamp(125px,25vw,220px);object-fit:contain;background:#e8eef6}
+.task-proof-open:active{transform:scale(.995)}
+.task-proof-hint{margin-top:7px;color:#8190a5;font-size:10px;text-align:center}
+
 .bank-card-box div{background:#fff;border:1px solid #e4ecf7;border-radius:10px;padding:10px 12px}
 .bank-card-box span{display:block;font-size:9px;font-weight:800;letter-spacing:.8px;color:#73849c;margin-bottom:3px}
 .bank-card-box strong{font-size:12px;color:#0e2544;overflow-wrap:anywhere;letter-spacing:.2px}
@@ -646,7 +653,9 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 
 .bh-image-viewer-head{background:linear-gradient(115deg,#102b50,#174b78 58%,#10213d);box-shadow:0 8px 28px #0004}
 .bh-image-viewer-stage{background:radial-gradient(ellipse at center,#142b48 0%,#071426 72%);overscroll-behavior:contain}
-.bh-image-viewer-stage img{max-width:96%;max-height:96%;border-radius:12px;box-shadow:0 18px 55px #0008;will-change:transform;backface-visibility:hidden}
+ .bh-image-viewer-stage img{display:block;width:auto;height:auto;max-width:min(96vw,1600px);max-height:calc(100dvh - 150px);object-fit:contain;border-radius:12px;box-shadow:0 18px 55px #0008;will-change:transform;backface-visibility:hidden}
+.bh-image-viewer-stage{touch-action:pan-x pan-y;}
+@media(max-width:600px){.bh-image-viewer-head{padding:9px 8px;gap:5px}.bh-image-viewer-head strong{font-size:10px}.bh-image-viewer-controls{gap:4px}.bh-image-viewer button{min-height:38px;padding:8px 9px;font-size:11px}.bh-image-viewer-stage{padding:7px}.bh-image-viewer-stage img{max-width:96vw;max-height:calc(100dvh - 132px)}}
 .bh-image-viewer button{min-height:40px;transition:transform .15s ease,background .15s ease}
 .bh-image-viewer button:active{transform:scale(.96)}
 .bh-image-viewer-download{background:linear-gradient(135deg,#d8b66e,#f4dfaa)!important;color:#102b50!important;border-color:#f5e3b5!important}
@@ -921,6 +930,51 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .page.active,.sidebar.mobile-nav-open{animation:none!important}
   .sidebar,.nav button,.mobile-nav-toggle,.stat,.quick,.icon-btn,.btn{transition:none!important}
 }
+
+
+/* Premium task deadline date/time control */
+.task-deadline-field{min-width:0}
+.task-deadline-field>label{display:flex;align-items:center;gap:9px;color:#405572;font-size:10px;font-weight:900;letter-spacing:.8px}
+.deadline-optional{display:inline-flex;align-items:center;padding:3px 7px;border:1px solid #e6d5a9;border-radius:999px;background:#fffaf0;color:#94743a;font-size:8px;letter-spacing:.7px}
+.task-deadline-control{position:relative;display:flex;align-items:center;min-height:54px;padding:0 12px;border:1px solid #d8bd79;border-radius:14px;background:linear-gradient(135deg,#07172f 0%,#12345c 100%);box-shadow:0 8px 20px rgba(7,23,47,.12),inset 0 1px 0 rgba(255,255,255,.09);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.task-deadline-control:focus-within{border-color:#edcf86;box-shadow:0 0 0 4px rgba(216,189,121,.2),0 12px 25px rgba(7,23,47,.16);transform:translateY(-1px)}
+.task-deadline-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;margin-right:9px;border:1px solid rgba(235,211,148,.38);border-radius:10px;background:rgba(216,189,121,.13);color:#f0d99f;font-size:21px;line-height:1}
+.task-deadline-input{width:100%;min-width:0;min-height:50px;padding:10px 4px!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;font-size:14px!important;font-weight:750!important;letter-spacing:.2px;color-scheme:dark;cursor:pointer}
+.task-deadline-input::-webkit-calendar-picker-indicator{width:23px;height:23px;padding:4px;margin-left:8px;border-radius:7px;background-color:#ead39a;cursor:pointer;filter:none;opacity:1}
+.task-deadline-input::-webkit-datetime-edit{color:#fff}
+.task-deadline-input::-webkit-datetime-edit-fields-wrapper{padding:3px 0}
+.task-deadline-input::-webkit-datetime-edit-text{color:#c9b57e;padding:0 3px}
+.task-deadline-input::-webkit-datetime-edit-month-field,.task-deadline-input::-webkit-datetime-edit-day-field,.task-deadline-input::-webkit-datetime-edit-year-field,.task-deadline-input::-webkit-datetime-edit-hour-field,.task-deadline-input::-webkit-datetime-edit-minute-field{color:#fff}
+.task-deadline-hint{display:block;margin-top:7px;color:#8392a7;font-size:10px;line-height:1.5}
+@media(max-width:520px){.task-deadline-control{min-height:56px;padding:0 10px}.task-deadline-input{font-size:13px!important}.task-deadline-icon{margin-right:7px}}
+
+
+/* Blue Horizon custom deadline picker */
+.task-deadline-open{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:10px 5px;border:0;background:transparent;color:#fff;text-align:left;font:750 14px/1.3 inherit;cursor:pointer}
+.task-deadline-open span{color:#f0d99f;font-size:20px}
+.bh-deadline-modal{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,10,24,.76);backdrop-filter:blur(8px)}
+.bh-deadline-modal.is-open{display:flex}
+.bh-deadline-card{width:min(100%,480px);max-height:min(90vh,760px);overflow:auto;border:1px solid rgba(226,194,121,.55);border-radius:24px;background:linear-gradient(155deg,#102b4d 0%,#07172d 62%,#061225 100%);box-shadow:0 28px 90px rgba(0,0,0,.48);color:#fff}
+.bh-deadline-head{padding:22px 22px 17px;border-bottom:1px solid rgba(226,194,121,.2);background:linear-gradient(110deg,rgba(24,70,119,.7),rgba(7,23,45,.2))}
+.bh-deadline-kicker{color:#e4c77e;font-size:10px;font-weight:900;letter-spacing:2px}
+.bh-deadline-head h3{margin:7px 0 5px;color:#fff;font-size:22px;font-weight:850}
+.bh-deadline-head p{margin:0;color:#aabbd0;font-size:12px;line-height:1.5}
+.bh-deadline-body{padding:20px 22px}
+.bh-deadline-section-title{margin:0 0 11px;color:#e8d39e;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.bh-deadline-grid{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:9px}
+.bh-deadline-grid.time{grid-template-columns:1fr 1fr .9fr}
+.bh-deadline-select-wrap{min-width:0}
+.bh-deadline-select-wrap label{display:block;margin:0 0 6px;color:#a9bad0;font-size:10px;font-weight:800;letter-spacing:.5px}
+.bh-deadline-select{width:100%;height:48px;padding:0 10px;border:1px solid rgba(219,192,132,.35);border-radius:12px;background:#102e50;color:#fff;font-size:14px;font-weight:750;outline:none;color-scheme:dark}
+.bh-deadline-select:focus{border-color:#e7c879;box-shadow:0 0 0 3px rgba(231,200,121,.16)}
+.bh-deadline-divider{height:1px;margin:20px 0;background:rgba(226,194,121,.18)}
+.bh-deadline-preview{margin-top:17px;padding:12px 14px;border:1px solid rgba(226,194,121,.24);border-radius:13px;background:rgba(255,255,255,.045);color:#d9e4f1;font-size:12px}
+.bh-deadline-preview strong{display:block;margin-bottom:4px;color:#e9d18f;font-size:10px;letter-spacing:1px}
+.bh-deadline-actions{display:flex;gap:10px;padding:0 22px 22px}
+.bh-deadline-actions button{flex:1;min-height:48px;border-radius:13px;font-size:12px;font-weight:900;letter-spacing:.8px;cursor:pointer}
+.bh-deadline-cancel{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#d8e2ef}
+.bh-deadline-ok{border:1px solid #f0d58f;background:linear-gradient(135deg,#e8cf8d,#b99245);color:#10213a;box-shadow:0 8px 20px rgba(194,157,77,.2)}
+@media(max-width:420px){.bh-deadline-modal{padding:10px}.bh-deadline-card{border-radius:19px}.bh-deadline-head{padding:19px 17px 14px}.bh-deadline-body{padding:17px}.bh-deadline-actions{padding:0 17px 17px}.bh-deadline-grid{gap:7px}.bh-deadline-select{padding:0 7px;font-size:13px}}
 
 </style>
 </head>
@@ -1328,7 +1382,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="field"><label>TASK TITLE</label><input id="taskTitle" maxlength="150" required placeholder="Task title"></div>
     <div class="field"><label>VIDEO / REFERENCE URL (OPTIONAL)</label><input id="taskVideo" type="url" placeholder="https://..."></div>
     <div class="field full"><label>INSTRUCTIONS</label><textarea id="taskInstructions" maxlength="5000" required placeholder="Explain the task clearly..."></textarea></div>
-    <div class="field"><label>DEADLINE (OPTIONAL)</label><input id="taskDeadline" type="datetime-local"></div>
+    <div class="field task-deadline-field"><label for="taskDeadlineOpen">TASK DEADLINE <span class="deadline-optional">OPTIONAL</span></label><div class="task-deadline-control"><span class="task-deadline-icon" aria-hidden="true">◷</span><button type="button" id="taskDeadlineOpen" class="task-deadline-open" aria-haspopup="dialog" aria-controls="bhDeadlineModal">Choose date &amp; time <span>⌄</span></button><input id="taskDeadline" class="task-deadline-input" type="hidden" aria-describedby="taskDeadlineHint"></div><small id="taskDeadlineHint" class="task-deadline-hint">Set a deadline for members, or leave it empty for no deadline.</small></div>
     <div class="field"><label>PUBLICATION</label><select id="taskPublish"><option value="PUBLISHED">Publish immediately</option><option value="DRAFT">Save as draft</option></select></div>
    </div><button class="btn">SAVE TASK</button><div class="feedback" id="taskFeedback"></div>
   </form></div>
@@ -1901,8 +1955,10 @@ async function checkSession(){
 async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
-  await loadVipPlanSettings();
-  await Promise.allSettled([loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadTaskSubmissions(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadCommunityBoard()]);
+  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadCommunityBoard()];
+  await Promise.allSettled(refreshJobs);
+  // Render task proofs after member and task data are ready, so names and task titles are present.
+  await loadTaskSubmissions();
   $("connectionStatus").textContent="Database connected";
   $("connectionStatus").className="status active";
   renderOverview();
@@ -3058,7 +3114,7 @@ let bhImageZoom=1,bhImageOldOverflow="",bhImageDownloadUrl="",bhImageDownloadNam
 function openBhImageViewer(url,title){
  const modal=$("bhImageViewer"),img=$("bhImageViewerImg");if(!modal||!img||!url)return;
  bhImageZoom=1;bhImageDownloadUrl=url;bhImageDownloadName=String(title||"member-photo").replace(/[^a-z0-9_-]+/gi,"-").toLowerCase()+".jpg";
- img.style.transform="translateZ(0) scale(1)";img.decoding="async";img.loading="eager";img.src=url;img.alt=title||"Expanded image";$("bhImageTitle").textContent=title||"IMAGE PREVIEW";
+ img.style.transform="translateZ(0) scale(1)";img.decoding="async";img.loading="eager";img.style.maxWidth="min(96vw,1600px)";img.style.maxHeight="calc(100dvh - 150px)";img.src=url;img.alt=title||"Expanded image";$("bhImageTitle").textContent=title||"IMAGE PREVIEW";
  bhImageOldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";modal.classList.add("open");
 }
 function closeBhImageViewer(){const modal=$("bhImageViewer"),img=$("bhImageViewerImg");if(!modal)return;modal.classList.remove("open");if(img)img.removeAttribute("src");bhImageDownloadUrl="";document.body.style.overflow=bhImageOldOverflow;}
@@ -3495,6 +3551,40 @@ async function loadTaskSubmissions(){
  submissionRows=data||[];
  renderTaskSubmissions();
 }
+async function buildSubmissionLevelLookup(rows){
+ const userIds=[...new Set(rows.map(x=>String(x.user_id||"")).filter(Boolean))];
+ const result=new Map();
+ if(!userIds.length)return result;
+ const [{data:purchases,error:purchaseError},{data:settings,error:settingsError}]=await Promise.all([
+  supabaseClient.from("vip_memberships").select("user_id,plan_id,status,duration_days,working_days_completed,starts_at").in("user_id",userIds).eq("status","ACTIVE"),
+  supabaseClient.from("vip_plan_settings").select("level,daily_income")
+ ]);
+ if(purchaseError)throw purchaseError;
+ if(settingsError)throw settingsError;
+ const active=(purchases||[]).filter(p=>Number(p.duration_days||0)>Number(p.working_days_completed||0)&&(!p.starts_at||new Date(p.starts_at)<=new Date()));
+ const planIds=[...new Set(active.map(p=>p.plan_id).filter(Boolean))];
+ let planLevel={};
+ if(planIds.length){
+  const {data:plans,error:planError}=await supabaseClient.from("vip_plans").select("id,name").in("id",planIds);
+  if(planError)throw planError;
+  (plans||[]).forEach(p=>{const m=String(p.name||"").match(/LEVEL\s*(\d+)/i);if(m)planLevel[p.id]=Number(m[1]);});
+ }
+ const dailyByLevel=Object.fromEntries((settings||[]).map(x=>[Number(x.level),Number(x.daily_income)||0]));
+ const byUser=new Map();
+ active.forEach(p=>{
+  const level=planLevel[p.plan_id];
+  if(!Number.isInteger(level)||level<1)return;
+  const uid=String(p.user_id);
+  if(!byUser.has(uid))byUser.set(uid,[]);
+  byUser.get(uid).push(level);
+ });
+ userIds.forEach(uid=>{
+  const levels=(byUser.get(uid)||[]).sort((a,b)=>a-b);
+  result.set(uid,{levels,levelLabel:levels.length?levels.map(n=>"Level "+n).join(", "):"Level 0",dailyCredit:levels.reduce((sum,n)=>sum+(dailyByLevel[n]||0),0)});
+ });
+ return result;
+}
+
 async function renderTaskSubmissions(){
  const box=$("taskSubmissionsList");
  if(!box)return;
@@ -3504,54 +3594,60 @@ async function renderTaskSubmissions(){
  if($("subPendingCount"))$("subPendingCount").textContent=pending;
  if($("subApprovedCount"))$("subApprovedCount").textContent=approved;
  if($("subRejectedCount"))$("subRejectedCount").textContent=rejected;
-
  const f=String(activeSubmissionFilter||"").toUpperCase();
  const rows=submissionRows.filter(x=>!f||String(x.status||"PENDING").toUpperCase()===f);
  const memberObjMap=new Map(memberRows.map(m=>[String(m.id),m]));
  const memberNameMap=new Map(memberRows.map(m=>[String(m.id),m["Full name"]||"Member"]));
  const taskTitleMap=new Map(taskRows.map(t=>[String(t.id),t.title||("Task #"+t.id)]));
-
  if(!rows.length){box.innerHTML='<div class="empty">No task submissions match this filter.</div>';return;}
-
- const cards=await Promise.all(rows.map(async x=>{
-  const id=String(x.id??"").trim();
-  const validSubmissionId=isUuid(id);
-  const key=domKey(id||("missing_"+String(x.user_id||"unknown")+"_"+String(x.submitted_at||"unknown")));
-  const st=String(x.status||"PENDING").toUpperCase();
-  const cardCls=st==="APPROVED"?"approved":(st==="REJECTED"||st==="DECLINED"?"rejected":"");
-  const member=memberObjMap.get(String(x.user_id))||{};
-  const {levelLabel,dailyCredit}=await resolveSubmissionMemberLevels(x.user_id,member);
-  const taskName=taskTitleMap.get(String(x.task_id))||("Task #"+(x.task_id||"—"));
-
-  let proofHtml="";
-  if(x.screenshot_path){
-   const {data:signed,error:se}=await supabaseClient.storage.from(TASK_PROOF_BUCKET).createSignedUrl(x.screenshot_path,600);
-   if(!se&&signed?.signedUrl){
-    proofHtml='<p style="margin-top:8px"><a class="btn secondary" href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener noreferrer">VIEW SCREENSHOT PROOF ↗</a></p>';
-   }
+ box.innerHTML='<div class="loading">Preparing task proofs...</div>';
+ try{
+  // Resolve all member levels/settings in a small number of batched requests, not 3 requests per card.
+  const levelLookup=await buildSubmissionLevelLookup(rows);
+  // Sign all proof paths together to avoid a slow sequential storage request for every submission.
+  const proofRows=rows.map((x,index)=>({x,index,path:String(x.screenshot_path||"").trim()})).filter(x=>x.path);
+  const proofUrls=new Map();
+  if(proofRows.length){
+   try{
+    const {data:signedRows,error:signedError}=await supabaseClient.storage.from(TASK_PROOF_BUCKET).createSignedUrls(proofRows.map(x=>x.path),600);
+    if(!signedError&&Array.isArray(signedRows))signedRows.forEach((item,i)=>{if(item?.signedUrl)proofUrls.set(proofRows[i].path,item.signedUrl);});
+   }catch(_e){}
+   // Compatibility fallback if the storage SDK does not support batch signing.
+   const missing=proofRows.filter(x=>!proofUrls.has(x.path));
+   const fallback=await Promise.all(missing.map(async item=>{
+    try{const {data,error}=await supabaseClient.storage.from(TASK_PROOF_BUCKET).createSignedUrl(item.path,600);return !error&&data?.signedUrl?[item.path,data.signedUrl]:null;}catch(_e){return null;}
+   }));
+   fallback.filter(Boolean).forEach(([path,url])=>proofUrls.set(path,url));
   }
-
-  const canCredit=validSubmissionId&&st!=="APPROVED"&&dailyCredit>0;
-  return '<article id="subCard_'+esc(key)+'" class="lux-record '+cardCls+'">'+
-   '<div class="record-top"><div><h4>'+esc(taskName)+' · '+money(dailyCredit)+' Daily</h4>'+
-   memberBadge(x.user_id,memberNameMap)+
-   '<div class="meta-time">VIP Level: <strong>'+esc(levelLabel)+'</strong> · Video Seen: <strong>'+(x.video_seen?"Yes":"No")+'</strong> · Submitted: '+dateFmt(x.submitted_at)+'</div></div>'+
-   statusPill(st)+'</div>'+
-   '<div class="bank-card-box">'+
-   '<div><span>MEMBER VIP LEVEL</span><strong>'+esc(levelLabel)+'</strong></div>'+
-   '<div><span>DAILY INCOME CREDIT</span><strong>'+money(dailyCredit)+'</strong></div>'+
-   '<div><span>CONFIRMATION</span><strong>'+esc(x.confirmation||"Submitted")+'</strong></div>'+
-   '</div>'+
-   proofHtml+
-   '<div class="note-box-wrap"><div class="note-box-label">REVIEWER NOTE <span>Optional</span></div><textarea id="subNote_'+esc(key)+'" rows="2" placeholder="Optional note for this task review...">'+esc(x.reviewer_note||"")+'</textarea></div>'+
-   '<div class="actions">'+
-   '<button type="button" class="btn approve-lux" '+(canCredit?"":"disabled")+' data-sub-credit="'+esc(id)+'">✓ CREDIT '+esc(money(dailyCredit))+'</button>'+
-   '<button type="button" class="btn decline-lux" '+(validSubmissionId?'':'disabled title="Invalid submission UUID — refresh or inspect the record"')+' data-sub-decline="'+esc(id)+'">✕ DECLINE</button>'+
-   '</div></article>';
- }));
- box.innerHTML=cards.join("");
- box.querySelectorAll("[data-sub-credit]").forEach(b=>b.addEventListener("click",()=>creditTaskIncome(b.dataset.subCredit,b)));
- box.querySelectorAll("[data-sub-decline]").forEach(b=>b.addEventListener("click",()=>declineTaskSubmission(b.dataset.subDecline,b)));
+  const cards=rows.map(x=>{
+   const id=String(x.id??"").trim();
+   const validSubmissionId=isUuid(id);
+   const key=domKey(id||("missing_"+String(x.user_id||"unknown")+"_"+String(x.submitted_at||"unknown")));
+   const st=String(x.status||"PENDING").toUpperCase();
+   const cardCls=st==="APPROVED"?"approved":(st==="REJECTED"||st==="DECLINED"?"rejected":"");
+   const member=memberObjMap.get(String(x.user_id))||{};
+   const {levelLabel,dailyCredit}=levelLookup.get(String(x.user_id))||{levelLabel:"Level 0",dailyCredit:0};
+   const taskName=taskTitleMap.get(String(x.task_id))||("Task #"+(x.task_id||"—"));
+   const proofUrl=proofUrls.get(String(x.screenshot_path||"").trim());
+   const proofHtml=proofUrl
+    ?'<div class="task-proof-preview"><div class="task-proof-preview-head"><span>SUBMITTED TASK PROOF</span><span>ORIGINAL IMAGE</span></div><button type="button" class="task-proof-open" data-open-bh-image="'+esc(proofUrl)+'" data-image-title="'+esc(taskName)+' · TASK COMPLETION PROOF"><img src="'+esc(proofUrl)+'" alt="Task completion screenshot proof" loading="lazy" decoding="async"></button><div class="task-proof-hint">Tap image to view full size · Original image is not cropped</div></div>'
+    :'<p class="task-proof-hint">'+(x.screenshot_path?'Screenshot could not be opened. Check the task proof storage path and access permissions.':'No screenshot attached to this submission.')+'</p>';
+   const canCredit=validSubmissionId&&st!=="APPROVED"&&dailyCredit>0;
+   return '<article id="subCard_'+esc(key)+'" class="lux-record '+cardCls+'">'+
+    '<div class="record-top"><div><h4>'+esc(taskName)+' · '+money(dailyCredit)+' Daily</h4>'+memberBadge(x.user_id,memberNameMap)+'<div class="meta-time">VIP Level: <strong>'+esc(levelLabel)+'</strong> · Video Seen: <strong>'+(x.video_seen?"Yes":"No")+'</strong> · Submitted: '+dateFmt(x.submitted_at)+'</div></div>'+statusPill(st)+'</div>'+
+    '<div class="bank-card-box"><div><span>MEMBER VIP LEVEL</span><strong>'+esc(levelLabel)+'</strong></div><div><span>DAILY INCOME CREDIT</span><strong>'+money(dailyCredit)+'</strong></div><div><span>CONFIRMATION</span><strong>'+esc(x.confirmation||"Submitted")+'</strong></div></div>'+
+    proofHtml+
+    '<div class="note-box-wrap"><div class="note-box-label">REVIEWER NOTE <span>Optional</span></div><textarea id="subNote_'+esc(key)+'" rows="2" placeholder="Optional note for this task review...">'+esc(x.reviewer_note||"")+'</textarea></div>'+
+    '<div class="actions"><button type="button" class="btn approve-lux" '+(canCredit?"":"disabled")+' data-sub-credit="'+esc(id)+'">✓ CREDIT '+esc(money(dailyCredit))+'</button><button type="button" class="btn decline-lux" '+(validSubmissionId?'':'disabled title="Invalid submission UUID — refresh or inspect the record"')+' data-sub-decline="'+esc(id)+'">✕ DECLINE</button></div></article>';
+  });
+  box.innerHTML=cards.join("");
+  box.querySelectorAll("[data-sub-credit]").forEach(b=>b.addEventListener("click",()=>creditTaskIncome(b.dataset.subCredit,b)));
+  box.querySelectorAll("[data-sub-decline]").forEach(b=>b.addEventListener("click",()=>declineTaskSubmission(b.dataset.subDecline,b)));
+  box.querySelectorAll("[data-open-bh-image]").forEach(b=>b.addEventListener("click",()=>openBhImageViewer(b.dataset.openBhImage,b.dataset.imageTitle)));
+ }catch(err){
+  console.error("Task submission rendering failed:",err);
+  box.innerHTML='<div class="empty">Unable to prepare task submissions: '+esc(err.message||"Please refresh and try again.")+'</div>';
+ }
 }
 
 function extractLevelFromRow(row){
@@ -4063,6 +4159,51 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
   <div class="bh-password-actions"><button type="button" class="bh-password-cancel" id="memberPasswordCancel">CANCEL</button><button type="button" class="bh-password-save" id="memberPasswordSave">UPDATE PASSWORD</button></div>
  </div>
 </div>
+
+
+<div class="bh-deadline-modal" id="bhDeadlineModal" role="dialog" aria-modal="true" aria-labelledby="bhDeadlineTitle">
+ <div class="bh-deadline-card">
+  <div class="bh-deadline-head"><div class="bh-deadline-kicker">BLUE HORIZON AI · TASK SETTINGS</div><h3 id="bhDeadlineTitle">Set task deadline</h3><p>Choose when members must finish this task.</p></div>
+  <div class="bh-deadline-body">
+   <div class="bh-deadline-section-title">SELECT DATE</div>
+   <div class="bh-deadline-grid">
+    <div class="bh-deadline-select-wrap"><label for="bhDeadlineMonth">MONTH</label><select class="bh-deadline-select" id="bhDeadlineMonth"></select></div>
+    <div class="bh-deadline-select-wrap"><label for="bhDeadlineDay">DAY</label><select class="bh-deadline-select" id="bhDeadlineDay"></select></div>
+    <div class="bh-deadline-select-wrap"><label for="bhDeadlineYear">YEAR</label><select class="bh-deadline-select" id="bhDeadlineYear"></select></div>
+   </div>
+   <div class="bh-deadline-divider"></div>
+   <div class="bh-deadline-section-title">SELECT TIME</div>
+   <div class="bh-deadline-grid time">
+    <div class="bh-deadline-select-wrap"><label for="bhDeadlineHour">HOUR</label><select class="bh-deadline-select" id="bhDeadlineHour"></select></div>
+    <div class="bh-deadline-select-wrap"><label for="bhDeadlineMinute">MINUTE</label><select class="bh-deadline-select" id="bhDeadlineMinute"></select></div>
+    <div class="bh-deadline-select-wrap"><label for="bhDeadlinePeriod">PERIOD</label><select class="bh-deadline-select" id="bhDeadlinePeriod"><option>AM</option><option>PM</option></select></div>
+   </div>
+   <div class="bh-deadline-preview"><strong>SELECTED DEADLINE</strong><span id="bhDeadlinePreview">Choose a date and time</span></div>
+  </div>
+  <div class="bh-deadline-actions"><button type="button" class="bh-deadline-cancel" id="bhDeadlineCancel">CANCEL</button><button type="button" class="bh-deadline-ok" id="bhDeadlineOk">✓ &nbsp; OK, SET DEADLINE</button></div>
+ </div>
+</div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id), modal=$('bhDeadlineModal'), hidden=$('taskDeadline'), open=$('taskDeadlineOpen');
+ if(!modal||!hidden||!open)return;
+ const month=$('bhDeadlineMonth'),day=$('bhDeadlineDay'),year=$('bhDeadlineYear'),hour=$('bhDeadlineHour'),minute=$('bhDeadlineMinute'),period=$('bhDeadlinePeriod'),preview=$('bhDeadlinePreview');
+ const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ const add=(el,value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label??value;el.appendChild(o)};
+ months.forEach((m,i)=>add(month,i,m));for(let y=new Date().getFullYear();y<=new Date().getFullYear()+10;y++)add(year,y,y);
+ for(let d=1;d<=31;d++)add(day,d,String(d).padStart(2,'0'));for(let h=1;h<=12;h++)add(hour,h,String(h).padStart(2,'0'));for(let m=0;m<60;m++)add(minute,m,String(m).padStart(2,'0'));
+ const daysInMonth=()=>new Date(+year.value,+month.value+1,0).getDate();
+ function updateDays(){const previous=+day.value||1,max=daysInMonth();day.replaceChildren();for(let d=1;d<=max;d++)add(day,d,String(d).padStart(2,'0'));day.value=Math.min(previous,max)}
+ function refresh(){const date=new Date(+year.value,+month.value,+day.value);let h=+hour.value%12;if(period.value==='PM')h+=12;date.setHours(h,+minute.value,0,0);preview.textContent=date.toLocaleString(undefined,{weekday:'short',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+ function setDefaults(){let d=hidden.value?new Date(hidden.value):new Date();if(Number.isNaN(d.getTime()))d=new Date();d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);month.value=d.getMonth();year.value=d.getFullYear();updateDays();day.value=d.getDate();let h=d.getHours();period.value=h>=12?'PM':'AM';hour.value=h%12||12;minute.value=d.getMinutes();refresh()}
+ function show(){setDefaults();modal.classList.add('is-open');document.body.style.overflow='hidden'}
+ function close(){modal.classList.remove('is-open');document.body.style.overflow=''}
+ open.addEventListener('click',show);$('bhDeadlineCancel').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close()});
+ [month,day,year,hour,minute,period].forEach(el=>el.addEventListener('change',()=>{if(el===month||el===year)updateDays();refresh()}));
+ $('bhDeadlineOk').addEventListener('click',()=>{const d=new Date(+year.value,+month.value,+day.value);let h=+hour.value%12;if(period.value==='PM')h+=12;d.setHours(h,+minute.value,0,0);const pad=n=>String(n).padStart(2,'0');hidden.value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;open.innerHTML=`${d.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} <span>⌄</span>`;close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))close()});
+})();
+</script>
 
 </body>
 </html>
