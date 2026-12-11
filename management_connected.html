@@ -368,6 +368,19 @@ main{max-width:100%;overflow-x:hidden}
 .gender-save:hover:not(:disabled){background:linear-gradient(135deg,#f2d694,#bd9454)!important;box-shadow:0 8px 18px rgba(217,182,111,.18)!important}
 @media(max-width:680px){.gender-control{min-width:126px}}
 
+
+/* CEO MEMBER INVITATION CODE EDITOR */
+.invite-code-editor{min-width:230px;max-width:290px;display:grid;gap:7px}
+.invite-code-input{width:100%;min-width:0;padding:10px 11px;border:1px solid rgba(131,169,255,.3);border-radius:10px;background:linear-gradient(145deg,#111d2e,#0b1422);color:#f3e5bd;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;outline:none}
+.invite-code-input:focus{border-color:#d9b66f;box-shadow:0 0 0 3px rgba(217,182,111,.12)}
+.invite-code-actions{display:flex;gap:6px;flex-wrap:wrap}
+.invite-code-save,.invite-link-copy{border:1px solid rgba(217,182,111,.38);border-radius:8px;padding:8px 10px;font-size:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.invite-code-save{background:linear-gradient(135deg,#d9b66f,#9b743d);color:#17130b}
+.invite-link-copy{background:#18283c;color:#dbe8f8;border-color:#334761}
+.invite-code-save:hover:not(:disabled),.invite-link-copy:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+.invite-code-save:disabled,.invite-link-copy:disabled{opacity:.5;cursor:not-allowed}
+.invite-code-status{min-height:14px;color:#8d9ab0;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
@@ -590,13 +603,14 @@ main{max-width:100%;overflow-x:hidden}
       <th>Phone Number (Click to Copy)</th>
       <th>Email Address</th>
       <th>Gender</th>
+      <th>Invitation Code & Link</th>
       <th>Member ID</th>
       <th>Access Gate</th>
       <th>Executive Control</th>
      </tr>
     </thead>
     <tbody id="memberAccounts">
-     <tr><td colspan="6" class="muted">Waiting for secure CEO access…</td></tr>
+     <tr><td colspan="8" class="muted">Waiting for secure CEO access…</td></tr>
     </tbody>
    </table>
   </div>
@@ -841,6 +855,7 @@ Supabase is the source of truth. Only active accounts appear on the member depos
 <script>
 const SUPABASE_URL = "https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
+const REGISTRATION_URL="https://bluehorizon-ai.github.io/blue-horizon-ai-website/register.html";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const fmtETB = value => new Intl.NumberFormat("en-ET", {
@@ -1731,7 +1746,7 @@ function renderMembers() {
   const frag = document.createDocumentFragment();
   if (!rows.length) {
     const tr = document.createElement("tr"), td = document.createElement("td");
-    td.colSpan = 7;
+    td.colSpan = 8;
     td.style.padding = "28px 14px";
     td.style.textAlign = "center";
     td.style.color = "#8d9ab0";
@@ -1896,6 +1911,107 @@ function renderMembers() {
     genderTd.append(genderWrap);
     tr.append(genderTd);
 
+    // Invitation code editor: uses the same ?ref= format as register.html.
+    const inviteTd = document.createElement("td");
+    const inviteWrap = document.createElement("div");
+    inviteWrap.className = "invite-code-editor";
+    const inviteInput = document.createElement("input");
+    inviteInput.type = "text";
+    inviteInput.className = "invite-code-input";
+    inviteInput.maxLength = 10;
+    inviteInput.autocomplete = "off";
+    inviteInput.spellcheck = false;
+    inviteInput.setAttribute("aria-label", "Invitation code for " + name);
+    inviteInput.placeholder = "INVITATION CODE";
+    inviteInput.value = String(member.referral_code || "").trim().toUpperCase();
+    inviteInput.addEventListener("input", () => {
+      inviteInput.value = inviteInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+    });
+    const inviteActions = document.createElement("div");
+    inviteActions.className = "invite-code-actions";
+    const saveInviteBtn = document.createElement("button");
+    saveInviteBtn.type = "button";
+    saveInviteBtn.className = "invite-code-save";
+    saveInviteBtn.textContent = "✦ Save Code";
+    const copyInviteBtn = document.createElement("button");
+    copyInviteBtn.type = "button";
+    copyInviteBtn.className = "invite-link-copy";
+    copyInviteBtn.textContent = "↗ Copy Link";
+    const inviteStatus = document.createElement("div");
+    inviteStatus.className = "invite-code-status";
+    saveInviteBtn.addEventListener("click", async () => {
+      const nextCode = inviteInput.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{3,10}$/.test(nextCode)) {
+        inviteStatus.textContent = "Use 3–10 letters or numbers.";
+        inviteStatus.style.color = "#ef8585";
+        return;
+      }
+      saveInviteBtn.disabled = true;
+      copyInviteBtn.disabled = true;
+      saveInviteBtn.textContent = "Saving…";
+      inviteStatus.textContent = "Updating member invitation code…";
+      inviteStatus.style.color = "#8d9ab0";
+      try {
+        const { error } = await supabaseClient.rpc("ceo_update_member_referral_code", {
+          p_member_id: member.id,
+          p_referral_code: nextCode
+        });
+        if (error) throw error;
+        member.referral_code = nextCode;
+        inviteInput.value = nextCode;
+        inviteStatus.textContent = "✓ Code saved. New links will use this code.";
+        inviteStatus.style.color = "#53c69a";
+        if (message) message.textContent = name + "’s invitation code was updated successfully.";
+      } catch (error) {
+        inviteStatus.textContent = "Not saved: " + (error.message || "Check the secure CEO RPC.");
+        inviteStatus.style.color = "#ef8585";
+        console.error("CEO invitation code update failed:", error);
+      } finally {
+        saveInviteBtn.disabled = false;
+        copyInviteBtn.disabled = false;
+        saveInviteBtn.textContent = "✦ Save Code";
+      }
+    });
+    copyInviteBtn.addEventListener("click", async () => {
+      const code = inviteInput.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{3,10}$/.test(code)) {
+        inviteStatus.textContent = "Enter a valid code before copying its link.";
+        inviteStatus.style.color = "#ef8585";
+        return;
+      }
+      if (code !== String(member.referral_code || "").trim().toUpperCase()) {
+        inviteStatus.textContent = "Save this new code first, then copy its invitation link.";
+        inviteStatus.style.color = "#ef8585";
+        return;
+      }
+      const url = new URL(REGISTRATION_URL);
+      url.searchParams.set("ref", code);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url.toString());
+        } else {
+          const helper = document.createElement("textarea");
+          helper.value = url.toString();
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.append(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          if (!copied) throw new Error("Clipboard access was blocked.");
+        }
+        inviteStatus.textContent = "✓ Invitation link copied.";
+        inviteStatus.style.color = "#53c69a";
+      } catch (error) {
+        inviteStatus.textContent = "Copy blocked. Link: " + url.toString();
+        inviteStatus.style.color = "#ef8585";
+      }
+    });
+    inviteActions.append(saveInviteBtn, copyInviteBtn);
+    inviteWrap.append(inviteInput, inviteActions, inviteStatus);
+    inviteTd.append(inviteWrap);
+    tr.append(inviteTd);
+
     const idTd = document.createElement("td");
     const idChip = document.createElement("span");
     idChip.className = "id-chip";
@@ -1937,7 +2053,7 @@ async function loadMembers() {
   cachedMembers = data || [];
   updatePeopleKpis();
   renderMembers();
-  if (message) message.textContent = `Directory synced (${cachedMembers.length.toLocaleString()} accounts). Phone gating, status changes, and gender updates are enforced via Supabase RPC.`;
+  if (message) message.textContent = `Directory synced (${cachedMembers.length.toLocaleString()} accounts). Phone gating, status changes, gender updates, and invitation-code changes are enforced via Supabase RPC.`;
 }
 
 function askCeoToConfirmMemberAction(member, activate) {
