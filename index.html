@@ -7,7 +7,7 @@
 <title>Blue Horizon AI | Member Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ===== TEAM LEVEL REWARDS: LIVE MASKED PHONES, COMMISSIONS & VIEW ALL MODAL ===== */
@@ -3632,7 +3632,11 @@ async function loadPaymentHistory(){
                 const method=type==="Deposit"?(item.payment_method||"Payment method not specified"):"Registered bank account";
                 const note=item.reviewer_note?'<div class="payment-review-note"><strong>Management update:</strong> '+escapeHTML(item.reviewer_note)+'</div>':'';
                 const transactionRef=item.telebirr_transaction_id?'<div class="payment-transaction-meta"><span><strong>Telebirr ID:</strong> '+escapeHTML(item.telebirr_transaction_id)+'</span></div>':'';
-                const managementReceipt=item.management_receipt_path?'<div class="management-payout-receipt"><div><strong>✓ Payment receipt uploaded by management</strong><small>Your withdrawal payment confirmation is available.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">VIEW RECEIPT</button></div>':'';
+                const managementReceipt=type==="Withdrawal"
+                    ?(item.management_receipt_path
+                        ?'<div class="management-payout-receipt"><div class="management-payout-copy"><strong>✦ ADMIN RECEIPT</strong><small>Payment confirmation attached by management.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">▣ WATCH RECEIPT</button></div>'
+                        :'<div class="management-payout-receipt is-waiting"><div class="management-payout-copy"><strong>ADMIN RECEIPT</strong><small>The payment receipt will appear here when management attaches it.</small></div><span class="receipt-waiting-label">AWAITING</span></div>')
+                    :'';
                 return '<article class="payment-transaction"><div class="payment-transaction-main"><div class="payment-transaction-amount">'+escapeHTML(formatETB(item.amount))+'</div><div class="payment-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div></div><span class="payment-status '+paymentStatusClass(status)+'">'+escapeHTML(status)+'</span><div class="payment-transaction-meta"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span><span><strong>Method:</strong> '+escapeHTML(method)+'</span></div>'+transactionRef+note+managementReceipt+'</article>';
             }):[];
             const content=selected.length?renderSeeMoreList(cards,'payment-'+type.toLowerCase(),type.toUpperCase()+' REQUESTS',3):'<div class="payment-history-empty">No '+type.toLowerCase()+' requests yet. Your submitted requests will appear here.</div>';
@@ -3646,16 +3650,70 @@ async function loadPaymentHistory(){
 
 async function openMemberPayoutReceipt(requestId,button){
     const item=(window.__memberPaymentHistoryItems||[]).find(row=>String(row.id)===String(requestId));
-    if(!item||!item.management_receipt_path){alert("The payment receipt is not available yet.");return;}
-    const original=button?.textContent||"VIEW RECEIPT";
+    if(!item||!item.management_receipt_path){
+        alert("The admin receipt is not available yet.");
+        return;
+    }
+
+    const original=button?.textContent||"WATCH RECEIPT";
     try{
-        if(button){button.disabled=true;button.textContent="OPENING...";}
-        const {data,error}=await supabaseClient.storage.from("withdrawal-payment-receipts").createSignedUrl(item.management_receipt_path,3600);
+        if(button){button.disabled=true;button.textContent="LOADING RECEIPT...";}
+
+        // Generate a short-lived URL from the private bucket for this signed-in member's request.
+        const {data,error}=await supabaseClient.storage
+            .from("withdrawal-payment-receipts")
+            .createSignedUrl(item.management_receipt_path,900);
+
         if(error)throw error;
-        if(!data?.signedUrl)throw new Error("Receipt link could not be created.");
-        window.open(data.signedUrl,"_blank","noopener,noreferrer");
-    }catch(error){console.error("Withdrawal receipt open error:",error);alert("Unable to open the payment receipt: "+(error.message||"Please try again."));}
-    finally{if(button){button.disabled=false;button.textContent=original;}}
+        if(!data?.signedUrl)throw new Error("The receipt image link could not be created.");
+
+        let viewer=document.getElementById("bhAdminReceiptViewer");
+        if(!viewer){
+            viewer=document.createElement("div");
+            viewer.id="bhAdminReceiptViewer";
+            viewer.className="bh-receipt-viewer";
+            viewer.setAttribute("role","dialog");
+            viewer.setAttribute("aria-modal","true");
+            viewer.setAttribute("aria-label","Admin payment receipt");
+            viewer.innerHTML=
+                '<div class="bh-receipt-viewer-panel">'+
+                    '<div class="bh-receipt-viewer-head">'+
+                        '<div><span class="bh-receipt-kicker">BLUE HORIZON AI</span><h3>Admin Payment Receipt</h3><p>Official withdrawal payment confirmation</p></div>'+
+                        '<button type="button" class="bh-receipt-close" aria-label="Close receipt">&times;</button>'+
+                    '</div>'+
+                    '<div class="bh-receipt-image-stage"><img class="bh-receipt-image" alt="Receipt attached by Blue Horizon AI management"></div>'+
+                    '<div class="bh-receipt-viewer-foot"><span>SECURE RECEIPT VIEW</span><button type="button" class="bh-receipt-done">CLOSE</button></div>'+
+                '</div>';
+            document.body.appendChild(viewer);
+
+            viewer.addEventListener("click",event=>{
+                if(event.target===viewer||event.target.closest(".bh-receipt-close")||event.target.closest(".bh-receipt-done")){
+                    viewer.classList.remove("is-open");
+                    document.body.classList.remove("bh-receipt-lock");
+                    const img=viewer.querySelector(".bh-receipt-image");
+                    if(img)img.removeAttribute("src");
+                }
+            });
+            document.addEventListener("keydown",event=>{
+                if(event.key==="Escape"&&viewer.classList.contains("is-open")){
+                    viewer.classList.remove("is-open");
+                    document.body.classList.remove("bh-receipt-lock");
+                    const img=viewer.querySelector(".bh-receipt-image");
+                    if(img)img.removeAttribute("src");
+                }
+            });
+        }
+
+        const image=viewer.querySelector(".bh-receipt-image");
+        image.src=data.signedUrl;
+        viewer.classList.add("is-open");
+        document.body.classList.add("bh-receipt-lock");
+    }catch(error){
+        console.error("Withdrawal receipt open error:",error);
+        alert("Unable to open the admin receipt: "+(error.message||"Please try again."));
+    }finally{
+        if(button){button.disabled=false;button.textContent=original;}
+    }
 }
 
 document.addEventListener("DOMContentLoaded",()=>{
@@ -5854,5 +5912,252 @@ html body #tasks .bank-hero p{
     </footer>
   </section>
 </div>
+
+<style id="bh-premium-payment-refresh">
+/* Premium typography and refined payment-history presentation */
+html,body,button,input,select,textarea{
+  font-family:'Manrope','Inter',Arial,sans-serif!important;
+}
+.payment-history-section{
+  border:1px solid rgba(112,151,204,.24)!important;
+  border-radius:21px!important;
+  background:linear-gradient(155deg,#fff 0%,#f7faff 72%,#fffaf0 100%)!important;
+  box-shadow:0 14px 36px rgba(8,31,70,.075),inset 0 1px rgba(255,255,255,.9)!important;
+  padding:18px!important;
+}
+.payment-history-section-title{
+  font-size:14px!important;
+  font-weight:900!important;
+  letter-spacing:.8px!important;
+  color:#0a2852!important;
+}
+.payment-history-count{
+  padding:7px 12px!important;
+  border:1px solid rgba(115,147,204,.2)!important;
+  background:linear-gradient(135deg,#e8f2ff,#f0eaff)!important;
+  color:#394b9b!important;
+  font-size:10px!important;
+  font-weight:900!important;
+}
+.payment-transaction{
+  position:relative;
+  overflow:hidden;
+  border:1px solid #dfe8f5!important;
+  border-radius:17px!important;
+  padding:16px!important;
+  background:linear-gradient(150deg,#fff 0%,#f9fbff 76%,#fffdf7 100%)!important;
+  box-shadow:0 7px 20px rgba(12,37,77,.045)!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important;
+}
+.payment-transaction:before{
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:linear-gradient(180deg,#2687e8,#7561d8,#d8b66c);
+}
+.payment-transaction:hover{
+  transform:translateY(-2px);
+  border-color:#c5d8f3!important;
+  box-shadow:0 13px 28px rgba(12,37,77,.09)!important;
+}
+.payment-transaction-amount{
+  color:#124d83!important;
+  font-size:clamp(17px,4.2vw,21px)!important;
+  font-weight:900!important;
+  letter-spacing:-.45px!important;
+}
+.payment-transaction-date{
+  color:#7b8ba2!important;
+  font-size:11px!important;
+  font-weight:650!important;
+}
+.payment-transaction-meta{
+  color:#62738c!important;
+  font-size:11px!important;
+  line-height:1.6!important;
+}
+.payment-transaction-meta strong{color:#243d5d!important;font-weight:850!important}
+.payment-status{
+  font-size:10px!important;
+  font-weight:900!important;
+  letter-spacing:.45px!important;
+  padding:8px 11px!important;
+}
+.payment-status.approved{background:linear-gradient(135deg,#dcfce9,#c8f7df)!important;color:#08734d!important}
+.payment-status.pending{background:linear-gradient(135deg,#fff5d8,#ffedb5)!important;color:#986000!important}
+.payment-status.rejected{background:linear-gradient(135deg,#ffe5e9,#ffd5dc)!important;color:#b42342!important}
+.management-payout-receipt{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  margin-top:13px!important;
+  padding:13px!important;
+  border:1px solid rgba(212,182,107,.55)!important;
+  border-radius:15px!important;
+  background:linear-gradient(120deg,#fff9e9 0%,#eef6ff 55%,#f3efff 100%)!important;
+}
+.management-payout-copy{min-width:0}
+.management-payout-receipt strong{
+  color:#173e70!important;
+  font-size:11px!important;
+  font-weight:900!important;
+  letter-spacing:.55px!important;
+}
+.management-payout-receipt small{
+  color:#73839a!important;
+  font-size:10px!important;
+  line-height:1.5!important;
+}
+.payment-receipt-view-btn{
+  flex:0 0 auto!important;
+  border:1px solid rgba(255,224,158,.55)!important;
+  border-radius:11px!important;
+  padding:11px 13px!important;
+  background:linear-gradient(120deg,#09264b 0%,#1769bd 58%,#5546a2 100%)!important;
+  color:#fff!important;
+  font-family:'Manrope',sans-serif!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  letter-spacing:.45px!important;
+  box-shadow:0 7px 17px rgba(14,56,112,.2)!important;
+  cursor:pointer;
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important;
+}
+.payment-receipt-view-btn:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.08);
+  box-shadow:0 11px 22px rgba(14,56,112,.27)!important;
+}
+.payment-receipt-view-btn:disabled{opacity:.65!important;cursor:wait!important}
+.management-payout-receipt.is-waiting{
+  border-color:#dbe4ef!important;
+  background:linear-gradient(120deg,#f5f8fc,#f1f5fb)!important;
+}
+.management-payout-receipt.is-waiting strong{color:#6b7b91!important}
+.receipt-waiting-label{
+  flex:0 0 auto;
+  padding:7px 9px;
+  border-radius:999px;
+  background:#e8edf5;
+  color:#728198;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+.bh-receipt-lock{overflow:hidden!important}
+.bh-receipt-viewer{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:14px;
+  background:rgba(3,13,31,.86);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.bh-receipt-viewer.is-open{
+  display:flex;
+  animation:bhReceiptFade .2s ease both;
+}
+@keyframes bhReceiptFade{from{opacity:0}to{opacity:1}}
+.bh-receipt-viewer-panel{
+  display:flex;
+  flex-direction:column;
+  width:min(760px,100%);
+  max-height:94dvh;
+  overflow:hidden;
+  border:1px solid rgba(236,211,153,.65);
+  border-radius:21px;
+  background:linear-gradient(155deg,#fff 0%,#f2f7ff 100%);
+  box-shadow:0 28px 90px rgba(0,0,0,.48);
+}
+.bh-receipt-viewer-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:16px 18px;
+  color:#fff;
+  background:linear-gradient(115deg,#071a36 0%,#135b9e 60%,#51458e 100%);
+}
+.bh-receipt-kicker{
+  display:block;
+  margin-bottom:5px;
+  color:#f4d994;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.6px;
+}
+.bh-receipt-viewer-head h3{margin:0;color:#fff;font-size:17px;font-weight:900}
+.bh-receipt-viewer-head p{margin:4px 0 0;color:#d4e7ff;font-size:10px}
+.bh-receipt-close{
+  flex:0 0 38px;
+  width:38px;height:38px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:12px;
+  background:rgba(255,255,255,.13);
+  color:#fff;
+  font-size:26px;
+  line-height:1;
+  cursor:pointer;
+}
+.bh-receipt-image-stage{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:180px;
+  max-height:calc(94dvh - 145px);
+  overflow:auto;
+  padding:12px;
+  background:#e9eef6;
+}
+.bh-receipt-image{
+  display:block;
+  max-width:100%;
+  max-height:calc(94dvh - 175px);
+  width:auto;
+  height:auto;
+  object-fit:contain;
+  border-radius:8px;
+  box-shadow:0 8px 28px rgba(8,24,49,.16);
+}
+.bh-receipt-viewer-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:11px 16px;
+  border-top:1px solid #dfe8f3;
+  color:#75849a;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.bh-receipt-done{
+  border:1px solid #c7d9ee;
+  border-radius:10px;
+  padding:9px 16px;
+  background:linear-gradient(120deg,#edf5ff,#f5efff);
+  color:#174b83;
+  font-size:10px;
+  font-weight:900;
+  cursor:pointer;
+}
+@media(max-width:520px){
+  .payment-history-section{padding:13px!important}
+  .payment-transaction{padding:14px!important}
+  .management-payout-receipt{align-items:flex-start!important;flex-direction:column!important}
+  .payment-receipt-view-btn{width:100%!important}
+  .bh-receipt-viewer{padding:9px}
+  .bh-receipt-viewer-panel{max-height:95dvh;border-radius:17px}
+  .bh-receipt-image-stage{max-height:calc(95dvh - 145px);padding:8px}
+  .bh-receipt-image{max-height:calc(95dvh - 175px)}
+}
+</style>
+
 </body>
-                            </html>
+                </html>
