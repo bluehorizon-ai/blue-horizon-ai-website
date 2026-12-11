@@ -6159,5 +6159,151 @@ html,body,button,input,select,textarea{
 }
 </style>
 
+
+
+<style id="bh-final-clarity-responsive-upgrade">
+/* Blue Horizon AI — clarity, accessibility and responsive refinement.
+   Presentation-only overrides: existing HTML IDs, event handlers and Supabase logic remain unchanged. */
+:root{
+  --bh-ink:#102747;
+  --bh-muted:#536781;
+  --bh-blue:#1769e0;
+  --bh-gold:#d8bd78;
+  --bh-line:#dce6f2;
+}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{color:var(--bh-ink);-webkit-text-size-adjust:100%;text-rendering:optimizeLegibility}
+.layout{min-width:0}
+.sidebar{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(216,189,120,.5) transparent}
+.main{min-width:0;max-width:100%;}
+.page{min-width:0}
+/* Remove blur from page transitions; pages open crisply and immediately. */
+.page.active,.page.closing{
+  filter:none!important;
+  -webkit-filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.page.active{animation:bhPageAppear .18s ease-out both!important}
+.page.closing{animation:none!important;opacity:0!important}
+@keyframes bhPageAppear{from{opacity:.94;transform:translateY(3px)}to{opacity:1;transform:none}}
+/* Fix contrast on information and policy content. */
+.rule-item{
+  align-items:flex-start;
+  background:linear-gradient(145deg,#fff 0%,#f6f9ff 100%)!important;
+  border-color:#dbe5f2!important;
+  box-shadow:0 6px 18px rgba(13,42,82,.055)!important;
+}
+.rule-number{flex:0 0 34px;width:34px;height:34px}
+.rule-copy,.rule-copy *{
+  color:#263d5a!important;
+  opacity:1!important;
+  visibility:visible!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  -webkit-text-fill-color:currentColor!important;
+  font-size:clamp(13px,1.05vw,14px)!important;
+  line-height:1.78!important;
+  font-weight:550;
+  overflow-wrap:anywhere;
+}
+.rule-copy strong{color:#0b2b55!important;font-weight:850!important}
+.notice,.invite-note,.community-warning,.task-instructions,.task-review-note,
+.page-description,.panel p,.info-row span,.payment-description{
+  opacity:1!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+.notice{color:#294463!important;line-height:1.75}
+.page-title,.section-heading,.panel h3,.task-card h3{filter:none!important;-webkit-filter:none!important}
+/* Consistent readable form controls and touch targets. */
+button,a,.nav-button,input,select,textarea{touch-action:manipulation}
+button,.nav-button{min-height:42px}
+input,select,textarea{
+  color:#172f50;
+  -webkit-text-fill-color:#172f50;
+}
+input::placeholder,textarea::placeholder{color:#8492a7;opacity:1}
+input:focus,select:focus,textarea:focus{outline:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(23,105,224,.32)!important;
+  outline-offset:3px!important;
+}
+/* Flexible content grids: prevent cards and long values from forcing horizontal scroll. */
+.premium-stats,.quick-actions,.invite-stats,.invite-steps,.membership-mini-grid,
+.team-level-grid,.payment-type-grid,.earnings-summary-strip{min-width:0}
+.premium-stat-card,.panel,.payment-panel,.bank-form,.management-panel,.task-card,
+.invite-card,.invite-stat,.membership-mini,.earnings-ledger-panel{min-width:0;overflow-wrap:anywhere}
+.info-row{align-items:flex-start}
+.info-row span:last-child{min-width:0;overflow-wrap:anywhere}
+/* Desktop and tablet: balanced content width and clear navigation. */
+@media(min-width:801px){
+  .sidebar{width:300px;padding:24px 15px}
+  .main{margin-left:300px;width:calc(100% - 300px);padding:28px clamp(20px,3vw,42px) 48px}
+  .nav-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .nav-button{font-size:12px;min-height:44px}
+}
+@media(max-width:1050px){
+  .premium-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* Mobile: full-width layout, compact header and comfortable two-column navigation. */
+@media(max-width:800px){
+  .layout{display:block}
+  .sidebar{position:relative;inset:auto;width:100%;height:auto;max-height:none;min-height:0;padding:14px 13px 16px;overflow:visible;border-right:0;border-bottom:1px solid rgba(216,189,120,.35)}
+  .brand{padding:5px 7px 13px;margin-bottom:13px}
+  .main{margin:0;width:100%;padding:18px 14px 38px}
+  .topbar{gap:10px;align-items:center;flex-wrap:wrap}
+  .topbar h2{font-size:clamp(19px,4vw,23px)}
+  .nav-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .nav-button{min-height:44px;padding:10px 9px;font-size:11px;line-height:1.35;white-space:normal}
+  .premium-welcome{padding:22px 19px}
+  .premium-welcome h1{font-size:clamp(23px,6vw,31px)}
+  .premium-stat-card{padding:17px;min-height:120px}
+  .panel,.bank-form,.premium-form,.payment-panel{padding:17px}
+  .rule-item{padding:14px;gap:11px}
+  .program-modal,.team-modal{max-height:92dvh}
+}
+@media(max-width:520px){
+  .main{padding:15px 11px 30px}
+  .topbar{padding:11px 12px}
+  .member-chip{max-width:100%;padding:7px 10px;font-size:11px}
+  .premium-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .premium-stat-card{padding:14px;min-height:112px;border-radius:15px}
+  .premium-stat-card h2{font-size:clamp(19px,5.4vw,24px);overflow-wrap:anywhere}
+  .premium-stat-top{font-size:9px;letter-spacing:.45px}
+  .quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .quick-actions button{padding:15px 9px;min-width:0}
+  .invite-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .invite-stat{padding:15px}
+  .invite-steps{grid-template-columns:1fr}
+  .invite-code-box,.invite-link-box{flex-wrap:wrap}
+  .invite-code{font-size:20px;letter-spacing:2px}
+  .invite-link-input{flex-basis:100%;width:100%}
+  .invite-action{min-height:44px;width:100%;padding:10px}
+  .rule-copy,.rule-copy *{font-size:13px!important;line-height:1.72!important}
+  .rule-number{flex-basis:30px;width:30px;height:30px}
+  .info-row{gap:9px;font-size:12px}
+  .info-row span:last-child{max-width:62%}
+  .payment-type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .team-level-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .task-card{padding:16px}
+  .task-card-top{flex-wrap:wrap}
+  .task-deadline{white-space:normal}
+  .program-overlay,.team-modal-overlay,.logout-overlay{padding:8px}
+}
+@media(max-width:360px){
+  .brand-title-row{gap:8px!important}
+  .brand-title-row h2{font-size:14px!important}
+  .member-top-notification{flex-basis:46px!important;width:46px!important;height:46px!important}
+  .premium-stats{grid-template-columns:1fr}
+  .team-level-grid{grid-template-columns:1fr}
+  .nav-button{font-size:10px;padding:9px 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </body>
-                                                        </html>
+    </html>
