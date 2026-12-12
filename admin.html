@@ -1598,6 +1598,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    </form>
   </div>
 
+  <div class="panel" style="margin-top:18px">
+   <div class="panel-head"><div><h3>Deposit & Withdrawal Limits</h3><p class="sub">Set the minimum deposit, minimum withdrawal, maximum daily withdrawal per member, and the processing-time message shown to all members.</p></div></div>
+   <form id="platformLimitsForm" style="margin-top:14px">
+    <div class="split-form">
+     <div class="field"><label for="limitMinDeposit">MINIMUM DEPOSIT (ETB)</label><input id="limitMinDeposit" type="number" min="0" step="0.01" value="500" required></div>
+     <div class="field"><label for="limitMinWithdrawal">MINIMUM WITHDRAWAL (ETB)</label><input id="limitMinWithdrawal" type="number" min="0" step="0.01" value="400" required></div>
+     <div class="field"><label for="limitDailyWithdrawal">MAXIMUM DAILY WITHDRAWAL (ETB)</label><input id="limitDailyWithdrawal" type="number" min="0" step="0.01" value="11250" required></div>
+     <div class="field"><label for="limitWithdrawalTime">WITHDRAWAL PROCESSING TIME</label><input id="limitWithdrawalTime" type="text" maxlength="80" value="1–24 Hours" placeholder="e.g. 30 minutes–24 hours" required></div>
+    </div>
+    <button class="btn gold" type="submit">SAVE DEPOSIT & WITHDRAWAL LIMITS</button>
+    <div class="feedback" id="platformLimitsFeedback"></div>
+   </form>
+  </div>
+
   <div class="panel">
    <div class="panel-head"><div><h3>Approved Withdrawals</h3><p class="sub">Completed/approved withdrawal requests only.</p></div></div>
    <div id="approvedWithdrawalsTable"><div class="loading">Loading approved withdrawals...</div></div>
@@ -3187,6 +3201,11 @@ async function loadPlatformSettings(){
   const ctrl=map.get("platform_controls")||{};
   const links=map.get("support_links")||{};
   const referralRates=map.get("referral_reward_rates")||{team_a:15,team_b:3,team_c:1};
+  const limits=map.get("platform_limits")||{min_deposit:500,min_withdrawal:400,daily_withdrawal_limit:11250,withdrawal_processing_time:"1–24 Hours"};
+  if($("limitMinDeposit"))$("limitMinDeposit").value=String(limits.min_deposit??500);
+  if($("limitMinWithdrawal"))$("limitMinWithdrawal").value=String(limits.min_withdrawal??400);
+  if($("limitDailyWithdrawal"))$("limitDailyWithdrawal").value=String(limits.daily_withdrawal_limit??11250);
+  if($("limitWithdrawalTime"))$("limitWithdrawalTime").value=String(limits.withdrawal_processing_time??"1–24 Hours");
   if($("referralRateA"))$("referralRateA").value=String(referralRates.team_a ?? 15);
   if($("referralRateB"))$("referralRateB").value=String(referralRates.team_b ?? 3);
   if($("referralRateC"))$("referralRateC").value=String(referralRates.team_c ?? 1);
@@ -3202,6 +3221,30 @@ async function loadPlatformSettings(){
   if($("linksFeedback"))feedback("linksFeedback",msg,true);
  }
 }
+async function savePlatformLimits(e){
+ e.preventDefault();
+ try{
+  requireManagement();
+  const val={
+   min_deposit:Number($("limitMinDeposit").value),
+   min_withdrawal:Number($("limitMinWithdrawal").value),
+   daily_withdrawal_limit:Number($("limitDailyWithdrawal").value),
+   withdrawal_processing_time:$("limitWithdrawalTime").value.trim()
+  };
+  for(const [label,n] of [["Minimum deposit",val.min_deposit],["Minimum withdrawal",val.min_withdrawal],["Daily withdrawal limit",val.daily_withdrawal_limit]]){
+   if(!Number.isFinite(n)||n<0)throw new Error(label+" must be zero or greater.");
+  }
+  if(!val.withdrawal_processing_time)throw new Error("Enter the withdrawal processing time.");
+  const {error}=await supabaseClient.from("platform_settings").upsert({key:"platform_limits",value:val,updated_at:new Date().toISOString()},{onConflict:"key"});
+  if(error)throw error;
+  feedback("platformLimitsFeedback","✓ Deposit and withdrawal limits saved for all members.",false);
+  showToast("Deposit and withdrawal limits updated.","success");
+ }catch(err){
+  const msg=formatPlatformSettingsError(err,"Could not save deposit and withdrawal limits");
+  feedback("platformLimitsFeedback",msg,true);showToast(msg,"error");
+ }
+}
+
 async function savePlatformControls(e){
  e.preventDefault();
  try{
@@ -3231,7 +3274,7 @@ async function saveReferralRewardRates(e){
   }
   const {error}=await supabaseClient.from("platform_settings").upsert({key:"referral_reward_rates",value:val,updated_at:new Date().toISOString()},{onConflict:"key"});
   if(error)throw error;
-  feedback("referralRatesFeedback","✓ Invitation reward percentages saved. The deposit-crediting database function must read these settings for future rewards.",false);
+  feedback("referralRatesFeedback","✓ Invitation reward percentages saved. Future eligible Team A rewards use the saved Team A percentage; Team B and Team C keep their separate rates once the matching SQL migration is installed.",false);
   showToast("Invitation reward percentages saved.","success");
  }catch(err){
   const msg=formatPlatformSettingsError(err,"Could not save invitation reward percentages");
@@ -4378,6 +4421,7 @@ $("banMemberBtn")?.addEventListener("click",()=>setMemberWithdrawalBan(true));
 $("unbanMemberBtn")?.addEventListener("click",()=>setMemberWithdrawalBan(false));
 $("bankBanForm")?.addEventListener("submit",addBannedAccount);
 $("platformControlsForm")?.addEventListener("submit",savePlatformControls);
+$("platformLimitsForm")?.addEventListener("submit",savePlatformLimits);
 $("referralRatesForm")?.addEventListener("submit",saveReferralRewardRates);
 $("taskScheduleForm")?.addEventListener("submit",saveTaskSchedule);
 $("linksForm")?.addEventListener("submit",saveSupportLinks);
