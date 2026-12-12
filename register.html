@@ -201,8 +201,16 @@ input::placeholder{color:#9fb0c2}
 }
 
 .row-actions{
-  display:flex;justify-content:flex-end;align-items:center;
-  margin-top:-6px;margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-top:-6px;margin-bottom:14px;flex-wrap:wrap;
+}
+.remember-password{
+  display:inline-flex;align-items:center;gap:7px;color:#48627c;
+  font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0;
+  margin:0;white-space:nowrap;
+}
+.remember-password input{
+  width:16px;height:16px;margin:0;accent-color:#0284c7;cursor:pointer;
 }
 .link-btn{
   background:none;border:0;padding:2px 0;
@@ -577,6 +585,10 @@ a:hover{text-decoration:underline}
       </div>
 
       <div class="row-actions" id="loginExtras" style="display:none">
+        <label class="remember-password" for="rememberPassword">
+          <input type="checkbox" id="rememberPassword" checked>
+          <span>Save password on this device</span>
+        </label>
         <button type="button" class="link-btn" onclick="showForgotPassword(event)">Forgot Password?</button>
       </div>
 
@@ -1015,6 +1027,22 @@ form.onsubmit=async function(event){
         throw new Error("Your account has been deactivated. Please contact customer support.");
       }
 
+      const savePasswordChoice=document.getElementById("rememberPassword");
+      if(savePasswordChoice && savePasswordChoice.checked){
+        // Uses the device/browser credential manager when supported; never writes passwords to localStorage.
+        try{
+          if(window.PasswordCredential && navigator.credentials && navigator.credentials.store){
+            const credential=new PasswordCredential({
+              id:phone,
+              password:password,
+              name:phone
+            });
+            await navigator.credentials.store(credential);
+          }
+        }catch(credentialError){
+          console.info("The browser will handle password saving if supported.",credentialError);
+        }
+      }
       showNotification("Successfully logged in to Blue Horizon AI Company",3000);
       setTimeout(openDashboardSmoothly,850);
     }catch(error){
