@@ -1305,6 +1305,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <section class="page" id="members">
   <div class="page-head"><div><h1>Member Management</h1><p>Search registered accounts, inspect member balance/status/VIP level, or delete a member record.</p></div><button class="btn secondary" id="reloadMembers">↻ REFRESH MEMBERS</button></div>
   <div class="panel"><div class="toolbar"><input class="search" id="memberSearch" placeholder="Search by name, phone, or member ID"><select class="search" id="memberStatusFilter"><option value="">All account statuses</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Banned</option></select></div><div id="membersTable" class="loading">Loading member records...</div></div>
+  <div class="panel" id="directMemberProfilePanel" style="margin-top:18px">
+   <div class="panel-head"><div><h3>✦ Direct Member Profile Editing</h3><p class="sub">Management-only editing. No member request or approval is required. Existing member-submitted change requests remain unchanged.</p></div><span class="status approved">ADMIN ONLY</span></div>
+   <div class="field"><label for="directProfileSearch">SEARCH MEMBER BY NAME, PHONE OR ID</label><input id="directProfileSearch" autocomplete="off" placeholder="Type a member name, phone number, or member ID"></div>
+   <div id="directProfileResults" class="vip-search-results" style="display:none"></div>
+   <div id="directProfileSelected" class="member-preview-box" style="display:none;margin-top:12px">No member selected.</div>
+   <div class="name-change-grid" style="margin-top:14px">
+    <div class="field"><label for="directProfileName">NEW MEMBER NAME</label><input id="directProfileName" maxlength="120" placeholder="Enter the corrected full name"></div>
+    <div class="field"><label for="directProfilePhone">NEW PHONE NUMBER</label><input id="directProfilePhone" inputmode="tel" maxlength="20" placeholder="+2519XXXXXXXX"></div>
+   </div>
+   <div class="notice warn">Phone changes update both the Members profile and the Supabase Authentication phone, so the member can sign in with the new number. This requires the secure Edge Function shown in the companion setup file.</div>
+   <button type="button" class="btn gold" id="saveDirectMemberProfile" disabled>✦ SAVE DIRECT PROFILE CHANGES</button>
+   <div class="feedback" id="directProfileFeedback" role="status"></div>
+  </div>
  </section>
 
 
@@ -2720,6 +2733,49 @@ async function deleteNotification(id,title){
  }
 }
 
+
+let directProfileMemberId=null;
+function searchDirectProfileMembers(){
+ const q=String($("directProfileSearch")?.value||"").trim().toLowerCase();
+ const box=$("directProfileResults"); if(!box)return;
+ if(q.length<2){box.style.display="none";box.innerHTML="";return;}
+ const matches=memberRows.filter(m=>[m["Full name"],m.phone,m.Phone,m.id].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,12);
+ box.innerHTML=matches.length?matches.map(m=>'<button type="button" class="vip-search-result" data-direct-profile-member="'+esc(m.id)+'" style="width:100%;text-align:left"><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||"No phone")+' · '+esc(m.id)+'</small></button>').join(""):'<div class="empty">No matching member found.</div>';
+ box.style.display="block";
+ box.querySelectorAll("[data-direct-profile-member]").forEach(b=>b.addEventListener("click",()=>selectDirectProfileMember(b.dataset.directProfileMember)));
+}
+function selectDirectProfileMember(id){
+ const m=memberRows.find(x=>String(x.id)===String(id));if(!m)return;
+ directProfileMemberId=String(m.id);
+ $("directProfileName").value=String(m["Full name"]||"");
+ $("directProfilePhone").value=String(m.phone||m.Phone||"");
+ $("directProfileSelected").innerHTML='<strong>Selected member:</strong> '+esc(m["Full name"]||"Member")+'<br><small>'+esc(m.phone||m.Phone||"No phone")+' · '+esc(m.id)+'</small>';
+ $("directProfileSelected").style.display="block";$("directProfileResults").style.display="none";
+ $("saveDirectMemberProfile").disabled=false;
+ feedback("directProfileFeedback","",false);
+}
+async function saveDirectMemberProfile(){
+ const btn=$("saveDirectMemberProfile"),m=memberRows.find(x=>String(x.id)===String(directProfileMemberId));
+ if(!m){feedback("directProfileFeedback","Search for and select a member first.",true);return;}
+ const fullName=$("directProfileName").value.trim(),phone=$("directProfilePhone").value.trim();
+ if(!fullName){feedback("directProfileFeedback","Member name cannot be empty.",true);return;}
+ if(!phone){feedback("directProfileFeedback","Phone number cannot be empty.",true);return;}
+ const oldName=String(m["Full name"]||""),oldPhone=String(m.phone||m.Phone||"");
+ if(fullName===oldName&&phone===oldPhone){feedback("directProfileFeedback","No changes to save.",true);return;}
+ try{
+  requireManagement();
+  const ok=await askConfirm({kicker:"BLUE HORIZON AI · DIRECT PROFILE EDIT",title:"Save member profile changes?",desc:"This updates the selected member directly. No member request or approval is needed.",rows:[{label:"Member",value:oldName},{label:"Name",value:oldName+" → "+fullName},{label:"Phone",value:oldPhone+" → "+phone}],confirmText:"SAVE PROFILE CHANGES"});
+  if(!ok)return;
+  btn.disabled=true;btn.textContent="SAVING…";
+  const {data,error}=await supabaseClient.functions.invoke("admin-update-member-profile",{body:{member_id:String(m.id),full_name:fullName,phone}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  feedback("directProfileFeedback","✓ Member name and phone updated successfully.",false);
+  showToast("Member profile updated successfully.","success");
+  await loadMembers();const updated=memberRows.find(x=>String(x.id)===String(directProfileMemberId));if(updated)selectDirectProfileMember(updated.id);
+ }catch(err){feedback("directProfileFeedback","Could not update member profile: "+(err.message||"Unknown error"),true);showToast("Profile update failed: "+(err.message||"Error"),"error");}
+ finally{btn.disabled=!directProfileMemberId;btn.textContent="✦ SAVE DIRECT PROFILE CHANGES";}
+}
 async function loadMembers(){
  const {data,error}=await supabaseClient.from("Members").select("*").order("created_at",{ascending:false}).limit(500);
  if(error)throw error;
@@ -4468,6 +4524,7 @@ $("referralRatesForm")?.addEventListener("submit",saveReferralRewardRates);
 $("taskScheduleForm")?.addEventListener("submit",saveTaskSchedule);
 $("linksForm")?.addEventListener("submit",saveSupportLinks);
 $("memberSearch").addEventListener("input",renderMembers);$("memberStatusFilter").addEventListener("change",renderMembers);
+$("directProfileSearch")?.addEventListener("input",searchDirectProfileMembers);$("saveDirectMemberProfile")?.addEventListener("click",saveDirectMemberProfile);
 $("vipMemberId")?.addEventListener("input",updateVipMemberPreview);
 $("vipMemberSearch")?.addEventListener("input",renderVipMemberSearch);
 $("balMemberSearch")?.addEventListener("input",renderBalMemberSearch);
