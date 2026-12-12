@@ -1612,6 +1612,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    </form>
   </div>
 
+
+  <div class="panel" style="margin-top:18px">
+   <div class="panel-head"><div><h3>Blue Horizon AI Rules Editor</h3><p class="sub">Edit the rules members see on their dashboard. Enter one rule per line; the order of lines determines the displayed numbering.</p></div></div>
+   <form id="platformRulesForm" style="margin-top:14px">
+    <div class="field"><label for="platformRulesText">MEMBER RULES (ONE RULE PER LINE)</label><textarea id="platformRulesText" rows="14" maxlength="20000" style="width:100%;min-height:280px;resize:vertical" placeholder="Enter each rule on a separate line" required></textarea></div>
+    <button class="btn gold" type="submit">SAVE BLUE HORIZON AI RULES</button>
+    <div class="feedback" id="platformRulesFeedback"></div>
+   </form>
+  </div>
+
   <div class="panel">
    <div class="panel-head"><div><h3>Approved Withdrawals</h3><p class="sub">Completed/approved withdrawal requests only.</p></div></div>
    <div id="approvedWithdrawalsTable"><div class="loading">Loading approved withdrawals...</div></div>
@@ -2127,7 +2137,7 @@ async function checkSession(){
 async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
-  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadCommunityBoard(),loadWithdrawalFeeSettings()];
+  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadPlatformRules(),loadCommunityBoard(),loadWithdrawalFeeSettings()];
   await Promise.allSettled(refreshJobs);
   // Render task proofs after member and task data are ready, so names and task titles are present.
   await loadTaskSubmissions();
@@ -3221,6 +3231,37 @@ async function loadPlatformSettings(){
   if($("linksFeedback"))feedback("linksFeedback",msg,true);
  }
 }
+
+const DEFAULT_PLATFORM_RULES = ["No insulting or offensive behavior.", "No deceiving or misleading others.", "Show respect to all members and elements of the company.", "Always share your withdrawal receipts with me. When attaching your receipt, please make sure it clearly shows the payment date. A mere screenshot without a visible payment date will not be accepted as a valid receipt.", "If any member has questions regarding withdrawal or deposit issues, they must contact Customer Service directly. Such matters should not be discussed publicly or in group discussions.", "Tasks are assigned and payments are settled between 9:00 AM and 10:00 PM only. Any activity conducted outside of this scheduled time will be considered invalid.", "Completing all assigned tasks each day is mandatory. The company will not be responsible for any consequences a member may face for failure to comply.", "Employees are strictly prohibited from posting or promoting any job opportunities unrelated to Blue Horizon Trading Company during their engagement with the company.", "Please do not send me multiple messages or double-text. I have seen your task-completion proof, and all members are being paid according to their queue. There is no need to send messages such as ‘Hi,’ ‘Hello, sir,’ or ‘Why haven’t you paid me?’ once you have submitted your screenshot. Please send the required screenshot and wait patiently. Your payment is yours and will be processed according to the queue.", "Employees must not make negative, defamatory, or damaging statements about the company while still employed or affiliated with it.", "The submission or use of fake receipts or any falsified documents to gain unauthorized benefits or unfair enrichment is strictly forbidden and will result in disciplinary action.", "Removing a conversation that includes registration and deposit information with customer service can result in losing essential transaction records and verification details.", "There will be no regular payments or tasks while the calendar is closed. However, invitation rewards will still be paid. Members can continue inviting new members, and any member can upgrade their level during this period.", "Any member who seriously violates the company's rules, including insulting company staff or other members, will have their account permanently banned. All registration fees, activation payments, and deposits are strictly non-refundable in cases of rule violations. By registering and making a payment, every member confirms that they have read, understood, and agreed to these terms and conditions. Any member found engaging in the above violations will be subject to disciplinary action, which may include suspension, termination, and permanent disqualification from the job. Anyone who fails to comply with these rules should not ask why their account was blocked or banned. This is not gambling, and earnings do not come without effort simply by making a deposit. There are rules that everyone must follow. Please comply with the rules, maintain good manners, complete your tasks properly, and submit a genuine and valid screenshot as required. As long as you follow these rules and fulfill your responsibilities, there is no reason for your account to be banned or for you to be removed from Blue Horizon Trading Company."];
+async function loadPlatformRules(){
+ try{
+  const {data,error}=await supabaseClient.from("platform_settings").select("value").eq("key","platform_rules").maybeSingle();
+  if(error)throw error;
+  const rules=Array.isArray(data?.value?.rules)?data.value.rules:DEFAULT_PLATFORM_RULES;
+  const field=$("platformRulesText");if(field)field.value=rules.map(x=>String(x||"").trim()).filter(Boolean).join("\n");
+ }catch(err){
+  console.error("Could not load platform rules:",err);
+  if($("platformRulesFeedback"))feedback("platformRulesFeedback","Could not load saved rules: "+(err.message||"Unknown error"),true);
+ }
+}
+async function savePlatformRules(e){
+ e.preventDefault();
+ try{
+  requireManagement();
+  const rules=$("platformRulesText").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(!rules.length)throw new Error("Enter at least one rule.");
+  if(rules.length>50)throw new Error("You can save up to 50 rules.");
+  const value={rules};
+  const {error}=await supabaseClient.from("platform_settings").upsert({key:"platform_rules",value,updated_at:new Date().toISOString()},{onConflict:"key"});
+  if(error)throw error;
+  feedback("platformRulesFeedback","✓ Blue Horizon AI Rules saved. Members will see the updated rules when they refresh.",false);
+  showToast("Member rules updated.","success");
+ }catch(err){
+  const msg="Could not save Blue Horizon AI Rules: "+(err.message||"Unknown error");
+  feedback("platformRulesFeedback",msg,true);showToast(msg,"error");
+ }
+}
+
 async function savePlatformLimits(e){
  e.preventDefault();
  try{
@@ -4422,6 +4463,7 @@ $("unbanMemberBtn")?.addEventListener("click",()=>setMemberWithdrawalBan(false))
 $("bankBanForm")?.addEventListener("submit",addBannedAccount);
 $("platformControlsForm")?.addEventListener("submit",savePlatformControls);
 $("platformLimitsForm")?.addEventListener("submit",savePlatformLimits);
+$("platformRulesForm")?.addEventListener("submit",savePlatformRules);
 $("referralRatesForm")?.addEventListener("submit",saveReferralRewardRates);
 $("taskScheduleForm")?.addEventListener("submit",saveTaskSchedule);
 $("linksForm")?.addEventListener("submit",saveSupportLinks);
