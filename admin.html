@@ -1050,7 +1050,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <button data-page="payments"><span class="ico">◇</span>Payments</button>
   <button data-page="complaints"><span class="ico">✉</span>Complaints</button>
   <button data-page="bank"><span class="ico">▤</span>Bank Changes</button>
-  <button data-page="nameChanges"><span class="ico">✎</span>Name Change Requests</button>
+  <button data-page="nameChanges"><span class="ico">✎</span>Name & Phone Change Requests</button>
   <button data-page="photos"><span class="ico">▣</span>Member Photos</button>
   <button data-page="community"><span class="ico">▤</span>Blog & Receipt Board</button>
   <button data-page="settings"><span class="ico">⚙</span>Summary & Settings</button>
@@ -1309,8 +1309,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
  <section class="page" id="nameChanges">
-  <div class="page-head"><div><h1>Registered Name Change Requests</h1><p>Review member requests. Approving a request updates the registered name in the Members table.</p></div><button type="button" class="btn secondary" id="refreshNameChanges">↻ REFRESH REQUESTS</button></div>
-  <div class="panel"><div class="panel-head"><div><h3>Member Requests</h3><p class="sub">Only authorized management can approve or reject a pending request.</p></div><span class="status pending" id="nameChangePendingCount">Loading…</span></div><div id="nameChangeRequestsList" class="card-list"><div class="loading">Loading name-change requests...</div></div><div class="feedback" id="nameChangeFeedback" role="status"></div></div>
+  <div class="page-head"><div><h1>Name and Phone Number Change Requests</h1><p>Review member requests. Approving updates the registered name or registered phone number.</p></div><button type="button" class="btn secondary" id="refreshNameChanges">↻ REFRESH REQUESTS</button></div>
+  <div class="panel"><div class="panel-head"><div><h3>Member Requests</h3><p class="sub">Only authorized management can approve or reject a pending request.</p></div><span class="status pending" id="nameChangePendingCount">Loading…</span></div><div id="nameChangeRequestsList" class="card-list"><div class="loading">Loading name-change requests...</div></div><div class="feedback" id="nameChangeFeedback" role="status"></div><div class="panel-head" style="margin-top:24px"><div><h3>Phone Number Change Requests</h3><p class="sub">Approve a request to update the member phone in both Members and the Supabase Auth account.</p></div><span class="status pending" id="phoneChangePendingCount">Loading…</span><button type="button" class="btn secondary" id="refreshPhoneChanges">↻ REFRESH PHONE REQUESTS</button></div><div id="phoneChangeRequestsList" class="card-list"><div class="loading">Loading phone-change requests...</div></div><div class="feedback" id="phoneChangeFeedback" role="status"></div></div>
  </section>
 
  <section class="page" id="membership">
@@ -1391,6 +1391,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
      <div class="feedback" id="accountBanFeedback"></div>
     </form>
    </div>
+  </div>
+
+  <div class="panel" id="withdrawalFeeManagerPanel">
+   <div class="panel-head"><div><h3>✦ Withdrawal Fee Management</h3><p class="sub">Set withdrawal fees as a percentage of the requested amount. New requests use the latest saved rate; existing requests keep their original fee.</p></div><span class="status info">PERCENTAGE SETTINGS</span></div>
+   <div class="notice">Fee priority: <strong>individual member</strong> → <strong>individual VIP level</strong> → <strong>all VIP levels</strong> → <strong>all members</strong>. Set 0% to make that scope free.</div>
+   <div class="split-form">
+    <div class="field"><label>DEFAULT FEE · ALL MEMBERS (%)</label><input id="wdFeeAllMembers" type="number" min="0" max="100" step="0.01" placeholder="e.g. 15"></div>
+    <div class="field"><label>DEFAULT FEE · ALL VIP LEVELS (%)</label><input id="wdFeeAllLevels" type="number" min="0" max="100" step="0.01" placeholder="e.g. 10"></div>
+   </div>
+   <button type="button" class="btn gold" id="saveWdFeeGlobalBtn">SAVE GLOBAL FEES</button>
+   <div class="feedback" id="wdFeeGlobalFeedback" role="status"></div>
+   <div class="divider" style="height:1px;background:#e8edf4;margin:18px 0"></div>
+   <h3 style="margin-bottom:5px">Separate Fee by VIP Level</h3><p class="sub">A level-specific rate overrides both global rates, unless the member has an individual rate.</p>
+   <div class="split-form" style="margin-top:12px">
+    <div class="field"><label>VIP LEVEL</label><input id="wdFeeLevelNumber" type="number" min="0" step="1" placeholder="e.g. 5"></div>
+    <div class="field"><label>FEE (%)</label><input id="wdFeeLevelPercent" type="number" min="0" max="100" step="0.01" placeholder="e.g. 25"></div>
+   </div>
+   <button type="button" class="btn" id="saveWdFeeLevelBtn">SAVE LEVEL FEE</button>
+   <div id="wdFeeLevelsList" style="margin-top:12px"><div class="loading">Loading level fee settings...</div></div>
+   <div class="divider" style="height:1px;background:#e8edf4;margin:18px 0"></div>
+   <h3 style="margin-bottom:5px">Separate Fee for One Member</h3><p class="sub">Find a member using their registered phone number, then set their personal percentage.</p>
+   <div class="field" style="margin-top:12px"><label>SEARCH MEMBER BY PHONE / NAME</label><input id="wdFeeMemberSearch" autocomplete="off" placeholder="Enter phone number or member name"></div>
+   <div id="wdFeeMemberSearchResults" class="vip-search-results" style="display:none"></div>
+   <div id="wdFeeMemberSelected" class="member-preview-box" style="display:none">No member selected.</div>
+   <div class="split-form">
+    <div class="field"><label>SELECTED MEMBER ID</label><input id="wdFeeMemberId" readonly placeholder="Select a member above"></div>
+    <div class="field"><label>INDIVIDUAL FEE (%)</label><input id="wdFeeMemberPercent" type="number" min="0" max="100" step="0.01" placeholder="0–100"></div>
+   </div>
+   <div class="actions"><button type="button" class="btn" id="saveWdFeeMemberBtn">SAVE MEMBER FEE</button><button type="button" class="btn danger" id="clearWdFeeMemberBtn">REMOVE MEMBER OVERRIDE</button></div>
+   <div id="wdFeeMembersList" style="margin-top:12px"><div class="loading">Loading individual member fees...</div></div>
+   <div class="feedback" id="wdFeeMemberFeedback" role="status"></div>
   </div>
 
   <div class="panel">
@@ -1907,6 +1938,38 @@ async function reviewNameChangeRequest(requestId,decision,button){
 $("refreshNameChanges")?.addEventListener("click",loadNameChangeRequests);
 $("nameChangeRequestsList")?.addEventListener("click",e=>{const btn=e.target.closest("[data-review-name]");if(btn)reviewNameChangeRequest(btn.dataset.reviewName,btn.dataset.decision,btn);});
 
+async function loadPhoneChangeRequests(){
+ const box=$("phoneChangeRequestsList");if(!box)return;
+ try{
+  requireManagement();box.innerHTML='<div class="loading">Loading phone-change requests...</div>';
+  const {data,error}=await supabaseClient.from("member_phone_change_requests")
+   .select("id,user_id,current_phone,requested_phone,status,admin_note,created_at,reviewed_at")
+   .order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  const rows=data||[],pending=rows.filter(x=>String(x.status).toLowerCase()==="pending").length;
+  $("phoneChangePendingCount").textContent=pending+" PENDING";
+  if(!rows.length){box.innerHTML='<div class="empty">No phone-number change requests have been submitted yet.</div>';return;}
+  box.innerHTML=rows.map(x=>{
+   const st=String(x.status||"pending").toLowerCase(),id=esc(x.id),uid=esc(x.user_id),closed=st!=="pending";
+   return '<article class="name-change-card '+esc(st)+'"><div class="record-top"><div><h4>Registered Phone Number Review</h4><div class="member-meta-row"><span class="lux-member-tag">Member ID: '+uid+'</span></div><div class="meta-time">Submitted: '+dateFmt(x.created_at)+(x.reviewed_at?' · Reviewed: '+dateFmt(x.reviewed_at):'')+'</div></div>'+statusPill(st.toUpperCase())+'</div><div class="name-change-grid"><div class="name-change-field"><span>CURRENT REGISTERED PHONE</span><strong>'+esc(x.current_phone)+'</strong></div><div class="name-change-field"><span>REQUESTED NEW PHONE</span><strong>'+esc(x.requested_phone)+'</strong></div></div>'+(closed?'<div class="notice">'+(x.admin_note?'Management note: '+esc(x.admin_note):'This request has already been reviewed.')+'</div>':'<div class="field"><label for="phoneChangeNote_'+id+'">MANAGEMENT NOTE <span style="font-weight:500">(Optional)</span></label><textarea class="name-change-note" id="phoneChangeNote_'+id+'" maxlength="500" placeholder="Add a short note for the member..."></textarea></div><div class="actions"><button type="button" class="btn approve-lux" data-review-phone="'+id+'" data-decision="approved">✓ APPROVE PHONE</button><button type="button" class="btn decline-lux" data-review-phone="'+id+'" data-decision="rejected">✕ REJECT</button></div>')+'</article>';
+  }).join("");
+ }catch(err){box.innerHTML='<div class="empty">Unable to load phone requests: '+esc(err.message||"Unknown error")+'</div>';feedback("phoneChangeFeedback",err.message||"Unable to load requests",true);}
+}
+async function reviewPhoneChangeRequest(requestId,decision,button){
+ try{
+  requireManagement();if(!isUuid(requestId)||!['approved','rejected'].includes(decision))throw new Error("Invalid request or decision.");
+  const note=$("phoneChangeNote_"+domKey(requestId))?.value?.trim()||null;
+  if(button){button.disabled=true;button.textContent=decision==="approved"?"UPDATING PHONE…":"REJECTING…";}
+  const {error}=await supabaseClient.rpc("review_member_phone_change",{p_request_id:requestId,p_decision:decision,p_admin_note:note});
+  if(error)throw error;
+  feedback("phoneChangeFeedback",decision==="approved"?"✓ Phone number approved and updated. The member has been notified.":"✓ Phone-number change request rejected.");
+  showToast(decision==="approved"?"Member phone number updated successfully.":"Phone-number change request rejected.","success");
+  await loadPhoneChangeRequests();
+ }catch(err){if(button){button.disabled=false;button.textContent=decision==="approved"?"✓ APPROVE PHONE":"✕ REJECT";}feedback("phoneChangeFeedback",err.message||"Unable to review request",true);showToast(err.message||"Unable to review request","error");}
+}
+$("refreshPhoneChanges")?.addEventListener("click",loadPhoneChangeRequests);
+$("phoneChangeRequestsList")?.addEventListener("click",e=>{const btn=e.target.closest("[data-review-phone]");if(btn)reviewPhoneChangeRequest(btn.dataset.reviewPhone,btn.dataset.decision,btn);});
+
 function showPage(id){
  closeCustomSelectMenu();
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
@@ -1925,7 +1988,7 @@ function showPage(id){
   payments:"Payment Review Center",
   complaints:"Customer Support",
   bank:"Bank Change Requests",
-  nameChanges:"Registered Name Change Requests",
+  nameChanges:"Name & Phone Number Change Requests",
   photos:"Member Profile Photos",
   community:"Member Blog & Receipt Board",
   settings:"Recharge & Withdraw Summary + Settings"
@@ -1938,7 +2001,7 @@ function showPage(id){
  if(id==="payments")renderPayments();
  if(id==="complaints")renderComplaints();
  if(id==="bank")renderBankRequests();
- if(id==="nameChanges")loadNameChangeRequests();
+ if(id==="nameChanges"){loadNameChangeRequests();loadPhoneChangeRequests();}
  if(id==="submissions")renderTaskSubmissions();
  if(id==="earnings")loadEarningsReport();
  if(id==="levelBalance")renderLevelBalancePage();
@@ -2050,7 +2113,7 @@ async function checkSession(){
 async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
-  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadCommunityBoard()];
+  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadCommunityBoard(),loadWithdrawalFeeSettings()];
   await Promise.allSettled(refreshJobs);
   // Render task proofs after member and task data are ready, so names and task titles are present.
   await loadTaskSubmissions();
@@ -2955,6 +3018,67 @@ async function adjustMemberBalance(e){
  }
 }
 
+let withdrawalFeeSettings={global:null,levels:[],members:[]};
+function validateWithdrawalPercent(value){
+ const n=Number(value);
+ if(!Number.isFinite(n)||n<0||n>100)throw new Error("Enter a percentage from 0 to 100.");
+ return Math.round(n*100)/100;
+}
+async function loadWithdrawalFeeSettings(){
+ try{
+  requireManagement();
+  const [g,l,m]=await Promise.all([
+   supabaseClient.from("withdrawal_fee_settings").select("id,all_members_percent,all_levels_percent").eq("id",1).maybeSingle(),
+   supabaseClient.from("withdrawal_fee_level_overrides").select("level,fee_percent").order("level"),
+   supabaseClient.from("withdrawal_fee_member_overrides").select("user_id,fee_percent,updated_at").order("updated_at",{ascending:false})
+  ]);
+  if(g.error)throw g.error;if(l.error)throw l.error;if(m.error)throw m.error;
+  withdrawalFeeSettings={global:g.data||{all_members_percent:0,all_levels_percent:0},levels:l.data||[],members:m.data||[]};
+  $("wdFeeAllMembers").value=Number(withdrawalFeeSettings.global.all_members_percent||0);
+  $("wdFeeAllLevels").value=withdrawalFeeSettings.global.all_levels_percent==null?"":Number(withdrawalFeeSettings.global.all_levels_percent);
+  renderWithdrawalFeeOverrides();
+ }catch(err){
+  console.error("Withdrawal fee settings load failed",err);
+  ["wdFeeLevelsList","wdFeeMembersList"].forEach(id=>{if($(id))$(id).innerHTML='<div class="notice warn">Could not load fee settings: '+esc(err.message||"Database error")+'</div>';});
+ }
+}
+function renderWithdrawalFeeOverrides(){
+ const levels=$("wdFeeLevelsList"),members=$("wdFeeMembersList");
+ if(levels)levels.innerHTML=withdrawalFeeSettings.levels.length?'<div class="table-wrap"><table><thead><tr><th>VIP LEVEL</th><th>FEE</th><th>ACTION</th></tr></thead><tbody>'+withdrawalFeeSettings.levels.map(x=>'<tr><td><strong>Level '+esc(x.level)+'</strong></td><td>'+Number(x.fee_percent).toFixed(2)+'%</td><td><button type="button" class="btn danger" data-remove-wd-level="'+esc(x.level)+'">REMOVE OVERRIDE</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No individual level fees. Global rates will apply.</div>';
+ if(members)members.innerHTML=withdrawalFeeSettings.members.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>PHONE</th><th>FEE</th><th>ACTION</th></tr></thead><tbody>'+withdrawalFeeSettings.members.map(x=>{const mm=memberRows.find(z=>String(z.id)===String(x.user_id));return '<tr><td><strong>'+esc(mm?.["Full name"]||mm?.full_name||"Member")+'</strong><small>'+esc(x.user_id)+'</small></td><td>'+esc(getMemberPhone(mm)||"—")+'</td><td>'+Number(x.fee_percent).toFixed(2)+'%</td><td><button type="button" class="btn danger" data-remove-wd-member="'+esc(x.user_id)+'">REMOVE</button></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">No individual member fees configured.</div>';
+ document.querySelectorAll('[data-remove-wd-level]').forEach(b=>b.addEventListener('click',()=>removeWithdrawalFeeOverride('level',b.dataset.removeWdLevel)));
+ document.querySelectorAll('[data-remove-wd-member]').forEach(b=>b.addEventListener('click',()=>removeWithdrawalFeeOverride('member',b.dataset.removeWdMember)));
+}
+async function saveWithdrawalGlobalFees(){
+ const btn=$("saveWdFeeGlobalBtn"),out=$("wdFeeGlobalFeedback");
+ try{requireManagement();const allMembers=validateWithdrawalPercent($("wdFeeAllMembers").value),allLevels=$("wdFeeAllLevels").value.trim()===""?null:validateWithdrawalPercent($("wdFeeAllLevels").value);btn.disabled=true;
+  const {error}=await supabaseClient.from("withdrawal_fee_settings").upsert({id:1,all_members_percent:allMembers,all_levels_percent:allLevels,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;
+  feedback("wdFeeGlobalFeedback","Global withdrawal fees saved successfully.");await loadWithdrawalFeeSettings();showToast("Global withdrawal fees updated.","success");
+ }catch(err){feedback("wdFeeGlobalFeedback",err.message||"Could not save global fees.",true);}finally{btn.disabled=false;}
+}
+async function saveWithdrawalLevelFee(){
+ const btn=$("saveWdFeeLevelBtn");try{requireManagement();const level=Number($("wdFeeLevelNumber").value),pct=validateWithdrawalPercent($("wdFeeLevelPercent").value);if(!Number.isInteger(level)||level<0)throw new Error("Enter a valid VIP level (0 or higher).");btn.disabled=true;const {error}=await supabaseClient.from("withdrawal_fee_level_overrides").upsert({level,fee_percent:pct,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:"level"});if(error)throw error;$("wdFeeLevelNumber").value="";$("wdFeeLevelPercent").value="";await loadWithdrawalFeeSettings();showToast("Level "+level+" withdrawal fee saved.","success");}catch(err){showToast("Could not save level fee: "+(err.message||"Error"),"error");}finally{btn.disabled=false;}
+}
+function renderWithdrawalFeeMemberSearch(){
+ const q=$("wdFeeMemberSearch").value.trim(),box=$("wdFeeMemberSearchResults");if(!q){box.style.display="none";box.innerHTML="";return;}
+ const matches=memberRows.filter(m=>matchesMemberQuery(m,q)).slice(0,12);box.style.display="grid";
+ box.innerHTML=matches.length?matches.map(m=>'<button type="button" class="vip-search-result" data-wd-fee-pick="'+esc(m.id)+'"><span><strong>'+esc(m["Full name"]||m.full_name||"Member")+'</strong><small>'+esc(getMemberPhone(m)||"No phone")+' · '+esc(m.id)+'</small></span><span>SELECT →</span></button>').join(''):'<div class="vip-search-empty">No matching member found.</div>';
+ box.querySelectorAll('[data-wd-fee-pick]').forEach(b=>b.addEventListener('click',()=>selectWithdrawalFeeMember(b.dataset.wdFeePick)));
+}
+function selectWithdrawalFeeMember(id){
+ const m=memberRows.find(x=>String(x.id)===String(id));if(!m)return;$("wdFeeMemberId").value=m.id;$("wdFeeMemberSelected").style.display="block";$("wdFeeMemberSelected").innerHTML='<strong>'+esc(m["Full name"]||m.full_name||"Member")+'</strong><br>Phone: '+esc(getMemberPhone(m)||"—")+'<br>Current VIP level: '+esc(m.membership_level??0);const old=withdrawalFeeSettings.members.find(x=>String(x.user_id)===String(id));$("wdFeeMemberPercent").value=old?Number(old.fee_percent):"";$("wdFeeMemberSearchResults").style.display="none";$("wdFeeMemberSearch").value=getMemberPhone(m)||m["Full name"]||"";
+}
+async function saveWithdrawalMemberFee(){
+ const btn=$("saveWdFeeMemberBtn");try{requireManagement();const id=$("wdFeeMemberId").value;if(!id)throw new Error("Search for and select a member first.");const pct=validateWithdrawalPercent($("wdFeeMemberPercent").value);btn.disabled=true;const {error}=await supabaseClient.from("withdrawal_fee_member_overrides").upsert({user_id:id,fee_percent:pct,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;feedback("wdFeeMemberFeedback","Individual member fee saved successfully.");await loadWithdrawalFeeSettings();showToast("Individual withdrawal fee updated.","success");}catch(err){feedback("wdFeeMemberFeedback",err.message||"Could not save member fee.",true);}finally{btn.disabled=false;}
+}
+async function removeSelectedWithdrawalMemberOverride(){
+ const id=$("wdFeeMemberId").value;if(!id){showToast("Select a member first.","error");return;}
+ await removeWithdrawalFeeOverride("member",id);
+ $("wdFeeMemberId").value="";$("wdFeeMemberPercent").value="";$("wdFeeMemberSelected").style.display="none";$("wdFeeMemberSearch").value="";$("wdFeeMemberSearchResults").style.display="none";
+}
+async function removeWithdrawalFeeOverride(kind,key){
+ try{requireManagement();const table=kind==="level"?"withdrawal_fee_level_overrides":"withdrawal_fee_member_overrides",column=kind==="level"?"level":"user_id";const {error}=await supabaseClient.from(table).delete().eq(column,kind==="level"?Number(key):key);if(error)throw error;await loadWithdrawalFeeSettings();showToast("Fee override removed. The next applicable default will be used.","success");}catch(err){showToast("Could not remove fee override: "+(err.message||"Error"),"error");}
+}
 async function setMemberWithdrawalBan(banned){
  try{
   requireManagement();
@@ -4242,7 +4366,12 @@ document.querySelectorAll("[data-sub-filter]").forEach(btn=>{
  });
 });
 $("reloadPhotos").addEventListener("click",loadPhotos);$("reloadCommunity")?.addEventListener("click",loadCommunityBoard);
-$("reloadControls")?.addEventListener("click",async()=>{await Promise.all([loadMembers(),loadBannedAccounts()]);});
+$("reloadControls")?.addEventListener("click",async()=>{await Promise.all([loadMembers(),loadBannedAccounts(),loadWithdrawalFeeSettings()]);});
+$("saveWdFeeGlobalBtn")?.addEventListener("click",saveWithdrawalGlobalFees);
+$("saveWdFeeLevelBtn")?.addEventListener("click",saveWithdrawalLevelFee);
+$("saveWdFeeMemberBtn")?.addEventListener("click",saveWithdrawalMemberFee);
+$("clearWdFeeMemberBtn")?.addEventListener("click",removeSelectedWithdrawalMemberOverride);
+$("wdFeeMemberSearch")?.addEventListener("input",renderWithdrawalFeeMemberSearch);
 $("reloadSettings")?.addEventListener("click",async()=>{await Promise.all([loadPayments(),loadPlatformSettings()]);});
 $("balanceAdjustForm")?.addEventListener("submit",adjustMemberBalance);
 $("banMemberBtn")?.addEventListener("click",()=>setMemberWithdrawalBan(true));
