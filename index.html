@@ -1879,7 +1879,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <div class="premium-stats">
         <div class="premium-stat-card"><div class="premium-stat-top"><span>MEMBERSHIP LEVEL</span><span class="premium-stat-icon">&#9819;</span></div><h2 id="homeLevel">Level 0</h2><p>Your current membership</p></div>
         <div class="premium-stat-card"><div class="premium-stat-top"><span>ACCOUNT STATUS</span><span class="premium-stat-icon">&#10003;</span></div><h2 id="homeStatus">Pending</h2><p>Your account verification status</p></div>
-        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Number(c.balance||0);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":b.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
+        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Math.max(0,Number(c.balance||0));var r=Math.min(b,Math.max(0,Number(c.restrictedBalance)||0));var a=Math.max(0,b-r);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}var av=document.getElementById("homeAvailableBalance");var re=document.getElementById("homeRestrictedBalance");if(av)av.textContent=a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(re)re.textContent=r.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
     </div>
     <div class="overview-heading"><div><h2>Quick Actions</h2><p>Access your member services</p></div></div>
     <div class="quick-actions">
@@ -2511,6 +2511,16 @@ function updateDashboardBalanceBreakdown(totalBalance, restrictedBalance){
   }
   const breakdown = document.getElementById("homeBalanceBreakdown");
   if(breakdown) breakdown.setAttribute("aria-label", "Available " + formatETB(available) + "; restricted " + formatETB(restricted));
+  // Keep the full ledger amount and the restriction together in the local cache,
+  // so the next page load can render the available amount without exposing the total.
+  if(typeof currentUser !== "undefined" && currentUser?.id){
+    saveInstantProfileCache({
+      userId: currentUser.id,
+      balance: total,
+      restrictedBalance: restricted,
+      availableBalance: available
+    });
+  }
   return available;
 }
 
@@ -4628,13 +4638,13 @@ function renderFormattedBalance(rawNumeric){
     const el=document.getElementById("homeBalance");
     if(!el)return;
     const numeric=Number(rawNumeric);
-    const safeVal=Number.isFinite(numeric)?numeric:0;
-    el.dataset.rawBalance=String(safeVal);
-    if(isBalanceHidden()){
-        el.textContent="******";
-    }else{
-        el.textContent=formatETB(safeVal);
-    }
+    const safeTotal=Number.isFinite(numeric)?Math.max(0,numeric):0;
+    const restricted=Math.min(safeTotal,Math.max(0,Number(dashboardRestrictedBalance)||0));
+    const available=Math.max(0,Number((safeTotal-restricted).toFixed(2)));
+    // Keep the real total only in the data attribute for internal calculations.
+    // The visible headline must always show spendable funds, never restricted funds.
+    el.dataset.rawBalance=String(safeTotal);
+    el.textContent=isBalanceHidden()?"******":formatETB(available);
 }
 function setDisplayedBalance(rawNumeric){
     renderFormattedBalance(rawNumeric);
@@ -4651,7 +4661,7 @@ function toggleBalanceVisibility(){
     setBalanceHidden(nextHidden);
     updateBalanceToggleButton(nextHidden);
     const el=document.getElementById("homeBalance");
-    const currentRaw=el&&el.dataset.rawBalance!==""?Number(el.dataset.rawBalance):0;
+    const currentRaw=el&&el.dataset.rawBalance!==""?Number(el.dataset.rawBalance):dashboardTotalBalance;
     renderFormattedBalance(currentRaw);
     const breakdown=document.getElementById("homeBalanceBreakdown");
     if(breakdown) breakdown.classList.toggle("balance-values-hidden", nextHidden);
@@ -4683,7 +4693,18 @@ function hydrateFromInstantCache(userId){
             if(hs&&hs.textContent==="Pending")hs.textContent=cache.status;
         }
         if(typeof cache.balance==="number"&&Number.isFinite(cache.balance)){
-            renderFormattedBalance(cache.balance);
+            dashboardTotalBalance=Math.max(0,cache.balance);
+            dashboardRestrictedBalance=Math.min(
+                dashboardTotalBalance,
+                Math.max(0,Number(cache.restrictedBalance)||0)
+            );
+            renderFormattedBalance(dashboardTotalBalance);
+            const availableEl=document.getElementById("homeAvailableBalance");
+            const restrictedEl=document.getElementById("homeRestrictedBalance");
+            if(availableEl) availableEl.textContent=formatETB(Math.max(0,dashboardTotalBalance-dashboardRestrictedBalance));
+            if(restrictedEl) restrictedEl.textContent=formatETB(dashboardRestrictedBalance);
+            const breakdown=document.getElementById("homeBalanceBreakdown");
+            if(breakdown) breakdown.classList.toggle("balance-values-hidden",isBalanceHidden());
         }
         if(cache.caption){
             const cap=document.getElementById("homeBalanceCaption");
@@ -6656,4 +6677,4 @@ html body #rules.page .bank-hero > p.bh-readable-hero-copy {
 }
 </style>
 </body>
-    </html>
+            </html>
