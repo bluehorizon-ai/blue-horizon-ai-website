@@ -4091,7 +4091,18 @@ function applyMemberProfileUI(member){
     document.getElementById("profilePhotoInitial").textContent=(fullName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("")||"BH").toUpperCase();
     const immediateBalance=extractBalanceValue(member);
     if(immediateBalance!==null){
-        setDisplayedBalance(Math.max(0,Number(immediateBalance.toFixed(2))));
+        const safeImmediateBalance=Math.max(0,Number(immediateBalance.toFixed(2)));
+        // Apply the restriction from the same Members row as the balance. This
+        // prevents profile refreshes from briefly restoring restricted funds as spendable.
+        if(Object.prototype.hasOwnProperty.call(member,"restricted_balance")){
+            updateDashboardBalanceBreakdown(
+                safeImmediateBalance,
+                Number(member.restricted_balance)||0,
+                member.balance_locked===true
+            );
+        }else{
+            setDisplayedBalance(safeImmediateBalance);
+        }
     }
     if(typeof syncVipSectionState==="function") syncVipSectionState(member);
 }
@@ -4747,7 +4758,7 @@ async function loadAccountBalance(preloadedMember=null){
         let memberData=preloadedMember||{};
         const {data:freshMember,error:memberErr}=await supabaseClient
             .from("Members")
-            .select("*")
+            .select("id,balance,restricted_balance,balance_locked,membership_level,vip_level,account_status")
             .eq("id",currentUser.id)
             .maybeSingle();
         if(memberErr)throw memberErr;
@@ -4765,7 +4776,6 @@ async function loadAccountBalance(preloadedMember=null){
         const safeTotal = Math.max(0,Number(finalBal.toFixed(2)));
         const restrictedBal = Math.max(0, Number(memberData?.restricted_balance) || 0);
         const balanceLocked = memberData?.balance_locked === true;
-        setDisplayedBalance(safeTotal);
         updateDashboardBalanceBreakdown(safeTotal, restrictedBal, balanceLocked);
         renderDashboardVipLevels();
 
@@ -6690,4 +6700,4 @@ html body #rules.page .bank-hero > p.bh-readable-hero-copy {
 }
 </style>
 </body>
-                                                                                                                                                                                                        </html>
+    </html>
