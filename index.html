@@ -2221,7 +2221,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
             <div>
                 <h3>Invitation Reward History</h3>
-                <p class="invite-subtitle" style="margin-bottom:0">Track every Team A (15%), Team B (3%), and Team C (1%) reward with exact deposit-to-reward calculations.</p>
+                <p class="invite-subtitle" id="invitationRewardHistorySubtitle" style="margin-bottom:0">Track every Team A (15%), Team B (3%), and Team C (1%) reward with exact deposit-to-reward calculations.</p>
             </div>
             <button type="button" class="invite-refresh" style="float:none" id="invitationHistoryRefreshBtn" onclick="loadInvitationRewardHistory()">&#8635; REFRESH REWARDS</button>
         </div>
@@ -3032,6 +3032,10 @@ async function loadDashboardDynamicRates(){
 function renderDashboardDynamicRates(){
     const teamA=Number(TEAM_A_INVITATION_RATE||0);
     const fee=Number(WITHDRAWAL_FEE_PERCENT||0);
+    const rewardHistorySubtitle=document.getElementById("invitationRewardHistorySubtitle");
+    if(rewardHistorySubtitle){
+        rewardHistorySubtitle.textContent="Track every Team A ("+teamA+"%), Team B (3%), and Team C (1%) reward with exact deposit-to-reward calculations.";
+    }
     const net=100-fee;
     const heading=document.getElementById("programTeamAHeading");
     const description=document.getElementById("programTeamADescription");
@@ -6093,7 +6097,7 @@ async function loadInvitationRewardHistory() {
                     '</article>'
                 );
             }).join("")
-            : '<div class="payment-history-empty">No invitation rewards recorded yet. When your Team A (15%), Team B (3%), or Team C (1%) members deposit, each reward and calculation will appear here.</div>';
+            : '<div class="payment-history-empty">No invitation rewards recorded yet. When your Team A (' + escapeHTML(String(TEAM_A_INVITATION_RATE)) + '%), Team B (3%), or Team C (1%) members deposit, each reward and calculation will appear here.</div>';
 
         container.innerHTML =
             '<section class="payment-history-section" style="margin-top:0">' +
@@ -7045,4 +7049,4 @@ button,a,[role="button"]{
 }
 </style>
 </body>
-                                     </html>
+    </html>
