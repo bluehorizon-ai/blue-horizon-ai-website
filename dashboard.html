@@ -1903,7 +1903,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 
 <section class="page" id="bank">
     <h2 class="page-title">Bank Account Registration</h2><p class="page-description">Register your personal bank account details.</p>
-    <div class="bank-hero"><h3>YOUR BANKING DETAILS, SECURELY REGISTERED</h3><p>Choose from Ethiopia’s commercial banks, view the bank identity, and register the account that belongs to you. Your details will be linked to your member profile for payment processing.</p></div>
+    <div class="bank-hero" style="background:#f7fbff!important;color:#102447!important"><h3 style="color:#102447!important;-webkit-text-fill-color:#102447!important;font-weight:900!important">YOUR BANKING DETAILS, SECURELY REGISTERED</h3><p class="bh-readable-hero-copy">Choose from Ethiopia’s commercial banks, view the bank identity, and register the account that belongs to you. Your details will be linked to your member profile for payment processing.</p></div>
     <div id="bankLoading" class="panel">Checking your bank account...</div>
     <div id="bankFormArea" class="bank-form" style="display:none">
         <h3>Register Your Preferred Bank</h3><p class="subtext">Enter the account holder’s name exactly as shown by your bank. Carefully confirm the account number before saving.</p>
@@ -2192,7 +2192,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 
 <section class="page" id="rules">
   <h2 class="page-title">Blue Horizon AI Rules</h2><p class="page-description">Company rules and member responsibilities.</p>
-  <div class="bank-hero"><h3>BLUE HORIZON AI RULES</h3><p>Please read the following rules carefully. They set out the conduct and procedures communicated by the company.</p></div>
+  <div class="bank-hero" style="background:#f7fbff!important;color:#102447!important"><h3 style="color:#102447!important;-webkit-text-fill-color:#102447!important;font-weight:900!important">BLUE HORIZON AI RULES</h3><p class="bh-readable-hero-copy">Please read the following rules carefully. They set out the conduct and procedures communicated by the company.</p></div>
   <div class="rules-grid"><article class="rule-item"><span class="rule-number">1</span><div class="rule-copy">No insulting or offensive behavior.</div></article>
 <article class="rule-item"><span class="rule-number">2</span><div class="rule-copy">No deceiving or misleading others.</div></article>
 <article class="rule-item"><span class="rule-number">3</span><div class="rule-copy">Show respect to all members and elements of the company.</div></article>
@@ -5885,8 +5885,8 @@ html body #tasks .bank-hero p{
 .brand-title-row h2{
   flex:0 1 auto!important;
   min-width:0!important;
-  white-space:nowrap!important;
-  margin:0!important;
+  white-space:normal!important;
+  margin:0 0 18px!important;
 }
 .brand-notification-divider{
   display:block!important;
@@ -6492,8 +6492,32 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* Readable section descriptions + lightweight page transitions */
-.bank-hero,.bank-hero h3,.bank-hero p{filter:none!important;opacity:1!important;visibility:visible!important;transform:none!important;text-shadow:none}
-.bank-hero p{color:#f0f6ff!important;font-size:14px!important;line-height:1.75!important;font-weight:500!important;max-width:100%!important}
+.bank-hero,.bank-hero h3,.bank-hero p{filter:none!important;opacity:1!important;visibility:visible!important;transform:none!important;text-shadow:none!important}
+/* These two information cards intentionally use a light background, so their copy must be dark. */
+html body section#bank.page .bank-hero p,
+html body section#rules.page .bank-hero p{
+  color:#102447!important;
+  -webkit-text-fill-color:#102447!important;
+  font-size:14px!important;
+  line-height:1.8!important;
+  font-weight:800!important;
+  opacity:1!important;
+  visibility:visible!important;
+  filter:none!important;
+  text-shadow:none!important;
+  max-width:100%!important;
+}
+html body section#bank.page .bank-hero,
+html body section#rules.page .bank-hero{
+  background:linear-gradient(145deg,#ffffff 0%,#f7fbff 100%)!important;
+  color:#102447!important;
+}
+html body section#bank.page .bank-hero h3,
+html body section#rules.page .bank-hero h3{
+  color:#102447!important;
+  -webkit-text-fill-color:#102447!important;
+  font-weight:900!important;
+}
 .page{will-change:auto!important}
 .page.active{animation:bhQuickPageOpen .16s ease-out both!important}
 .page.closing{animation:bhQuickPageClose .10s ease-in both!important}
@@ -6516,5 +6540,41 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  tick();setInterval(tick,1000);
 })();
 </script>
+<style id="bh-readable-bank-rules-final">
+/* Dedicated high-contrast copy for the Bank and Rules information cards. */
+html body #bank.page .bank-hero,
+html body #rules.page .bank-hero {
+  background: #f7fbff !important;
+  background-image: none !important;
+  color: #102447 !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+html body #bank.page .bank-hero > p.bh-readable-hero-copy,
+html body #rules.page .bank-hero > p.bh-readable-hero-copy {
+  display: block !important;
+  position: relative !important;
+  z-index: 5 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #102447 !important;
+  -webkit-text-fill-color: #102447 !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  line-height: 1.8 !important;
+  letter-spacing: normal !important;
+  text-align: left !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  text-shadow: none !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  -webkit-background-clip: initial !important;
+  background: transparent !important;
+}
+</style>
 </body>
-                                                                 </html>
+                                                      </html>
