@@ -976,6 +976,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .bh-deadline-ok{border:1px solid #f0d58f;background:linear-gradient(135deg,#e8cf8d,#b99245);color:#10213a;box-shadow:0 8px 20px rgba(194,157,77,.2)}
 @media(max-width:420px){.bh-deadline-modal{padding:10px}.bh-deadline-card{border-radius:19px}.bh-deadline-head{padding:19px 17px 14px}.bh-deadline-body{padding:17px}.bh-deadline-actions{padding:0 17px 17px}.bh-deadline-grid{gap:7px}.bh-deadline-select{padding:0 7px;font-size:13px}}
 
+
+/* Fast, lightweight live clock */
+.bh-live-clock{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:116px;padding:7px 11px;border:1px solid rgba(205,216,233,.8);border-radius:12px;background:#f7faff;color:#102b50;line-height:1.15;font-variant-numeric:tabular-nums}
+.bh-clock-label{font-size:9px;font-weight:800;letter-spacing:.8px;opacity:.7}.bh-clock-time{font-size:15px;font-weight:900;white-space:nowrap}.bh-clock-date{font-size:10px;opacity:.75;white-space:nowrap}
+@media(max-width:680px){.bh-live-clock{min-width:100px;padding:6px 8px}.bh-clock-time{font-size:13px}.bh-clock-date{font-size:9px}}
 </style>
 </head>
 <body>
@@ -1043,7 +1048,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <div class="sidebar-bottom"><div class="role-chip">SIGNED IN AS<br><strong id="roleName">Management</strong><br><span id="adminEmail"></span></div><button class="logout" id="logoutButton">↪ Log Out</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="New member registrations" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="currentColor"/><path d="M9.5 20a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>New Registrations</strong><small id="registrationNotifSummary">Recent member sign-ups</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
+ <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="bh-live-clock" id="adminLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="New member registrations" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="currentColor"/><path d="M9.5 20a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>New Registrations</strong><small id="registrationNotifSummary">Recent member sign-ups</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
 
  <section class="page active" id="overview">
   <div class="hero"><div class="kicker">✦ BLUE HORIZON AI · MANAGEMENT PORTAL</div><h1>Administration Command Center</h1><p>Monitor member accounts, review payment requests, manage VIP levels and tasks, and respond to member concerns from one secure workspace.</p><div class="hero-foot"><span>SECURE OPERATIONS</span><span>ACCOUNTABILITY · TRANSPARENCY</span></div></div>
@@ -1423,7 +1428,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <section class="page" id="payments">
   <div class="page-head"><div><h1>Payment Review Center</h1><p>Review deposits and withdrawals. Approve or reject requests with a written management note.</p></div><button class="btn secondary" id="reloadPayments">↻ REFRESH</button></div>
   <div class="notice warn">Approval changes the request status in the database. It does not initiate a bank transfer. Verify the actual transfer independently before marking a withdrawal as approved.</div>
-  <div class="panel"><div class="toolbar"><input class="search" id="paymentSearch" placeholder="Search member ID, request type or deposit FT code"><select class="search" id="paymentFilter"><option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select></div><div id="paymentsList" class="loading">Loading payment requests...</div></div>
+  <div class="panel"><div class="toolbar"><input class="search" id="paymentSearch" placeholder="Search member name, phone number, ID, request type or transaction code" autocomplete="off"><select class="search" id="paymentFilter"><option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select></div><div id="paymentsList" class="loading">Loading payment requests...</div></div>
  </section>
 
  <section class="page" id="complaints">
@@ -2464,12 +2469,85 @@ function renderMembers(){
  };
  $("membersTable").innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>GENDER</th><th>MEMBER ID</th><th>BALANCE</th><th>VIP LEVELS</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(m=>{
   const isBanned=!!m.withdrawal_banned;
-  return '<tr><td><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||"")+(isBanned?' · Withdrawals Banned':'')+'</small></td><td>'+esc(m.gender||'Not provided')+'</td><td><small>'+esc(m.id)+'</small></td><td><strong>'+money(m.balance||0)+'</strong></td><td>'+esc(levelLabel(m))+'</td><td>'+statusPill(isBanned?"BANNED":m.account_status)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" data-vipid="'+esc(m.id)+'">EDIT VIP</button><button class="btn secondary" data-reset-member="'+esc(m.id)+'">↻ RESET PASSWORD</button><button class="btn danger" data-delmember="'+esc(m.id)+'" data-delname="'+esc(m["Full name"]||"Member")+'">DELETE</button></div></td></tr>';
+  const balanceLocked=!!m.balance_locked;
+  const totalBalance=Number(m.balance||0);
+  const restrictedBalance=Number(m.restricted_balance||0);
+  const availableBalance=Math.max(0,totalBalance-restrictedBalance);
+  return '<tr><td><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(m.phone||m.Phone||"")+(isBanned?' · Withdrawals Banned':'')+'</small></td><td>'+esc(m.gender||'Not provided')+'</td><td><small>'+esc(m.id)+'</small></td><td><strong>'+money(totalBalance)+'</strong><small>'+(balanceLocked?'🔒 BALANCE LOCKED':'BALANCE AVAILABLE')+'</small><small style="color:#b45309">Restricted: '+money(restrictedBalance)+'</small><small style="color:#13734e">Available: '+money(availableBalance)+'</small></td><td>'+esc(levelLabel(m))+'</td><td>'+statusPill(isBanned?"BANNED":m.account_status)+'</td><td><div style="display:grid;gap:7px;min-width:190px"><div style="display:flex;gap:6px;align-items:center"><input type="number" min="0" max="'+String(totalBalance)+'" step="0.01" inputmode="decimal" id="restricted-amount-'+esc(m.id)+'" value="'+String(restrictedBalance)+'" aria-label="Restricted balance for '+esc(m["Full name"]||"member")+'" style="width:112px;min-width:0;padding:8px;border:1px solid #dce4ef;border-radius:8px;font-size:11px"><button class="btn gold" data-set-restricted="'+esc(m.id)+'">SAVE</button></div><button class="btn secondary" data-release-restricted="'+esc(m.id)+'">RELEASE ALL RESTRICTED</button><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn secondary" data-balance-lock="'+esc(m.id)+'" data-locked="'+String(balanceLocked)+'">'+(balanceLocked?'UNLOCK BALANCE':'🔒 LOCK BALANCE')+'</button><button class="btn secondary" data-vipid="'+esc(m.id)+'">EDIT VIP</button><button class="btn secondary" data-reset-member="'+esc(m.id)+'">↻ RESET PASSWORD</button><button class="btn danger" data-delmember="'+esc(m.id)+'" data-delname="'+esc(m["Full name"]||"Member")+'">DELETE</button></div></div></td></tr>';
  }).join("")+'</tbody></table></div>':'<div class="empty">No matching member records were found.</div>';
+ document.querySelectorAll("[data-set-restricted]").forEach(b=>b.addEventListener("click",()=>setMemberRestrictedBalance(b.dataset.setRestricted,b,false)));
+ document.querySelectorAll("[data-release-restricted]").forEach(b=>b.addEventListener("click",()=>setMemberRestrictedBalance(b.dataset.releaseRestricted,b,true)));
+ document.querySelectorAll("[data-balance-lock]").forEach(b=>b.addEventListener("click",()=>toggleMemberBalanceLock(b.dataset.balanceLock,b.dataset.locked==="true",b)));
  document.querySelectorAll("[data-vipid]").forEach(b=>b.addEventListener("click",()=>{showPage("membership");$("vipMemberId").value=b.dataset.vipid;updateVipMemberPreview();}));
  document.querySelectorAll("[data-reset-member]").forEach(b=>b.addEventListener("click",()=>sendMemberPasswordReset(b.dataset.resetMember,b)));
  document.querySelectorAll("[data-delmember]").forEach(b=>b.addEventListener("click",()=>deleteMemberRow(b.dataset.delmember,b.dataset.delname)));
 }
+async function setMemberRestrictedBalance(memberId,btn,releaseAll){
+ const member=memberRows.find(m=>String(m.id)===String(memberId));
+ if(!member){showToast("Member record not found. Refresh and try again.","error");return;}
+ const input=$("restricted-amount-"+memberId);
+ const total=Number(member.balance||0);
+ const amount=releaseAll?0:Number(input?.value);
+ if(!Number.isFinite(amount)||amount<0){showToast("Enter a valid restricted amount.","error");return;}
+ if(amount>total){showToast("Restricted amount cannot exceed the member's total balance of "+money(total)+".","error");input?.focus();return;}
+ const memberName=member["Full name"]||"Selected member";
+ try{
+  requireManagement();
+  const ok=await askConfirm({
+   kicker:"BLUE HORIZON AI · RESTRICTED BALANCE",
+   title:releaseAll?"Release Restricted Balance":"Save Balance Restriction",
+   desc:releaseAll?"This will make all currently restricted funds available to the member again.":"The member's displayed total balance will remain unchanged. The restricted amount cannot be withdrawn or used for VIP purchases.",
+   rows:[{label:"Member",value:memberName},{label:"Total balance",value:money(total)},{label:"Restricted amount",value:money(amount)},{label:"Available to use",value:money(total-amount)}],
+   confirmText:releaseAll?"RELEASE RESTRICTION":"SAVE RESTRICTION",
+   danger:!releaseAll&&amount>Number(member.restricted_balance||0)
+  });
+  if(!ok)return;
+  if(btn)btn.disabled=true;
+  const {data,error}=await supabaseClient.rpc("set_member_restricted_balance",{
+   p_member_id:member.id,
+   p_restricted_amount:amount
+  });
+  if(error)throw error;
+  showToast(releaseAll?"✓ Restricted funds released for "+memberName+".":"✓ Restricted balance updated for "+memberName+".","success");
+  await loadMembers();
+ }catch(err){
+  showToast("Could not update restricted balance: "+(err.message||"Error"),"error");
+ }finally{if(btn)btn.disabled=false;}
+}
+
+async function toggleMemberBalanceLock(memberId,isCurrentlyLocked,btn){
+ const member=memberRows.find(m=>String(m.id)===String(memberId));
+ if(!member){showToast("Member record not found. Refresh and try again.","error");return;}
+ const nextLocked=!isCurrentlyLocked;
+ const memberName=member["Full name"]||"Selected member";
+ try{
+  requireManagement();
+  const ok=await askConfirm({
+   kicker:"BLUE HORIZON AI · BALANCE SECURITY",
+   title:nextLocked?"Lock Member Balance":"Unlock Member Balance",
+   desc:nextLocked
+    ?"This member will not be able to withdraw or purchase/upgrade a VIP level until the balance is unlocked. Their existing balance will not be changed."
+    :"This member will be able to withdraw and purchase/upgrade VIP levels again, subject to the normal account rules.",
+   rows:[{label:"Member",value:memberName},{label:"Action",value:nextLocked?"LOCK BALANCE":"UNLOCK BALANCE"},{label:"Current balance",value:money(member.balance||0)}],
+   confirmText:nextLocked?"🔒 LOCK BALANCE":"UNLOCK BALANCE",
+   danger:nextLocked
+  });
+  if(!ok)return;
+  if(btn)btn.disabled=true;
+  const {data,error}=await supabaseClient.rpc("set_member_balance_lock",{
+   p_member_id:member.id,
+   p_locked:nextLocked
+  });
+  if(error)throw error;
+  showToast(nextLocked?"✓ Balance locked for "+memberName+".":"✓ Balance unlocked for "+memberName+".","success");
+  await loadMembers();
+ }catch(err){
+  showToast("Could not "+(nextLocked?"lock":"unlock")+" member balance: "+(err.message||"Error"),"error");
+ }finally{
+  if(btn)btn.disabled=false;
+ }
+}
+
 async function sendMemberPasswordReset(memberId,btn){
  const member=memberRows.find(m=>String(m.id)===String(memberId));
  if(!member){showToast("Member record not found. Refresh and try again.","error");return;}
@@ -2858,25 +2936,40 @@ function renderSummaryAndSettings(){
 
 async function loadPayments(){
  const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,withdrawal_fee,net_amount,status,created_at,reviewed_at,payment_method,ft_transaction_code,telebirr_transaction_id,receipt_path,receipt_url,screenshot_url,management_receipt_path").order("created_at",{ascending:false}).limit(200);
- if(error)throw error;paymentRows=data||[];
- // Ensure registered bank details are loaded for the members with withdrawal requests.
- const withdrawalIds=[...new Set(paymentRows.filter(r=>String(r.request_type||"").toLowerCase().includes("withdraw")).map(r=>r.user_id).filter(Boolean))];
- if(withdrawalIds.length){
-  const {data:bankMembers,error:bankMembersErr}=await supabaseClient.from("Members").select('id,"Full name",bank_name,account_holder,account_number,bank_account').in("id",withdrawalIds);
-  if(bankMembersErr)throw bankMembersErr;
-  const bankMap=new Map((bankMembers||[]).map(m=>[String(m.id),m]));
-  memberRows=memberRows.map(m=>bankMap.get(String(m.id))?{...m,...bankMap.get(String(m.id))}:m);
-  (bankMembers||[]).forEach(m=>{if(!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.push(m);});
+ if(error)throw error;
+ paymentRows=data||[];
+
+ // Load the exact member records referenced by these payment requests.
+ // Selecting * avoids assuming a particular phone-column spelling in Members.
+ const paymentMemberIds=[...new Set(paymentRows.map(r=>String(r.user_id||"").trim()).filter(Boolean))];
+ if(paymentMemberIds.length){
+  const {data:paymentMembers,error:paymentMembersErr}=await supabaseClient
+   .from("Members").select("*").in("id",paymentMemberIds);
+  if(paymentMembersErr)throw paymentMembersErr;
+
+  const memberMap=new Map(memberRows.map(m=>[String(m.id),m]));
+  (paymentMembers||[]).forEach(m=>{
+   const key=String(m.id);
+   memberMap.set(key,{...(memberMap.get(key)||{}),...m});
+  });
+  memberRows=Array.from(memberMap.values());
  }
  renderPayments();renderOverview();renderSummaryAndSettings();
 }
 function renderPayments(){
- const q=($("paymentSearch")?.value||"").toLowerCase(),f=$("paymentFilter")?.value||"";
- const memberMap=new Map(memberRows.map(m=>[String(m.id),m["Full name"]||"Member"]));
+ const q=($("paymentSearch")?.value||"").trim().toLowerCase(),f=$("paymentFilter")?.value||"";
+ const memberMap=new Map(memberRows.map(m=>[String(m.id),getMemberDisplayName(m)]));
+ const qPhone=normalizePhone(q);
  const rows=paymentRows.filter(x=>{
   const isDeposit=String(x.request_type||"").toLowerCase().includes("deposit");
-  const searchable=[x.user_id,x.request_type,isDeposit?[x.ft_transaction_code,x.telebirr_transaction_id].join(" "):""].join(" ").toLowerCase();
-  return (!q||searchable.includes(q))&&(!f||String(x.status).toUpperCase()===f);
+  const member=memberRows.find(m=>String(m.id)===String(x.user_id))||{};
+  const memberName=getMemberDisplayName(member);
+  const memberPhone=getMemberPhone(member);
+  const searchable=[x.user_id,memberName,memberPhone,x.request_type,
+   isDeposit?[x.ft_transaction_code,x.telebirr_transaction_id].join(" "):""
+  ].join(" ").toLowerCase();
+  const phoneMatch=!!(qPhone&&normalizePhone(memberPhone).includes(qPhone));
+  return (!q||(searchable.includes(q)||phoneMatch))&&(!f||String(x.status).toUpperCase()===f);
  });
  $("paymentsList").innerHTML=rows.length?'<div class="card-list">'+rows.map(x=>{
   const id=String(x.id);
@@ -2885,6 +2978,9 @@ function renderPayments(){
   const isDeposit=String(x.request_type||"").toLowerCase().includes("deposit");
   const isWithdrawal=String(x.request_type||"").toLowerCase().includes("withdraw");
   const memberRecord=memberRows.find(m=>String(m.id)===String(x.user_id))||{};
+  const memberName=getMemberDisplayName(memberRecord);
+  const memberPhone=getMemberPhone(memberRecord);
+  const memberIdentityMarkup='<div class="member-preview-box" style="margin:10px 0 12px;background:linear-gradient(120deg,#f0f7ff,#f2fbf8);border-color:#cfe0f3"><strong>MEMBER DETAILS</strong><br><span style="display:inline-block;margin-top:5px">Name: <b>'+esc(memberName)+'</b></span><br><span>Phone: <b>'+esc(memberPhone||"Not registered")+'</b></span><br><span>Member ID: <code>'+esc(String(x.user_id||"—"))+'</code></span></div>';
   const memberBank=String(memberRecord.bank_name||memberRecord.bank||"").trim();
   const memberHolder=String(memberRecord.account_holder||memberRecord.account_holder_name||memberRecord["Full name"]||"").trim();
   const memberAccount=String(memberRecord.account_number||memberRecord.bank_account||"").trim();
@@ -2897,7 +2993,7 @@ function renderPayments(){
   const hasReceipt=!!(x.receipt_url||x.screenshot_url||x.receipt_path);
   const receiptMarkup=hasReceipt?'<button type="button" class="receipt-preview-btn" data-view-payment-receipt="'+esc(id)+'">▧ VIEW PAYMENT RECEIPT · OPEN FULL SCREEN</button>':'<div class="receipt-missing">No payment receipt file is linked to this request.</div>';
   const managementReceiptMarkup=isWithdrawal?'<div class="management-receipt-upload-panel"><div class="management-receipt-heading">✦ MANAGEMENT PAYMENT CONFIRMATION</div>'+(x.management_receipt_path?'<div class="management-receipt-saved">✓ A payment receipt is attached to this withdrawal.</div>':'<div class="management-receipt-saved pending">No management payment receipt uploaded yet.</div>')+'<input type="file" accept="image/*,application/pdf" id="managementReceipt_'+esc(key)+'" class="management-receipt-input"><button type="button" class="btn approve-lux" data-upload-management-receipt="'+esc(id)+'">'+(x.management_receipt_path?'↻ REPLACE PAYMENT RECEIPT':'＋ UPLOAD PAYMENT RECEIPT')+'</button></div>':'';
-  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+ftMarkup+telebirrMarkup+bankDetailsMarkup+receiptMarkup+managementReceiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
+  return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+memberIdentityMarkup+ftMarkup+telebirrMarkup+bankDetailsMarkup+receiptMarkup+managementReceiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MANAGEMENT NOTE <span>Optional</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Add an optional management note for the member..."></textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
  }).join("")+'</div>':'<div class="empty">No payment requests match this filter.</div>';
  document.querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>reviewPayment(b.dataset.payment,b.dataset.status,b)));
  document.querySelectorAll("[data-remove-payment]").forEach(b=>b.addEventListener("click",()=>removePaymentRequest(b.dataset.removePayment,b)));
@@ -4205,5 +4301,16 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 })();
 </script>
 
+
+<script>
+(function(){
+ const root=document.getElementById('adminLiveClock');if(!root)return;
+ const time=root.querySelector('.bh-clock-time'),date=root.querySelector('.bh-clock-date');
+ const tf=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+ const df=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+ function tick(){const now=new Date();time.textContent=tf.format(now);date.textContent=df.format(now);}
+ tick();setInterval(tick,1000);
+})();
+</script>
 </body>
 </html>
