@@ -2502,6 +2502,13 @@ function updateDashboardBalanceBreakdown(totalBalance, restrictedBalance){
   const restrictedEl = document.getElementById("homeRestrictedBalance");
   if(availableEl) availableEl.textContent = formatETB(available);
   if(restrictedEl) restrictedEl.textContent = formatETB(restricted);
+  // Show spendable funds in the large headline, but preserve the full ledger
+  // balance in data-raw-balance for existing internal calculations.
+  const headline = document.getElementById("homeBalance");
+  if(headline){
+    headline.dataset.rawBalance = String(total);
+    headline.textContent = isBalanceHidden() ? "******" : formatETB(available);
+  }
   const breakdown = document.getElementById("homeBalanceBreakdown");
   if(breakdown) breakdown.setAttribute("aria-label", "Available " + formatETB(available) + "; restricted " + formatETB(restricted));
   return available;
@@ -4743,7 +4750,7 @@ async function loadAccountBalance(preloadedMember=null){
         if(memStatusEl)memStatusEl.textContent=effStatus;
 
         if(caption){
-            const text="Total account balance";
+            const text="Available account balance";
             caption.textContent=text;
             saveInstantProfileCache({userId:currentUser.id,caption:text});
         }
@@ -6649,4 +6656,4 @@ html body #rules.page .bank-hero > p.bh-readable-hero-copy {
 }
 </style>
 </body>
-                                                                                                                                                                                                                           </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </html>
