@@ -1122,6 +1122,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
      </div>
      <div class="field"><label>MESSAGE BODY</label><textarea id="notifMessage" maxlength="2000" required placeholder="Write a clear, helpful message for all Blue Horizon AI members..."></textarea></div>
      <div class="field">
+      <label for="notifAttachment">PHOTO ATTACHMENT (OPTIONAL · MAX 10 MB)</label>
+      <input id="notifAttachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="width:100%;padding:10px;border:1px solid #dce4ef;border-radius:10px;background:#fff">
+      <small style="display:block;color:#738096;margin-top:6px">Attach one JPG, PNG, WEBP, or GIF image to your official announcement.</small>
+      <div id="notifAttachmentPreview" style="display:none;margin-top:10px"><img id="notifAttachmentPreviewImage" alt="Announcement photo preview" style="max-width:100%;max-height:190px;border-radius:12px;border:1px solid #dce4ef;object-fit:contain"><button type="button" class="btn secondary" id="clearNotifAttachment" style="margin-top:7px">REMOVE PHOTO</button></div>
+     </div>
+     <div class="field">
       <label class="pin-toggle">
        <input type="checkbox" id="notifPinned">
        <span>★ Pin this announcement to the top of the Member Dashboard</span>
@@ -1245,6 +1251,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <label>NOTIFICATION MESSAGE</label>
       <textarea id="mnotifMessage" maxlength="2000" required placeholder="Write a clear, engaging notification message for members..."></textarea>
      </div>
+     <div class="field">
+      <label for="mnotifAttachment">PHOTO ATTACHMENT (OPTIONAL · MAX 10 MB)</label>
+      <input id="mnotifAttachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="width:100%;padding:10px;border:1px solid #dce4ef;border-radius:10px;background:#fff">
+      <small style="display:block;color:#738096;margin-top:6px">A photo is optional. You can send a text-only notification or attach one JPG, PNG, WEBP, or GIF image.</small>
+      <div id="mnotifAttachmentPreview" style="display:none;margin-top:10px"><img id="mnotifAttachmentPreviewImage" alt="Notification photo preview" style="max-width:100%;max-height:190px;border-radius:12px;border:1px solid #dce4ef;object-fit:contain"><button type="button" class="btn secondary" id="clearMnotifAttachment" style="margin-top:7px">REMOVE PHOTO</button></div>
+     </div>
 
      <button class="btn rainbow-send" id="mnotifSubmitBtn" style="width:100%;padding:13px">📨 SEND NOTIFICATION TO MEMBERS</button>
      <div class="feedback" id="mnotifFeedback" role="status"></div>
@@ -1265,6 +1277,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
        <span class="status info" id="mnotifPreviewBadge">INFO</span>
       </div>
       <div class="notif-preview-body" id="mnotifPreviewBody">Your notification message will appear here live as you type...</div>
+      <div id="mnotifPreviewPhotoWrap" style="display:none;margin-top:10px"><img id="mnotifPreviewPhoto" alt="Notification photo preview" style="display:block;max-width:100%;max-height:190px;object-fit:contain;border-radius:12px;border:1px solid #dce4ef"></div>
       <div class="notif-preview-foot">
        <span id="mnotifPreviewRecipientLabel">Recipient: All Registered Members</span>
        <span>Live Preview</span>
@@ -1397,7 +1410,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  </section>
 
  <section class="page" id="tasks">
-  <div class="page-head"><div><h1>Task Management</h1><p>Create and publish tasks for members. Existing tasks are listed below.</p></div><button class="btn secondary" id="reloadTasks">↻ REFRESH TASKS</button></div>
+  <div class="page-head"><div><h1>Task Management</h1><p>Manage member task availability and create or publish tasks.</p></div><button class="btn secondary" id="reloadTasks">↻ REFRESH TASKS</button></div>
+  <div class="panel" id="taskSchedulePanel">
+   <div class="panel-head"><div><h3>Member Task Schedule</h3><p class="sub">Choose the days and Ethiopia-time hours when members can access published tasks. Changes apply when members refresh or reopen the Tasks page.</p></div></div>
+   <form id="taskScheduleForm" style="margin-top:14px">
+    <div class="field"><label>AVAILABLE DAYS</label><div class="schedule-days" style="display:flex;gap:10px;flex-wrap:wrap">
+     <label><input type="checkbox" name="taskScheduleDay" value="1" checked> Monday</label><label><input type="checkbox" name="taskScheduleDay" value="2" checked> Tuesday</label><label><input type="checkbox" name="taskScheduleDay" value="3" checked> Wednesday</label><label><input type="checkbox" name="taskScheduleDay" value="4" checked> Thursday</label><label><input type="checkbox" name="taskScheduleDay" value="5" checked> Friday</label><label><input type="checkbox" name="taskScheduleDay" value="6"> Saturday</label><label><input type="checkbox" name="taskScheduleDay" value="7"> Sunday</label>
+    </div></div>
+    <div class="split-form"><div class="field"><label for="taskScheduleStart">OPENING TIME (ETHIOPIA)</label><input id="taskScheduleStart" type="time" value="03:00" required></div><div class="field"><label for="taskScheduleEnd">CLOSING TIME (ETHIOPIA)</label><input id="taskScheduleEnd" type="time" value="22:00" required></div></div>
+    <button class="btn gold" type="submit">SAVE TASK SCHEDULE</button><div class="feedback" id="taskScheduleFeedback" role="status"></div>
+   </form>
+  </div>
   <div class="panel"><h3>Create New Task</h3><form id="taskForm" style="margin-top:15px">
    <div class="split-form">
     <div class="field"><label>TASK TITLE</label><input id="taskTitle" maxlength="150" required placeholder="Task title"></div>
@@ -1531,6 +1554,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    </div>
   </div>
 
+  <div class="panel" style="margin-top:18px">
+   <div class="panel-head"><div><h3>Invitation Reward Percentages</h3><p class="sub">Set the reward percentage for each referral team. Changes are intended for future eligible deposits only; previously credited rewards are not recalculated.</p></div></div>
+   <form id="referralRatesForm" style="margin-top:14px">
+    <div class="split-form">
+     <div class="field"><label for="referralRateA">TEAM A REWARD (%)</label><input id="referralRateA" type="number" min="0" max="100" step="0.01" value="15" required></div>
+     <div class="field"><label for="referralRateB">TEAM B REWARD (%)</label><input id="referralRateB" type="number" min="0" max="100" step="0.01" value="3" required></div>
+     <div class="field"><label for="referralRateC">TEAM C REWARD (%)</label><input id="referralRateC" type="number" min="0" max="100" step="0.01" value="1" required></div>
+    </div>
+    <button class="btn gold" type="submit">SAVE INVITATION REWARD RATES</button>
+    <div class="feedback" id="referralRatesFeedback"></div>
+   </form>
+  </div>
+
   <div class="panel">
    <div class="panel-head"><div><h3>Approved Withdrawals</h3><p class="sub">Completed/approved withdrawal requests only.</p></div></div>
    <div id="approvedWithdrawalsTable"><div class="loading">Loading approved withdrawals...</div></div>
@@ -1640,6 +1676,8 @@ const TASK_PROOF_BUCKET="task-screenshots";
 const PAYMENT_RECEIPT_BUCKET="deposit-receipts";
 const COMMUNITY_RECEIPT_BUCKET="community-withdrawal-receipts";
 const WITHDRAWAL_PAYMENT_RECEIPT_BUCKET="withdrawal-payment-receipts";
+const ANNOUNCEMENT_BUCKET="member-announcements";
+const MAX_ANNOUNCEMENT_PHOTO_SIZE=10*1024*1024;
 let LEVEL_DAILY_INCOME={1:22,2:44,3:88,4:308,5:440,6:1100,7:2640,8:3300};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2121,6 +2159,12 @@ function updateMemberNotifPreview(){
  if($("mnotifPreviewTitle"))$("mnotifPreviewTitle").textContent=title;
  if($("mnotifPreviewBody"))$("mnotifPreviewBody").textContent=body;
  if(badge){badge.className="status "+type;badge.textContent=badgeLabels[type]||"INFO";}
+ const photoFile=$("mnotifAttachment")?.files?.[0]||null;
+ const photoWrap=$("mnotifPreviewPhotoWrap"),photoImg=$("mnotifPreviewPhoto");
+ if(photoWrap&&photoImg){
+  if(photoFile){photoImg.src=URL.createObjectURL(photoFile);photoWrap.style.display="block";}
+  else{photoImg.removeAttribute("src");photoWrap.style.display="none";}
+ }
 
  if(memberNotifTargetMode==="SINGLE"){
   const uid=($("mnotifTargetUserId")?.value||"").trim();
@@ -2149,7 +2193,7 @@ function updateMemberNotifPreview(){
 async function loadMemberNotifications(){
  const {data,error}=await supabaseClient
   .from("member_notifications")
-  .select("id,user_id,target_user_id,title,body,message,type,is_read,created_by,created_at")
+  .select("id,user_id,target_user_id,title,body,message,type,is_read,created_by,created_at,attachment_url,attachment_name,attachment_type")
   .order("created_at",{ascending:false})
   .limit(120);
  if(error){
@@ -2157,6 +2201,15 @@ async function loadMemberNotifications(){
   return;
  }
  memberNotificationRows=data||[];
+ await Promise.all(memberNotificationRows.map(async n=>{
+  n.attachment_signed_url="";
+  if(n.attachment_url && String(n.attachment_type||"").toLowerCase().startsWith("image/")){
+   try{
+    const {data:signed,error:signedError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(n.attachment_url,900);
+    if(!signedError&&signed?.signedUrl)n.attachment_signed_url=signed.signedUrl;
+   }catch(_e){}
+  }
+ }));
  renderMemberNotifications();
 }
 
@@ -2195,6 +2248,7 @@ function renderMemberNotifications(){
    '<div class="meta-time">Sent: '+dateFmt(n.created_at)+'</div></div>'+
    '<span class="status '+esc(t)+'">'+esc(typeLabels[t]||"INFO")+'</span></div>'+
    '<p style="margin-top:10px;padding:11px 13px;background:rgba(255,255,255,.85);border:1px solid #dce6f4;border-radius:11px;color:#1e293b;white-space:pre-line">'+esc(msgText)+'</p>'+
+   (n.attachment_signed_url?'<div style="margin-top:10px"><img src="'+esc(n.attachment_signed_url)+'" alt="Notification photo" loading="lazy" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;border:1px solid #e2e9f4"></div>':'')+
    '<div class="actions" style="margin-top:12px">'+
    '<button type="button" class="btn secondary" data-mnotif-resend="'+esc(id)+'">↻ RE-SEND</button>'+
    '<button type="button" class="btn decline-lux" data-mnotif-del="'+esc(id)+'" data-mnotif-title="'+esc(n.title||"Notification")+'">✕ DELETE</button>'+
@@ -2208,12 +2262,19 @@ function renderMemberNotifications(){
 async function sendMemberNotification(e){
  e.preventDefault();
  const btn=$("mnotifSubmitBtn");
+ const file=$("mnotifAttachment")?.files?.[0]||null;
+ let uploadedPath="";
  try{
   requireManagement();
   const title=$("mnotifTitle").value.trim();
   const bodyText=$("mnotifMessage").value.trim();
   const type=$("mnotifType").value||"info";
   if(!title||!bodyText)return;
+  if(file){
+   const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+   if(!allowed.includes(file.type))throw new Error("Choose a JPG, PNG, WEBP, or GIF image.");
+   if(file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE)throw new Error("Notification photo must be 10 MB or smaller.");
+  }
 
   let targetUid=null;
   let recipientSummary="All Registered Members";
@@ -2232,7 +2293,8 @@ async function sendMemberNotification(e){
    rows:[
     {label:"Title",value:title},
     {label:"Recipient",value:recipientSummary},
-    {label:"Style",value:type.toUpperCase()}
+    {label:"Style",value:type.toUpperCase()},
+    {label:"Photo attached",value:file?file.name:"No"}
    ],
    confirmText:"📨 SEND NOW",
    danger:false
@@ -2240,6 +2302,12 @@ async function sendMemberNotification(e){
   if(!ok)return;
 
   if(btn){btn.disabled=true;btn.textContent="SENDING...";}
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   uploadedPath=currentUser.id+"/notifications/"+Date.now()+"_"+safeName;
+   const {error:uploadError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
+   if(uploadError)throw uploadError;
+  }
   // Personal notifications need a recipient UUID so each member's
   // dashboard can find and count their own unread notification.
   const basePayload={
@@ -2250,6 +2318,7 @@ async function sendMemberNotification(e){
    is_read:false,
    created_by:currentUser.id
   };
+  if(uploadedPath){basePayload.attachment_url=uploadedPath;basePayload.attachment_name=file.name;basePayload.attachment_type=file.type;}
 
   if(memberNotifTargetMode==="SINGLE"){
    const {error}=await supabaseClient.from("member_notifications").insert({
@@ -2289,6 +2358,7 @@ async function sendMemberNotification(e){
   }
 
   $("memberNotifForm").reset();
+  clearMnotifAttachmentPreview();
   syncCustomSelect($("mnotifType"));
   setMemberNotifTargetMode("ALL");
   updateMemberNotifPreview();
@@ -2297,12 +2367,35 @@ async function sendMemberNotification(e){
   showToast(doneMsg,"success");
   await loadMemberNotifications();
  }catch(err){
+  if(uploadedPath){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove([uploadedPath]);}catch(_e){}}
   const msg="Could not send notification: "+(err.message||"Error");
   feedback("mnotifFeedback",msg,true);
   showToast(msg,"error");
  }finally{
   if(btn){btn.disabled=false;btn.textContent="📨 SEND NOTIFICATION TO MEMBERS";}
  }
+}
+
+function clearMnotifAttachmentPreview(){
+ const input=$("mnotifAttachment"),wrap=$("mnotifAttachmentPreview"),img=$("mnotifAttachmentPreviewImage");
+ if(input)input.value="";
+ if(img)img.removeAttribute("src");
+ if(wrap)wrap.style.display="none";
+ const previewImg=$("mnotifPreviewPhoto"),previewWrap=$("mnotifPreviewPhotoWrap");
+ if(previewImg)previewImg.removeAttribute("src");
+ if(previewWrap)previewWrap.style.display="none";
+}
+function updateMnotifAttachmentPreview(){
+ const input=$("mnotifAttachment"),file=input?.files?.[0]||null,wrap=$("mnotifAttachmentPreview"),img=$("mnotifAttachmentPreviewImage");
+ if(!file){clearMnotifAttachmentPreview();updateMemberNotifPreview();return;}
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE){
+  clearMnotifAttachmentPreview();
+  feedback("mnotifFeedback",file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?"Photo must be 10 MB or smaller.":"Choose a JPG, PNG, WEBP, or GIF image.",true);
+  return;
+ }
+ if(img)img.src=URL.createObjectURL(file);
+ if(wrap)wrap.style.display="block";
+ updateMemberNotifPreview();
 }
 
 async function resendMemberNotification(id){
@@ -2319,7 +2412,10 @@ async function resendMemberNotification(id){
    type:item.type||"info",
    user_id:uid,
    target_user_id:uid,
-   created_by:currentUser.id
+   created_by:currentUser.id,
+   attachment_url:item.attachment_url||null,
+   attachment_name:item.attachment_name||null,
+   attachment_type:item.attachment_type||null
   });
   if(error)throw error;
   showToast("Notification re-sent to members.","success");
@@ -2362,6 +2458,15 @@ async function loadNotifications(){
   return;
  }
  notificationRows=data||[];
+ await Promise.all(notificationRows.map(async n=>{
+  n.attachment_signed_url="";
+  if(n.attachment_url && String(n.attachment_type||"").toLowerCase().startsWith("image/")){
+   try{
+    const {data:signed,error:signedError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(n.attachment_url,900);
+    if(!signedError&&signed?.signedUrl)n.attachment_signed_url=signed.signedUrl;
+   }catch(_e){}
+  }
+ }));
  renderNotifications();
  renderOverview();
 }
@@ -2392,6 +2497,7 @@ function renderNotifications(){
    '<div class="meta-time">Broadcasted: '+dateFmt(n.created_at)+(pinned?' · <strong>Pinned to Top</strong>':'')+'</div></div>'+
    '<span class="status '+esc(t)+'">'+esc(typeLabels[t]||"INFO")+'</span></div>'+
    '<p style="margin-top:10px;padding:11px 13px;background:#f4f7fc;border:1px solid #e2e9f4;border-radius:10px;color:#27384f;white-space:pre-line">'+esc(n.body)+'</p>'+
+   (n.attachment_signed_url?'<div style="margin-top:10px"><img src="'+esc(n.attachment_signed_url)+'" alt="Announcement photo" loading="lazy" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;border:1px solid #e2e9f4"></div>':'')+
    '<div class="actions" style="margin-top:12px">'+
    '<button type="button" class="btn secondary" data-notif-pin="'+esc(id)+'" data-pinned="'+(pinned?"1":"0")+'">'+(pinned?'☆ UNPIN':'★ PIN TO TOP')+'</button>'+
    '<button type="button" class="btn decline-lux" data-notif-del="'+esc(id)+'" data-notif-title="'+esc(n.title)+'">✕ DELETE</button>'+
@@ -2405,6 +2511,9 @@ function renderNotifications(){
 async function publishNotification(e){
  e.preventDefault();
  const btn=$("notifSubmitBtn");
+ const fileInput=$("notifAttachment");
+ const file=fileInput?.files?.[0]||null;
+ let uploadedPath="";
  try{
   requireManagement();
   const title=$("notifTitle").value.trim();
@@ -2412,6 +2521,11 @@ async function publishNotification(e){
   const type=$("notifType").value||"info";
   const is_pinned=!!$("notifPinned").checked;
   if(!title||!message)return;
+  if(file){
+   const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+   if(!allowed.includes(file.type))throw new Error("Choose a JPG, PNG, WEBP, or GIF image.");
+   if(file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE)throw new Error("Announcement photo must be 10 MB or smaller.");
+  }
 
   const ok=await askConfirm({
    kicker:"GLOBAL BROADCAST · ALL MEMBERS",
@@ -2420,6 +2534,7 @@ async function publishNotification(e){
    rows:[
     {label:"Headline",value:title},
     {label:"Category",value:type.toUpperCase()},
+    {label:"Photo attached",value:file?file.name:"No"},
     {label:"Pinned",value:is_pinned?"Yes (Top of Feed)":"No"}
    ],
    confirmText:"✦ PUBLISH NOW",
@@ -2428,28 +2543,53 @@ async function publishNotification(e){
   if(!ok)return;
 
   if(btn){btn.disabled=true;btn.textContent="PUBLISHING...";}
-  const {error}=await supabaseClient.from("member_announcements").insert({
-   title,
-   body:message,
-   type,
-   is_pinned,
-   created_by:currentUser.id
-  });
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   uploadedPath=currentUser.id+"/"+Date.now()+"_"+safeName;
+   const {error:uploadError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
+   if(uploadError)throw uploadError;
+  }
+  const payload={title,body:message,type,is_pinned,created_by:currentUser.id};
+  if(uploadedPath){payload.attachment_url=uploadedPath;payload.attachment_name=file.name;payload.attachment_type=file.type;}
+  const {error}=await supabaseClient.from("member_announcements").insert(payload);
   if(error)throw error;
 
   $("notifForm").reset();
+  clearNotifAttachmentPreview();
   syncCustomSelect($("notifType"));
   updateNotifPreview();
   feedback("notifFeedback","✓ Announcement published to the Official Announcements feed.",false);
   showToast("Official announcement published for all members.","success");
+  uploadedPath="";
   await loadNotifications();
  }catch(err){
+  if(uploadedPath){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove([uploadedPath]);}catch(_e){}}
   const msg="Failed to publish announcement: "+(err.message||"Error");
   feedback("notifFeedback",msg,true);
   showToast(msg,"error");
  }finally{
   if(btn){btn.disabled=false;btn.textContent="✦ PUBLISH TO ALL MEMBERS";}
  }
+}
+
+function clearNotifAttachmentPreview(){
+ const input=$("notifAttachment"),wrap=$("notifAttachmentPreview"),img=$("notifAttachmentPreviewImage");
+ if(input)input.value="";
+ if(img)img.removeAttribute("src");
+ if(wrap)wrap.style.display="none";
+}
+
+function updateNotifAttachmentPreview(){
+ const input=$("notifAttachment"),file=input?.files?.[0],wrap=$("notifAttachmentPreview"),img=$("notifAttachmentPreviewImage");
+ if(!wrap||!img)return;
+ if(!file){clearNotifAttachmentPreview();return;}
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE){
+  clearNotifAttachmentPreview();
+  feedback("notifFeedback",file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?"Photo must be 10 MB or smaller.":"Choose a JPG, PNG, WEBP, or GIF image.",true);
+  return;
+ }
+ img.src=URL.createObjectURL(file);
+ wrap.style.display="block";
 }
 
 async function togglePinNotification(id,currentlyPinned,btn){
@@ -2479,8 +2619,13 @@ async function deleteNotification(id,title){
    danger:true
   });
   if(!ok)return;
+  const target=notificationRows.find(n=>String(n.id)===String(id));
   const {error}=await supabaseClient.from("member_announcements").delete().eq("id",id);
   if(error)throw error;
+  if(target?.attachment_url){
+   const {error:storageError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove([target.attachment_url]);
+   if(storageError)console.warn("Announcement deleted, but its photo could not be removed:",storageError.message);
+  }
   showToast("Announcement deleted.","info");
   await loadNotifications();
  }catch(err){
@@ -2917,6 +3062,10 @@ async function loadPlatformSettings(){
   const map=new Map((data||[]).map(r=>[r.key,r.value||{}]));
   const ctrl=map.get("platform_controls")||{};
   const links=map.get("support_links")||{};
+  const referralRates=map.get("referral_reward_rates")||{team_a:15,team_b:3,team_c:1};
+  if($("referralRateA"))$("referralRateA").value=String(referralRates.team_a ?? 15);
+  if($("referralRateB"))$("referralRateB").value=String(referralRates.team_b ?? 3);
+  if($("referralRateC"))$("referralRateC").value=String(referralRates.team_c ?? 1);
   if($("ctrlDepositsOpen")){$("ctrlDepositsOpen").value=String(ctrl.deposits_open!==false);syncCustomSelect($("ctrlDepositsOpen"));}
   if($("ctrlWithdrawalsOpen")){$("ctrlWithdrawalsOpen").value=String(ctrl.withdrawals_open!==false);syncCustomSelect($("ctrlWithdrawalsOpen"));}
   if($("ctrlUnlockNote"))$("ctrlUnlockNote").value=ctrl.vip_unlock_note||"";
@@ -2948,6 +3097,60 @@ async function savePlatformControls(e){
   showToast(msg,"error");
  }
 }
+async function saveReferralRewardRates(e){
+ e.preventDefault();
+ try{
+  requireManagement();
+  const val={team_a:Number($("referralRateA").value),team_b:Number($("referralRateB").value),team_c:Number($("referralRateC").value)};
+  for(const [team,rate] of Object.entries(val)){
+   if(!Number.isFinite(rate)||rate<0||rate>100)throw new Error("Each team reward must be between 0 and 100 percent.");
+  }
+  const {error}=await supabaseClient.from("platform_settings").upsert({key:"referral_reward_rates",value:val,updated_at:new Date().toISOString()},{onConflict:"key"});
+  if(error)throw error;
+  feedback("referralRatesFeedback","✓ Invitation reward percentages saved. The deposit-crediting database function must read these settings for future rewards.",false);
+  showToast("Invitation reward percentages saved.","success");
+ }catch(err){
+  const msg=formatPlatformSettingsError(err,"Could not save invitation reward percentages");
+  feedback("referralRatesFeedback",msg,true);
+  showToast(msg,"error");
+ }
+}
+const DEFAULT_TASK_SCHEDULE={days:[1,2,3,4,5],start_time:"03:00",end_time:"22:00",timezone:"Africa/Addis_Ababa"};
+async function loadTaskScheduleSettings(){
+ try{
+  requireManagement();
+  const {data,error}=await supabaseClient.from("platform_settings").select("value").eq("key","task_schedule").maybeSingle();
+  if(error)throw error;
+  const schedule={...DEFAULT_TASK_SCHEDULE,...(data?.value||{})};
+  document.querySelectorAll('input[name="taskScheduleDay"]').forEach(input=>{input.checked=(schedule.days||DEFAULT_TASK_SCHEDULE.days).map(Number).includes(Number(input.value));});
+  $("taskScheduleStart").value=schedule.start_time||"03:00";
+  $("taskScheduleEnd").value=schedule.end_time||"22:00";
+  feedback("taskScheduleFeedback","Current member task schedule loaded.",false);
+ }catch(err){
+  feedback("taskScheduleFeedback",formatPlatformSettingsError(err,"Could not load task schedule"),true);
+ }
+}
+async function saveTaskSchedule(e){
+ e.preventDefault();
+ try{
+  requireManagement();
+  const days=Array.from(document.querySelectorAll('input[name="taskScheduleDay"]:checked')).map(input=>Number(input.value)).sort((a,b)=>a-b);
+  const start_time=$("taskScheduleStart").value;
+  const end_time=$("taskScheduleEnd").value;
+  if(!days.length)throw new Error("Select at least one available day.");
+  if(!start_time||!end_time||start_time>=end_time)throw new Error("Closing time must be later than opening time.");
+  const value={days,start_time,end_time,timezone:"Africa/Addis_Ababa"};
+  const {error}=await supabaseClient.from("platform_settings").upsert({key:"task_schedule",value,updated_at:new Date().toISOString()},{onConflict:"key"});
+  if(error)throw error;
+  feedback("taskScheduleFeedback","✓ Member task schedule saved successfully.",false);
+  showToast("Member task schedule updated.","success");
+ }catch(err){
+  const msg=formatPlatformSettingsError(err,"Could not save task schedule");
+  feedback("taskScheduleFeedback",msg,true);
+  showToast(msg,"error");
+ }
+}
+
 async function saveSupportLinks(e){
  e.preventDefault();
  try{
@@ -3993,6 +4196,8 @@ $("mnotifTargetUserId")?.addEventListener("input",updateMemberNotifPreview);
 $("mnotifTitle")?.addEventListener("input",updateMemberNotifPreview);
 $("mnotifMessage")?.addEventListener("input",updateMemberNotifPreview);
 $("mnotifType")?.addEventListener("change",updateMemberNotifPreview);
+$("mnotifAttachment")?.addEventListener("change",updateMnotifAttachmentPreview);
+$("clearMnotifAttachment")?.addEventListener("click",()=>{clearMnotifAttachmentPreview();updateMemberNotifPreview();});
 document.querySelectorAll("[data-mnotif-filter]").forEach(btn=>{
  btn.addEventListener("click",()=>{
   activeMemberNotifFilter=btn.dataset.mnotifFilter||"";
@@ -4006,6 +4211,8 @@ document.querySelectorAll("[data-mnotif-filter]").forEach(btn=>{
 });
 $("reloadNotifications")?.addEventListener("click",loadNotifications);
 $("notifForm")?.addEventListener("submit",publishNotification);
+$("notifAttachment")?.addEventListener("change",updateNotifAttachmentPreview);
+$("clearNotifAttachment")?.addEventListener("click",clearNotifAttachmentPreview);
 $("notifTitle")?.addEventListener("input",updateNotifPreview);
 $("notifMessage")?.addEventListener("input",updateNotifPreview);
 $("notifType")?.addEventListener("change",updateNotifPreview);
@@ -4042,6 +4249,8 @@ $("banMemberBtn")?.addEventListener("click",()=>setMemberWithdrawalBan(true));
 $("unbanMemberBtn")?.addEventListener("click",()=>setMemberWithdrawalBan(false));
 $("bankBanForm")?.addEventListener("submit",addBannedAccount);
 $("platformControlsForm")?.addEventListener("submit",savePlatformControls);
+$("referralRatesForm")?.addEventListener("submit",saveReferralRewardRates);
+$("taskScheduleForm")?.addEventListener("submit",saveTaskSchedule);
 $("linksForm")?.addEventListener("submit",saveSupportLinks);
 $("memberSearch").addEventListener("input",renderMembers);$("memberStatusFilter").addEventListener("change",renderMembers);
 $("vipMemberId")?.addEventListener("input",updateVipMemberPreview);
