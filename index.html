@@ -2130,7 +2130,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <h2 class="page-title">Daily Tasks</h2><p class="page-description">View published tasks, tick that you have seen the video, and submit your screenshot proof for owner review.</p>
     <div class="bank-hero"><h3>BLUE HORIZON AI TASK CENTER</h3><p>Watch the task video, tick "I have seen the video", and upload a screenshot as proof to submit to the owner.</p></div>
     <div class="task-toolbar"><div><strong style="color:#102447;font-size:14px">Available Tasks</strong><div class="task-count" id="taskCount">Loading tasks...</div></div><button class="task-refresh" id="taskRefreshButton" onclick="loadTasks()">&#8635; REFRESH TASKS</button></div>
-    <div class="task-file-hint" style="margin:0 0 12px">Member task hours: Monday-Friday, 3:00 AM-10:00 PM Ethiopia time. No task access on Saturday or Sunday.</div>
+    <div class="task-file-hint" id="memberTaskScheduleHint" style="margin:0 0 12px">Loading member task schedule...</div>
     <div id="taskList"><div class="task-loading">Loading published tasks...</div></div>
 </section>
 
@@ -3248,6 +3248,37 @@ function formatTaskDeadline(deadline){
     return date.toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
 }
 
+const DEFAULT_MEMBER_TASK_SCHEDULE={days:[1,2,3,4,5],start_time:"03:00",end_time:"22:00",timezone:"Africa/Addis_Ababa"};
+let memberTaskSchedule={...DEFAULT_MEMBER_TASK_SCHEDULE};
+function taskScheduleMinutes(value,fallback){
+    const match=/^(\d{2}):(\d{2})$/.exec(String(value||""));
+    if(!match)return fallback;
+    const hour=Number(match[1]),minute=Number(match[2]);
+    return hour<=23&&minute<=59?hour*60+minute:fallback;
+}
+function formatTaskScheduleLabel(schedule){
+    const names=["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+    const days=(schedule.days||[]).map(Number).filter(day=>day>=1&&day<=7).sort((a,b)=>a-b).map(day=>names[day]);
+    const dayText=days.length===7?"Every day":days.length?days.join(", "):"No days selected";
+    return "Member task hours: "+dayText+", "+schedule.start_time+"–"+schedule.end_time+" Ethiopia time.";
+}
+async function loadMemberTaskSchedule(){
+    const {data,error}=await supabaseClient.from("platform_settings").select("value").eq("key","task_schedule").maybeSingle();
+    if(error)throw error;
+    const saved=data?.value||{};
+    const days=Array.isArray(saved.days)?saved.days.map(Number).filter(day=>Number.isInteger(day)&&day>=1&&day<=7):DEFAULT_MEMBER_TASK_SCHEDULE.days;
+    memberTaskSchedule={...DEFAULT_MEMBER_TASK_SCHEDULE,...saved,days};
+    const hint=document.getElementById("memberTaskScheduleHint");
+    if(hint)hint.textContent=formatTaskScheduleLabel(memberTaskSchedule);
+    return memberTaskSchedule;
+}
+function isWithinMemberTaskSchedule(now,schedule){
+    const allowedDays=(schedule.days||[]).map(Number);
+    const start=taskScheduleMinutes(schedule.start_time,180);
+    const end=taskScheduleMinutes(schedule.end_time,1320);
+    return allowedDays.includes(now.day)&&now.minutes>=start&&now.minutes<end;
+}
+
 async function loadTasks(){
     const list=document.getElementById("taskList");
     const count=document.getElementById("taskCount");
@@ -3258,10 +3289,11 @@ async function loadTasks(){
     list.innerHTML='<div class="task-loading">Loading published tasks...</div>';
     count.textContent="Checking for available tasks...";
     try{
+        const schedule=await loadMemberTaskSchedule();
         const scheduleNow=getEthiopiaScheduleNow();
-        if(scheduleNow.day<1||scheduleNow.day>5||scheduleNow.minutes<180||scheduleNow.minutes>=1320){
+        if(!isWithinMemberTaskSchedule(scheduleNow,schedule)){
             count.textContent="Task access is currently closed";
-            list.innerHTML='<div class="task-empty"><div class="task-empty-icon">&#128274;</div><h3>Task Access Closed</h3><p>Members can view and receive tasks Monday-Friday, 3:00 AM-10:00 PM Ethiopia time. Please return during the task schedule.</p></div>';
+            list.innerHTML='<div class="task-empty"><div class="task-empty-icon">&#128274;</div><h3>Task Access Closed</h3><p>Task access is currently outside the management-set schedule. Please return during the published task hours.</p></div>';
             taskListCache=[];
             return;
         }
@@ -5234,7 +5266,7 @@ async function loadMemberNotifications(){
     box.innerHTML='<div class="announcement-feed-empty">Loading your notifications...</div>';
     try{
         const {data,error}=await supabaseClient.from("member_notifications")
-            .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at")
+            .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at,attachment_url,attachment_name,attachment_type")
             .or("user_id.eq."+currentUser.id+",target_user_id.eq."+currentUser.id)
             .order("created_at",{ascending:false}).limit(100);
         if(error)throw error;
@@ -5266,11 +5298,25 @@ async function loadMemberNotifications(){
             updateMemberNotificationBadge(0);
         }
 
-        const cards=rows.map(n=>{
+        const cards=await Promise.all(rows.map(async n=>{
             const text=n.message||n.body||"";
             const unread=n.is_read===false;
-            return '<article class="announcement-feed-card" style="'+(unread?'border-left:4px solid #df3155!important;':'')+'"><div class="announcement-feed-meta">PERSONAL NOTIFICATION · '+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':' · READ')+'</div><h3>'+escapeHTML(n.title||"Notification")+'</h3><p>'+escapeHTML(text)+'</p></article>';
-        });
+            let attachmentHTML="";
+            const attachmentPath=n.attachment_url||"";
+            const attachmentName=escapeHTML(n.attachment_name||attachmentPath.split("/").pop()||"Attachment");
+            const attachmentType=String(n.attachment_type||"").toLowerCase();
+            if(attachmentPath){
+                const signedUrl=await createSafeSignedUrl(ANNOUNCEMENT_BUCKET,attachmentPath,900);
+                if(signedUrl){
+                    if(attachmentType.startsWith("image/")){
+                        attachmentHTML='<img class="announcement-feed-attachment" src="'+escapeHTML(signedUrl)+'" alt="'+attachmentName+'" loading="lazy">';
+                    }else{
+                        attachmentHTML='<a class="announcement-feed-file" href="'+escapeHTML(signedUrl)+'" target="_blank" rel="noopener noreferrer">&#128206; '+attachmentName+'</a>';
+                    }
+                }
+            }
+            return '<article class="announcement-feed-card" style="'+(unread?'border-left:4px solid #df3155!important;':'')+'"><div class="announcement-feed-meta">PERSONAL NOTIFICATION · '+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':' · READ')+'</div><h3>'+escapeHTML(n.title||"Notification")+'</h3>'+(text?'<p>'+escapeHTML(text)+'</p>':'')+attachmentHTML+'</article>';
+        }));
         box.innerHTML=renderSeeMoreList(cards,'member-notifications','NOTIFICATIONS',5);
         if(markReadError){
             const note=document.createElement("p");
