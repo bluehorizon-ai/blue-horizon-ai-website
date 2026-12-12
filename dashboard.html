@@ -5264,12 +5264,21 @@ async function loadMemberNotifications(){
     if(!box||!currentUser)return;
     box.innerHTML='<div class="announcement-feed-empty">Loading your notifications...</div>';
     try{
-        const {data,error}=await supabaseClient.from("member_notifications")
-            .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at,attachment_url,attachment_name,attachment_type")
-            .or("user_id.eq."+currentUser.id+",target_user_id.eq."+currentUser.id)
-            .order("created_at",{ascending:false}).limit(100);
-        if(error)throw error;
-        const rows=data||[];
+        // Read the complete notification history in pages. This avoids the old
+        // 100-row cutoff and keeps older admin notifications in the feed.
+        const pageSize=500;
+        const rows=[];
+        for(let offset=0;;offset+=pageSize){
+            const {data,error}=await supabaseClient.from("member_notifications")
+                .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at,attachment_url,attachment_name,attachment_type")
+                .or("user_id.eq."+currentUser.id+",target_user_id.eq."+currentUser.id)
+                .order("created_at",{ascending:false})
+                .range(offset,offset+pageSize-1);
+            if(error)throw error;
+            const page=data||[];
+            rows.push(...page);
+            if(page.length<pageSize)break;
+        }
         if(!rows.length){
             updateMemberNotificationBadge(0);
             box.innerHTML='<div class="announcement-feed-empty">You have no personal notifications yet.</div>';
@@ -5280,15 +5289,21 @@ async function loadMemberNotifications(){
         // Persist the read state in Supabase so the unread badge stays cleared
         // after refresh or on another device, not just in the current page.
         const unreadIds=rows.filter(n=>n.is_read===false).map(n=>n.id).filter(id=>id!==null&&id!==undefined);
+        const originallyUnreadIds=new Set(unreadIds.map(String));
         let markReadError=null;
         if(unreadIds.length){
-            const {error:updateError}=await supabaseClient.from("member_notifications")
-                .update({is_read:true}).in("id",unreadIds);
-            markReadError=updateError||null;
+            // Update in batches so a long notification history does not create
+            // an oversized request.
+            for(let i=0;i<unreadIds.length;i+=500){
+                const batch=unreadIds.slice(i,i+500);
+                const {error:updateError}=await supabaseClient.from("member_notifications")
+                    .update({is_read:true}).in("id",batch);
+                if(updateError){markReadError=updateError;break;}
+            }
             if(markReadError){
                 console.warn("Could not mark personal notifications as read:",markReadError.message);
             }else{
-                rows.forEach(n=>{if(unreadIds.includes(n.id))n.is_read=true;});
+                rows.forEach(n=>{if(originallyUnreadIds.has(String(n.id)))n.is_read=true;});
             }
         }
         if(markReadError){
@@ -5299,7 +5314,7 @@ async function loadMemberNotifications(){
 
         const cards=await Promise.all(rows.map(async n=>{
             const text=n.message||n.body||"";
-            const unread=n.is_read===false;
+            const unread=originallyUnreadIds.has(String(n.id));
             let attachmentHTML="";
             const attachmentPath=n.attachment_url||"";
             const attachmentName=escapeHTML(n.attachment_name||attachmentPath.split("/").pop()||"Attachment");
@@ -5308,15 +5323,15 @@ async function loadMemberNotifications(){
                 const signedUrl=await createSafeSignedUrl(ANNOUNCEMENT_BUCKET,attachmentPath,900);
                 if(signedUrl){
                     if(attachmentType.startsWith("image/")){
-                        attachmentHTML='<img class="announcement-feed-attachment" src="'+escapeHTML(signedUrl)+'" alt="'+attachmentName+'" loading="lazy">';
+                        attachmentHTML='<div class="member-notification-photo-wrap"><img class="announcement-feed-attachment member-notification-photo" src="'+escapeHTML(signedUrl)+'" alt="'+attachmentName+'" loading="lazy"></div>';
                     }else{
                         attachmentHTML='<a class="announcement-feed-file" href="'+escapeHTML(signedUrl)+'" target="_blank" rel="noopener noreferrer">&#128206; '+attachmentName+'</a>';
                     }
                 }
             }
-            return '<article class="announcement-feed-card" style="'+(unread?'border-left:4px solid #df3155!important;':'')+'"><div class="announcement-feed-meta">PERSONAL NOTIFICATION · '+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':' · READ')+'</div><h3>'+escapeHTML(n.title||"Notification")+'</h3>'+(text?'<p>'+escapeHTML(text)+'</p>':'')+attachmentHTML+'</article>';
+            return '<article class="announcement-feed-card member-notification-card '+(unread?'is-unread':'')+'">'+attachmentHTML+'<div class="announcement-feed-meta"><span class="member-notification-type">'+escapeHTML(String(n.type||"OFFICIAL").replace(/[_-]+/g," ").toUpperCase())+'</span><span>'+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':' · READ')+'</span></div><h3>'+escapeHTML(n.title||"Notification")+'</h3>'+(text?'<p>'+escapeHTML(text)+'</p>':'')+'</article>';
         }));
-        box.innerHTML=renderSeeMoreList(cards,'member-notifications','NOTIFICATIONS',5);
+        box.innerHTML=renderSeeMoreList(cards,'member-notifications','NOTIFICATIONS',cards.length);
         if(markReadError){
             const note=document.createElement("p");
             note.className="announcement-feed-empty";
@@ -6131,6 +6146,25 @@ html body #tasks .bank-hero p{
 .member-notification-modal-footer button{border:1px solid #c8def4;border-radius:10px;padding:8px 13px;background:linear-gradient(120deg,#eaf5ff,#f4edff);color:#17538e;font-weight:850;cursor:pointer}
 @media(max-width:520px){.brand-title-row{gap:10px;justify-content:flex-start}.brand-title-row h2{font-size:clamp(16px,4.5vw,22px)}.brand-notification-divider{font-size:30px}.member-top-notification{width:43px;height:43px;flex-basis:43px;border-radius:14px}.member-notification-overlay{padding:12px}.member-notification-modal{max-height:82vh;border-radius:19px}}
 
+/* Premium member notification feed: full-width photo first, then clear content. */
+.member-notification-overlay{opacity:0;transition:opacity .24s ease;}
+.member-notification-overlay.is-open{opacity:1;}
+.member-notification-modal{transform:translateY(18px) scale(.975);opacity:0;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .24s ease;}
+.member-notification-overlay.is-open .member-notification-modal{transform:translateY(0) scale(1);opacity:1;}
+.member-notification-modal-feed{background:radial-gradient(circle at 5% 0%,rgba(59,130,246,.09),transparent 36%),radial-gradient(circle at 100% 35%,rgba(168,85,247,.08),transparent 34%),linear-gradient(180deg,#f5f8ff 0%,#f8f7ff 100%);}
+.member-notification-card{position:relative;overflow:hidden!important;padding:0!important;border:1px solid #dce7f7!important;border-left:4px solid #287bd1!important;border-radius:17px!important;background:linear-gradient(145deg,#fff 0%,#f8fbff 65%,#fbf8ff 100%)!important;box-shadow:0 8px 22px rgba(20,49,91,.08)!important;transition:transform .2s ease,box-shadow .2s ease;}
+.member-notification-card:hover{transform:translateY(-2px);box-shadow:0 13px 27px rgba(20,49,91,.13)!important;}
+.member-notification-card.is-unread{border-left-color:#e23d68!important;background:linear-gradient(145deg,#fff 0%,#fff8fb 58%,#f4f7ff 100%)!important;}
+.member-notification-card .announcement-feed-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;padding:13px 15px 0;margin:0;color:#667b9b;font-size:9px;letter-spacing:.45px;}
+.member-notification-type{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;background:linear-gradient(120deg,#e0f2fe,#ede9fe);color:#4c3a9c;font-weight:900;}
+.member-notification-card h3{padding:9px 15px 0!important;margin:0 0 4px!important;color:#102b55!important;font-size:16px!important;font-weight:900!important;}
+.member-notification-card p{padding:0 15px 15px!important;margin:7px 0 0!important;color:#52647c!important;font-size:13px!important;line-height:1.75!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;}
+.member-notification-photo-wrap{width:100%;padding:0;margin:0;background:linear-gradient(120deg,#dcecff,#eee7ff,#fff0d8);}
+.member-notification-photo{display:block!important;width:100%!important;max-width:100%!important;max-height:340px!important;height:auto!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#edf3fc!important;}
+.member-notification-card .announcement-feed-file{margin:12px 15px 15px!important;}
+.member-notification-modal-footer{background:linear-gradient(110deg,#fff,#f4f7ff);}
+@media(max-width:520px){.member-notification-photo{max-height:280px!important}.member-notification-card h3{font-size:15px!important}.member-notification-modal-feed{padding:11px}}
+
 
 /* Final header placement: logo and separator stay left; premium bell sits at the far right. */
 .brand-title-row{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0}
@@ -6886,4 +6920,4 @@ button,a,[role="button"]{
 }
 </style>
 </body>
-    </html>
+                                          </html>
