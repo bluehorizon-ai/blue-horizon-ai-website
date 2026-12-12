@@ -114,7 +114,7 @@ async function refreshTeamBreakdownData() {
                 if (member.commission > 0) member.isActive = true;
             }
             teamBreakdownState[tier] = {
-                rate: tier === "A" ? "15%" : tier === "B" ? "3%" : "1%",
+                rate: tier === "A" ? (Number(TEAM_A_INVITATION_RATE ?? 15) + "%") : tier === "B" ? "3%" : "1%",
                 members: byTier[tier],
                 totalEarned: Number(sums[tier].toFixed(2)),
                 accessMessage: ""
@@ -2143,7 +2143,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <p class="payment-description">Choose the type of request and enter the amount. Your request will be saved for owner review.</p>
     <div class="payment-type-grid">
         <button type="button" class="payment-type-option active" id="depositChoice" onclick="selectPaymentType('Deposit')"><span class="payment-icon">&#128176;</span><strong>Deposit</strong><small>Minimum deposit: 500 ETB</small></button>
-        <button type="button" class="payment-type-option" id="withdrawalChoice" onclick="selectPaymentType('Withdrawal')"><span class="payment-icon">&#127974;</span><strong>Withdrawal</strong><small>15% platform withdrawal fee</small></button>
+        <button type="button" class="payment-type-option" id="withdrawalChoice" onclick="selectPaymentType('Withdrawal')"><span class="payment-icon">&#127974;</span><strong>Withdrawal</strong><small id="wdFeeChoiceLabel">Loading current withdrawal fee...</small></button>
     </div>
     <input type="hidden" id="paymentType" value="Deposit">
     <div class="payment-field" id="depositMethodField">
@@ -2193,7 +2193,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <div class="task-file-hint" id="withdrawalScheduleHint" style="margin-top:8px">Withdrawal hours: Monday-Friday, 9:00 AM-10:00 PM Ethiopia time. Saturday and Sunday are closed.</div>
     <div class="payment-message" id="paymentMessage" role="status"></div>
     <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer">&#9992; CONTACT OFFICIAL CUSTOMER SERVICE</a>
-    <div class="payment-disclaimer"><strong>Important:</strong> Submitting a withdrawal immediately deducts the requested amount from your balance so it cannot be spent twice; if declined by management, the amount is refunded. A 15% platform withdrawal fee is deducted from the requested withdrawal amount. The estimated net payout is 85% of the requested amount.</div>
+    <div class="payment-disclaimer"><strong>Important:</strong> Submitting a withdrawal immediately deducts the requested amount from your balance so it cannot be spent twice; if declined by management, the amount is refunded. <span id="withdrawalFeeDisclaimer">Your applicable withdrawal fee and estimated net payout are shown in the request summary.</span></div>
 </div>
 
 <div class="payment-panel">
@@ -2215,7 +2215,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     </div>
     <div class="invite-card"><h3>Your Personal Invitation Code</h3><p class="invite-subtitle">This unique code belongs to your account. Share it with people you want to invite.</p><div class="invite-code-box"><div class="invite-code" id="myReferralCode">Loading...</div><button class="invite-copy" onclick="copyReferralCode()">COPY CODE</button></div><div class="invite-message" id="codeMessage" role="status"></div></div>
     <div class="invite-card"><h3>Your Personal Registration Link</h3><p class="invite-subtitle">Anyone who registers through this link will have your invitation code included in the registration address.</p><div class="invite-link-box"><input type="text" id="myReferralLink" class="invite-link-input" readonly placeholder="Generating your personal link..."><button class="invite-action" onclick="copyReferralLink()">COPY LINK</button></div><div class="invite-share"><button onclick="shareReferralLink()">&#8599; SHARE INVITATION</button><button onclick="openRegistrationLink()">&#8599; OPEN REGISTRATION</button></div><div class="invite-message" id="linkMessage" role="status"></div></div>
-    <div class="invite-card team-level-card"><h3>Team Level Rewards</h3><p class="invite-subtitle">Published team reward percentages and your live Team A, Team B &amp; Team C breakdown.</p><div class="team-level-grid"><div class="team-level" onclick="openTeamMembersModal('A')" role="button" tabindex="0" aria-label="View Team A members"><span>TEAM A</span><strong>15%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(23,59,112,.12);font-size:11px;color:#334155"><div id="teamACount">0 members</div><div id="teamAEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamAPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('B')" role="button" tabindex="0" aria-label="View Team B members"><span>TEAM B</span><strong>3%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(109,40,217,.12);font-size:11px;color:#334155"><div id="teamBCount">0 members</div><div id="teamBEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamBPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('C')" role="button" tabindex="0" aria-label="View Team C members"><span>TEAM C</span><strong>1%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(5,150,105,.15);font-size:11px;color:#334155"><div id="teamCCount">0 members</div><div id="teamCEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamCPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div></div><p class="team-level-note">Your recorded invitation rewards are shown separately for Team A (15%), Team B (3%), and Team C (1%). Phone numbers are masked for privacy. Tap any team card to view its members.</p></div>
+    <div class="invite-card team-level-card"><h3>Team Level Rewards</h3><p class="invite-subtitle">Published team reward percentages and your live Team A, Team B &amp; Team C breakdown.</p><div class="team-level-grid"><div class="team-level" onclick="openTeamMembersModal('A')" role="button" tabindex="0" aria-label="View Team A members"><span>TEAM A</span><strong id="teamARateDisplay">15%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(23,59,112,.12);font-size:11px;color:#334155"><div id="teamACount">0 members</div><div id="teamAEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamAPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('B')" role="button" tabindex="0" aria-label="View Team B members"><span>TEAM B</span><strong>3%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(109,40,217,.12);font-size:11px;color:#334155"><div id="teamBCount">0 members</div><div id="teamBEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamBPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('C')" role="button" tabindex="0" aria-label="View Team C members"><span>TEAM C</span><strong>1%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(5,150,105,.15);font-size:11px;color:#334155"><div id="teamCCount">0 members</div><div id="teamCEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamCPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div></div><p class="team-level-note">Your recorded invitation rewards are shown separately for Team A, Team B, and Team C using the currently published rates. Phone numbers are masked for privacy. Tap any team card to view its members.</p></div>
     <div class="invite-card"><h3>How It Works</h3><p class="invite-subtitle">Three simple steps to invite new members.</p><div class="invite-steps"><div class="invite-step"><span>1</span><h4>Share Your Link</h4><p>Send your personal invitation link to your friends.</p></div><div class="invite-step"><span>2</span><h4>Member Registers</h4><p>The new member opens your link and completes registration.</p></div><div class="invite-step"><span>3</span><h4>Referral Recorded</h4><p>The registration is associated with your member account.</p></div></div><div class="invite-note"><strong>Important Information</strong><br>Each member has a unique invitation code. Referral counts display registrations recorded under your account. Any invitation rewards are subject to the official program terms and eligibility requirements.</div></div>
     <div class="invite-card" id="invitationRewardHistoryCard">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -2245,6 +2245,16 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
         <div id="nameChangeMessage" class="bh-name-message" role="status" aria-live="polite"></div>
         <div class="bh-name-history-heading"><h4>Request history</h4><button type="button" onclick="loadMemberNameChangeRequests()">&#8635; Refresh</button></div>
         <div id="nameChangeHistory"><div class="payment-history-empty">Your name-change requests will appear here.</div></div>
+    </div>
+    <div class="panel bh-name-change-panel" id="phoneChangePanel">
+        <div class="bh-name-change-heading"><div><span class="bh-name-change-kicker">ACCOUNT SECURITY</span><h3>Change Registered Phone Number</h3></div><span class="bh-name-change-icon" aria-hidden="true">☎</span></div>
+        <p class="bh-name-change-intro">If you need to change the phone number used to register your account, submit your new number below. It will become your registered login phone only after management approves it.</p>
+        <div class="bh-name-current"><span>Current registered phone number</span><strong id="phoneChangeCurrentPhone">Loading...</strong></div>
+        <div class="form-group"><label for="phoneChangeRequestedPhone">New phone number</label><input id="phoneChangeRequestedPhone" type="tel" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="Enter your new phone number"></div>
+        <button type="button" class="primary-button bh-name-submit" id="phoneChangeSubmitBtn" onclick="submitMemberPhoneChangeRequest()">SUBMIT PHONE NUMBER CHANGE</button>
+        <div id="phoneChangeMessage" class="bh-name-message" role="status" aria-live="polite"></div>
+        <div class="bh-name-history-heading"><h4>Phone change request history</h4><button type="button" onclick="loadMemberPhoneChangeRequests()">&#8635; Refresh</button></div>
+        <div id="phoneChangeHistory"><div class="payment-history-empty">Your phone-number change requests will appear here.</div></div>
     </div>
 </section>
 
@@ -2369,13 +2379,13 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
             <p><strong>PROGRAM HIGHLIGHTS</strong></p>
             <p>Discover the program features offered by Blue Horizon AI, designed to support member participation and provide flexible access to eligible earnings.</p>
         </div>
-        <div class="program-item"><div class="emoji">&#127873;</div><div><h3>15% Invitation Reward</h3><p>Members may qualify for a 15% invitation reward by referring new members through the official referral system, subject to the company's reward policy.</p></div></div>
+        <div class="program-item"><div class="emoji">&#127873;</div><div><h3 id="programTeamAHeading">15% Team A Invitation Reward</h3><p id="programTeamADescription">Team A invitation rewards are calculated using the current percentage set by management, subject to the company's reward policy.</p></div></div>
         <div class="program-item"><div class="emoji">&#128184;</div><div><h3>Flexible Withdrawals</h3><p>Eligible members can request withdrawals according to the company's withdrawal policy and payment processing schedule. Members must have an active membership level to withdraw.</p></div></div>
         <div class="program-item"><div class="emoji">&#9989;</div><div><h3>Minimum Deposit: 500 ETB</h3><p>The minimum deposit to participate in the program is 500 ETB, subject to the applicable membership terms.</p></div></div>
         <div class="program-item highlight-withdrawal"><div class="emoji">&#128181;</div><div><h3>Minimum Withdrawal: 400 ETB</h3><p>Eligible members can submit withdrawal requests starting from 400 ETB, subject to account verification, available balance, and approval.</p></div></div>
         <div class="program-item"><div class="emoji">&#128197;</div><div><h3>Daily Withdrawal Limit: 11,250 ETB</h3><p>The maximum total withdrawal request amount is 11,250 ETB per member per day, subject to available balance and approval.</p></div></div>
         <div class="program-item highlight-timing"><div class="emoji">&#9201;</div><div><h3>Withdrawal Processing Time: 1–24 Hours</h3><p>Withdrawal requests are generally processed within 1 to 24 hours after submission, subject to account verification, review, and approval.</p></div></div>
-        <div class="program-item"><div class="emoji">&#128178;</div><div><h3>15% Withdrawal Fee</h3><p>The program applies a 15% withdrawal fee. The estimated amount payable after this fee is 85% of the requested amount.</p></div></div>
+        <div class="program-item"><div class="emoji">&#128178;</div><div><h3 id="programWithdrawalHeading">Current Withdrawal Fee</h3><p id="programWithdrawalDescription">Your applicable withdrawal fee is determined by the current management settings for your account.</p></div></div>
         <div class="program-item"><div class="emoji">&#127775;</div><div><h3>Our Commitment</h3><p>Blue Horizon AI aims to provide clear program terms, transparent procedures, and accessible customer support so members can understand the program before participating.</p></div></div>
         <div class="program-disclaimer"><strong>Important:</strong> Members should review all deposit, withdrawal, and referral conditions before making financial commitments. All advertised rates and fees should match the company's actual, verifiable policies.</div>
         <button class="continue-button" type="button" onclick="closeProgramModal()" style="margin-top:18px">CONTINUE TO DASHBOARD &rarr;</button>
@@ -2442,7 +2452,10 @@ const MAX_TASK_IMAGE_SIZE=8*1024*1024;
 const MAX_ANNOUNCEMENT_ATTACHMENT_SIZE=10*1024*1024;
 const REGISTRATION_URL="https://bluehorizon-ai.github.io/blue-horizon-ai-website/register.html";
 
-const WITHDRAWAL_FEE_RATE=0.15;
+let WITHDRAWAL_FEE_PERCENT=15;
+let WITHDRAWAL_FEE_RATE=0.15;
+let TEAM_A_INVITATION_RATE=15;
+let dashboardFeeRateLoaded=false;
 const MIN_WITHDRAWAL=400;
 const MIN_DEPOSIT=500;
 const DEFAULT_CEO_TELEGRAM_URL="https://t.me/AlexanderBHCEO";
@@ -2893,7 +2906,7 @@ function showPage(pageId,button){
     window.scrollTo({top:0,behavior:"auto"});
 
     if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){syncMemberProfileAndBalance();if(pageId==="home")loadEarningsLedger();if(pageId==="membership"){renderDashboardVipLevels();loadMyVipPurchaseProgress();}}
-    if(pageId==="profile"){loadProfilePhoto();loadMemberNameChangeRequests();}
+    if(pageId==="profile"){loadProfilePhoto();loadMemberNameChangeRequests();loadMemberPhoneChangeRequests();}
     if(pageId==="bank"||pageId==="account")loadBankAccount();
     if(pageId==="invitation")loadInvitationCenter();
     if(pageId==="tasks")loadTasks();
@@ -2969,6 +2982,72 @@ function initializeComplaintCategoryPicker(){
       if(event.key==="Escape"){wrap.classList.remove("open");trigger.setAttribute("aria-expanded","false");}
     });
     sync();
+}
+
+async function loadDashboardDynamicRates(){
+    if(!currentUser?.id)return;
+    try{
+        const [settingsRes,globalRes,levelRes,memberRes,memberDataRes]=await Promise.all([
+            supabaseClient.from("platform_settings").select("key,value").in("key",["referral_reward_rates"]),
+            supabaseClient.from("withdrawal_fee_settings").select("all_members_percent,all_levels_percent").eq("id",1).maybeSingle(),
+            supabaseClient.from("withdrawal_fee_level_overrides").select("level,fee_percent"),
+            supabaseClient.from("withdrawal_fee_member_overrides").select("user_id,fee_percent").eq("user_id",currentUser.id).maybeSingle(),
+            supabaseClient.from("Members").select("membership_level,vip_level").eq("id",currentUser.id).maybeSingle()
+        ]);
+        if(settingsRes.error)throw settingsRes.error;
+        if(globalRes.error)throw globalRes.error;
+        if(levelRes.error)throw levelRes.error;
+        if(memberDataRes.error)throw memberDataRes.error;
+        const rateRow=(settingsRes.data||[]).find(x=>x.key==="referral_reward_rates");
+        const rates=rateRow?.value||{};
+        const teamA=Number(rates.team_a??15);
+        if(Number.isFinite(teamA)&&teamA>=0&&teamA<=100)TEAM_A_INVITATION_RATE=teamA;
+        let feePercent=0;
+        if(memberRes.error && memberRes.error.code!=="PGRST116")throw memberRes.error;
+        if(memberRes.data && memberRes.data.fee_percent!==null && memberRes.data.fee_percent!==undefined){
+            feePercent=Number(memberRes.data.fee_percent);
+        }else{
+            const rawLevel=memberDataRes.data?.membership_level??memberDataRes.data?.vip_level;
+            const level=Number(rawLevel||0);
+            const levelOverride=(levelRes.data||[]).find(x=>Number(x.level)===level);
+            if(levelOverride)feePercent=Number(levelOverride.fee_percent);
+            else if(globalRes.data?.all_levels_percent!==null && globalRes.data?.all_levels_percent!==undefined){
+                feePercent=Number(globalRes.data.all_levels_percent);
+            }else{
+                feePercent=Number(globalRes.data?.all_members_percent??0);
+            }
+        }
+        if(Number.isFinite(feePercent)&&feePercent>=0&&feePercent<=100){
+            WITHDRAWAL_FEE_PERCENT=feePercent;
+            WITHDRAWAL_FEE_RATE=feePercent/100;
+        }
+        dashboardFeeRateLoaded=true;
+        renderDashboardDynamicRates();
+    }catch(err){
+        console.warn("Could not load current referral/withdrawal rates:",err);
+        // Keep safe display defaults if the live settings cannot be read.
+        renderDashboardDynamicRates();
+    }
+}
+function renderDashboardDynamicRates(){
+    const teamA=Number(TEAM_A_INVITATION_RATE||0);
+    const fee=Number(WITHDRAWAL_FEE_PERCENT||0);
+    const net=100-fee;
+    const heading=document.getElementById("programTeamAHeading");
+    const description=document.getElementById("programTeamADescription");
+    if(heading)heading.textContent=teamA+"% Team A Invitation Reward";
+    if(description)description.textContent="Eligible Team A invitation rewards use the current "+teamA+"% rate set by management. Team B and Team C rates are managed separately.";
+    const wdHeading=document.getElementById("programWithdrawalHeading");
+    const wdDescription=document.getElementById("programWithdrawalDescription");
+    if(wdHeading)wdHeading.textContent=fee+"% Withdrawal Fee";
+    if(wdDescription)wdDescription.textContent="Your current applicable withdrawal fee is "+fee+"%. The estimated amount payable after this fee is "+net+"% of the requested amount. Individual member and VIP-level settings may apply.";
+    const choice=document.getElementById("wdFeeChoiceLabel");
+    if(choice)choice.textContent=fee+"% current withdrawal fee";
+    const disclaimer=document.getElementById("withdrawalFeeDisclaimer");
+    if(disclaimer)disclaimer.textContent="Your applicable withdrawal fee is "+fee+"%; the estimated net payout is "+net+"% of the requested amount. Your final fee is fixed on submission and shown in your request record.";
+    if(typeof teamBreakdownState!=="undefined"&&teamBreakdownState.A){teamBreakdownState.A.rate=teamA+"%";}
+    const teamRate=document.getElementById("teamARateDisplay");if(teamRate)teamRate.textContent=teamA+"%";
+    if(typeof updatePaymentSummary==="function")updatePaymentSummary();
 }
 
 function openProgramModal(){
@@ -3418,7 +3497,7 @@ async function submitTask(event,taskId){
 }
 
 function formatETB(amount){return Number(amount||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}
-function calculateWithdrawal(amount){const fee=Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2));const net=Number((amount-fee).toFixed(2));return {requested:amount,fee,net};}
+function calculateWithdrawal(amount){const fee=Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2));const net=Number((amount-fee).toFixed(2));return {requested:amount,fee,net,percent:WITHDRAWAL_FEE_PERCENT};}
 function isSelectedPaymentMethodTelebirr(){
     const select=document.getElementById("depositPaymentMethod");
     const selectedText=String(select?.selectedOptions?.[0]?.textContent||"");
@@ -3547,7 +3626,7 @@ function updatePaymentSummary(){
     const amountDisplay=document.getElementById("paymentSummaryAmount");
     const detail=document.getElementById("paymentSummaryType");
     if(type==="Withdrawal"){
-        if(amount>0){const result=calculateWithdrawal(amount);amountDisplay.textContent=formatETB(result.net);detail.innerHTML="Requested deduction: <strong>"+formatETB(result.requested)+"</strong><br>Platform withdrawal fee (15%): <strong>"+formatETB(result.fee)+"</strong><br>Estimated net payout (85%): <strong>"+formatETB(result.net)+"</strong><br>"+(amount<MIN_WITHDRAWAL?'<strong style="color:#b42318">Minimum withdrawal is '+MIN_WITHDRAWAL+' ETB.</strong>':"")}
+        if(amount>0){const result=calculateWithdrawal(amount);amountDisplay.textContent=formatETB(result.net);detail.innerHTML="Requested deduction: <strong>"+formatETB(result.requested)+"</strong><br>Platform withdrawal fee ("+result.percent+"%): <strong>"+formatETB(result.fee)+"</strong><br>Estimated net payout ("+(100-result.percent)+"%): <strong>"+formatETB(result.net)+"</strong><br>"+(amount<MIN_WITHDRAWAL?'<strong style="color:#b42318">Minimum withdrawal is '+MIN_WITHDRAWAL+' ETB.</strong>':"")}
         else{amountDisplay.textContent="0.00 ETB";detail.textContent="Minimum withdrawal: "+MIN_WITHDRAWAL+" ETB. Enter an amount to calculate the fee and estimated net payout."}
     }else{amountDisplay.textContent=formatETB(Math.max(0,amount));detail.innerHTML="Deposit request · No withdrawal fee<br>Minimum deposit: <strong>"+MIN_DEPOSIT+" ETB</strong>"+(amount>0&&amount<MIN_DEPOSIT?'<br><strong style="color:#b42318">Minimum deposit is '+MIN_DEPOSIT+' ETB.</strong>':"")}
 }
@@ -4185,6 +4264,50 @@ async function submitMemberNameChangeRequest(){
     }
 }
 
+async function loadMemberPhoneChangeRequests(){
+    const history=document.getElementById("phoneChangeHistory");
+    if(!history||!currentUser?.id)return;
+    history.innerHTML='<div class="payment-history-empty">Loading your phone-change requests...</div>';
+    try{
+        const {data:member,error:memberError}=await supabaseClient.from("Members").select("phone").eq("id",currentUser.id).maybeSingle();
+        if(memberError)throw memberError;
+        const currentPhone=String(currentUser?.phone||member?.phone||"Not available").trim();
+        const currentEl=document.getElementById("phoneChangeCurrentPhone");if(currentEl)currentEl.textContent=currentPhone;
+        const {data,error}=await supabaseClient.from("member_phone_change_requests")
+            .select("id,current_phone,requested_phone,status,admin_note,created_at,reviewed_at")
+            .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+        if(error)throw error;
+        if(!data||!data.length){history.innerHTML='<div class="payment-history-empty">You have not submitted a phone-number change request yet.</div>';return;}
+        history.innerHTML=data.map(item=>{
+            const status=String(item.status||"pending").toLowerCase();
+            const date=item.created_at?new Date(item.created_at).toLocaleString():"Date unavailable";
+            const note=item.admin_note?'<div class="bh-name-admin-note"><strong>Management note:</strong> '+escapeHTML(item.admin_note)+'</div>':'';
+            return '<div class="bh-name-request"><div class="bh-name-request-top"><span class="bh-name-request-date">'+escapeHTML(date)+'</span><span class="bh-name-status '+(["pending","approved","rejected"].includes(status)?status:"pending")+'">'+escapeHTML(status)+'</span></div><div class="bh-name-request-line">Current phone: <strong>'+escapeHTML(item.current_phone)+'</strong></div><div class="bh-name-request-line">Requested phone: <strong>'+escapeHTML(item.requested_phone)+'</strong></div>'+note+'</div>';
+        }).join("");
+    }catch(error){console.error("Phone-change request history error:",error);history.innerHTML='<div class="payment-history-empty">Unable to load phone-change requests: '+escapeHTML(error?.message||"Please try again.")+'</div>';}
+}
+async function submitMemberPhoneChangeRequest(){
+    const input=document.getElementById("phoneChangeRequestedPhone"),button=document.getElementById("phoneChangeSubmitBtn"),message=document.getElementById("phoneChangeMessage");
+    const currentPhone=String(document.getElementById("phoneChangeCurrentPhone")?.textContent||"").trim();
+    const requestedPhone=String(input?.value||"").trim().replace(/[\s()-]/g,"");
+    const show=(type,text)=>{if(message){message.className="bh-name-message "+type;message.textContent=text;}};
+    if(!currentUser?.id){show("error","Your session has expired. Please sign in again.");return;}
+    if(!requestedPhone){show("error","Please enter your new phone number.");input?.focus();return;}
+    if(!/^\+?[0-9]{7,15}$/.test(requestedPhone)){show("error","Enter a valid phone number with 7 to 15 digits. Include the country code when needed.");return;}
+    if(requestedPhone===currentPhone.replace(/[\s()-]/g,"")){show("error","The new phone number must be different from your current number.");return;}
+    if(button){button.disabled=true;button.textContent="SUBMITTING REQUEST...";}show("","");
+    try{
+        const {error}=await supabaseClient.from("member_phone_change_requests").insert({user_id:currentUser.id,current_phone:currentPhone,requested_phone:requestedPhone});
+        if(error)throw error;
+        if(input)input.value="";
+        show("success","Your phone-number change request has been submitted. Your registered phone will remain unchanged until management approves it.");
+        await loadMemberPhoneChangeRequests();
+    }catch(error){
+        console.error("Phone-change request submission error:",error);const msg=String(error?.message||"");
+        show("error",msg.toLowerCase().includes("one_pending_phone_request_per_member")||msg.toLowerCase().includes("duplicate key")?"You already have a pending phone-number change request. Please wait for management to review it.":(msg||"Unable to submit your request. Please try again."));
+    }finally{if(button){button.disabled=false;button.textContent="SUBMIT PHONE NUMBER CHANGE";}}
+}
+
 function normalizeAccountStatus(rawStatus, levelNum){
     const s=String(rawStatus??"").trim();
     if(Number(levelNum)>0&&(!s||s.toLowerCase()==="pending"||s.toLowerCase()==="inactive")){
@@ -4218,6 +4341,7 @@ function applyMemberProfileUI(member){
     document.getElementById("membershipLevel").textContent="Level "+membershipLevel;
     document.getElementById("membershipStatus").textContent=accountStatus;
     document.getElementById("profilePhone").textContent=phone;
+    const phoneCurrent=document.getElementById("phoneChangeCurrentPhone");if(phoneCurrent)phoneCurrent.textContent=phone;
     document.getElementById("profileID").textContent=memberID;
     document.getElementById("profileLevel").textContent="Level "+membershipLevel;
     const savedGender=String(member.gender||"");
@@ -4510,6 +4634,7 @@ async function loadDashboard(){
             return;
         }
         currentUser=authRes.data.user;
+        await loadDashboardDynamicRates();
 
         const {data:accessRows,error:accountGateError}=await supabaseClient.rpc("check_my_member_access");
         const accessRecord=Array.isArray(accessRows)?accessRows[0]:accessRows;
@@ -6920,4 +7045,4 @@ button,a,[role="button"]{
 }
 </style>
 </body>
-    </html>
+                                     </html>
