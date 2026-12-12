@@ -1792,7 +1792,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 <main class="main" id="dashboardContent" style="display:none">
 <div class="topbar">
     <div><h2>Member Dashboard</h2><p>Welcome to your Blue Horizon AI account.</p></div>
-    <div class="member-chip"><div class="avatar">BH</div><span id="topPhone">Loading...</span></div>
+    <div class="bh-live-clock" id="memberLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div><div class="member-chip"><div class="avatar">BH</div><span id="topPhone">Loading...</span></div>
 </div>
 
 <section class="page active" id="home">
@@ -1818,7 +1818,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <div class="premium-stats">
         <div class="premium-stat-card"><div class="premium-stat-top"><span>MEMBERSHIP LEVEL</span><span class="premium-stat-icon">&#9819;</span></div><h2 id="homeLevel">Level 0</h2><p>Your current membership</p></div>
         <div class="premium-stat-card"><div class="premium-stat-top"><span>ACCOUNT STATUS</span><span class="premium-stat-icon">&#10003;</span></div><h2 id="homeStatus">Pending</h2><p>Your account verification status</p></div>
-        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Available account balance</p></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Number(c.balance||0);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":b.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
+        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Number(c.balance||0);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":b.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
     </div>
     <div class="overview-heading"><div><h2>Quick Actions</h2><p>Access your member services</p></div></div>
     <div class="quick-actions">
@@ -2428,6 +2428,29 @@ function showDashVipFeedback(type, text){
   box.textContent = text;
 }
 
+let dashboardRestrictedBalance = 0;
+let dashboardTotalBalance = 0;
+
+function updateDashboardBalanceBreakdown(totalBalance, restrictedBalance){
+  const total = Math.max(0, Number(totalBalance) || 0);
+  const restricted = Math.min(total, Math.max(0, Number(restrictedBalance) || 0));
+  const available = Math.max(0, Number((total - restricted).toFixed(2)));
+  dashboardTotalBalance = total;
+  dashboardRestrictedBalance = restricted;
+  const availableEl = document.getElementById("homeAvailableBalance");
+  const restrictedEl = document.getElementById("homeRestrictedBalance");
+  if(availableEl) availableEl.textContent = formatETB(available);
+  if(restrictedEl) restrictedEl.textContent = formatETB(restricted);
+  const breakdown = document.getElementById("homeBalanceBreakdown");
+  if(breakdown) breakdown.setAttribute("aria-label", "Available " + formatETB(available) + "; restricted " + formatETB(restricted));
+  return available;
+}
+
+function getCurrentDashboardAvailableBalanceValue(){
+  const total = getCurrentDashboardBalanceValue();
+  return Math.max(0, Number((total - Math.min(total, dashboardRestrictedBalance)).toFixed(2)));
+}
+
 function getCurrentDashboardBalanceValue(){
   const balEl = document.getElementById("homeBalance") || document.getElementById("accountBalance");
   if(balEl){
@@ -2451,11 +2474,11 @@ function renderDashboardVipLevels(){
   const grid = document.getElementById("dashVipLevelsGrid");
   if(!grid) return;
 
-  const bal = getCurrentDashboardBalanceValue();
+  const bal = getCurrentDashboardAvailableBalanceValue();
   dashVipAvailableBalance = bal;
 
   const pill = document.getElementById("dashVipBalancePill");
-  if(pill) pill.textContent = "Balance: " + formatETB(bal);
+  if(pill) pill.textContent = "Available: " + formatETB(bal);
 
   const stored = readUnifiedOwnedLevels(currentUser?.id, dashVipCurrentLevel);
   if(stored.length) dashVipOwnedSet = new Set(stored);
@@ -2565,7 +2588,7 @@ window.activateDashboardVipLevel = async function(levelNum, btnEl){
     // Re-read the authoritative member row after the server confirms the purchase.
     const { data: memberRow, error: refreshError } = await supabaseClient
       .from("Members")
-      .select("id,balance,membership_level,vip_level,account_status")
+      .select("id,balance,restricted_balance,membership_level,vip_level,account_status")
       .eq("id", currentUser.id)
       .single();
     if(refreshError) throw new Error("Purchase was processed, but the dashboard could not refresh your account: " + refreshError.message);
@@ -2583,6 +2606,8 @@ window.activateDashboardVipLevel = async function(levelNum, btnEl){
     // The purchase-history table is authoritative and is reloaded below.
 
     if(typeof setDisplayedBalance === "function") setDisplayedBalance(confirmedBalance);
+    updateDashboardBalanceBreakdown(confirmedBalance, Number(memberRow.restricted_balance || 0));
+    dashVipAvailableBalance = Math.max(0, confirmedBalance - Number(memberRow.restricted_balance || 0));
     const idsLvl = ["homeMembership","accountLevel","membershipLevel","profileLevel","membershipHeroLevel"];
     idsLvl.forEach(id => {
       const el = document.getElementById(id);
@@ -4625,7 +4650,11 @@ async function loadAccountBalance(preloadedMember=null){
         const memberBal=extractBalanceValue(memberData);
         const tableBal=extractBalanceValue(balRow);
         const finalBal=memberBal!==null?memberBal:(tableBal!==null?tableBal:0);
-        setDisplayedBalance(Math.max(0,Number(finalBal.toFixed(2))));
+        const safeTotal = Math.max(0,Number(finalBal.toFixed(2)));
+        const restrictedBal = Number(memberData?.restricted_balance || 0);
+        setDisplayedBalance(safeTotal);
+        updateDashboardBalanceBreakdown(safeTotal, restrictedBal);
+        renderDashboardVipLevels();
 
         const rawLvl=memberData&&(memberData.membership_level!==undefined&&memberData.membership_level!==null)?Number(memberData.membership_level):0;
         const effLvl=rawLvl;
@@ -4642,7 +4671,7 @@ async function loadAccountBalance(preloadedMember=null){
         if(memStatusEl)memStatusEl.textContent=effStatus;
 
         if(caption){
-            const text="Available account balance";
+            const text="Total account balance";
             caption.textContent=text;
             saveInstantProfileCache({userId:currentUser.id,caption:text});
         }
@@ -4650,7 +4679,9 @@ async function loadAccountBalance(preloadedMember=null){
         console.warn("Account balance load fallback:",error);
         const cached=extractBalanceValue(preloadedMember);
         if(cached!==null){
-            setDisplayedBalance(Math.max(0,Number(cached.toFixed(2))));
+            const safeCached = Math.max(0,Number(cached.toFixed(2)));
+            setDisplayedBalance(safeCached);
+            updateDashboardBalanceBreakdown(safeCached, dashboardRestrictedBalance);
         }else if(!document.getElementById("homeBalance")?.dataset.rawBalance){
             setDisplayedBalance(0);
         }
@@ -6459,7 +6490,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .premium-stats>.balance-card p{max-width:94px!important;font-size:9.5px!important}
 }
 
+
+/* Readable section descriptions + lightweight page transitions */
+.bank-hero,.bank-hero h3,.bank-hero p{filter:none!important;opacity:1!important;visibility:visible!important;transform:none!important;text-shadow:none}
+.bank-hero p{color:#f0f6ff!important;font-size:14px!important;line-height:1.75!important;font-weight:500!important;max-width:100%!important}
+.page{will-change:auto!important}
+.page.active{animation:bhQuickPageOpen .16s ease-out both!important}
+.page.closing{animation:bhQuickPageClose .10s ease-in both!important}
+@keyframes bhQuickPageOpen{from{opacity:.88;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bhQuickPageClose{from{opacity:1}to{opacity:0}}
+.bh-live-clock{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:116px;padding:7px 11px;border:1px solid rgba(205,216,233,.8);border-radius:12px;background:#f7faff;color:#102b50;line-height:1.15;font-variant-numeric:tabular-nums}
+.bh-clock-label{font-size:9px;font-weight:800;letter-spacing:.8px;opacity:.7}.bh-clock-time{font-size:15px;font-weight:900;white-space:nowrap}.bh-clock-date{font-size:10px;opacity:.75;white-space:nowrap}
+@media(max-width:680px){.bh-live-clock{min-width:100px;padding:6px 8px}.bh-clock-time{font-size:13px}.bh-clock-date{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.page.active,.page.closing{animation:none!important}}
 </style>
 
+
+<script>
+(function(){
+ const root=document.getElementById('memberLiveClock');if(!root)return;
+ const time=root.querySelector('.bh-clock-time'),date=root.querySelector('.bh-clock-date');
+ const tf=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+ const df=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+ function tick(){const now=new Date();time.textContent=tf.format(now);date.textContent=df.format(now);}
+ tick();setInterval(tick,1000);
+})();
+</script>
 </body>
-                </html>
+                                                                                                                                             </html>
