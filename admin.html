@@ -981,6 +981,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .bh-live-clock{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:116px;padding:7px 11px;border:1px solid rgba(205,216,233,.8);border-radius:12px;background:#f7faff;color:#102b50;line-height:1.15;font-variant-numeric:tabular-nums}
 .bh-clock-label{font-size:9px;font-weight:800;letter-spacing:.8px;opacity:.7}.bh-clock-time{font-size:15px;font-weight:900;white-space:nowrap}.bh-clock-date{font-size:10px;opacity:.75;white-space:nowrap}
 @media(max-width:680px){.bh-live-clock{min-width:100px;padding:6px 8px}.bh-clock-time{font-size:13px}.bh-clock-date{font-size:9px}}
+
+.name-change-card{border:1px solid #dce6f3;border-left:4px solid #d8bd79;border-radius:15px;padding:16px;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:0 9px 24px rgba(15,41,82,.06)}
+.name-change-card.approved{border-left-color:#13845b}.name-change-card.rejected{border-left-color:#c33c4b}
+.name-change-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin:12px 0}
+.name-change-field{padding:10px 12px;border:1px solid #e2eaf5;border-radius:10px;background:#fff;min-width:0}
+.name-change-field span{display:block;font-size:9px;font-weight:900;letter-spacing:.7px;color:#8090a5;margin-bottom:5px}
+.name-change-field strong{font-size:12px;color:#102b50;overflow-wrap:anywhere}
+.name-change-note{width:100%;min-height:48px;border:1px solid #d6e1ef;border-radius:10px;padding:10px 12px;font-size:12px;resize:vertical}
+@media(max-width:760px){.name-change-card{padding:12px}.name-change-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1041,6 +1050,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <button data-page="payments"><span class="ico">◇</span>Payments</button>
   <button data-page="complaints"><span class="ico">✉</span>Complaints</button>
   <button data-page="bank"><span class="ico">▤</span>Bank Changes</button>
+  <button data-page="nameChanges"><span class="ico">✎</span>Name Change Requests</button>
   <button data-page="photos"><span class="ico">▣</span>Member Photos</button>
   <button data-page="community"><span class="ico">▤</span>Blog & Receipt Board</button>
   <button data-page="settings"><span class="ico">⚙</span>Summary & Settings</button>
@@ -1282,6 +1292,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <section class="page" id="members">
   <div class="page-head"><div><h1>Member Management</h1><p>Search registered accounts, inspect member balance/status/VIP level, or delete a member record.</p></div><button class="btn secondary" id="reloadMembers">↻ REFRESH MEMBERS</button></div>
   <div class="panel"><div class="toolbar"><input class="search" id="memberSearch" placeholder="Search by name, phone, or member ID"><select class="search" id="memberStatusFilter"><option value="">All account statuses</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Banned</option></select></div><div id="membersTable" class="loading">Loading member records...</div></div>
+ </section>
+
+
+ <section class="page" id="nameChanges">
+  <div class="page-head"><div><h1>Registered Name Change Requests</h1><p>Review member requests. Approving a request updates the registered name in the Members table.</p></div><button type="button" class="btn secondary" id="refreshNameChanges">↻ REFRESH REQUESTS</button></div>
+  <div class="panel"><div class="panel-head"><div><h3>Member Requests</h3><p class="sub">Only authorized management can approve or reject a pending request.</p></div><span class="status pending" id="nameChangePendingCount">Loading…</span></div><div id="nameChangeRequestsList" class="card-list"><div class="loading">Loading name-change requests...</div></div><div class="feedback" id="nameChangeFeedback" role="status"></div></div>
  </section>
 
  <section class="page" id="membership">
@@ -1819,6 +1835,40 @@ function memberBadge(uid,memberMap){
  const name=memberMap?.get(fullId)||"Registered Member";
  return '<div class="member-meta-row"><span class="lux-member-tag">♙ '+esc(name)+'</span><button type="button" class="uuid-pill" title="Copy full Member ID: '+esc(fullId)+'" onclick="copyUid('+jsAttrStr(fullId)+',this)">ID: '+esc(shortUid)+' ⧉</button></div>';
 }
+async function loadNameChangeRequests(){
+ const box=$("nameChangeRequestsList");if(!box)return;
+ try{
+  requireManagement();box.innerHTML='<div class="loading">Loading name-change requests...</div>';
+  const {data,error}=await supabaseClient.from("member_name_change_requests")
+   .select("id,user_id,current_name,requested_name,status,admin_note,created_at,reviewed_at")
+   .order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  const rows=data||[],pending=rows.filter(x=>String(x.status).toLowerCase()==="pending").length;
+  $("nameChangePendingCount").textContent=pending+" PENDING";
+  if(!rows.length){box.innerHTML='<div class="empty">No name-change requests have been submitted yet.</div>';return;}
+  box.innerHTML=rows.map(x=>{
+   const st=String(x.status||"pending").toLowerCase(),id=esc(x.id),uid=esc(x.user_id);
+   const closed=st!=="pending";
+   return '<article class="name-change-card '+esc(st)+'"><div class="record-top"><div><h4>Registered Name Review</h4><div class="member-meta-row"><span class="lux-member-tag">Member ID: '+uid+'</span></div><div class="meta-time">Submitted: '+dateFmt(x.created_at)+(x.reviewed_at?' · Reviewed: '+dateFmt(x.reviewed_at):'')+'</div></div>'+statusPill(st.toUpperCase())+'</div><div class="name-change-grid"><div class="name-change-field"><span>CURRENT REGISTERED NAME</span><strong>'+esc(x.current_name)+'</strong></div><div class="name-change-field"><span>REQUESTED NEW NAME</span><strong>'+esc(x.requested_name)+'</strong></div></div>'+(closed?'<div class="notice">'+(x.admin_note?'Management note: '+esc(x.admin_note):'This request has already been reviewed.')+'</div>':'<div class="field"><label for="nameChangeNote_'+id+'">MANAGEMENT NOTE <span style="font-weight:500">(Optional)</span></label><textarea class="name-change-note" id="nameChangeNote_'+id+'" maxlength="500" placeholder="Add a short note for the member..."></textarea></div><div class="actions"><button type="button" class="btn approve-lux" data-review-name="'+id+'" data-decision="approved">✓ APPROVE NAME</button><button type="button" class="btn decline-lux" data-review-name="'+id+'" data-decision="rejected">✕ REJECT</button></div>')+'</article>';
+  }).join("");
+ }catch(err){box.innerHTML='<div class="empty">Unable to load requests: '+esc(err.message||"Unknown error")+'</div>';feedback("nameChangeFeedback",err.message||"Unable to load requests",true);}
+}
+async function reviewNameChangeRequest(requestId,decision,button){
+ try{
+  requireManagement();
+  if(!isUuid(requestId)||!['approved','rejected'].includes(decision))throw new Error("Invalid request or decision.");
+  const note=$("nameChangeNote_"+domKey(requestId))?.value?.trim()||null;
+  if(button){button.disabled=true;button.textContent=decision==="approved"?"APPROVING…":"REJECTING…";}
+  const {error}=await supabaseClient.rpc("review_member_name_change",{p_request_id:requestId,p_decision:decision,p_admin_note:note});
+  if(error)throw error;
+  feedback("nameChangeFeedback",decision==="approved"?"✓ Name change approved. The member's registered name has been updated.":"✓ Name-change request rejected.");
+  showToast(decision==="approved"?"Member name updated successfully.":"Name-change request rejected.","success");
+  await loadNameChangeRequests();
+ }catch(err){if(button){button.disabled=false;button.textContent=decision==="approved"?"✓ APPROVE NAME":"✕ REJECT";}feedback("nameChangeFeedback",err.message||"Unable to review request",true);showToast(err.message||"Unable to review request","error");}
+}
+$("refreshNameChanges")?.addEventListener("click",loadNameChangeRequests);
+$("nameChangeRequestsList")?.addEventListener("click",e=>{const btn=e.target.closest("[data-review-name]");if(btn)reviewNameChangeRequest(btn.dataset.reviewName,btn.dataset.decision,btn);});
+
 function showPage(id){
  closeCustomSelectMenu();
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
@@ -1837,6 +1887,7 @@ function showPage(id){
   payments:"Payment Review Center",
   complaints:"Customer Support",
   bank:"Bank Change Requests",
+  nameChanges:"Registered Name Change Requests",
   photos:"Member Profile Photos",
   community:"Member Blog & Receipt Board",
   settings:"Recharge & Withdraw Summary + Settings"
@@ -1849,6 +1900,7 @@ function showPage(id){
  if(id==="payments")renderPayments();
  if(id==="complaints")renderComplaints();
  if(id==="bank")renderBankRequests();
+ if(id==="nameChanges")loadNameChangeRequests();
  if(id==="submissions")renderTaskSubmissions();
  if(id==="earnings")loadEarningsReport();
  if(id==="levelBalance")renderLevelBalancePage();
