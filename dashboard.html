@@ -2889,9 +2889,8 @@ function showPage(pageId,button){
     });
 
     targetPage.classList.remove("closing");
-    void targetPage.offsetWidth;
     targetPage.classList.add("active");
-    window.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({top:0,behavior:"auto"});
 
     if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){syncMemberProfileAndBalance();if(pageId==="home")loadEarningsLedger();if(pageId==="membership"){renderDashboardVipLevels();loadMyVipPurchaseProgress();}}
     if(pageId==="profile"){loadProfilePhoto();loadMemberNameChangeRequests();}
@@ -5331,14 +5330,16 @@ async function loadMemberNotifications(){
 }
 
 if(!window.memberNotificationBadgeTimer){
+    // Avoid frequent background database requests. Refresh immediately when
+    // the member returns to the dashboard, and poll less often while visible.
     window.memberNotificationBadgeTimer=setInterval(function(){
-        if(currentUser)refreshMemberNotificationBadge();
-    },5000);
+        if(!document.hidden && currentUser)refreshMemberNotificationBadge();
+    },30000);
     document.addEventListener("visibilitychange",function(){
         if(!document.hidden && currentUser)refreshMemberNotificationBadge();
     });
     window.addEventListener("focus",function(){
-        if(currentUser)refreshMemberNotificationBadge();
+        if(!document.hidden && currentUser)refreshMemberNotificationBadge();
     });
 }
 
@@ -6848,6 +6849,40 @@ html body #rules.page .bank-hero > p.bh-readable-hero-copy {
   overflow: visible !important;
   -webkit-background-clip: initial !important;
   background: transparent !important;
+}
+
+/* ===== BLUE HORIZON AI: RESPONSIVE PERFORMANCE & TOUCH OPTIMIZATION ===== */
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  scroll-behavior:auto;
+}
+button,a,[role="button"],input,select,textarea{
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+button,a,[role="button"]{
+  -webkit-user-select:none;
+  user-select:none;
+}
+@media (hover:none), (pointer:coarse){
+  .nav-button:hover,
+  .quick-actions button:hover,
+  .primary-button:hover,
+  .bank-submit:hover,
+  .invite-share button:hover,
+  .overview-refresh-btn:hover{
+    transform:none;
+    filter:none;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
 }
 </style>
 </body>
