@@ -4701,11 +4701,20 @@ async function loadAccountBalance(preloadedMember=null){
     const caption=document.getElementById("homeBalanceCaption");
     if(!currentUser){setDisplayedBalance(0);return}
     try{
-        let memberData=preloadedMember;
-        if(!memberData){
-            const {data,error}=await supabaseClient.from("Members").select("*").eq("id",currentUser.id).maybeSingle();
-            if(error)throw error;
-            memberData=data;
+        // Always refresh the authenticated member row so admin-side changes to
+        // restricted_balance are reflected even when this function receives stale
+        // preloaded profile data.
+        let memberData=preloadedMember||{};
+        const {data:freshMember,error:memberErr}=await supabaseClient
+            .from("Members")
+            .select("*")
+            .eq("id",currentUser.id)
+            .maybeSingle();
+        if(memberErr)throw memberErr;
+        if(freshMember){
+            memberData={...(preloadedMember||{}),...freshMember};
+        }else if(!preloadedMember){
+            memberData=null;
         }
         const {data:balRow,error:balErr}=await supabaseClient.from("member_balances").select("balance").eq("user_id",currentUser.id).maybeSingle();
         if(balErr&&balErr.code!=="PGRST116"&&balErr.code!=="42P01")throw balErr;
@@ -6640,4 +6649,4 @@ html body #rules.page .bank-hero > p.bh-readable-hero-copy {
 }
 </style>
 </body>
-    </html>
+                                                                                                                                                                                                                           </html>
