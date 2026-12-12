@@ -1304,7 +1304,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
  <section class="page" id="members">
   <div class="page-head"><div><h1>Member Management</h1><p>Search registered accounts, inspect member balance/status/VIP level, or delete a member record.</p></div><button class="btn secondary" id="reloadMembers">↻ REFRESH MEMBERS</button></div>
-  <div class="panel"><div class="toolbar"><input class="search" id="memberSearch" placeholder="Search by name, phone, or member ID"><select class="search" id="memberStatusFilter"><option value="">All account statuses</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Banned</option></select></div><div id="membersTable" class="loading">Loading member records...</div></div>
   <div class="panel" id="directMemberProfilePanel" style="margin-top:18px">
    <div class="panel-head"><div><h3>✦ Direct Member Profile Editing</h3><p class="sub">Management-only editing. No member request or approval is required. Existing member-submitted change requests remain unchanged.</p></div><span class="status approved">ADMIN ONLY</span></div>
    <div class="field"><label for="directProfileSearch">SEARCH MEMBER BY NAME, PHONE OR ID</label><input id="directProfileSearch" autocomplete="off" placeholder="Type a member name, phone number, or member ID"></div>
@@ -1318,6 +1317,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    <button type="button" class="btn gold" id="saveDirectMemberProfile" disabled>✦ SAVE DIRECT PROFILE CHANGES</button>
    <div class="feedback" id="directProfileFeedback" role="status"></div>
   </div>
+  <div class="panel"><div class="toolbar"><input class="search" id="memberSearch" placeholder="Search by name, phone, or member ID"><select class="search" id="memberStatusFilter"><option value="">All account statuses</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Banned</option></select></div><div id="membersTable" class="loading">Loading member records...</div></div>
+
  </section>
 
 
