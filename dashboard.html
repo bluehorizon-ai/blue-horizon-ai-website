@@ -1548,6 +1548,33 @@ body{
 
 
 
+/* Member registered-name change request */
+.bh-name-change-panel{border:1px solid rgba(23,105,224,.18);background:linear-gradient(155deg,#fff 0%,#f7faff 72%,#fffaf0 100%)}
+.bh-name-change-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.bh-name-change-heading h3{margin:5px 0 0!important;font-size:18px!important}
+.bh-name-change-kicker{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#8a6a2d}
+.bh-name-change-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:20px;background:linear-gradient(135deg,#102447,#1769e0 60%,#7c3aed);box-shadow:0 7px 16px rgba(23,105,224,.2)}
+.bh-name-change-intro{font-size:12px;line-height:1.7;color:#687891;margin:0 0 16px}
+.bh-name-current{padding:13px 15px;border:1px solid #e2eaf6;border-radius:12px;background:#f5f8fd;margin-bottom:17px}
+.bh-name-current span{display:block;font-size:10px;color:#718096;font-weight:700;margin-bottom:5px}
+.bh-name-current strong{display:block;color:#102447;font-size:14px;overflow-wrap:anywhere}
+.bh-name-submit{width:100%;min-height:46px}
+.bh-name-submit:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.bh-name-message{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12px;line-height:1.6}
+.bh-name-message.success{display:block;background:#e9f9ef;color:#166534;border:1px solid #bbebcb}
+.bh-name-message.error{display:block;background:#fff0f0;color:#991b1b;border:1px solid #fecaca}
+.bh-name-history-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 12px;padding-top:17px;border-top:1px solid #e8edf5}
+.bh-name-history-heading h4{font-size:13px;color:#102447;font-weight:850}
+.bh-name-history-heading button{border:1px solid #d9e5f6;background:#f2f7ff;color:#1769e0;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:800;cursor:pointer}
+.bh-name-request{padding:13px;border:1px solid #e5ebf4;border-radius:12px;background:#fff;margin-bottom:9px}
+.bh-name-request-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.bh-name-request-date{font-size:10px;color:#8793a5}
+.bh-name-status{font-size:9px;font-weight:900;letter-spacing:.6px;padding:6px 9px;border-radius:99px;text-transform:uppercase}
+.bh-name-status.pending{background:#fff4d6;color:#946200}.bh-name-status.approved{background:#dcfce7;color:#166534}.bh-name-status.rejected{background:#fee2e2;color:#991b1b}
+.bh-name-request-line{font-size:11px;color:#687891;line-height:1.6;overflow-wrap:anywhere}
+.bh-name-request-line strong{color:#102447}
+.bh-name-admin-note{margin-top:9px;padding:9px 10px;border-radius:8px;background:#f4f7fc;color:#53647a;font-size:11px;line-height:1.6}
+
 /* Blue Horizon AI — members' luxury profile presentation */
 html body #profile .page-title{
   background:linear-gradient(105deg,#08172f 0%,#173c70 48%,#b18b42 100%);
@@ -2209,6 +2236,16 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <h2 class="page-title">My Profile</h2><p class="page-description">Your personal information and profile photo.</p>
     <div class="profile-photo-panel"><div class="profile-photo-frame" id="profilePhotoFrame"><span id="profilePhotoInitial">BH</span></div><div class="profile-photo-copy"><h3>Profile Picture</h3><p>Upload a clear photo for your member profile. The owner and authorized supervisors can review it.</p><input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" style="display:none"><button type="button" class="profile-photo-button" onclick="document.getElementById('profilePhotoInput').click()">UPLOAD PROFILE PHOTO</button><div id="profilePhotoStatus" class="profile-photo-status" role="status">JPG, PNG or WEBP &middot; Maximum 10 MB</div></div></div>
     <div class="panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div><div class="info-row"><span>Gender</span><span id="profileGenderDisplay">Not specified</span></div></div>
+    <div class="panel bh-name-change-panel">
+        <div class="bh-name-change-heading"><div><span class="bh-name-change-kicker">ACCOUNT IDENTITY</span><h3>Change Registered Name</h3></div><span class="bh-name-change-icon" aria-hidden="true">&#9998;</span></div>
+        <p class="bh-name-change-intro">If your registered name needs correction, submit a request to management. Your registered name will change only after an authorized admin approves it.</p>
+        <div class="bh-name-current"><span>Current registered name</span><strong id="nameChangeCurrentName">Loading...</strong></div>
+        <div class="form-group"><label for="nameChangeRequestedName">New full name</label><input id="nameChangeRequestedName" type="text" maxlength="120" autocomplete="name" placeholder="Enter your correct full name"></div>
+        <button type="button" class="primary-button bh-name-submit" id="nameChangeSubmitBtn" onclick="submitMemberNameChangeRequest()">SUBMIT NAME CHANGE REQUEST</button>
+        <div id="nameChangeMessage" class="bh-name-message" role="status" aria-live="polite"></div>
+        <div class="bh-name-history-heading"><h4>Request history</h4><button type="button" onclick="loadMemberNameChangeRequests()">&#8635; Refresh</button></div>
+        <div id="nameChangeHistory"><div class="payment-history-empty">Your name-change requests will appear here.</div></div>
+    </div>
 </section>
 
 <section class="page" id="support">
@@ -2857,7 +2894,7 @@ function showPage(pageId,button){
     window.scrollTo({top:0,behavior:"smooth"});
 
     if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){syncMemberProfileAndBalance();if(pageId==="home")loadEarningsLedger();if(pageId==="membership"){renderDashboardVipLevels();loadMyVipPurchaseProgress();}}
-    if(pageId==="profile")loadProfilePhoto();
+    if(pageId==="profile"){loadProfilePhoto();loadMemberNameChangeRequests();}
     if(pageId==="bank"||pageId==="account")loadBankAccount();
     if(pageId==="invitation")loadInvitationCenter();
     if(pageId==="tasks")loadTasks();
@@ -4046,6 +4083,74 @@ function subscribeToMemberProfileUpdates(){
             .subscribe();
     }catch(error){
         console.warn("Member profile realtime sync unavailable:",error);
+    }
+}
+
+async function loadMemberNameChangeRequests(){
+    const history=document.getElementById("nameChangeHistory");
+    const currentNameEl=document.getElementById("nameChangeCurrentName");
+    if(!history||!currentUser?.id)return;
+    history.innerHTML='<div class="payment-history-empty">Loading your requests...</div>';
+    try{
+        const {data:member,error:memberError}=await supabaseClient
+            .from("Members").select('"Full name"').eq("id",currentUser.id).maybeSingle();
+        if(memberError)throw memberError;
+        const currentName=String(member?.["Full name"]||"Member").trim();
+        if(currentNameEl)currentNameEl.textContent=currentName;
+
+        const {data,error}=await supabaseClient
+            .from("member_name_change_requests")
+            .select("id,current_name,requested_name,status,admin_note,created_at,reviewed_at")
+            .eq("user_id",currentUser.id)
+            .order("created_at",{ascending:false});
+        if(error)throw error;
+        if(!data||!data.length){
+            history.innerHTML='<div class="payment-history-empty">You have not submitted a name-change request yet.</div>';
+            return;
+        }
+        history.innerHTML=data.map(item=>{
+            const status=String(item.status||"pending").toLowerCase();
+            const date=item.created_at?new Date(item.created_at).toLocaleString():"Date unavailable";
+            const note=item.admin_note?'<div class="bh-name-admin-note"><strong>Management note:</strong> '+escapeHTML(item.admin_note)+'</div>':'';
+            return '<div class="bh-name-request"><div class="bh-name-request-top"><span class="bh-name-request-date">'+escapeHTML(date)+'</span><span class="bh-name-status '+( ["pending","approved","rejected"].includes(status)?status:"pending")+'">'+escapeHTML(status)+'</span></div><div class="bh-name-request-line">Current name: <strong>'+escapeHTML(item.current_name)+'</strong></div><div class="bh-name-request-line">Requested name: <strong>'+escapeHTML(item.requested_name)+'</strong></div>'+note+'</div>';
+        }).join("");
+    }catch(error){
+        console.error("Name-change request history error:",error);
+        history.innerHTML='<div class="payment-history-empty">Unable to load your requests: '+escapeHTML(error?.message||"Please try again.")+'</div>';
+    }
+}
+
+async function submitMemberNameChangeRequest(){
+    const input=document.getElementById("nameChangeRequestedName");
+    const button=document.getElementById("nameChangeSubmitBtn");
+    const message=document.getElementById("nameChangeMessage");
+    const currentName=String(document.getElementById("nameChangeCurrentName")?.textContent||"").trim();
+    const requestedName=String(input?.value||"").trim().replace(/\s+/g," ");
+    const showMessage=(type,text)=>{if(message){message.className="bh-name-message "+type;message.textContent=text;}};
+    if(!currentUser?.id){showMessage("error","Your session has expired. Please sign in again.");return;}
+    if(!requestedName){showMessage("error","Please enter your correct full name.");input?.focus();return;}
+    if(requestedName.length>120){showMessage("error","Your name must be 120 characters or fewer.");return;}
+    if(requestedName.toLocaleLowerCase()===currentName.toLocaleLowerCase()){
+        showMessage("error","The new name must be different from your current registered name.");return;
+    }
+    if(button){button.disabled=true;button.textContent="SUBMITTING REQUEST...";}
+    if(message){message.className="bh-name-message";message.textContent="";}
+    try{
+        const {error}=await supabaseClient.from("member_name_change_requests").insert({
+            user_id:currentUser.id,
+            current_name:currentName,
+            requested_name:requestedName
+        });
+        if(error)throw error;
+        if(input)input.value="";
+        showMessage("success","Your name-change request has been submitted. Your registered name will remain unchanged until management approves it.");
+        await loadMemberNameChangeRequests();
+    }catch(error){
+        console.error("Name-change request submission error:",error);
+        const msg=String(error?.message||"");
+        showMessage("error",msg.toLowerCase().includes("one_pending_name_request_per_member")||msg.toLowerCase().includes("duplicate key")?"You already have a pending name-change request. Please wait for management to review it.":(msg||"Unable to submit your request. Please try again."));
+    }finally{
+        if(button){button.disabled=false;button.textContent="SUBMIT NAME CHANGE REQUEST";}
     }
 }
 
@@ -6700,4 +6805,4 @@ html body #rules.page .bank-hero > p.bh-readable-hero-copy {
 }
 </style>
 </body>
-    </html>
+                                                                                                                                                                                                                                                                                          </html>
