@@ -2190,7 +2190,8 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
         <div class="payment-summary-detail" id="paymentSummaryType">Deposit request &middot; Minimum deposit: 500 ETB</div>
     </div>
     <button type="button" class="payment-submit" id="paymentSubmitButton" onclick="submitPaymentRequest()">SUBMIT PAYMENT REQUEST &rarr;</button>
-    <div class="task-file-hint" id="withdrawalScheduleHint" style="margin-top:8px">Withdrawal hours: Monday-Friday, 9:00 AM-10:00 PM Ethiopia time. Saturday and Sunday are closed.</div>
+    <div id="withdrawalAccessNotice" style="display:none;margin-top:12px;padding:14px 15px;border:1px solid #d8e2f3;border-radius:14px;background:linear-gradient(120deg,#f2f7ff,#fffaf0);color:#17345d;box-shadow:0 7px 18px rgba(16,36,71,.07);font-size:12px;line-height:1.65" role="status" aria-live="polite"></div>
+    <div class="task-file-hint" id="withdrawalScheduleHint" style="margin-top:8px">Withdrawal availability is checked using the administrator's current schedule (Ethiopia time).</div>
     <div class="payment-message" id="paymentMessage" role="status"></div>
     <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer">&#9992; CONTACT OFFICIAL CUSTOMER SERVICE</a>
     <div class="payment-disclaimer"><strong>Important:</strong> Submitting a withdrawal immediately deducts the requested amount from your balance so it cannot be spent twice; if declined by management, the amount is refunded. <span id="withdrawalFeeDisclaimer">Your applicable withdrawal fee and estimated net payout are shown in the request summary.</span></div>
@@ -3023,19 +3024,6 @@ async function loadMemberPlatformRules(){
  }catch(err){console.warn("Could not load updated Blue Horizon AI Rules:",err);}
 }
 
-// Keep member-facing rules synchronized after management saves changes.
-// Refresh every 15 seconds while the dashboard is visible, and immediately
-// when a member returns to the dashboard tab.
-function startMemberPlatformRulesAutoRefresh(){
- if(window.memberPlatformRulesRefreshTimer)return;
- window.memberPlatformRulesRefreshTimer=window.setInterval(()=>{
-  if(document.visibilityState==="visible")loadMemberPlatformRules();
- },15000);
- document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible")loadMemberPlatformRules();
- });
-}
-
 async function loadPlatformLimits(){
     try{
         const {data,error}=await supabaseClient.from("platform_settings").select("value").eq("key","platform_limits").maybeSingle();
@@ -3613,6 +3601,7 @@ function normalizeTelebirrId(raw){return String(raw||"").toUpperCase().replace(/
 function validateTelebirrId(raw){const clean=normalizeTelebirrId(raw);if(!clean)return {valid:false,clean,message:"Please enter your Telebirr Transaction ID."};if(!/^[A-Z0-9]{10}$/.test(clean))return {valid:false,clean,message:"Telebirr Transaction ID must be exactly 10 letters/numbers."};return {valid:true,clean,message:""}}
 function selectPaymentType(type){
     document.getElementById("paymentType").value=type;
+    setTimeout(refreshWithdrawalAccessNotice,0);
     document.getElementById("depositChoice").classList.toggle("active",type==="Deposit");
     document.getElementById("withdrawalChoice").classList.toggle("active",type==="Withdrawal");
     const isDeposit=type==="Deposit";
@@ -3781,14 +3770,76 @@ function validateReceiptFile(file){
 function getEthiopiaScheduleNow(){
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Addis_Ababa",weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
     const get=k=>parts.find(p=>p.type===k)?.value||"";
-    const day={Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7}[get("weekday")]||0;
-    return {day,minutes:(Number(get("hour"))*60)+Number(get("minute"))};
+    const day={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[get("weekday")];
+    return {day:Number.isInteger(day)?day:0,minutes:(Number(get("hour"))*60)+Number(get("minute"))};
 }
-function isWithinEthiopiaWithdrawalHours(){
-    const t=getEthiopiaScheduleNow();
-    return t.day>=1&&t.day<=5&&t.minutes>=540&&t.minutes<1320;
+function withdrawalTimeToMinutes(value,fallback){
+    const match=/^(\d{2}):(\d{2})$/.exec(String(value||""));
+    if(!match)return fallback;
+    const h=Number(match[1]),m=Number(match[2]);
+    return h<=23&&m<=59?h*60+m:fallback;
 }
+function getNextWithdrawalOpening(schedule){
+    const now=getEthiopiaScheduleNow(),days=Array.isArray(schedule.days)?schedule.days.map(Number):[0,1,2,3,4,5,6];
+    const start=withdrawalTimeToMinutes(schedule.start_time,0),end=withdrawalTimeToMinutes(schedule.end_time,1439);
+    const names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    for(let offset=0;offset<=7;offset++){
+        const day=(now.day+offset)%7;
+        if(!days.includes(day))continue;
+        if(offset===0&&now.minutes>=start&&now.minutes<end)return {open:true,label:"Open now"};
+        if(offset===0&&now.minutes<start)return {open:false,label:"Today at "+schedule.start_time+" Ethiopia time"};
+        if(offset>0)return {open:false,label:(offset===1?"Tomorrow":names[day])+" at "+schedule.start_time+" Ethiopia time"};
+    }
+    return {open:false,label:"the next scheduled opening"};
+}
+async function getWithdrawalAccessState(){
+    if(!currentUser)throw new Error("Your login session has expired. Please sign in again.");
+    const [settingsResult,memberResult]=await Promise.all([
+        supabaseClient.from("platform_settings").select("key,value").in("key",["platform_limits","platform_controls"]),
+        supabaseClient.from("Members").select("withdrawal_banned,withdrawal_ban_reason").eq("id",currentUser.id).maybeSingle()
+    ]);
+    if(settingsResult.error)throw new Error("We could not verify the current withdrawal schedule and platform status. Please try again or contact Customer Service.");
+    if(memberResult.error)throw new Error("We could not verify your account's withdrawal permission. Please contact Customer Service.");
+    const settings={};(settingsResult.data||[]).forEach(row=>{settings[row.key]=row.value||{};});
+    const limits=settings.platform_limits||{};
+    const controls=settings.platform_controls||{};
+    const schedule={days:[0,1,2,3,4,5,6],start_time:"00:00",end_time:"23:59",...(limits.withdrawal_schedule||{})};
+    const now=getEthiopiaScheduleNow(),days=Array.isArray(schedule.days)?schedule.days.map(Number):[0,1,2,3,4,5,6];
+    const start=withdrawalTimeToMinutes(schedule.start_time,0),end=withdrawalTimeToMinutes(schedule.end_time,1439);
+    const scheduledOpen=days.includes(now.day)&&now.minutes>=start&&now.minutes<end;
+    return {globallyOpen:controls.withdrawals_open!==false,memberBanned:!!memberResult.data?.withdrawal_banned,banReason:memberResult.data?.withdrawal_ban_reason||"",scheduledOpen,schedule,next:getNextWithdrawalOpening(schedule)};
+}
+async function refreshWithdrawalAccessNotice(){
+    const notice=document.getElementById("withdrawalAccessNotice");
+    const hint=document.getElementById("withdrawalScheduleHint");
+    const button=document.getElementById("paymentSubmitButton");
+    if(!notice)return;
+    if(document.getElementById("paymentType")?.value!=="Withdrawal"){
+        notice.style.display="none";if(button)button.disabled=false;
+        return;
+    }
+    try{
+        const state=await getWithdrawalAccessState();
+        let message="";
+        if(!state.globallyOpen)message="<strong>Withdrawals are temporarily paused.</strong><br>Management has temporarily disabled new withdrawal submissions for all members. Previously submitted requests are not changed.";
+        else if(state.memberBanned)message="<strong>Withdrawal access is restricted for your account.</strong><br>"+(state.banReason?String(state.banReason).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])):"Please contact Customer Service for assistance.");
+        else if(!state.scheduledOpen)message="<strong>Withdrawal submissions are currently closed.</strong><br>Next permitted submission: "+state.next.label+". The schedule follows Ethiopia time.";
+        if(message){notice.innerHTML="✦ &nbsp;"+message;notice.style.display="block";notice.style.borderColor="#e8c98a";}
+        else{notice.innerHTML="<strong>✓ Withdrawal submissions are open.</strong> You may submit a request during the currently configured schedule.";notice.style.display="block";notice.style.borderColor="#b9e3cd";}
+        if(button)button.disabled=!!message;
+        if(hint)hint.textContent="Configured days: "+state.schedule.days.map(Number).sort((a,b)=>a-b).map(d=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d]).join(", ")+" · "+state.schedule.start_time+"–"+state.schedule.end_time+" Ethiopia time.";
+    }catch(error){
+        notice.textContent=error.message||"Withdrawal availability could not be verified.";notice.style.display="block";notice.style.borderColor="#e7b6b6";if(button)button.disabled=true;
+    }
+}
+let paymentRequestInFlight=null;
 async function submitPaymentRequest(){
+    if(paymentRequestInFlight)return paymentRequestInFlight;
+    paymentRequestInFlight=submitPaymentRequestInternal();
+    try{return await paymentRequestInFlight;}
+    finally{paymentRequestInFlight=null;}
+}
+async function submitPaymentRequestInternal(){
     const button=document.getElementById("paymentSubmitButton");
     const type=document.getElementById("paymentType").value;
     const amount=Number(document.getElementById("paymentAmount").value);
@@ -3798,9 +3849,13 @@ async function submitPaymentRequest(){
     const rawTelebirrId=type==="Deposit"&&isTelebirr?(document.getElementById("telebirrTransactionId")?.value||""):null;
     const receipt=type==="Deposit"?document.getElementById("depositReceipt").files[0]:null;
     if(!currentUser){showPaymentMessage("error","Your login session has expired. Please sign in again.");return}
-    if(type==="Withdrawal"&&!isWithinEthiopiaWithdrawalHours()){
-        showPaymentMessage("error","Withdrawals are available Monday-Friday, 9:00 AM-10:00 PM Ethiopia time. Please submit during those hours.");
-        return;
+    if(type==="Withdrawal"){
+        let access;
+        try{access=await getWithdrawalAccessState();}
+        catch(accessError){showPaymentMessage("error",accessError.message||"Withdrawal availability could not be verified. Please try again.");await refreshWithdrawalAccessNotice();return;}
+        if(!access.globallyOpen){showPaymentMessage("error","Withdrawals are temporarily paused for all members by management. Previously submitted requests are not affected.");await refreshWithdrawalAccessNotice();return;}
+        if(access.memberBanned){showPaymentMessage("error","Your account is currently restricted from submitting withdrawals. "+(access.banReason||"Please contact Customer Service."));await refreshWithdrawalAccessNotice();return;}
+        if(!access.scheduledOpen){showPaymentMessage("error","Withdrawal submissions are closed. Next permitted submission: "+access.next.label+".");await refreshWithdrawalAccessNotice();return;}
     }
     if(!Number.isFinite(amount)||amount<=0){showPaymentMessage("error","Please enter a valid amount.");return}
     if(type==="Deposit"&&amount<MIN_DEPOSIT){showPaymentMessage("error","The minimum deposit request is "+MIN_DEPOSIT+" ETB.");return}
@@ -3823,7 +3878,7 @@ async function submitPaymentRequest(){
     }
     const fee=type==="Withdrawal"?Number((amount*WITHDRAWAL_FEE_RATE).toFixed(2)):0;
     const net=Number((amount-fee).toFixed(2));
-    button.disabled=true;button.textContent="SUBMITTING REQUEST...";
+    button.disabled=true;button.setAttribute("aria-busy","true");button.textContent=type==="Deposit"?"UPLOADING RECEIPT & SUBMITTING...":"SUBMITTING WITHDRAWAL...";
     let receiptPath=null;
     let paymentStage="request";
     try{
@@ -3943,7 +3998,7 @@ async function submitPaymentRequest(){
         else if(error.code==="42501")message="Supabase denied this action ("+paymentStage+"). Check the payment and storage access policies.";
         else if(error.message)message="Payment request was not saved ("+paymentStage+"): "+error.message;
         showPaymentMessage("error",message);
-    }finally{button.disabled=false;button.innerHTML="SUBMIT PAYMENT REQUEST &rarr;"}
+    }finally{button.disabled=false;button.removeAttribute("aria-busy");button.innerHTML="SUBMIT PAYMENT REQUEST &rarr;"}
 }
 function paymentStatusClass(status){
     const value=String(status||"PENDING").toUpperCase();
@@ -4074,6 +4129,7 @@ async function openMemberPayoutReceipt(requestId,button){
 
 document.addEventListener("DOMContentLoaded",()=>{
     initializePremiumPaymentSelector();
+    refreshWithdrawalAccessNotice();
     loadDepositDestinations();
     const methodSelect=document.getElementById("depositPaymentMethod");
     if(methodSelect)methodSelect.addEventListener("change",syncDepositReferenceFields);
@@ -4796,7 +4852,6 @@ async function loadDashboard(){
         Promise.allSettled([loadMemberPlatformRules(),loadPlatformLimits(),loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadEarningsLedger(),loadProfilePhoto(),refreshMemberNotificationBadge(),loadMemberAnnouncements()]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
-        startMemberPlatformRulesAutoRefresh();
     }catch(error){
         console.error("Dashboard error:",error);
         document.getElementById("loading").textContent="Unable to load your dashboard: "+(error.message||"Unknown error");
@@ -5682,19 +5737,38 @@ async function publishCommunityPost(){
     document.getElementById("communityPostTitle").value="";document.getElementById("communityPostBody").value="";status.textContent="✓ Published to community.";await loadCommunityFeed();
 }
 
+let withdrawalReceiptShareInFlight=false;
 async function publishWithdrawalReceipt(){
-    const message=document.getElementById("withdrawalPostMessage").value.trim(),file=document.getElementById("withdrawalPostReceipt").files[0],status=document.getElementById("withdrawalPostStatus");
-    if(!file){status.textContent="Choose a receipt image.";return}
+    if(withdrawalReceiptShareInFlight)return;
+    const messageEl=document.getElementById("withdrawalPostMessage"),fileEl=document.getElementById("withdrawalPostReceipt"),button=document.getElementById("publishWithdrawalReceipt"),status=document.getElementById("withdrawalPostStatus");
+    const message=(messageEl?.value||"").trim(),file=fileEl?.files?.[0];
+    if(!currentUser){status.textContent="Your login session has expired. Please sign in again.";return}
+    if(!file){status.textContent="Choose a receipt image.";fileEl?.focus();return}
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Receipt must be JPG, PNG or WEBP.";return}
     if(file.size>MAX_DEPOSIT_RECEIPT_SIZE){status.textContent="Receipt must be 8 MB or smaller.";return}
-    status.textContent="Uploading receipt...";
+    withdrawalReceiptShareInFlight=true;
+    if(button){button.disabled=true;button.setAttribute("aria-busy","true");button.textContent="UPLOADING RECEIPT...";}
+    status.textContent="Uploading your receipt securely. Please keep this page open.";
     const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
-    const path=currentUser.id+"/"+Date.now()+"."+ext;
-    const {error:upErr}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).upload(path,file,{contentType:file.type});
-    if(upErr){status.textContent=upErr.message;return}
-    const {error:insErr}=await supabaseClient.from("community_posts").insert({user_id:currentUser.id,post_type:"withdrawal_receipt",title:"Withdrawal Receipt Shared",body:message||"Shared a withdrawal confirmation.",receipt_path:path});
-    if(insErr){status.textContent=insErr.message;return}
-    document.getElementById("withdrawalPostMessage").value="";document.getElementById("withdrawalPostReceipt").value="";status.textContent="✓ Receipt shared.";await loadCommunityFeed();
+    const path=currentUser.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"."+ext;
+    let uploaded=false;
+    try{
+        const {error:upErr}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
+        if(upErr)throw upErr;
+        uploaded=true;
+        if(button)button.textContent="SAVING RECEIPT POST...";
+        const {error:insErr}=await supabaseClient.from("community_posts").insert({user_id:currentUser.id,post_type:"withdrawal_receipt",title:"Withdrawal Receipt Shared",body:message||"Shared a withdrawal confirmation.",receipt_path:path});
+        if(insErr)throw insErr;
+        messageEl.value="";fileEl.value="";status.textContent="✓ Your withdrawal receipt was shared successfully.";
+        await loadCommunityFeed();
+    }catch(error){
+        if(uploaded){try{await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).remove([path]);}catch(cleanupError){console.warn("Receipt cleanup failed:",cleanupError);}}
+        console.error("Withdrawal receipt share failed:",error);
+        status.textContent="Could not share your receipt: "+(error?.message||"Please check your connection and try again.");
+    }finally{
+        withdrawalReceiptShareInFlight=false;
+        if(button){button.disabled=false;button.removeAttribute("aria-busy");button.textContent="SHARE RECEIPT";}
+    }
 }
 
 async function loadCommunityFeed(){
@@ -7142,6 +7216,14 @@ button,a,[role="button"]{
     transition-duration:.01ms!important;
   }
 }
+
+/* Responsive submission feedback: immediate touch response and clear busy state. */
+#paymentSubmitButton,#publishWithdrawalReceipt{transition:transform .14s ease,box-shadow .18s ease,opacity .18s ease;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+#paymentSubmitButton:active:not(:disabled),#publishWithdrawalReceipt:active:not(:disabled){transform:scale(.985);}
+#paymentSubmitButton:disabled,#publishWithdrawalReceipt:disabled{opacity:.72!important;cursor:wait!important;filter:saturate(.82);}
+#paymentSubmitButton[aria-busy="true"]::before,#publishWithdrawalReceipt[aria-busy="true"]::before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:bhSubmitSpin .7s linear infinite;}
+@keyframes bhSubmitSpin{to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){#paymentSubmitButton,#publishWithdrawalReceipt{transition:none!important;}#paymentSubmitButton[aria-busy="true"]::before,#publishWithdrawalReceipt[aria-busy="true"]::before{animation:none!important;}}
 </style>
 </body>
-                </html>
+                                                                                                                                                                                        </html>
