@@ -1272,6 +1272,7 @@ body{
 .sidebar .nav-button:hover{background:rgba(255,255,255,.075) !important}
 .main,.content,.page{color:#20334d}
 .page{will-change:auto !important}
+.page{scroll-margin-top:20px}
 .page.active{animation:bhPageFade .16s ease-out both !important}
 .page.closing{animation:none !important}
 @keyframes bhPageFade{from{opacity:.92}to{opacity:1}}
@@ -2921,7 +2922,14 @@ function showPage(pageId,button){
         if(page!==targetPage) page.classList.remove("active","closing");
     });
     targetPage.classList.add("active");
-    window.scrollTo({top:0,behavior:"auto"});
+
+    /* Smoothly bring the selected dashboard section into view. */
+    requestAnimationFrame(()=>{
+        targetPage.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start"
+        });
+    });
 
     /* Paint the selected section first; refresh its data after it is visible. */
     if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){
@@ -7289,4 +7297,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-    </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </html>
