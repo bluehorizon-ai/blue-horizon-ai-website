@@ -2669,7 +2669,7 @@ function renderDashboardVipLevels(){
 }
 
 async function syncVipSectionState(memberObj=null){
-  try{await loadLiveVipPlans();}catch(e){console.warn("Could not refresh CEO VIP plan settings:",e);}
+  try{await runDashboardSectionLoad("vip-plans",loadLiveVipPlans,60000);}catch(e){console.warn("Could not refresh CEO VIP plan settings:",e);}
   const lvlFromMember = normalizeVipLevelNum(memberObj?.membership_level);
   if(lvlFromMember !== null){
     dashVipCurrentLevel = lvlFromMember;
@@ -2683,7 +2683,7 @@ async function syncVipSectionState(memberObj=null){
   if(currentUser?.id){
     // vip_memberships is the source of truth for every independently purchased level.
     // Refresh it before drawing the VIP cards so older active levels remain visible.
-    try{ await loadMyVipPurchaseProgress(); }
+    try{ await runDashboardSectionLoad("vip-progress",loadMyVipPurchaseProgress,15000); }
     catch(e){ console.warn("Could not refresh activated VIP levels:",e); }
     const ownedArr = readUnifiedOwnedLevels(currentUser.id, dashVipCurrentLevel);
     dashVipOwnedSet = new Set(ownedArr);
@@ -2869,6 +2869,29 @@ async function loadMyVipPurchaseProgress(){
 
 let logoutModalTimer=null;
 
+/* Fast section navigation: reuse an in-flight request and avoid repeating
+   the same Supabase read every time a member taps between dashboard sections. */
+const dashboardSectionLoads = new Map();
+function runDashboardSectionLoad(key, loader, ttl=10000){
+    if(typeof loader!=="function") return Promise.resolve();
+    const now=Date.now();
+    const cached=dashboardSectionLoads.get(key);
+    if(cached?.promise) return cached.promise;
+    if(cached?.finishedAt && now-cached.finishedAt<ttl) return Promise.resolve(cached.value);
+    const entry={promise:null,finishedAt:0,value:undefined};
+    entry.promise=Promise.resolve().then(loader).then(value=>{
+        entry.value=value;
+        entry.finishedAt=Date.now();
+        return value;
+    }).catch(error=>{
+        dashboardSectionLoads.delete(key);
+        console.warn("Dashboard section refresh failed:",key,error);
+        return undefined;
+    }).finally(()=>{entry.promise=null;});
+    dashboardSectionLoads.set(key,entry);
+    return entry.promise;
+}
+
 function refreshMemberNotificationsPage(){
     return Promise.allSettled([loadMemberNotifications(),loadMemberAnnouncements()]);
 }
@@ -2889,35 +2912,40 @@ function showPage(pageId,button){
         if(matchingNav)matchingNav.classList.add("active");
     }
 
-    document.querySelectorAll(".page.closing").forEach(p=>p.classList.remove("closing"));
     clearTimeout(pageTransitionTimer);
-
+    document.querySelectorAll(".page.closing").forEach(p=>p.classList.remove("closing"));
     if(currentActive && currentActive!==targetPage){
-        currentActive.classList.remove("active");
-        currentActive.classList.add("closing");
-        pageTransitionTimer=setTimeout(()=>{
-            currentActive.classList.remove("closing");
-        },230);
+        currentActive.classList.remove("active","closing");
     }
-
     document.querySelectorAll(".page").forEach(page=>{
-        if(page!==currentActive)page.classList.remove("active");
+        if(page!==targetPage) page.classList.remove("active","closing");
     });
-
-    targetPage.classList.remove("closing");
     targetPage.classList.add("active");
     window.scrollTo({top:0,behavior:"auto"});
 
-    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){syncMemberProfileAndBalance();if(pageId==="home")loadEarningsLedger();if(pageId==="membership"){renderDashboardVipLevels();loadMyVipPurchaseProgress();}}
-    if(pageId==="profile"){loadProfilePhoto();loadMemberNameChangeRequests();loadMemberPhoneChangeRequests();}
-    if(pageId==="bank"||pageId==="account")loadBankAccount();
-    if(pageId==="invitation")loadInvitationCenter();
-    if(pageId==="tasks")loadTasks();
-    if(pageId==="payments")loadPaymentHistory();
-    if(pageId==="complaints")loadMyComplaints();
-    if(pageId==="notifications")refreshMemberNotificationsPage();
-    if(pageId==="management")loadManagementConsole();
-    if(pageId==="community")loadCommunityFeed();
+    /* Paint the selected section first; refresh its data after it is visible. */
+    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){
+        runDashboardSectionLoad("member-profile-balance",syncMemberProfileAndBalance,12000);
+    }
+    if(pageId==="home") runDashboardSectionLoad("earnings-ledger",loadEarningsLedger,12000);
+    if(pageId==="membership"){
+        renderDashboardVipLevels();
+        runDashboardSectionLoad("vip-plans",loadLiveVipPlans,60000);
+        runDashboardSectionLoad("vip-progress",loadMyVipPurchaseProgress,15000);
+    }
+    if(pageId==="profile"){
+        runDashboardSectionLoad("profile-photo",loadProfilePhoto,30000);
+        runDashboardSectionLoad("profile-name-requests",loadMemberNameChangeRequests,15000);
+        runDashboardSectionLoad("profile-phone-requests",loadMemberPhoneChangeRequests,15000);
+    }
+    if(pageId==="bank"||pageId==="account") runDashboardSectionLoad("bank-account",loadBankAccount,12000);
+    if(pageId==="invitation") runDashboardSectionLoad("invitation-center",loadInvitationCenter,12000);
+    if(pageId==="tasks") runDashboardSectionLoad("tasks",loadTasks,8000);
+    if(pageId==="payments") runDashboardSectionLoad("payments",loadPaymentHistory,10000);
+    if(pageId==="complaints") runDashboardSectionLoad("complaints",loadMyComplaints,10000);
+    if(pageId==="notifications") runDashboardSectionLoad("notifications",refreshMemberNotificationsPage,10000);
+    if(pageId==="management") runDashboardSectionLoad("management",loadManagementConsole,10000);
+    if(pageId==="community") runDashboardSectionLoad("community",loadCommunityFeed,10000);
 }
 
 function initializeComplaintCategoryPicker(){
@@ -4849,7 +4877,7 @@ async function loadDashboard(){
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
         subscribeToTeamMembersRealtime();
-        Promise.allSettled([loadMemberPlatformRules(),loadPlatformLimits(),loadCEOTelegramSetting(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadEarningsLedger(),loadProfilePhoto(),refreshMemberNotificationBadge(),loadMemberAnnouncements()]).then(results=>{
+        Promise.allSettled([loadMemberPlatformRules(),loadPlatformLimits(),loadCEOTelegramSetting(),loadLiveVipPlans(),loadMyVipPurchaseProgress(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadEarningsLedger(),loadProfilePhoto(),refreshMemberNotificationBadge(),loadMemberAnnouncements()]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
     }catch(error){
@@ -7225,5 +7253,40 @@ button,a,[role="button"]{
 @keyframes bhSubmitSpin{to{transform:rotate(360deg);}}
 @media(prefers-reduced-motion:reduce){#paymentSubmitButton,#publishWithdrawalReceipt{transition:none!important;}#paymentSubmitButton[aria-busy="true"]::before,#publishWithdrawalReceipt[aria-busy="true"]::before{animation:none!important;}}
 </style>
+
+
+<style id="bh-fast-premium-navigation">
+/* Fast, clean section switching and mobile-friendly membership cards. */
+.page{will-change:auto}
+.page.active{animation:bhSectionEnter .2s cubic-bezier(.22,1,.36,1) both}
+@keyframes bhSectionEnter{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.nav-button,.quick-actions button,.dash-vip-card,.dash-vip-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nav-button:focus-visible,.dash-vip-btn:focus-visible,button:focus-visible{outline:3px solid rgba(241,211,136,.8);outline-offset:2px}
+#membership .membership-hero{box-shadow:0 16px 34px rgba(7,25,57,.16)}
+#membership .dash-vip-header{gap:12px;align-items:center}
+#membership .dash-vip-grid{content-visibility:auto;contain-intrinsic-size:1px 900px}
+#membership .dash-vip-card{min-width:0;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+#membership .dash-vip-card:active{transform:scale(.99)}
+#membership .dash-vip-btn{min-height:46px;border-radius:12px;font-weight:850;letter-spacing:.15px}
+@media(max-width:760px){
+  .main{padding:18px 14px!important}
+  .page-title{font-size:22px!important}
+  .panel,.bank-form,.invite-card,.task-card{padding:17px!important}
+  .dash-vip-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+  .dash-vip-card{padding:14px!important;border-radius:16px!important}
+  .dash-vip-card h4{font-size:17px!important}
+  .dash-vip-row{gap:8px!important;font-size:11px!important}
+  .dash-vip-row strong{text-align:right}
+  .dash-vip-btn{font-size:11px!important;padding:11px 8px!important}
+}
+@media(max-width:390px){
+  .dash-vip-grid{grid-template-columns:1fr!important}
+  .dash-vip-card{padding:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .page.active,.program-modal,.program-overlay,.nav-button,.dash-vip-card{animation:none!important;transition:none!important}
+}
+</style>
+
 </body>
-        </html>
+    </html>
