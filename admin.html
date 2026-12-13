@@ -1621,6 +1621,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
      <div class="field"><label for="limitDailyWithdrawal">MAXIMUM DAILY WITHDRAWAL (ETB)</label><input id="limitDailyWithdrawal" type="number" min="0" step="0.01" value="11250" required></div>
      <div class="field"><label for="limitWithdrawalTime">WITHDRAWAL PROCESSING TIME</label><input id="limitWithdrawalTime" type="text" maxlength="80" value="1–24 Hours" placeholder="e.g. 30 minutes–24 hours" required></div>
     </div>
+    <div class="divider" style="height:1px;background:#e8edf4;margin:18px 0"></div>
+    <h3 style="margin-bottom:5px">Withdrawal Submission Schedule</h3>
+    <p class="sub">Members may submit withdrawal requests only on the selected days and between the selected hours. Time zone: Ethiopia (Africa/Addis_Ababa).</p>
+    <div class="field" style="margin-top:12px">
+     <label>ALLOWED WITHDRAWAL DAYS</label>
+     <div class="split-form" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px">
+      <label class="schedule-day"><input type="checkbox" name="withdrawalScheduleDay" value="1" checked> Monday</label>
+      <label class="schedule-day"><input type="checkbox" name="withdrawalScheduleDay" value="2" checked> Tuesday</label>
+      <label class="schedule-day"><input type="checkbox" name="withdrawalScheduleDay" value="3" checked> Wednesday</label>
+      <label class="schedule-day"><input type="checkbox" name="withdrawalScheduleDay" value="4" checked> Thursday</label>
+      <label class="schedule-day"><input type="checkbox" name="withdrawalScheduleDay" value="5" checked> Friday</label>
+      <label class="schedule-day"><input type="checkbox" name="withdrawalScheduleDay" value="6" checked> Saturday</label>
+      <label class="schedule-day"><input type="checkbox" name="withdrawalScheduleDay" value="0" checked> Sunday</label>
+     </div>
+    </div>
+    <div class="split-form" style="margin-top:12px">
+     <div class="field"><label for="withdrawalScheduleStart">SUBMISSION OPENS</label><input id="withdrawalScheduleStart" type="time" value="00:00" required></div>
+     <div class="field"><label for="withdrawalScheduleEnd">SUBMISSION CLOSES</label><input id="withdrawalScheduleEnd" type="time" value="23:59" required></div>
+    </div>
+    <div class="notice">These schedule settings are saved with the platform limits. The member withdrawal form must also read and enforce this schedule before accepting a request.</div>
     <button class="btn gold" type="submit">SAVE DEPOSIT & WITHDRAWAL LIMITS</button>
     <div class="feedback" id="platformLimitsFeedback"></div>
    </form>
@@ -2736,6 +2756,8 @@ async function deleteNotification(id,title){
 
 
 let directProfileMemberId=null;
+let directProfileOriginalName="";
+let directProfileOriginalPhone="";
 function searchDirectProfileMembers(){
  const q=String($("directProfileSearch")?.value||"").trim().toLowerCase();
  const box=$("directProfileResults"); if(!box)return;
@@ -2748,8 +2770,10 @@ function searchDirectProfileMembers(){
 function selectDirectProfileMember(id){
  const m=memberRows.find(x=>String(x.id)===String(id));if(!m)return;
  directProfileMemberId=String(m.id);
- $("directProfileName").value=String(m["Full name"]||"");
- $("directProfilePhone").value=String(m.phone||m.Phone||"");
+ directProfileOriginalName=String(m["Full name"]||"").trim();
+ directProfileOriginalPhone=String(m.phone||m.Phone||"").trim();
+ $("directProfileName").value=directProfileOriginalName;
+ $("directProfilePhone").value=directProfileOriginalPhone;
  $("directProfileSelected").innerHTML='<strong>Selected member:</strong> '+esc(m["Full name"]||"Member")+'<br><small>'+esc(m.phone||m.Phone||"No phone")+' · '+esc(m.id)+'</small>';
  $("directProfileSelected").style.display="block";$("directProfileResults").style.display="none";
  $("saveDirectMemberProfile").disabled=false;
@@ -2761,11 +2785,13 @@ async function saveDirectMemberProfile(){
  const fullName=$("directProfileName").value.trim(),phone=$("directProfilePhone").value.trim();
  if(!fullName){feedback("directProfileFeedback","Member name cannot be empty.",true);return;}
  if(!phone){feedback("directProfileFeedback","Phone number cannot be empty.",true);return;}
- const oldName=String(m["Full name"]||""),oldPhone=String(m.phone||m.Phone||"");
- if(fullName===oldName&&phone===oldPhone){feedback("directProfileFeedback","No changes to save.",true);return;}
+ const oldName=directProfileOriginalName,oldPhone=directProfileOriginalPhone;
+ const nameChanged=fullName!==oldName;
+ const phoneChanged=phone!==oldPhone;
+ if(!nameChanged&&!phoneChanged){feedback("directProfileFeedback","No changes detected. Enter a different phone number or member name, then save.",true);return;}
  try{
   requireManagement();
-  const ok=await askConfirm({kicker:"BLUE HORIZON AI · DIRECT PROFILE EDIT",title:"Save member profile changes?",desc:"This updates the selected member directly. No member request or approval is needed.",rows:[{label:"Member",value:oldName},{label:"Name",value:oldName+" → "+fullName},{label:"Phone",value:oldPhone+" → "+phone}],confirmText:"SAVE PROFILE CHANGES"});
+  const ok=await askConfirm({kicker:"BLUE HORIZON AI · DIRECT PROFILE EDIT",title:"Save member profile changes?",desc:"This updates the selected member directly. No member request or approval is needed.",rows:[{label:"Member",value:oldName},{label:"Name",value:nameChanged?oldName+" → "+fullName:"No change"},{label:"Phone",value:phoneChanged?oldPhone+" → "+phone:"No change"}],confirmText:"SAVE PROFILE CHANGES"});
   if(!ok)return;
   btn.disabled=true;btn.textContent="SAVING…";
   const {data,error}=await supabaseClient.functions.invoke("admin-update-member-profile",{body:{member_id:String(m.id),full_name:fullName,phone}});
@@ -3273,6 +3299,10 @@ async function loadPlatformSettings(){
   if($("limitMinWithdrawal"))$("limitMinWithdrawal").value=String(limits.min_withdrawal??400);
   if($("limitDailyWithdrawal"))$("limitDailyWithdrawal").value=String(limits.daily_withdrawal_limit??11250);
   if($("limitWithdrawalTime"))$("limitWithdrawalTime").value=String(limits.withdrawal_processing_time??"1–24 Hours");
+  const withdrawalSchedule={days:[0,1,2,3,4,5,6],start_time:"00:00",end_time:"23:59",timezone:"Africa/Addis_Ababa",...(limits.withdrawal_schedule||{})};
+  document.querySelectorAll('input[name="withdrawalScheduleDay"]').forEach(input=>{input.checked=(withdrawalSchedule.days||[0,1,2,3,4,5,6]).map(Number).includes(Number(input.value));});
+  if($("withdrawalScheduleStart"))$("withdrawalScheduleStart").value=withdrawalSchedule.start_time||"00:00";
+  if($("withdrawalScheduleEnd"))$("withdrawalScheduleEnd").value=withdrawalSchedule.end_time||"23:59";
   if($("referralRateA"))$("referralRateA").value=String(referralRates.team_a ?? 15);
   if($("referralRateB"))$("referralRateB").value=String(referralRates.team_b ?? 3);
   if($("referralRateC"))$("referralRateC").value=String(referralRates.team_c ?? 1);
@@ -3327,8 +3357,16 @@ async function savePlatformLimits(e){
    min_deposit:Number($("limitMinDeposit").value),
    min_withdrawal:Number($("limitMinWithdrawal").value),
    daily_withdrawal_limit:Number($("limitDailyWithdrawal").value),
-   withdrawal_processing_time:$("limitWithdrawalTime").value.trim()
+   withdrawal_processing_time:$("limitWithdrawalTime").value.trim(),
+   withdrawal_schedule:{
+    days:Array.from(document.querySelectorAll('input[name="withdrawalScheduleDay"]:checked')).map(input=>Number(input.value)).sort((a,b)=>a-b),
+    start_time:$("withdrawalScheduleStart").value,
+    end_time:$("withdrawalScheduleEnd").value,
+    timezone:"Africa/Addis_Ababa"
+   }
   };
+  if(!val.withdrawal_schedule.days.length)throw new Error("Select at least one allowed withdrawal day.");
+  if(!val.withdrawal_schedule.start_time||!val.withdrawal_schedule.end_time||val.withdrawal_schedule.start_time>=val.withdrawal_schedule.end_time)throw new Error("Withdrawal closing time must be later than opening time.");
   for(const [label,n] of [["Minimum deposit",val.min_deposit],["Minimum withdrawal",val.min_withdrawal],["Daily withdrawal limit",val.daily_withdrawal_limit]]){
    if(!Number.isFinite(n)||n<0)throw new Error(label+" must be zero or greater.");
   }
