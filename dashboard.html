@@ -1075,7 +1075,15 @@ body{
 .community-warning{background:linear-gradient(120deg,#fff8e8,#fdf2f8);border:1px solid #ead9ad;color:#755b24;padding:15px;border-radius:14px;font-size:12px;line-height:1.65;margin:14px 0 18px}
 .community-compose{margin:15px 0}.community-compose h3{color:#102447;margin-bottom:14px}.community-feed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 12px}.community-feed-heading h3{color:#102447}
 .community-post{background:#fff;border:1px solid #e5ebf3;border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 6px 20px rgba(16,36,71,.045)}
-.community-post h4{color:#102447;font-size:15px;margin-bottom:7px;font-weight:800}.community-post p{font-size:12px;color:#52627a;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.community-post-meta{font-size:10px;color:#7c3aed;font-weight:700;margin-bottom:10px}.community-receipt{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px;border:1px solid #e6ebf2;margin-top:12px;background:#f7f9fc}
+.community-post h4{color:#102447;font-size:15px;margin-bottom:7px;font-weight:800}.community-post p{font-size:12px;color:#52627a;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.community-post-meta{font-size:10px;color:#7c3aed;font-weight:700;margin-bottom:10px}
+.receipt-multi-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px;margin:12px 0}
+.receipt-preview-item{position:relative;min-width:0;border:1px solid rgba(23,105,224,.18);border-radius:14px;overflow:hidden;background:#f4f8ff}
+.receipt-preview-item img{display:block;width:100%;height:105px;object-fit:cover}
+.receipt-preview-item button{position:absolute;top:5px;right:5px;width:28px;height:28px;border:0;border-radius:50%;background:#102447;color:#fff;font-weight:800;cursor:pointer}
+.receipt-preview-name{display:block;padding:5px 7px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.community-receipt-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;margin-top:10px}
+.community-receipt-gallery img{width:100%;height:150px;object-fit:cover;border-radius:12px;border:1px solid rgba(16,36,71,.12)}
+.community-receipt{display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px;border:1px solid #e6ebf2;margin-top:12px;background:#f7f9fc}
 @media(max-width:700px){.sidebar{width:100%;position:relative;min-height:auto;max-height:none;padding:19px 14px}.layout{display:block}.main{margin-left:0;width:100%;padding:22px 16px}.nav-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.nav-button{font-size:11px;padding:10px 8px}.brand{margin-bottom:15px;padding-bottom:15px}.nav-title{display:block}.team-level-grid{gap:7px}.team-level{padding:13px 6px}.team-level strong{font-size:22px}}
 
 .announcement-compose{border:1px solid #dce6f5;border-radius:16px;padding:17px;background:linear-gradient(145deg,#f8faff,#fdf8ff);margin:12px 0 18px}
@@ -2351,7 +2359,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
   <h2 class="page-title">Blue Horizon Community</h2><p class="page-description">Share updates, helpful posts and withdrawal-payment confirmations with fellow members.</p>
   <div class="community-warning"><strong>Privacy reminder</strong><br>Before sharing a receipt, hide your full bank account number, transaction reference and other private details. Share only a receipt that you are comfortable showing to other signed-in members.</div>
   <div class="premium-form community-compose"><h3>Publish a Blog Post</h3><label for="communityPostTitle">POST TITLE</label><input id="communityPostTitle" maxlength="120" placeholder="Write a clear title"><label for="communityPostBody">YOUR MESSAGE</label><textarea id="communityPostBody" maxlength="3000" placeholder="Share an update or helpful information..."></textarea><button type="button" id="publishCommunityPost" onclick="publishCommunityPost()">PUBLISH POST</button><div class="premium-feedback" id="communityPostStatus" role="status"></div></div>
-  <div class="premium-form community-compose"><h3>Share Withdrawal Receipt</h3><p class="community-subtitle">Post a withdrawal confirmation with a short message. Only upload a genuine receipt and conceal sensitive information.</p><label for="withdrawalPostMessage">MESSAGE</label><textarea id="withdrawalPostMessage" maxlength="1000" placeholder="Add a short message about your withdrawal..."></textarea><label for="withdrawalPostReceipt">RECEIPT IMAGE (JPG, PNG OR WEBP)</label><input type="file" id="withdrawalPostReceipt" accept="image/jpeg,image/png,image/webp"><button type="button" id="publishWithdrawalReceipt" onclick="publishWithdrawalReceipt()">SHARE RECEIPT</button><div class="premium-feedback" id="withdrawalPostStatus" role="status"></div></div>
+  <div class="premium-form community-compose"><h3>Share Withdrawal Receipt</h3><p class="community-subtitle">Post a withdrawal confirmation with a short message. Only upload a genuine receipt and conceal sensitive information.</p><label for="withdrawalPostMessage">MESSAGE</label><textarea id="withdrawalPostMessage" maxlength="1000" placeholder="Add a short message about your withdrawal..."></textarea><label for="withdrawalPostReceipt">RECEIPT IMAGES (SELECT MULTIPLE)</label><input type="file" id="withdrawalPostReceipt" accept="image/jpeg,image/png,image/webp" multiple><div id="withdrawalReceiptPreview" class="receipt-multi-preview" aria-live="polite"></div><p class="community-subtitle">You can select many pictures at once. JPG, PNG and WEBP · maximum 8 MB per picture.</p><button type="button" id="publishWithdrawalReceipt" onclick="publishWithdrawalReceipt()">SHARE ALL RECEIPTS</button><div class="premium-feedback" id="withdrawalPostStatus" role="status"></div></div>
   <div class="community-feed-heading"><h3>Community Posts</h3><button class="management-action secondary" onclick="loadCommunityFeed()">&#8635; REFRESH</button></div><div id="communityFeed"><div class="notice">Loading community posts...</div></div>
 </section>
 
@@ -5874,39 +5882,86 @@ async function publishCommunityPost(){
 }
 
 let withdrawalReceiptShareInFlight=false;
+let selectedWithdrawalReceiptFiles=[];
+let withdrawalReceiptPreviewUrls=[];
+function renderWithdrawalReceiptPreviews(){
+    const box=document.getElementById("withdrawalReceiptPreview");
+    if(!box)return;
+    withdrawalReceiptPreviewUrls.forEach(url=>URL.revokeObjectURL(url));
+    withdrawalReceiptPreviewUrls=[];
+    box.innerHTML=selectedWithdrawalReceiptFiles.map((file,index)=>{
+        const url=URL.createObjectURL(file);
+        withdrawalReceiptPreviewUrls.push(url);
+        return '<div class="receipt-preview-item"><img src="'+url+'" alt="Selected receipt preview"><button type="button" aria-label="Remove '+escapeHTML(file.name)+'" onclick="removeWithdrawalReceiptFile('+index+')">×</button><span class="receipt-preview-name">'+escapeHTML(file.name)+'</span></div>';
+    }).join("");
+}
+function removeWithdrawalReceiptFile(index){
+    selectedWithdrawalReceiptFiles.splice(index,1);
+    const input=document.getElementById("withdrawalPostReceipt");
+    if(input)input.value="";
+    renderWithdrawalReceiptPreviews();
+}
+function initializeWithdrawalReceiptPicker(){
+    const input=document.getElementById("withdrawalPostReceipt");
+    if(!input||input.dataset.multiReady==="1")return;
+    input.dataset.multiReady="1";
+    input.addEventListener("change",()=>{
+        const incoming=Array.from(input.files||[]);
+        selectedWithdrawalReceiptFiles=selectedWithdrawalReceiptFiles.concat(incoming);
+        input.value="";
+        renderWithdrawalReceiptPreviews();
+    });
+}
+initializeWithdrawalReceiptPicker();
 async function publishWithdrawalReceipt(){
     if(withdrawalReceiptShareInFlight)return;
-    const messageEl=document.getElementById("withdrawalPostMessage"),fileEl=document.getElementById("withdrawalPostReceipt"),button=document.getElementById("publishWithdrawalReceipt"),status=document.getElementById("withdrawalPostStatus");
-    const message=(messageEl?.value||"").trim(),file=fileEl?.files?.[0];
+    const messageEl=document.getElementById("withdrawalPostMessage"),button=document.getElementById("publishWithdrawalReceipt"),status=document.getElementById("withdrawalPostStatus");
+    const message=(messageEl?.value||"").trim(),files=selectedWithdrawalReceiptFiles.slice();
     if(!currentUser){status.textContent="Your login session has expired. Please sign in again.";return}
-    if(!file){status.textContent="Choose a receipt image.";fileEl?.focus();return}
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Receipt must be JPG, PNG or WEBP.";return}
-    if(file.size>MAX_DEPOSIT_RECEIPT_SIZE){status.textContent="Receipt must be 8 MB or smaller.";return}
+    if(!files.length){status.textContent="Choose one or more receipt pictures.";document.getElementById("withdrawalPostReceipt")?.focus();return}
+    for(const file of files){
+        if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Every receipt must be JPG, PNG or WEBP. Invalid file: "+file.name;return}
+        if(file.size>MAX_DEPOSIT_RECEIPT_SIZE){status.textContent="Each receipt must be 8 MB or smaller. File: "+file.name;return}
+    }
     withdrawalReceiptShareInFlight=true;
-    if(button){button.disabled=true;button.setAttribute("aria-busy","true");button.textContent="UPLOADING RECEIPT...";}
-    status.textContent="Uploading your receipt securely. Please keep this page open.";
-    const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
-    const path=currentUser.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"."+ext;
-    let uploaded=false;
+    if(button){button.disabled=true;button.setAttribute("aria-busy","true");button.textContent="UPLOADING "+files.length+" PICTURE(S)...";}
+    status.textContent="Uploading your pictures securely. Please keep this page open.";
+    const uploadedPaths=[];
     try{
-        const {error:upErr}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
-        if(upErr)throw upErr;
-        uploaded=true;
-        if(button)button.textContent="SAVING RECEIPT POST...";
-        const {error:insErr}=await supabaseClient.from("community_posts").insert({user_id:currentUser.id,post_type:"withdrawal_receipt",title:"Withdrawal Receipt Shared",body:message||"Shared a withdrawal confirmation.",receipt_path:path});
+        for(let i=0;i<files.length;i++){
+            const file=files[i],ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
+            const path=currentUser.id+"/"+Date.now()+"_"+i+"_"+Math.random().toString(36).slice(2,9)+"."+ext;
+            const {error:upErr}=await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});
+            if(upErr)throw upErr;
+            uploadedPaths.push(path);
+            if(button)button.textContent="UPLOADED "+uploadedPaths.length+" OF "+files.length+"...";
+        }
+        const {error:insErr}=await supabaseClient.from("community_posts").insert({
+            user_id:currentUser.id,
+            post_type:"withdrawal_receipt",
+            title:"Withdrawal Receipt Shared",
+            body:message||"Shared withdrawal confirmation pictures.",
+            receipt_path:uploadedPaths[0],
+            receipt_paths:uploadedPaths
+        });
         if(insErr)throw insErr;
-        messageEl.value="";fileEl.value="";status.textContent="✓ Your withdrawal receipt was shared successfully.";
+        messageEl.value="";
+        selectedWithdrawalReceiptFiles=[];
+        renderWithdrawalReceiptPreviews();
+        status.textContent="✓ All "+files.length+" receipt picture(s) were shared successfully.";
         await loadCommunityFeed();
     }catch(error){
-        if(uploaded){try{await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).remove([path]);}catch(cleanupError){console.warn("Receipt cleanup failed:",cleanupError);}}
+        if(uploadedPaths.length){
+            try{await supabaseClient.storage.from(COMMUNITY_RECEIPT_BUCKET).remove(uploadedPaths);}
+            catch(cleanupError){console.warn("Receipt cleanup failed:",cleanupError);}
+        }
         console.error("Withdrawal receipt share failed:",error);
-        status.textContent="Could not share your receipt: "+(error?.message||"Please check your connection and try again.");
+        status.textContent="Could not share your receipts: "+(error?.message||"Please check your connection and try again.");
     }finally{
         withdrawalReceiptShareInFlight=false;
-        if(button){button.disabled=false;button.removeAttribute("aria-busy");button.textContent="SHARE RECEIPT";}
+        if(button){button.disabled=false;button.removeAttribute("aria-busy");button.textContent="SHARE ALL RECEIPTS";}
     }
 }
-
 async function loadCommunityFeed(){
     const box=document.getElementById("communityFeed");
     const {data,error}=await supabaseClient.from("community_posts").select("*").order("created_at",{ascending:false}).limit(40);
@@ -5914,7 +5969,13 @@ async function loadCommunityFeed(){
     if(!data||!data.length){box.textContent="No community posts yet.";return}
     const cards=await Promise.all(data.map(async post=>{
         let img="";
-        if(post.receipt_path){const signed=await createSafeSignedUrl(COMMUNITY_RECEIPT_BUCKET,post.receipt_path,900);if(signed)img='<img class="community-receipt" src="'+escapeHTML(signed)+'" alt="Shared withdrawal receipt" loading="lazy">'}
+        const receiptPaths=Array.isArray(post.receipt_paths)&&post.receipt_paths.length
+            ?post.receipt_paths:(post.receipt_path?[post.receipt_path]:[]);
+        if(receiptPaths.length){
+            const signedUrls=await Promise.all(receiptPaths.map(path=>createSafeSignedUrl(COMMUNITY_RECEIPT_BUCKET,path,900)));
+            const validUrls=signedUrls.filter(Boolean);
+            if(validUrls.length)img='<div class="community-receipt-gallery">'+validUrls.map(url=>'<img src="'+escapeHTML(url)+'" alt="Shared withdrawal receipt" loading="lazy">').join("")+'</div>';
+        }
         return '<article class="community-post"><div class="community-post-meta">'+(post.post_type==="withdrawal_receipt"?"WITHDRAWAL RECEIPT":"MEMBER BLOG")+" &middot; "+escapeHTML(formatPaymentDate(post.created_at))+"</div><h4>"+escapeHTML(post.title)+"</h4><p>"+escapeHTML(post.body)+"</p>"+img+"</article>";
     }));
     box.innerHTML=cards.join("");
@@ -7508,4 +7569,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-            </html>
+      </html>
