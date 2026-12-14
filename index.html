@@ -7568,5 +7568,110 @@ button,a,[role="button"]{
 
 </style>
 
+
+<style id="bh-elite-history-design">
+/* Blue Horizon AI — Elite transaction and invitation history presentation */
+#paymentHistory .payment-history-section,
+#invitationRewardHistoryCard .payment-history-section{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  margin:18px 0!important;padding:19px!important;
+  border:1px solid rgba(185,157,93,.35)!important;border-radius:23px!important;
+  background:linear-gradient(145deg,#fff 0%,#f5f9ff 57%,#fffaf0 100%)!important;
+  box-shadow:0 16px 38px rgba(9,31,65,.09),inset 0 1px 0 #fff!important;
+}
+#paymentHistory .payment-history-section:before,
+#invitationRewardHistoryCard .payment-history-section:before{
+  content:"";position:absolute;z-index:-1;right:-55px;top:-75px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(57,133,218,.12),rgba(57,133,218,0) 70%);pointer-events:none;
+}
+#paymentHistory .payment-history-section-head,
+#invitationRewardHistoryCard .payment-history-section-head{
+  position:relative;display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:12px!important;margin:0 0 16px!important;padding:2px 1px 13px!important;
+  border-bottom:1px solid rgba(142,164,194,.22)!important;
+}
+#paymentHistory .payment-history-section-title,
+#invitationRewardHistoryCard .payment-history-section-title{
+  color:#102b50!important;font-size:14px!important;font-weight:950!important;letter-spacing:1px!important;line-height:1.4!important;
+}
+#paymentHistory .payment-history-count,
+#invitationRewardHistoryCard .payment-history-count{
+  flex:0 0 auto!important;padding:8px 12px!important;border:1px solid rgba(190,166,110,.42)!important;
+  border-radius:999px!important;background:linear-gradient(135deg,#fff8e8,#eaf3ff)!important;
+  color:#284d7b!important;font-size:10px!important;font-weight:950!important;letter-spacing:.45px!important;
+  box-shadow:0 4px 12px rgba(24,53,91,.06)!important;
+}
+#paymentHistory .payment-transaction,
+#invitationRewardHistoryCard .payment-transaction{
+  position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  gap:10px 14px!important;margin:12px 0 0!important;padding:17px!important;overflow:hidden!important;
+  border:1px solid rgba(169,190,218,.42)!important;border-radius:19px!important;
+  background:linear-gradient(150deg,#fff 0%,#f8fbff 72%,#fffdf7 100%)!important;
+  box-shadow:0 8px 23px rgba(11,39,78,.055)!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important;
+}
+#paymentHistory .payment-transaction:before,
+#invitationRewardHistoryCard .payment-transaction:before{
+  content:"";position:absolute;inset:0 auto 0 0;width:4px;
+  background:linear-gradient(180deg,#2588ed 0%,#596bd2 52%,#d4b66b 100%)!important;
+}
+#paymentHistory .payment-transaction:hover,
+#invitationRewardHistoryCard .payment-transaction:hover{
+  transform:translateY(-2px)!important;border-color:rgba(74,133,203,.48)!important;
+  box-shadow:0 14px 30px rgba(11,39,78,.10)!important;
+}
+#paymentHistory .payment-transaction-amount,
+#invitationRewardHistoryCard .payment-transaction-amount{
+  color:#124a7c!important;font-size:clamp(19px,4.8vw,23px)!important;font-weight:950!important;
+  letter-spacing:-.7px!important;line-height:1.25!important;
+}
+#invitationRewardHistoryCard .payment-transaction-amount{color:#087a59!important}
+#paymentHistory .payment-transaction-date,
+#invitationRewardHistoryCard .payment-transaction-date{
+  margin-top:7px!important;color:#7889a0!important;font-size:11px!important;font-weight:700!important;line-height:1.5!important;
+}
+#paymentHistory .payment-transaction-meta,
+#invitationRewardHistoryCard .payment-transaction-meta{
+  grid-column:1/-1!important;display:flex!important;flex-wrap:wrap!important;gap:9px 16px!important;
+  padding-top:12px!important;border-top:1px solid rgba(145,166,194,.20)!important;
+  color:#64758c!important;font-size:11px!important;line-height:1.65!important;
+}
+#paymentHistory .payment-transaction-meta strong,
+#invitationRewardHistoryCard .payment-transaction-meta strong{color:#243d5c!important;font-weight:900!important}
+#paymentHistory .payment-status,
+#invitationRewardHistoryCard .payment-status{
+  align-self:start!important;justify-self:end!important;max-width:100%!important;
+  padding:9px 12px!important;border:1px solid rgba(255,255,255,.72)!important;
+  border-radius:999px!important;font-size:10px!important;font-weight:950!important;letter-spacing:.35px!important;
+  box-shadow:0 5px 13px rgba(22,54,88,.07)!important;
+}
+#paymentHistory .payment-status.approved,
+#invitationRewardHistoryCard .payment-status.approved{background:linear-gradient(135deg,#dcfce9,#c5f3dc)!important;color:#08734d!important}
+#paymentHistory .payment-status.pending,
+#invitationRewardHistoryCard .payment-status.pending{background:linear-gradient(135deg,#fff6df,#ffebae)!important;color:#8b5b00!important}
+#paymentHistory .payment-status.rejected,
+#invitationRewardHistoryCard .payment-status.rejected{background:linear-gradient(135deg,#ffe8eb,#ffd5dc)!important;color:#a5233d!important}
+#paymentHistory .payment-review-note,
+#invitationRewardHistoryCard .payment-review-note{border:1px solid #e1eaf5!important;border-radius:13px!important;background:linear-gradient(135deg,#f6f9ff,#fff)!important}
+#paymentHistory .payment-history-empty,
+#invitationRewardHistoryCard .payment-history-empty{border-radius:16px!important;background:linear-gradient(135deg,#f7faff,#fffdf7)!important;border-color:#d8e3f1!important;padding:25px 16px!important}
+#invitationRewardHistoryCard{border:1px solid rgba(186,160,104,.35)!important;border-radius:24px!important;background:linear-gradient(150deg,#fff 0%,#f6f9ff 68%,#fffaf0 100%)!important;box-shadow:0 16px 38px rgba(9,31,65,.075)!important}
+#invitationRewardHistoryCard>div:first-child{padding-bottom:14px!important;border-bottom:1px solid rgba(142,164,194,.2)!important}
+#invitationRewardHistoryCard>div:first-child h3{color:#102b50!important;font-weight:950!important;letter-spacing:-.3px!important}
+#invitationRewardHistoryCard .invite-subtitle{color:#667992!important;line-height:1.65!important}
+#paymentHistory .payment-refresh,
+#invitationRewardHistoryCard .invite-refresh{border:1px solid rgba(190,166,110,.42)!important;border-radius:13px!important;background:linear-gradient(120deg,#102b50,#1769b6 65%,#4d4b91)!important;color:#fff!important;font-weight:900!important;box-shadow:0 8px 18px rgba(17,55,101,.18)!important;transition:transform .18s ease,filter .18s ease!important}
+#paymentHistory .payment-refresh:active,
+#invitationRewardHistoryCard .invite-refresh:active{transform:scale(.97)!important}
+@media(max-width:520px){
+  #paymentHistory .payment-history-section,#invitationRewardHistoryCard .payment-history-section{padding:14px!important;border-radius:19px!important}
+  #paymentHistory .payment-transaction,#invitationRewardHistoryCard .payment-transaction{padding:14px!important;border-radius:16px!important;gap:9px 10px!important}
+  #paymentHistory .payment-transaction-amount,#invitationRewardHistoryCard .payment-transaction-amount{font-size:19px!important}
+  #paymentHistory .payment-transaction-meta,#invitationRewardHistoryCard .payment-transaction-meta{gap:7px 12px!important;font-size:10.5px!important}
+  #paymentHistory .payment-status,#invitationRewardHistoryCard .payment-status{padding:8px 10px!important;font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){#paymentHistory .payment-transaction,#invitationRewardHistoryCard .payment-transaction{transition:none!important}}
+</style>
+
 </body>
-        </html>
+                                                                                                                                                                                                                                                                                            </html>
