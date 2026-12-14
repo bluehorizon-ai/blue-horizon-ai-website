@@ -4852,6 +4852,23 @@ async function loadDashboard(){
             }
             hydrateFromInstantCache(currentUser.id);
             updateBalanceToggleButton(isBalanceHidden());
+
+            // Instant first paint: show this member's recently cached dashboard shell
+            // while the authoritative session and account-access checks run.
+            try{
+                const instantRaw=localStorage.getItem(BALANCE_CACHE_KEY);
+                const instantCache=instantRaw?JSON.parse(instantRaw):null;
+                const cacheIsRecent=instantCache
+                    && instantCache.userId===currentUser.id
+                    && Number.isFinite(Number(instantCache.updatedAt))
+                    && (Date.now()-Number(instantCache.updatedAt))<10*60*1000;
+                if(cacheIsRecent){
+                    const loadingEl=document.getElementById("loading");
+                    const contentEl=document.getElementById("dashboardContent");
+                    if(loadingEl)loadingEl.style.display="none";
+                    if(contentEl)contentEl.style.display="block";
+                }
+            }catch(_cacheError){}
         }
 
         const targetId=sessionUser?.id||null;
@@ -4870,10 +4887,8 @@ async function loadDashboard(){
             return;
         }
         currentUser=authRes.data.user;
-        await loadCurrentTeamAInvitationRate();
-        await loadPlatformLimits();
-        await loadDashboardDynamicRates();
 
+        // Do not block the first dashboard paint on optional settings lookups.
         const {data:accessRows,error:accountGateError}=await supabaseClient.rpc("check_my_member_access");
         const accessRecord=Array.isArray(accessRows)?accessRows[0]:accessRows;
         if(accountGateError || !accessRecord || accessRecord.is_active !== true){
@@ -4933,7 +4948,23 @@ async function loadDashboard(){
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
         subscribeToTeamMembersRealtime();
-        Promise.allSettled([loadMemberPlatformRules(),loadPlatformLimits(),loadCEOTelegramSetting(),loadLiveVipPlans(),loadMyVipPurchaseProgress(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadEarningsLedger(),loadProfilePhoto(),refreshMemberNotificationBadge(),loadMemberAnnouncements()]).then(results=>{
+        Promise.allSettled([
+            loadCurrentTeamAInvitationRate(),
+            loadPlatformLimits(),
+            loadDashboardDynamicRates(),
+            loadMemberPlatformRules(),
+            loadCEOTelegramSetting(),
+            loadLiveVipPlans(),
+            loadMyVipPurchaseProgress(),
+            loadBankAccount(),
+            loadInvitationCenter(),
+            loadTasks(),
+            loadPaymentHistory(),
+            loadEarningsLedger(),
+            loadProfilePhoto(),
+            refreshMemberNotificationBadge(),
+            loadMemberAnnouncements()
+        ]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
     }catch(error){
@@ -7456,4 +7487,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-                                 </html>
+                                                                                                               </html>
