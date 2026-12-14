@@ -4136,12 +4136,12 @@ async function loadPaymentHistory(){
         // Fallback: discover management-uploaded proof in this withdrawal's private
         // storage folder if the path column was not populated on an older request.
         for(const item of items){
-            if(String(item.request_type||"").toLowerCase()!=="withdrawal"||item.management_receipt_path)continue;
+            if(item.management_receipt_path)continue;
             const folder=String(currentUser.id)+"/"+String(item.id);
             try{
                 const {data:files,error:listError}=await supabaseClient.storage.from("withdrawal-payment-receipts").list(folder,{limit:100,sortBy:{column:"name",order:"desc"}});
                 if(listError)throw listError;
-                const match=(files||[]).filter(file=>/^management-receipt-/i.test(file.name||"")).sort((a,b)=>String(b.name).localeCompare(String(a.name)))[0];
+                const match=(files||[]).filter(file=>/^management-(?:payment-)?receipt-/i.test(file.name||"")).sort((a,b)=>String(b.name).localeCompare(String(a.name)))[0];
                 if(match)item.management_receipt_path=folder+"/"+match.name;
             }catch(storageLookupError){console.warn("Management receipt fallback lookup skipped for withdrawal",item.id,storageLookupError.message||storageLookupError);}
         }
@@ -4156,14 +4156,12 @@ async function loadPaymentHistory(){
                 const method=type==="Deposit"?(item.payment_method||"Payment method not specified"):"Registered bank account";
                 const note=item.reviewer_note?'<div class="payment-review-note"><strong>Management update:</strong> '+escapeHTML(item.reviewer_note)+'</div>':'';
                 const transactionRef=item.telebirr_transaction_id?'<div class="payment-transaction-meta"><span><strong>Telebirr ID:</strong> '+escapeHTML(item.telebirr_transaction_id)+'</span></div>':'';
-                const managementReceipt=type==="Withdrawal"
-                    ?(item.management_receipt_path
-                        ?'<div class="management-payout-receipt"><div class="management-payout-copy"><strong>✦ ADMIN RECEIPT</strong><small>Payment confirmation attached by management.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">▣ WATCH RECEIPT</button></div>'
-                        :'<div class="management-payout-receipt is-waiting"><div class="management-payout-copy"><strong>ADMIN RECEIPT</strong><small>The payment receipt will appear here when management attaches it.</small></div><span class="receipt-waiting-label">AWAITING</span></div>')
-                    :'';
+                const managementReceipt=item.management_receipt_path
+                    ?'<div class="management-payout-receipt"><div class="management-payout-copy"><strong>✦ ADMIN PAYMENT RECEIPT</strong><small>Payment confirmation attached by management.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">▣ VIEW RECEIPT</button></div>'
+                    :'<div class="management-payout-receipt is-waiting"><div class="management-payout-copy"><strong>ADMIN PAYMENT RECEIPT</strong><small>Management can attach the payment confirmation here.</small></div><span class="receipt-waiting-label">AWAITING</span></div>';
                 return '<article class="payment-transaction"><div class="payment-transaction-main"><div class="payment-transaction-amount">'+escapeHTML(formatETB(item.amount))+'</div><div class="payment-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div></div><span class="payment-status '+paymentStatusClass(status)+'">'+escapeHTML(status)+'</span><div class="payment-transaction-meta"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span><span><strong>Method:</strong> '+escapeHTML(method)+'</span></div>'+transactionRef+note+managementReceipt+'</article>';
             }):[];
-            const content=selected.length?renderSeeMoreList(cards,'payment-'+type.toLowerCase(),type.toUpperCase()+' REQUESTS',3):'<div class="payment-history-empty">No '+type.toLowerCase()+' requests yet. Your submitted requests will appear here.</div>';
+            const content=selected.length?renderSeeMoreList(cards,'payment-'+type.toLowerCase(),type.toUpperCase()+' REQUESTS',2):'<div class="payment-history-empty">No '+type.toLowerCase()+' requests yet. Your submitted requests will appear here.</div>';
             return '<section class="payment-history-section"><div class="payment-history-section-head"><h4 class="payment-history-section-title">'+icon+' '+type.toUpperCase()+' HISTORY</h4><span class="payment-history-count">'+selected.length+' '+(selected.length===1?'REQUEST':'REQUESTS')+'</span></div>'+content+'</section>';
         };
         history.innerHTML=makeSection("Deposit","↓")+makeSection("Withdrawal","↑");
@@ -4202,7 +4200,7 @@ async function openMemberPayoutReceipt(requestId,button){
             viewer.innerHTML=
                 '<div class="bh-receipt-viewer-panel">'+
                     '<div class="bh-receipt-viewer-head">'+
-                        '<div><span class="bh-receipt-kicker">BLUE HORIZON AI</span><h3>Admin Payment Receipt</h3><p>Official withdrawal payment confirmation</p></div>'+
+                        '<div><span class="bh-receipt-kicker">BLUE HORIZON AI</span><h3>Admin Payment Receipt</h3><p>Official payment confirmation</p></div>'+
                         '<button type="button" class="bh-receipt-close" aria-label="Close receipt">&times;</button>'+
                     '</div>'+
                     '<div class="bh-receipt-image-stage"><img class="bh-receipt-image" alt="Receipt attached by Blue Horizon AI management"></div>'+
@@ -7674,4 +7672,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-                                                              </html>
+    </html>
