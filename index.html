@@ -4852,6 +4852,23 @@ async function loadDashboard(){
             }
             hydrateFromInstantCache(currentUser.id);
             updateBalanceToggleButton(isBalanceHidden());
+
+            // Instant first paint: show this member's recently cached dashboard shell
+            // while the authoritative session and account-access checks run.
+            try{
+                const instantRaw=localStorage.getItem(BALANCE_CACHE_KEY);
+                const instantCache=instantRaw?JSON.parse(instantRaw):null;
+                const cacheIsRecent=instantCache
+                    && instantCache.userId===currentUser.id
+                    && Number.isFinite(Number(instantCache.updatedAt))
+                    && (Date.now()-Number(instantCache.updatedAt))<10*60*1000;
+                if(cacheIsRecent){
+                    const loadingEl=document.getElementById("loading");
+                    const contentEl=document.getElementById("dashboardContent");
+                    if(loadingEl)loadingEl.style.display="none";
+                    if(contentEl)contentEl.style.display="block";
+                }
+            }catch(_cacheError){}
         }
 
         const targetId=sessionUser?.id||null;
@@ -4870,10 +4887,8 @@ async function loadDashboard(){
             return;
         }
         currentUser=authRes.data.user;
-        await loadCurrentTeamAInvitationRate();
-        await loadPlatformLimits();
-        await loadDashboardDynamicRates();
 
+        // Do not block the first dashboard paint on optional settings lookups.
         const {data:accessRows,error:accountGateError}=await supabaseClient.rpc("check_my_member_access");
         const accessRecord=Array.isArray(accessRows)?accessRows[0]:accessRows;
         if(accountGateError || !accessRecord || accessRecord.is_active !== true){
@@ -4933,7 +4948,23 @@ async function loadDashboard(){
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
         subscribeToTeamMembersRealtime();
-        Promise.allSettled([loadMemberPlatformRules(),loadPlatformLimits(),loadCEOTelegramSetting(),loadLiveVipPlans(),loadMyVipPurchaseProgress(),loadBankAccount(),loadInvitationCenter(),loadTasks(),loadPaymentHistory(),loadEarningsLedger(),loadProfilePhoto(),refreshMemberNotificationBadge(),loadMemberAnnouncements()]).then(results=>{
+        Promise.allSettled([
+            loadCurrentTeamAInvitationRate(),
+            loadPlatformLimits(),
+            loadDashboardDynamicRates(),
+            loadMemberPlatformRules(),
+            loadCEOTelegramSetting(),
+            loadLiveVipPlans(),
+            loadMyVipPurchaseProgress(),
+            loadBankAccount(),
+            loadInvitationCenter(),
+            loadTasks(),
+            loadPaymentHistory(),
+            loadEarningsLedger(),
+            loadProfilePhoto(),
+            refreshMemberNotificationBadge(),
+            loadMemberAnnouncements()
+        ]).then(results=>{
             results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
         });
     }catch(error){
@@ -7342,7 +7373,118 @@ button,a,[role="button"]{
 @media(prefers-reduced-motion:reduce){
   .page.active,.program-modal,.program-overlay,.nav-button,.dash-vip-card{animation:none!important;transition:none!important}
 }
+
+/* Blue Horizon AI — premium task experience (visual-only; submission logic unchanged) */
+#tasks .task-card{
+  position:relative;overflow:hidden;
+  padding:24px!important;margin:0 0 22px!important;
+  border:1px solid #dce8f4!important;border-left:5px solid #1675c9!important;
+  border-radius:22px!important;
+  background:linear-gradient(155deg,#fff 0%,#fbfdff 72%,#f2f8ff 100%)!important;
+  box-shadow:0 14px 36px rgba(16,48,86,.075)!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important;
+}
+#tasks .task-card:before{
+  content:"";position:absolute;top:0;right:0;width:150px;height:150px;
+  background:radial-gradient(circle,rgba(36,133,205,.10),transparent 70%);
+  pointer-events:none;
+}
+#tasks .task-card:hover{transform:translateY(-2px);box-shadow:0 19px 42px rgba(16,48,86,.11)!important}
+#tasks .task-card-top{position:relative;align-items:center;gap:14px;margin-bottom:17px}
+#tasks .task-number{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;
+  padding:6px 11px;border-radius:30px;background:#eaf4ff;color:#1769b4;
+  font-size:10px;font-weight:900;letter-spacing:1px
+}
+#tasks .task-card h3{font-size:19px!important;line-height:1.4!important;color:#122d4d!important}
+#tasks .task-deadline{
+  background:#f2f6fb!important;border:1px solid #e1eaf3!important;
+  color:#536b84!important;border-radius:12px!important;padding:9px 12px!important;
+  font-size:11px!important;font-weight:800!important
+}
+#tasks .task-instructions{
+  position:relative;margin:15px 0 17px!important;padding:16px 17px!important;
+  border:1px solid #e8eef5;border-radius:15px;
+  background:linear-gradient(135deg,#f8fbff,#fff)!important;
+  color:#40556e!important;font-size:14px!important;line-height:1.85!important
+}
+#tasks .task-video{
+  display:inline-flex;align-items:center;gap:9px;margin:0 0 18px!important;
+  padding:13px 18px!important;border-radius:13px!important;
+  background:linear-gradient(120deg,#eef7ff,#e8f5fb)!important;
+  border:1px solid #d5e8f5!important;color:#176181!important;
+  font-size:13px!important;font-weight:900!important;
+  box-shadow:0 5px 14px rgba(25,100,145,.07);
+  transition:transform .18s ease,box-shadow .18s ease!important
+}
+#tasks .task-video:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(25,100,145,.12)}
+#tasks .task-upload-area{
+  position:relative;margin-top:7px!important;padding:20px!important;
+  border:1px solid #e1eaf3!important;border-radius:19px!important;
+  background:linear-gradient(145deg,#f8fbff,#f4f8fd)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9)
+}
+#tasks .task-status{padding:8px 14px!important;font-size:10px!important;letter-spacing:.8px!important}
+#tasks .task-status.available{background:#e5f4ff!important;color:#1769a8!important;border:1px solid #cce7fa!important}
+#tasks .task-upload-area label:not(.task-confirm){
+  margin:13px 0 10px!important;color:#203b5b!important;
+  font-size:14px!important;font-weight:850!important
+}
+#tasks .task-upload-area input[type=file]{
+  display:block;width:100%;min-height:58px;padding:12px!important;
+  border:1.5px dashed #a9c5df!important;border-radius:14px!important;
+  background:#fff!important;color:#465a70!important;font-size:13px!important;
+  box-sizing:border-box
+}
+#tasks .task-upload-area input[type=file]::file-selector-button{
+  margin-right:10px;padding:9px 13px;border:0;border-radius:9px;
+  background:#eaf3fc;color:#1b5c91;font-weight:800
+}
+#tasks .task-file-hint{margin-top:9px!important;color:#75869a!important;font-size:12px!important;line-height:1.65!important}
+#tasks .task-upload-area .task-confirm{
+  display:flex!important;align-items:flex-start!important;gap:12px!important;
+  width:100%;box-sizing:border-box;margin:14px 0!important;padding:14px 15px!important;
+  border:1px solid #e0e9f2!important;border-radius:13px!important;
+  background:#fff!important;color:#40546b!important;
+  font-size:13px!important;font-weight:600!important;line-height:1.65!important;
+  box-shadow:0 3px 10px rgba(20,55,90,.035)!important;
+  cursor:pointer;transition:border-color .18s ease,background .18s ease!important
+}
+#tasks .task-upload-area .task-confirm:has(input:checked){
+  border-color:#9bc9e8!important;background:#f0f8ff!important
+}
+#tasks .task-upload-area .task-confirm input[type=checkbox]{
+  appearance:auto!important;-webkit-appearance:checkbox!important;
+  display:block!important;flex:0 0 21px!important;width:21px!important;height:21px!important;
+  min-width:21px;margin:1px 0 0!important;accent-color:#1474c5!important;
+  cursor:pointer
+}
+#tasks .task-submit{
+  min-height:58px!important;margin-top:3px;padding:16px 18px!important;
+  border:1px solid rgba(255,255,255,.22)!important;border-radius:15px!important;
+  background:linear-gradient(110deg,#174b83 0%,#1676bd 52%,#138c91 100%)!important;
+  color:#fff!important;font-size:14px!important;font-weight:900!important;
+  letter-spacing:.35px!important;box-shadow:0 10px 22px rgba(20,105,157,.2)!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important
+}
+#tasks .task-submit:hover{transform:translateY(-1px);box-shadow:0 14px 27px rgba(20,105,157,.25)!important;filter:brightness(1.04)}
+#tasks .task-submit:active{transform:scale(.99)}
+#tasks .task-submit:disabled{transform:none;filter:none;box-shadow:none!important}
+#tasks .task-message{margin-top:12px!important;border-radius:12px;line-height:1.6}
+@media(max-width:600px){
+  #tasks .task-card{padding:17px!important;border-radius:19px!important}
+  #tasks .task-card-top{align-items:flex-start}
+  #tasks .task-card h3{font-size:17px!important}
+  #tasks .task-instructions{padding:14px!important;font-size:13px!important}
+  #tasks .task-upload-area{padding:15px!important}
+  #tasks .task-upload-area .task-confirm{padding:13px!important;font-size:12px!important}
+  #tasks .task-submit{min-height:55px!important;font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #tasks .task-card,#tasks .task-video,#tasks .task-submit{transition:none!important}
+}
+
 </style>
 
 </body>
-                                                                                      </html>
+    </html>
