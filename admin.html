@@ -1058,7 +1058,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <div class="sidebar-bottom"><div class="role-chip">SIGNED IN AS<br><strong id="roleName">Management</strong><br><span id="adminEmail"></span></div><button class="logout" id="logoutButton">↪ Log Out</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="bh-live-clock" id="adminLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="New member registrations" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="currentColor"/><path d="M9.5 20a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>New Registrations</strong><small id="registrationNotifSummary">Recent member sign-ups</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
+ <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="bh-live-clock" id="adminLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="Member activity notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="currentColor"/><path d="M9.5 20a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>Member Activity</strong><small id="registrationNotifSummary">Registrations, complaints, payments and profile requests</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
 
  <section class="page active" id="overview">
   <div class="hero"><div class="kicker">✦ BLUE HORIZON AI · MANAGEMENT PORTAL</div><h1>Administration Command Center</h1><p>Monitor member accounts, review payment requests, manage VIP levels and tasks, and respond to member concerns from one secure workspace.</p><div class="hero-foot"><span>SECURE OPERATIONS</span><span>ACCOUNTABILITY · TRANSPARENCY</span></div></div>
@@ -1472,6 +1472,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="field"><label>VIDEO / REFERENCE URL (OPTIONAL)</label><input id="taskVideo" type="url" placeholder="https://..."></div>
     <div class="field full"><label>INSTRUCTIONS</label><textarea id="taskInstructions" maxlength="5000" required placeholder="Explain the task clearly..."></textarea></div>
     <div class="field task-deadline-field"><label for="taskDeadlineOpen">TASK DEADLINE <span class="deadline-optional">OPTIONAL</span></label><div class="task-deadline-control"><span class="task-deadline-icon" aria-hidden="true">◷</span><button type="button" id="taskDeadlineOpen" class="task-deadline-open" aria-haspopup="dialog" aria-controls="bhDeadlineModal">Choose date &amp; time <span>⌄</span></button><input id="taskDeadline" class="task-deadline-input" type="hidden" aria-describedby="taskDeadlineHint"></div><small id="taskDeadlineHint" class="task-deadline-hint">Set a deadline for members, or leave it empty for no deadline.</small></div>
+    <div class="field"><label>ASSIGN TASK TO VIP LEVEL</label><input id="taskRequiredLevel" type="number" min="1" step="1" value="1" required><small class="sub">Members at this level and higher can see this task. Example: Level 1 tasks are visible to Levels 1+; Level 2 tasks are visible to Levels 2+.</small></div>
     <div class="field"><label>PUBLICATION</label><select id="taskPublish"><option value="PUBLISHED">Publish immediately</option><option value="DRAFT">Save as draft</option></select></div>
    </div><button class="btn">SAVE TASK</button><div class="feedback" id="taskFeedback"></div>
   </form></div>
@@ -1714,15 +1715,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </div>
 
   <div class="panel">
-   <h3>3. Add Balance to Member Account (ETB)</h3>
+   <h3>3. Add or Deduct Member Balance (ETB)</h3>
    <form id="lbAddBalanceForm" style="margin-top:12px">
+    <div class="field"><label>BALANCE ACTION</label><select id="lbBalanceAction"><option value="ADD">Add Balance (+)</option><option value="DEDUCT">Deduct Balance (−)</option></select></div>
     <div class="field">
-     <label>AMOUNT TO ADD (ETB)</label>
+     <label id="lbBalanceAmountLabel">AMOUNT TO ADD (ETB)</label>
      <input id="lbAddAmount" type="number" step="0.01" min="0.01" required placeholder="e.g. 500 or 2500">
     </div>
     <div class="field">
      <label>ADJUSTMENT NOTE (OPTIONAL)</label>
-     <input id="lbAddNote" type="text" placeholder="e.g. Approved ETB deposit or bonus">
+     <input id="lbAddNote" type="text" placeholder="e.g. Approved ETB deposit, bonus, or correction">
     </div>
     <button type="submit" class="btn gold" id="lbAddBalanceBtn" style="width:100%;padding:13px">Add Balance (ETB)</button>
    </form>
@@ -1777,41 +1779,66 @@ const dateFmt=v=>v?new Date(v).toLocaleString(undefined,{year:"numeric",month:"s
 const money=v=>Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";
 const roleOf=u=>String(u?.app_metadata?.role||"").toLowerCase();
 const REG_READ_KEY="bhai_admin_registration_reads_v1";
-let registrationRealtimeChannel=null;
-function getRegistrationReads(){try{return new Set(JSON.parse(localStorage.getItem(REG_READ_KEY)||"[]").map(String));}catch(_e){return new Set();}}
-function saveRegistrationReads(ids){try{localStorage.setItem(REG_READ_KEY,JSON.stringify(Array.from(ids)));}catch(_e){}}
+let registrationRealtimeChannel=null,adminNotifRows=[],adminNotifPollTimer=null;
+const ADMIN_NOTIF_READ_KEY="bhai_admin_activity_reads_v1";
+function getRegistrationReads(){try{return new Set(JSON.parse(localStorage.getItem(ADMIN_NOTIF_READ_KEY)||"[]").map(String));}catch(_e){return new Set();}}
+function saveRegistrationReads(ids){try{localStorage.setItem(ADMIN_NOTIF_READ_KEY,JSON.stringify(Array.from(ids)));}catch(_e){}}
 function registrationDate(m){return m.created_at||m.createdAt||m.registered_at||null;}
+function adminNotifMember(uid){return memberRows.find(m=>String(m.id)===String(uid))||{};}
 function renderRegistrationNotifications(){
- const list=$("registrationNotifList"),badge=$("registrationUnreadBadge");
- if(!list||!badge)return;
- const reads=getRegistrationReads();
- const rows=[...memberRows].filter(m=>registrationDate(m)).sort((a,b)=>new Date(registrationDate(b))-new Date(registrationDate(a)));
- const unread=rows.filter(m=>!reads.has(String(m.id)));
+ const list=$("registrationNotifList"),badge=$("registrationUnreadBadge");if(!list||!badge)return;
+ const reads=getRegistrationReads(),rows=[...adminNotifRows].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ const unread=rows.filter(n=>!reads.has(n.key));
  badge.textContent=unread.length>99?"99+":String(unread.length);badge.hidden=unread.length===0;
- $("registrationNotifSummary").textContent=unread.length?unread.length+" unread · "+rows.length+" registrations":"All caught up · "+rows.length+" registrations";
- list.innerHTML=rows.length?rows.slice(0,100).map(m=>{
-  const name=m["Full name"]||m.full_name||m.name||"New member";
-  const phone=m.phone||m.Phone||m.phone_number||"";
-  const isUnread=!reads.has(String(m.id));
-  return '<article class="registration-notif-item '+(isUnread?"unread":"")+'"><div class="registration-notif-avatar">✦</div><div><strong>'+esc(name)+(isUnread?' · NEW':'')+'</strong><small>'+esc(phone)+'<br>Registered '+esc(dateFmt(registrationDate(m)))+'</small></div></article>';
- }).join(""):'<div class="empty">No registration dates are available yet.</div>';
+ $("registrationNotifSummary").textContent=unread.length?unread.length+" unread · "+rows.length+" recent activities":"All caught up · "+rows.length+" recent activities";
+ list.innerHTML=rows.length?rows.slice(0,150).map(n=>{
+  const fresh=!reads.has(n.key);
+  return '<button type="button" class="registration-notif-item '+(fresh?"unread":"")+'" data-admin-notif-key="'+esc(n.key)+'" data-admin-notif-page="'+esc(n.page)+'" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer"><span class="registration-notif-avatar">'+esc(n.icon)+'</span><span style="display:block;min-width:0;flex:1"><strong>'+esc(n.title)+(fresh?' · NEW':'')+'</strong><small>'+esc(n.detail)+'<br>'+esc(dateFmt(n.created_at))+'</small></span></button>';
+ }).join(""):'<div class="empty">No recent member activity found.</div>';
 }
-function markRegistrationNotificationsRead(){
- const reads=getRegistrationReads();memberRows.forEach(m=>{if(registrationDate(m))reads.add(String(m.id));});
- saveRegistrationReads(reads);renderRegistrationNotifications();
+function markRegistrationNotificationsRead(){const reads=getRegistrationReads();adminNotifRows.forEach(n=>reads.add(n.key));saveRegistrationReads(reads);renderRegistrationNotifications();}
+async function loadAdminActivityNotifications(){
+ const queries=[
+  {table:"payment_requests",kind:"payment",page:"payments",label:"Payment submission",select:"id,user_id,member_id,request_type,amount,status,created_at"},
+  {table:"member_complaints",kind:"complaint",page:"complaints",label:"New complaint",select:"id,user_id,subject,category,status,created_at"},
+  {table:"member_name_change_requests",kind:"name",page:"nameChanges",label:"Name change request",select:"id,user_id,current_name,requested_name,status,created_at"},
+  {table:"member_phone_change_requests",kind:"phone",page:"nameChanges",label:"Phone number change request",select:"id,user_id,current_phone,requested_phone,status,created_at"}
+ ];
+ const results=await Promise.all(queries.map(async q=>{try{const {data,error}=await supabaseClient.from(q.table).select(q.select).order("created_at",{ascending:false}).limit(100);if(error)throw error;return {q,rows:data||[]};}catch(error){console.warn("Admin notification source unavailable: "+q.table,error.message);return {q,rows:[]};}}));
+ const rows=[];
+ memberRows.filter(m=>registrationDate(m)).slice(0,100).forEach(m=>{
+  const uid=String(m.id),name=m["Full name"]||m.full_name||m.name||"New member",phone=m.phone||m.Phone||m.phone_number||"";
+  rows.push({key:"member:"+uid,kind:"member",page:"members",icon:"✦",title:"New member registered",detail:name+(phone?" · "+phone:""),created_at:registrationDate(m)});
+ });
+ results.forEach(({q,rows:records})=>records.forEach(r=>{
+  const uid=String(r.user_id||r.member_id||""),m=adminNotifMember(uid),name=m["Full name"]||m.full_name||m.name||"Member";
+  let detail=name;
+  if(q.kind==="payment")detail+=" · "+String(r.request_type||"Payment")+" · "+Number(r.amount||0).toLocaleString()+" ETB · "+String(r.status||"PENDING");
+  if(q.kind==="complaint")detail+=" · "+String(r.subject||r.category||"Complaint")+" · "+String(r.status||"OPEN");
+  if(q.kind==="name")detail+=" · "+String(r.current_name||"Current name")+" → "+String(r.requested_name||"Requested name")+" · "+String(r.status||"PENDING");
+  if(q.kind==="phone")detail+=" · "+String(r.current_phone||"Current phone")+" → "+String(r.requested_phone||"Requested phone")+" · "+String(r.status||"PENDING");
+  const paymentType=String(r.request_type||"").toLowerCase();
+  const eventTitle=q.kind==="payment"?(paymentType.includes("deposit")?"Deposit submission":paymentType.includes("withdraw")?"Withdrawal submission":q.label):q.label;
+  rows.push({key:q.kind+":"+String(r.id),kind:q.kind,page:q.page,icon:q.kind==="payment"?"◇":q.kind==="complaint"?"✉":q.kind==="name"?"✎":"☎",title:eventTitle,detail,created_at:r.created_at});
+ }));
+ adminNotifRows=rows.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));renderRegistrationNotifications();
 }
 function setupRegistrationRealtime(){
  if(registrationRealtimeChannel)return;
- registrationRealtimeChannel=supabaseClient.channel("admin-member-registration-feed")
-  .on("postgres_changes",{event:"INSERT",schema:"public",table:"Members"},payload=>{
-   const m=payload.new||{};
-   if(m.id&&!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.unshift(m);
-   renderRegistrationNotifications();renderOverview();
-   showToast("New member registered: "+(m["Full name"]||m.full_name||"New member"),"success");
-   void loadMembers();
-  }).subscribe();
+ const channel=supabaseClient.channel("admin-all-member-activity-feed");
+ ["Members","payment_requests","member_complaints","member_name_change_requests","member_phone_change_requests"].forEach(table=>{
+  channel.on("postgres_changes",{event:"*",schema:"public",table},payload=>{
+   if(table==="Members"&&payload.eventType==="INSERT"){
+    const m=payload.new||{};if(m.id&&!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.unshift(m);
+    void loadMembers().catch(()=>{});
+   }
+   void loadAdminActivityNotifications();
+   if(payload.eventType==="INSERT")showToast("New member activity received.","success");
+  });
+ });
+ registrationRealtimeChannel=channel.subscribe();
+ if(!adminNotifPollTimer)adminNotifPollTimer=setInterval(()=>{void loadMembers().catch(()=>{});void loadAdminActivityNotifications();},60000);
 }
-
 
 /* Premium Custom Dropdown Controller synced with native <select> */
 const selectTriggers=new WeakMap();
@@ -2171,8 +2198,10 @@ async function checkSession(){
 async function refreshAll(){
  try{
   $("connectionStatus").textContent="Connecting...";
-  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadPlatformRules(),loadCommunityBoard(),loadWithdrawalFeeSettings()];
+  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadPlatformRules(),loadCommunityBoard(),loadWithdrawalFeeSettings(),loadNameChangeRequests(),loadPhoneChangeRequests()];
   await Promise.allSettled(refreshJobs);
+  await loadAdminActivityNotifications();
+  setupRegistrationRealtime();
   // Render task proofs after member and task data are ready, so names and task titles are present.
   await loadTaskSubmissions();
   $("connectionStatus").textContent="Database connected";
@@ -3865,14 +3894,16 @@ async function removeCommunityPost(id,type,btn){
 }
 
 async function loadTasks(){
- const {data,error}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,created_at,published_at").order("created_at",{ascending:false}).limit(150);
+ const {data,error}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,required_level,created_at,published_at").order("created_at",{ascending:false}).limit(150);
  if(error)throw error;taskRows=data||[];
- $("tasksList").innerHTML=taskRows.length?'<div class="table-wrap"><table><thead><tr><th>TASK</th><th>DEADLINE</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>'+taskRows.map(t=>'<tr><td><strong>'+esc(t.title)+'</strong><small>'+esc(t.instructions||"")+'</small></td><td>'+dateFmt(t.deadline)+'</td><td>'+statusPill(t.status)+'</td><td>'+dateFmt(t.created_at)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No tasks have been created.</div>';
+ $("tasksList").innerHTML=taskRows.length?'<div class="table-wrap"><table><thead><tr><th>TASK</th><th>ACCESS LEVEL</th><th>DEADLINE</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>'+taskRows.map(t=>'<tr><td><strong>'+esc(t.title)+'</strong><small>'+esc(t.instructions||"")+'</small></td><td><strong>LEVEL '+esc(t.required_level??1)+'+</strong></td><td>'+dateFmt(t.deadline)+'</td><td>'+statusPill(t.status)+'</td><td>'+dateFmt(t.created_at)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No tasks have been created.</div>';
  renderOverview();
 }
 async function createTask(e){
  e.preventDefault();requireManagement();const status=$("taskPublish").value;
- const payload={title:$("taskTitle").value.trim(),video_url:$("taskVideo").value.trim()||null,instructions:$("taskInstructions").value.trim(),deadline:$("taskDeadline").value?new Date($("taskDeadline").value).toISOString():null,status};
+ const requiredLevel=Number($("taskRequiredLevel")?.value||1);
+ if(!Number.isInteger(requiredLevel)||requiredLevel<1){feedback("taskFeedback","Choose a valid VIP level (1 or higher).",true);return;}
+ const payload={title:$("taskTitle").value.trim(),video_url:$("taskVideo").value.trim()||null,instructions:$("taskInstructions").value.trim(),deadline:$("taskDeadline").value?new Date($("taskDeadline").value).toISOString():null,status,required_level:requiredLevel};
  if(!payload.title||!payload.instructions)return;
  const now=new Date().toISOString();if(status==="PUBLISHED")payload.published_at=now;
  const {error}=await supabaseClient.from("tasks").insert(payload);
@@ -4482,9 +4513,10 @@ $("refreshAll").addEventListener("click",refreshAll);
 $("registrationBell")?.addEventListener("click",()=>{
  const panel=$("registrationNotifPanel"),opening=panel.hidden;
  panel.hidden=!opening;$("registrationBell").setAttribute("aria-expanded",String(opening));
- if(opening)renderRegistrationNotifications();
+ if(opening){renderRegistrationNotifications();void loadAdminActivityNotifications();}
 });
 $("markRegistrationsRead")?.addEventListener("click",markRegistrationNotificationsRead);
+$("registrationNotifList")?.addEventListener("click",e=>{const item=e.target.closest("[data-admin-notif-key]");if(!item)return;const reads=getRegistrationReads();reads.add(item.dataset.adminNotifKey);saveRegistrationReads(reads);renderRegistrationNotifications();const page=item.dataset.adminNotifPage;if(page)showPage(page);$("registrationNotifPanel").hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");});
 document.addEventListener("click",e=>{
  const wrap=document.querySelector(".registration-notif-wrap");
  if(wrap&&!wrap.contains(e.target)){const panel=$("registrationNotifPanel");if(panel)panel.hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");}
@@ -4706,40 +4738,42 @@ async function applyLbAddBalance(e){
   if(!m)throw new Error("Please select a member first.");
   const amount=Number($("lbAddAmount")?.value);
   const note=($("lbAddNote")?.value||"").trim();
-  if(!amount||amount<=0)throw new Error("Enter a valid positive ETB amount.");
+  const action=$("lbBalanceAction")?.value||"ADD";
+  if(!Number.isFinite(amount)||amount<=0)throw new Error("Enter a valid positive ETB amount.");
   const curBal=Number(m.balance||0);
-  const nextBal=Number((curBal+amount).toFixed(2));
+  const nextBal=Number((action==="ADD"?curBal+amount:curBal-amount).toFixed(2));
+  if(nextBal<0)throw new Error("The member has only "+money(curBal)+" available. Deduction cannot make the balance negative.");
+  const isAdd=action==="ADD";
   const ok=await askConfirm({
-   kicker:"ADD BALANCE (ETB)",
-   title:"Add Balance to Member Account",
-   desc:"Credit ETB balance directly to this member's account.",
-   rows:[
-    {label:"Member",value:getMemberDisplayName(m)},
-    {label:"Current Balance",value:money(curBal)},
-    {label:"Amount to Add",value:"+"+money(amount)},
-    {label:"New Balance",value:money(nextBal)},
-    ...(note?[{label:"Note",value:note}]:[])
-   ],
-   confirmText:"✓ ADD "+money(amount),
-   danger:false
+   kicker:"MEMBER BALANCE ADJUSTMENT",
+   title:isAdd?"Add Balance to Member Account":"Deduct Balance from Member Account",
+   desc:isAdd?"Credit ETB balance directly to this member's account.":"Deduct ETB from this member's account. The balance cannot become negative.",
+   rows:[{label:"Member",value:getMemberDisplayName(m)},{label:"Current Balance",value:money(curBal)},{label:isAdd?"Amount to Add":"Amount to Deduct",value:(isAdd?"+":"−")+money(amount)},{label:"New Balance",value:money(nextBal)},...(note?[{label:"Note",value:note}]:[])],
+   confirmText:isAdd?"✓ ADD "+money(amount):"− DEDUCT "+money(amount),
+   danger:!isAdd
   });
   if(!ok)return;
   const nowIso=new Date().toISOString();
   const {error}=await supabaseClient.from("Members").update({balance:nextBal}).eq("id",m.id);
   if(error)throw error;
-  await supabaseClient.from("member_balances").upsert({user_id:m.id,balance:nextBal,updated_at:nowIso},{onConflict:"user_id"});
-  const msg="✓ Added "+money(amount)+" to "+getMemberDisplayName(m)+". New balance: "+money(nextBal)+".";
-  feedback("lbBalanceFeedback",msg,false);
-  showToast(msg,"success");
-  $("lbAddBalanceForm")?.reset();
-  await loadMembers();
-  renderLevelBalancePage();
+  const syncResult=await supabaseClient.from("member_balances").upsert({user_id:m.id,balance:nextBal,updated_at:nowIso},{onConflict:"user_id"});
+  if(syncResult.error)console.warn("Optional member_balances sync warning:",syncResult.error.message);
+  const msg="✓ "+(isAdd?"Added ":"Deducted ")+money(amount)+" "+(isAdd?"to ":"from ")+getMemberDisplayName(m)+". New balance: "+money(nextBal)+".";
+  feedback("lbBalanceFeedback",msg,false);showToast(msg,"success");
+  $("lbAddBalanceForm")?.reset();updateLbBalanceActionLabel();
+  await loadMembers();renderLevelBalancePage();
  }catch(err){
-  const msg="Could not add balance: "+(err.message||"Error");
-  feedback("lbBalanceFeedback",msg,true);
-  showToast(msg,"error");
+  const msg="Could not adjust balance: "+(err.message||"Error");
+  feedback("lbBalanceFeedback",msg,true);showToast(msg,"error");
  }
 }
+function updateLbBalanceActionLabel(){
+ const add=($("lbBalanceAction")?.value||"ADD")==="ADD";
+ const label=$("lbBalanceAmountLabel"),button=$("lbAddBalanceBtn");
+ if(label)label.textContent=add?"AMOUNT TO ADD (ETB)":"AMOUNT TO DEDUCT (ETB)";
+ if(button){button.textContent=add?"Add Balance (ETB)":"Deduct Balance (ETB)";button.className=add?"btn gold":"btn decline-lux";}
+}
+
 async function applyLbEraseBalance(){
  try{
   requireManagement();
@@ -4801,6 +4835,8 @@ $("lbMemberSelect")?.addEventListener("change",updateLbMemberSummary);
 $("lbUpdateLevelBtn")?.addEventListener("click",()=>applyLbLevel());
 $("lbQuickZeroBtn")?.addEventListener("click",()=>applyLbLevel(0));
 $("lbAddBalanceForm")?.addEventListener("submit",applyLbAddBalance);
+$("lbBalanceAction")?.addEventListener("change",updateLbBalanceActionLabel);
+updateLbBalanceActionLabel();
 $("lbEraseBalanceBtn")?.addEventListener("click",applyLbEraseBalance);
 $("lbRefreshBtn")?.addEventListener("click",handleLbRefresh);
 $("lbRefreshDataBtn")?.addEventListener("click",handleLbRefresh);
