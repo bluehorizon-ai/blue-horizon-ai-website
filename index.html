@@ -2122,7 +2122,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 </section>
 
 <section class="page" id="membership">
-    <h2 class="page-title">Membership</h2><p class="page-description">Your membership status, level, and available VIP tier activation in one place.</p>
+    <h2 class="page-title">Membership</h2><p class="page-description" id="membershipVipDescription">Your membership status, level, and available VIP tier activation in one place.</p>
     <div class="membership-hero"><small>BLUE HORIZON AI &middot; MEMBERSHIP</small><h3 id="membershipHeroLevel">Your Membership</h3><p>Clear information about your current level, account standing, and direct VIP tier activation.</p></div>
     <div class="membership-mini-grid"><div class="membership-mini"><span>CURRENT LEVEL</span><strong id="membershipLevel">Level 0</strong></div><div class="membership-mini"><span>ACCOUNT STATUS</span><strong id="membershipStatus">Loading...</strong></div></div>
     <div class="dash-vip-header">
@@ -2497,15 +2497,22 @@ const LEVEL_PRICES = Object.fromEntries(Object.entries(VIP_MEMBERSHIP_PLANS).map
 let vipPlansLoadedFromServer=false;
 function updateDashboardVipTierHeading(){
   const heading=document.getElementById("dashVipTierHeading");
-  if(!heading)return;
-  const visibleLevels=Object.entries(VIP_MEMBERSHIP_PLANS)
-    .map(([level,plan])=>({level:Number(level),plan}))
-    .filter(item=>Number.isInteger(item.level)&&item.level>=1&&item.plan&&item.plan.active!==false)
-    .map(item=>item.level);
-  const highestLevel=visibleLevels.length?Math.max(...visibleLevels):0;
-  heading.textContent=highestLevel>0
-    ? "VIP Membership Tiers (Levels 1–"+highestLevel+")"
-    : "VIP Membership Tiers (No active levels)";
+  const description=document.getElementById("membershipVipDescription");
+  const configuredLevels=Object.keys(VIP_MEMBERSHIP_PLANS)
+    .map(Number)
+    .filter(level=>Number.isInteger(level)&&level>=1);
+  const highestLevel=configuredLevels.length?Math.max(...configuredLevels):0;
+  const rangeText=highestLevel>0
+    ? "Levels 1–"+highestLevel
+    : "No levels currently configured";
+  if(heading){
+    heading.textContent=highestLevel>0
+      ? "VIP Membership Tiers ("+rangeText+")"
+      : "VIP Membership Tiers ("+rangeText+")";
+  }
+  if(description){
+    description.textContent="Your membership status, level, and VIP "+rangeText+" activation in one place.";
+  }
 }
 updateDashboardVipTierHeading();
 async function loadLiveVipPlans(){
@@ -7501,4 +7508,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </html>
+                                                                                                                                                                                                    </html>
