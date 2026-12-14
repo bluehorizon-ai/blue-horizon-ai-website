@@ -1855,6 +1855,37 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
   #homeBalanceBreakdown strong{font-size:15px!important}
 }
 </style>
+<style id="bh-transaction-row-style">
+.bh-transaction-row{position:relative;isolation:isolate;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:13px;margin:15px 0;padding:18px 16px 14px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:25px;background:linear-gradient(128deg,#17243d 0%,#263b60 55%,#304e70 100%);box-shadow:0 14px 30px rgba(20,35,62,.20);color:#f8fbff;transition:transform .2s ease,box-shadow .2s ease}
+.bh-transaction-row:before{content:"";position:absolute;z-index:-1;width:170px;height:170px;right:-65px;top:-95px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 68%)}
+.bh-transaction-row:after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#55e0c0,#67a8ff)}
+.bh-transaction-row:active{transform:scale(.985);box-shadow:0 8px 18px rgba(20,35,62,.18)}
+.bh-transaction-icon{width:50px;height:50px;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:25px;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.bh-transaction-main{min-width:0}
+.bh-transaction-title{font-size:15px;font-weight:900;letter-spacing:.2px;color:#fff;line-height:1.3}
+.bh-transaction-date{font-size:11px;color:#c1cee0;margin-top:6px;font-weight:650;letter-spacing:.2px}
+.bh-transaction-state{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:4px 9px;border-radius:30px;background:rgba(85,224,192,.15);border:1px solid rgba(85,224,192,.26);font-size:10px;letter-spacing:.65px;text-transform:uppercase;font-weight:900;color:#8df0d5}
+.bh-transaction-right{text-align:right;min-width:100px}
+.bh-transaction-value{font-size:17px;font-weight:950;white-space:nowrap;color:#8df0d5;letter-spacing:-.35px}
+.bh-transaction-value.is-negative{color:#ff9eaa}
+.bh-transaction-method{font-size:10px;color:#c5d3e6;margin-top:7px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}
+.bh-transaction-details{grid-column:1/4;display:flex;flex-wrap:wrap;gap:7px;margin-top:5px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);color:#d5e0ee;font-size:11px;line-height:1.5}
+.bh-transaction-details span{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.085)}
+.bh-transaction-details strong{color:#fff}
+.bh-transaction-row .management-payout-receipt{grid-column:1/4;background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.18)}
+.bh-transaction-row .management-payout-copy strong,.bh-transaction-row .management-payout-copy small{color:#fff}
+.bh-transaction-row .payment-receipt-view-btn{background:#8df0d5;color:#14334a}
+.bh-transaction-row:has(.bh-transaction-icon) .bh-transaction-state{color:#8df0d5}
+.bh-transaction-row:has(.bh-transaction-title) .bh-transaction-title{overflow-wrap:anywhere}
+.bh-transaction-row.is-deposit:after{background:linear-gradient(180deg,#55e0c0,#1aa98d)}
+.bh-transaction-row.is-withdrawal:after{background:linear-gradient(180deg,#ff9eaa,#ef6479)}
+.bh-transaction-row.is-reward:after{background:linear-gradient(180deg,#d4a6ff,#8c78ff)}
+.bh-transaction-row.is-reward{background:linear-gradient(128deg,#292447 0%,#49376d 58%,#624b88 100%)}
+.bh-transaction-row.is-reward .bh-transaction-value{color:#e4c2ff}
+.bh-transaction-row.is-withdrawal .bh-transaction-value{color:#ffb1ba}
+@media(max-width:420px){.bh-transaction-row{grid-template-columns:43px minmax(0,1fr) auto;gap:9px;padding:15px 12px 12px;border-radius:21px}.bh-transaction-icon{width:41px;height:41px;border-radius:14px;font-size:21px}.bh-transaction-title{font-size:13px}.bh-transaction-date{font-size:10px}.bh-transaction-value{font-size:14px}.bh-transaction-right{min-width:84px}.bh-transaction-details{grid-column:1/4;gap:6px}.bh-transaction-details span{padding:5px 7px}.bh-transaction-row .management-payout-receipt{grid-column:1/4}}
+@media(prefers-reduced-motion:reduce){.bh-transaction-row{transition:none}}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -4159,7 +4190,7 @@ async function loadPaymentHistory(){
                 const managementReceipt=item.management_receipt_path
                     ?'<div class="management-payout-receipt"><div class="management-payout-copy"><strong>✦ ADMIN PAYMENT RECEIPT</strong><small>Payment confirmation attached by management.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">▣ VIEW RECEIPT</button></div>'
                     :'<div class="management-payout-receipt is-waiting"><div class="management-payout-copy"><strong>ADMIN PAYMENT RECEIPT</strong><small>Management can attach the payment confirmation here.</small></div><span class="receipt-waiting-label">AWAITING</span></div>';
-                return '<article class="payment-transaction"><div class="payment-transaction-main"><div class="payment-transaction-amount">'+escapeHTML(formatETB(item.amount))+'</div><div class="payment-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div></div><span class="payment-status '+paymentStatusClass(status)+'">'+escapeHTML(status)+'</span><div class="payment-transaction-meta"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span><span><strong>Method:</strong> '+escapeHTML(method)+'</span></div>'+transactionRef+note+managementReceipt+'</article>';
+                return '<article class="bh-transaction-row '+(type==="Deposit"?'is-deposit':'is-withdrawal')+'"><div class="bh-transaction-icon">'+(type==="Deposit"?'↓':'↗')+'</div><div class="bh-transaction-main"><div class="bh-transaction-title">'+(type==="Deposit"?'Deposit':'Withdraw')+'</div><div class="bh-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div><div class="bh-transaction-state">'+escapeHTML(status)+'</div></div><div class="bh-transaction-right"><div class="bh-transaction-value '+(type==="Withdrawal"?'is-negative':'')+'">'+(type==="Withdrawal"?'−':' +').trim()+escapeHTML(formatETB(item.amount))+'</div><div class="bh-transaction-method">'+escapeHTML(method)+'</div></div><div class="bh-transaction-details"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span>'+transactionRef+note+'</div>'+managementReceipt+'</article>';
             }):[];
             const content=selected.length?renderSeeMoreList(cards,'payment-'+type.toLowerCase(),type.toUpperCase()+' REQUESTS',2):'<div class="payment-history-empty">No '+type.toLowerCase()+' requests yet. Your submitted requests will appear here.</div>';
             return '<section class="payment-history-section"><div class="payment-history-section-head"><h4 class="payment-history-section-title">'+icon+' '+type.toUpperCase()+' HISTORY</h4><span class="payment-history-count">'+selected.length+' '+(selected.length===1?'REQUEST':'REQUESTS')+'</span></div>'+content+'</section>';
@@ -6441,26 +6472,33 @@ async function loadInvitationRewardHistory() {
 
         if (typeof refreshTeamBreakdownData === "function") refreshTeamBreakdownData();
 
-        const cardsHTML = mapped.length
+        const rewardCards = mapped.length
             ? mapped.map(item => {
                 const memberRef = item.referred_member_name || item.referred_name || item.member_name || item.referred_user_id || item.referred_id || "Team Member";
                 const noteText = item.note ? '<span><strong>Details:</strong> ' + escapeHTML(item.note) + '</span>' : '';
                 return (
-                    '<article class="payment-transaction">' +
-                        '<div class="payment-transaction-main">' +
-                            '<div class="payment-transaction-amount" style="color:#059669">+' + escapeHTML(formatETB(item.rewardAmt)) + '</div>' +
-                            '<div class="payment-transaction-date">' + escapeHTML(formatPaymentDate(item.created_at)) + '</div>' +
+                    '<article class="bh-transaction-row is-reward">' +
+                        '<div class="bh-transaction-icon">✦</div>' +
+                        '<div class="bh-transaction-main">' +
+                            '<div class="bh-transaction-title">Invitation Reward · ' + escapeHTML(item.tierInfo.label) + '</div>' +
+                            '<div class="bh-transaction-date">' + escapeHTML(formatPaymentDate(item.created_at)) + '</div>' +
+                            '<div class="bh-transaction-state">' + escapeHTML(item.status) + '</div>' +
                         '</div>' +
-                        '<span class="payment-status ' + paymentStatusClass(item.status) + '">' + escapeHTML(item.tierInfo.label + " · " + item.status) + '</span>' +
-                        '<div class="payment-transaction-meta">' +
+                        '<div class="bh-transaction-right">' +
+                            '<div class="bh-transaction-value">+' + escapeHTML(formatETB(item.rewardAmt)) + '</div>' +
+                            '<div class="bh-transaction-method">' + escapeHTML(item.tierInfo.percentText) + ' reward</div>' +
+                        '</div>' +
+                        '<div class="bh-transaction-details">' +
                             '<span><strong>Calculation:</strong> ' + escapeHTML(item.calcText) + '</span>' +
-                            '<span><strong>Rate:</strong> ' + escapeHTML(item.tierInfo.percentText) + '</span>' +
                             '<span><strong>From:</strong> ' + escapeHTML(String(memberRef)) + '</span>' +
                             noteText +
                         '</div>' +
                     '</article>'
                 );
-            }).join("")
+            })
+            : [];
+        const cardsHTML = rewardCards.length
+            ? renderSeeMoreList(rewardCards,"invitation-rewards","REWARDS",2)
             : '<div class="payment-history-empty">No invitation rewards recorded yet. When your Team A (' + escapeHTML(String(TEAM_A_INVITATION_RATE)) + '%), Team B (3%), or Team C (1%) members deposit, each reward and calculation will appear here.</div>';
 
         container.innerHTML =
