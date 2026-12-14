@@ -1526,6 +1526,23 @@ body{
   color:#586b84 !important;
   opacity:1 !important;
 }
+
+/* Premium membership unlock state for members who have not purchased a level. */
+.task-vip-unlock{position:relative;overflow:hidden;text-align:center;padding:30px 22px 25px;border-radius:22px;border:1px solid rgba(212,182,107,.55);background:radial-gradient(circle at 88% 8%,rgba(41,151,190,.30),transparent 35%),linear-gradient(145deg,#081a35 0%,#123d70 58%,#0d7181 100%);box-shadow:0 18px 42px rgba(9,30,62,.18);color:#fff}
+.task-vip-crown{width:58px;height:58px;margin:0 auto 13px;display:grid;place-items:center;border-radius:50%;font-size:29px;color:#f1d58e;background:rgba(255,255,255,.10);border:1px solid rgba(241,213,142,.55);box-shadow:0 0 0 7px rgba(255,255,255,.035)}
+.task-vip-eyebrow{font-size:10px;letter-spacing:2px;font-weight:900;color:#f1d58e}
+.task-vip-unlock h3{margin:12px 0 8px;font-size:25px;line-height:1.2;font-weight:900;color:#fff}
+.task-vip-lead{margin:0 auto 20px;max-width:440px;color:#dce9f8;font-size:14px;line-height:1.65}
+.task-vip-panel{display:flex;align-items:center;gap:13px;text-align:left;padding:16px;border:1px solid rgba(255,255,255,.17);border-radius:15px;background:rgba(5,20,43,.34);margin:0 auto 13px;max-width:520px}
+.task-vip-lock{flex:0 0 42px;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(241,213,142,.14);font-size:20px;color:#f1d58e}
+.task-vip-panel strong{display:block;color:#f1d58e;font-size:11px;letter-spacing:.8px;margin-bottom:5px}
+.task-vip-panel span{display:block;color:#e4eef9;font-size:12px;line-height:1.6}
+.task-vip-note{font-size:11px;line-height:1.6;color:#d4e2f3;margin:0 auto 19px;max-width:460px}
+.task-vip-button{width:100%;max-width:390px;min-height:52px;padding:13px 18px;border:0;border-radius:13px;background:linear-gradient(105deg,#f0d58f,#d2ad55);color:#102447;font-weight:900;font-size:12px;letter-spacing:.35px;box-shadow:0 9px 22px rgba(0,0,0,.19);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.task-vip-button:active{transform:translateY(1px)}
+.task-vip-footer{margin-top:18px;font-size:9px;letter-spacing:1.7px;color:#b9cce2;font-weight:800}
+@media(max-width:480px){.task-vip-unlock{padding:25px 16px 21px}.task-vip-unlock h3{font-size:22px}.task-vip-panel{padding:13px}.task-vip-button{font-size:11px}}
+
 #tasks .task-empty{
   color:#34465f !important;
   opacity:1 !important;
@@ -3486,6 +3503,35 @@ async function loadTasks(){
     list.innerHTML='<div class="task-loading">Loading published tasks...</div>';
     count.textContent="Checking for available tasks...";
     try{
+        // Daily Tasks are a VIP benefit. Level 0 members see the membership
+        // invitation instead of an empty task list; level 1+ keeps the normal flow.
+        const {data:memberAccess,error:memberAccessError}=await supabaseClient
+            .from("Members")
+            .select("membership_level")
+            .eq("id",currentUser.id)
+            .maybeSingle();
+        if(memberAccessError)throw memberAccessError;
+        const purchasedLevel=Number(memberAccess?.membership_level||0);
+        const accessRole=String(currentUser.app_metadata?.role||currentUser.user_metadata?.role||"").toLowerCase();
+        const isTaskStaff=["owner","supervisor","admin"].includes(accessRole);
+        if(purchasedLevel<1&&!isTaskStaff){
+            count.textContent="VIP membership required";
+            taskListCache=[];
+            list.innerHTML=`<div class="task-vip-unlock">
+                <div class="task-vip-crown">&#10022;</div>
+                <div class="task-vip-eyebrow">BLUE HORIZON AI &middot; VIP PRIVILEGE</div>
+                <h3>Unlock Your Daily Tasks</h3>
+                <p class="task-vip-lead">Your next opportunity starts with an active membership.</p>
+                <div class="task-vip-panel">
+                    <div class="task-vip-lock">&#128274;</div>
+                    <div><strong>VIP MEMBERSHIP REQUIRED</strong><span>Purchase any available membership level to unlock published Daily Tasks, task videos and screenshot submissions.</span></div>
+                </div>
+                <div class="task-vip-note">All purchased levels from Level 1 and above qualify. There is no upper-level limit.</div>
+                <button type="button" class="task-vip-button" onclick="showPage('membership')">&#9819; EXPLORE MEMBERSHIP LEVELS <span>&rarr;</span></button>
+                <div class="task-vip-footer">BLUE HORIZON AI &middot; MEMBER BENEFITS</div>
+            </div>`;
+            return;
+        }
         const schedule=await loadMemberTaskSchedule();
         const scheduleNow=getEthiopiaScheduleNow();
         if(!isWithinMemberTaskSchedule(scheduleNow,schedule)){
@@ -7297,4 +7343,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </html>
+    </html>
