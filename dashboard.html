@@ -1886,6 +1886,13 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 @media(max-width:420px){.bh-transaction-row{grid-template-columns:43px minmax(0,1fr) auto;gap:9px;padding:15px 12px 12px;border-radius:21px}.bh-transaction-icon{width:41px;height:41px;border-radius:14px;font-size:21px}.bh-transaction-title{font-size:13px}.bh-transaction-date{font-size:10px}.bh-transaction-value{font-size:14px}.bh-transaction-right{min-width:84px}.bh-transaction-details{grid-column:1/4;gap:6px}.bh-transaction-details span{padding:5px 7px}.bh-transaction-row .management-payout-receipt{grid-column:1/4}}
 @media(prefers-reduced-motion:reduce){.bh-transaction-row{transition:none}}
 </style>
+<style id="bh-approved-double-tick">
+.task-status.approved{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(120deg,#e7fff5,#d9f3ff)!important;border:1px solid rgba(18,153,126,.24)!important;color:#087f68!important;box-shadow:0 5px 16px rgba(14,143,118,.10)}
+.task-video-seen-approved{display:flex;align-items:center;gap:9px;color:#087f68!important;font-weight:800}
+.task-double-check{display:inline-flex;align-items:center;letter-spacing:-7px;padding-right:7px;font-size:19px;font-weight:1000;color:#168fca;text-shadow:1px 0 0 #168fca}
+.task-single-check{color:#7e91a8;font-weight:900}
+.task-status.approved{position:relative}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -3650,10 +3657,14 @@ function renderTaskCard(task,submission,index){
         const status=String(submission.status||"PENDING").toUpperCase();
         const allowed=["PENDING","APPROVED","REJECTED"];
         const safeStatus=allowed.includes(status)?status:"PENDING";
-        const seenLabel=submission.video_seen?'<div class="task-file-hint">&#10003; Seen the video: Yes</div>':'';
+        const seenLabel=submission.video_seen
+            ?(safeStatus==="APPROVED"
+                ?'<div class="task-file-hint task-video-seen-approved"><span class="task-double-check" aria-label="Verified">&#10003;&#10003;</span> Seen the video: Yes</div>'
+                :'<div class="task-file-hint"><span class="task-single-check">&#10003;</span> Seen the video: Yes</div>')
+            :'';
         let reviewNote=submission.reviewer_note?'<div class="task-review-note"><strong>Owner / Supervisor Feedback:</strong><br>'+escapeHTML(submission.reviewer_note)+'</div>':"";
         let submittedDate=submission.submitted_at?'<div class="task-file-hint">Submitted: '+escapeHTML(formatTaskDeadline(submission.submitted_at))+'</div>':"";
-        submissionHTML='<div class="task-upload-area"><span class="task-status '+safeStatus.toLowerCase()+'">'+safeStatus+'</span>'+submittedDate+seenLabel+reviewNote+'<div class="notice" style="margin-top:13px">You have already submitted this task to the owner. Your submission is recorded and cannot be submitted again.</div></div>';
+        submissionHTML='<div class="task-upload-area"><span class="task-status '+safeStatus.toLowerCase()+'">'+(safeStatus==="APPROVED"?'&#10003;&#10003; ': '')+safeStatus+'</span>'+submittedDate+seenLabel+reviewNote+'<div class="notice" style="margin-top:13px">You have already submitted this task to the owner. Your submission is recorded and cannot be submitted again.</div></div>';
     }else if(expired){
         submissionHTML='<div class="task-upload-area"><span class="task-status expired">DEADLINE PASSED</span><div class="notice" style="margin-top:13px">The submission deadline for this task has passed. New submissions are closed.</div></div>';
     }else{
@@ -7710,4 +7721,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-    </html>
+                                                       </html>
