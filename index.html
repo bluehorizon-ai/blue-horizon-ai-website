@@ -4502,6 +4502,22 @@ function subscribeToPaymentUpdates(){
                     }
                 }
             )
+            .on(
+                "postgres_changes",
+                {
+                    event:"INSERT",
+                    schema:"public",
+                    table:"member_notifications"
+                },
+                payload=>{
+                    const row=payload.new||{};
+                    if(String(row.user_id||"")===currentUser.id||String(row.target_user_id||"")===currentUser.id){
+                        void refreshMemberNotificationBadge();
+                        const overlay=document.getElementById("memberNotificationOverlay");
+                        if(overlay&&overlay.classList.contains("is-open"))void loadMemberNotifications();
+                    }
+                }
+            )
             .subscribe();
     }catch(error){
         console.warn("Payment realtime sync unavailable:",error);
@@ -7786,4 +7802,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-                </html>
+    </html>
