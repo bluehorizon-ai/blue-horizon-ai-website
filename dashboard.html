@@ -3540,7 +3540,9 @@ async function loadTasks(){
             taskListCache=[];
             return;
         }
-        const {data:tasks,error:taskError}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,created_at,published_at").eq("status","PUBLISHED").order("published_at",{ascending:false});
+        let taskQuery=supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,required_level,created_at,published_at").eq("status","PUBLISHED");
+        if(!isTaskStaff)taskQuery=taskQuery.lte("required_level",purchasedLevel);
+        const {data:tasks,error:taskError}=await taskQuery.order("published_at",{ascending:false});
         if(taskError)throw taskError;
         const activeTasks=(tasks||[]).filter(task=>!isTaskExpired(task));
         taskListCache=activeTasks;
