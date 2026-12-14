@@ -2122,12 +2122,12 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 </section>
 
 <section class="page" id="membership">
-    <h2 class="page-title">Membership</h2><p class="page-description">Your membership status, level, and VIP Levels 1–8 activation in one place.</p>
+    <h2 class="page-title">Membership</h2><p class="page-description">Your membership status, level, and available VIP tier activation in one place.</p>
     <div class="membership-hero"><small>BLUE HORIZON AI &middot; MEMBERSHIP</small><h3 id="membershipHeroLevel">Your Membership</h3><p>Clear information about your current level, account standing, and direct VIP tier activation.</p></div>
     <div class="membership-mini-grid"><div class="membership-mini"><span>CURRENT LEVEL</span><strong id="membershipLevel">Level 0</strong></div><div class="membership-mini"><span>ACCOUNT STATUS</span><strong id="membershipStatus">Loading...</strong></div></div>
     <div class="dash-vip-header">
         <div>
-            <h3>VIP Membership Tiers (Levels 1–8)</h3>
+            <h3 id="dashVipTierHeading">VIP Membership Tiers</h3>
             <p>Activate any tier directly from your available balance. Returns and cycle durations apply per tier.</p>
         </div>
         <div class="dash-vip-balance-pill" id="dashVipBalancePill">Balance: 0.00 ETB</div>
@@ -2495,6 +2495,19 @@ const VIP_MEMBERSHIP_PLANS = {
 };
 const LEVEL_PRICES = Object.fromEntries(Object.entries(VIP_MEMBERSHIP_PLANS).map(([lvl,cfg])=>[Number(lvl),Number(cfg.payment)]));
 let vipPlansLoadedFromServer=false;
+function updateDashboardVipTierHeading(){
+  const heading=document.getElementById("dashVipTierHeading");
+  if(!heading)return;
+  const visibleLevels=Object.entries(VIP_MEMBERSHIP_PLANS)
+    .map(([level,plan])=>({level:Number(level),plan}))
+    .filter(item=>Number.isInteger(item.level)&&item.level>=1&&item.plan&&item.plan.active!==false)
+    .map(item=>item.level);
+  const highestLevel=visibleLevels.length?Math.max(...visibleLevels):0;
+  heading.textContent=highestLevel>0
+    ? "VIP Membership Tiers (Levels 1–"+highestLevel+")"
+    : "VIP Membership Tiers (No active levels)";
+}
+updateDashboardVipTierHeading();
 async function loadLiveVipPlans(){
   const {data,error}=await supabaseClient.from("vip_plan_settings").select("level,payment_amount,daily_income,duration_days,is_active,max_purchases_per_member").order("level");
   if(error) throw error;
@@ -2506,6 +2519,7 @@ async function loadLiveVipPlans(){
     LEVEL_PRICES[lvl]=Number(row.payment_amount);
   });
   vipPlansLoadedFromServer=true;
+  updateDashboardVipTierHeading();
   renderDashboardVipLevels();
   return data||[];
 }
@@ -7487,4 +7501,4 @@ button,a,[role="button"]{
 </style>
 
 </body>
-    </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            </html>
