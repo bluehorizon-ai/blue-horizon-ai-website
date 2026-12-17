@@ -1676,6 +1676,10 @@ html body #profile #profileGenderDisplay{
 .payment-receipt-view-btn{flex:0 0 auto;border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(120deg,#0c2142,#1769e0 60%,#7c3aed);color:#fff;font-size:10px;font-weight:900;letter-spacing:.4px;cursor:pointer}
 .payment-receipt-view-btn:disabled{opacity:.6;cursor:wait}
 @media(max-width:520px){.management-payout-receipt{align-items:flex-start;flex-direction:column}.payment-receipt-view-btn{width:100%}}
+
+.daily-checkin-card{margin:18px 0 22px;padding:20px;border:1px solid rgba(205,174,111,.42);border-radius:22px;background:linear-gradient(135deg,#071a38 0%,#102d55 58%,#172b4c 100%);color:#fff;box-shadow:0 14px 32px rgba(5,20,45,.16)}
+.daily-checkin-top{display:flex;justify-content:space-between;align-items:center;gap:14px}.daily-checkin-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#e7c77f}.daily-checkin-top h2{font-size:21px;margin:6px 0;color:#fff}.daily-checkin-top p{font-size:12px;line-height:1.6;color:#d2def0;margin:0;max-width:540px}.daily-checkin-reward{flex:0 0 76px;width:76px;height:76px;border-radius:20px;background:linear-gradient(145deg,#f5dfaa,#c69b4d);color:#142746;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.18)}.daily-checkin-reward strong{font-size:27px;line-height:1;font-weight:950}.daily-checkin-reward span{font-size:11px;font-weight:900;margin-top:4px}.daily-checkin-form{margin-top:17px}.daily-checkin-form label{display:block;font-size:11px;font-weight:850;color:#e5edf8;margin-bottom:7px}.daily-checkin-controls{display:flex;gap:9px}.daily-checkin-controls input{min-width:0;flex:1;height:46px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.1);padding:0 13px;color:#fff;font-size:16px;font-weight:800;letter-spacing:4px;outline:none}.daily-checkin-controls input::placeholder{color:#b9c8dd;letter-spacing:1px;font-size:12px;font-weight:500}.daily-checkin-controls input:focus{border-color:#e6c477;box-shadow:0 0 0 3px rgba(230,196,119,.15)}.daily-checkin-controls button{border:0;border-radius:12px;padding:0 17px;min-height:46px;background:linear-gradient(135deg,#f5dfa8,#c99e50);color:#152b4b;font-size:11px;font-weight:950;white-space:nowrap;cursor:pointer}.daily-checkin-controls button:disabled{opacity:.6;cursor:wait}.daily-checkin-status{font-size:11px;line-height:1.5;color:#c7d5e8;margin-top:9px}.daily-checkin-status.success{color:#b9f2d1}.daily-checkin-status.error{color:#ffc1c1}@media(max-width:520px){.daily-checkin-card{padding:16px;border-radius:18px}.daily-checkin-controls{flex-direction:column}.daily-checkin-controls button{width:100%}.daily-checkin-reward{width:66px;height:66px;flex-basis:66px}}
+
 </style>
 
 <style id="bh-see-more-styles">
@@ -2006,6 +2010,10 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
             <span class="overview-live">&#10022; PREMIUM VAULT</span>
         </div>
     </div>
+    <section id="dailyCheckinCard" class="daily-checkin-card" aria-labelledby="dailyCheckinTitle">
+      <div class="daily-checkin-top"><div><span class="daily-checkin-eyebrow">BLUE HORIZON AI REWARDS</span><h2 id="dailyCheckinTitle">Daily Check-in</h2><p>Enter the six-digit code provided by management to claim your daily reward.</p></div><div class="daily-checkin-reward"><strong>+10</strong><span>ETB</span></div></div>
+      <div class="daily-checkin-form"><label for="dailyCheckinCode">Six-digit check-in code</label><div class="daily-checkin-controls"><input id="dailyCheckinCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" aria-describedby="dailyCheckinStatus"><button type="button" id="dailyCheckinButton" onclick="claimDailyCheckin()">CLAIM 10 ETB</button></div><div id="dailyCheckinStatus" class="daily-checkin-status" role="status" aria-live="polite">Available to eligible members, Level 1 and above. One claim per day.</div></div>
+    </section>
     <div class="premium-stats">
         <div class="premium-stat-card"><div class="premium-stat-top"><span>MEMBERSHIP LEVEL</span><span class="premium-stat-icon">&#9819;</span></div><h2 id="homeLevel">Level 0</h2><p>Your current membership</p></div>
         <div class="premium-stat-card"><div class="premium-stat-top"><span>ACCOUNT STATUS</span><span class="premium-stat-icon">&#10003;</span></div><h2 id="homeStatus">Pending</h2><p>Your account verification status</p></div>
@@ -7801,5 +7809,36 @@ button,a,[role="button"]{
 @media(prefers-reduced-motion:reduce){#paymentHistory .payment-transaction,#invitationRewardHistoryCard .payment-transaction{transition:none!important}}
 </style>
 
+
+<script>
+// Daily check-in is credited only by the Supabase SECURITY DEFINER RPC.
+async function claimDailyCheckin(){
+  const input=document.getElementById('dailyCheckinCode');
+  const button=document.getElementById('dailyCheckinButton');
+  const status=document.getElementById('dailyCheckinStatus');
+  if(!input||!button||!status)return;
+  const code=String(input.value||'').trim();
+  status.className='daily-checkin-status';
+  if(!/^\d{6}$/.test(code)){status.textContent='Enter exactly six digits.';status.classList.add('error');input.focus();return;}
+  if(!currentUser||!supabaseClient){status.textContent='Please sign in again to claim your reward.';status.classList.add('error');return;}
+  button.disabled=true;button.textContent='VERIFYING...';status.textContent='Verifying your code securely...';
+  try{
+    const {data,error}=await supabaseClient.rpc('claim_daily_checkin',{p_code:code});
+    if(error)throw error;
+    const result=Array.isArray(data)?data[0]:data;
+    if(!result)throw new Error('The reward response was empty. Please refresh and check your balance.');
+    input.value='';
+    status.textContent='Success! 10.00 ETB has been added to your account balance.';
+    status.classList.add('success');
+    if(typeof loadAccountBalance==='function')await loadAccountBalance();
+    if(typeof loadEarningsLedger==='function')await loadEarningsLedger();
+  }catch(err){
+    status.textContent=err?.message||'Unable to claim your daily reward. Please try again.';
+    status.classList.add('error');
+  }finally{button.disabled=false;button.textContent='CLAIM 10 ETB';}
+}
+(function(){const input=document.getElementById('dailyCheckinCode');if(input){input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,6);});input.addEventListener('keydown',e=>{if(e.key==='Enter')claimDailyCheckin();});}})();
+</script>
+
 </body>
-    </html>
+                                                    </html>
