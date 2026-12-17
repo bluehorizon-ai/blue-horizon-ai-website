@@ -5533,78 +5533,65 @@ async function loadAccountBalance(preloadedMember=null){
 }
 
 async function syncBalanceNow(){
+    // Balance-only refresh: deliberately avoid profile, ledger and payment-history
+    // renderers so a missing optional text element elsewhere cannot abort syncing.
     const btn=document.getElementById("overviewSyncBtn");
     const pill=document.getElementById("cardSyncBtn");
     const buttons=[btn,pill].filter(Boolean);
-    const oldLabels=buttons.map(button=>button.querySelector("span:last-child")?.textContent||"Sync Balance");
+    const originalLabels=buttons.map(button=>{
+        const label=button.querySelector("span:last-child");
+        return label ? label.textContent : "Sync Balance";
+    });
     buttons.forEach(button=>{
         button.classList.add("syncing");
         button.disabled=true;
         const label=button.querySelector("span:last-child");
-        if(label)label.textContent="Refreshing balance...";
+        if(label) label.textContent="Refreshing balance...";
     });
 
     try{
-        if(!currentUser?.id)throw new Error("Please sign in again to refresh your balance.");
+        if(!currentUser?.id) throw new Error("Please sign in again to refresh your balance.");
+        if(!supabaseClient) throw new Error("The secure database connection is unavailable. Please reload and try again.");
 
-        // Read the authoritative credited balance directly from Members.
-        // Credits from approved deposits, tasks, referrals and daily check-in
-        // must already be reflected in this row; never add ledger totals again.
-        const [memberResult]=await Promise.all([
-            supabaseClient.from("Members")
-                .select("*")
-                .eq("id",currentUser.id)
-                .maybeSingle(),
-            Promise.resolve().then(()=>loadEarningsLedger()).catch(error=>{
-                console.warn("Ledger refresh during balance sync:",error);
-            }),
-            Promise.resolve().then(()=>loadPaymentHistory()).catch(error=>{
-                console.warn("Payment history refresh during balance sync:",error);
-            })
-        ]);
+        const {data:member,error}=await supabaseClient
+            .from("Members")
+            .select("id,balance,restricted_balance,balance_locked")
+            .eq("id",currentUser.id)
+            .maybeSingle();
+        if(error) throw error;
+        if(!member) throw new Error("Your member account could not be found. Your displayed balance was not changed.");
 
-        if(memberResult.error)throw memberResult.error;
-        const member=memberResult.data;
-        if(!member)throw new Error("Your member account could not be found. Your displayed balance was not changed.");
-
-        const creditedBalance=extractBalanceValue(member);
-        if(creditedBalance===null)throw new Error("Supabase did not return a valid credited balance. Your displayed balance was not changed.");
-
-        applyMemberProfileUI(member);
-        const safeTotal=Math.max(0,Number(creditedBalance.toFixed(2)));
+        const totalValue=extractBalanceValue(member);
+        if(totalValue===null) throw new Error("Supabase did not return a valid balance. Your displayed balance was not changed.");
+        const total=Math.max(0,Number(totalValue.toFixed(2)));
         const restricted=Math.max(0,Number(member.restricted_balance)||0);
         const locked=member.balance_locked===true;
-        updateDashboardBalanceBreakdown(safeTotal,restricted,locked);
-        setDisplayedBalance(safeTotal);
-        if(typeof renderDashboardVipLevels==="function")renderDashboardVipLevels();
+
+        // This single guarded renderer updates total/available/restricted values
+        // and preserves the existing restricted-balance calculation.
+        updateDashboardBalanceBreakdown(total,restricted,locked);
+        if(typeof renderDashboardVipLevels==="function") renderDashboardVipLevels();
 
         saveInstantProfileCache({
             userId:currentUser.id,
-            balance:safeTotal,
-            restrictedBalance:Math.min(safeTotal,restricted),
-            balanceLocked:locked,
-            fullName:member["Full name"]||member.full_name||"Member",
-            status:normalizeAccountStatus(member.account_status,member.membership_level)
+            balance:total,
+            restrictedBalance:Math.min(total,restricted),
+            availableBalance:Math.max(0,Number((total-Math.min(total,restricted)).toFixed(2))),
+            balanceLocked:locked
         });
-
-        buttons.forEach(button=>{
-            const label=button.querySelector("span:last-child");
-            if(label)label.textContent="Balance Updated ✓";
-        });
-        if(typeof showToast==="function")showToast("✓ Your credited balance is fully refreshed.");
+        if(typeof showToast==="function") showToast("✓ Your credited balance is fully refreshed.");
     }catch(error){
-        console.error("Full balance sync failed:",error);
-        if(typeof showToast==="function")showToast("Balance refresh failed: "+(error?.message||"Please try again."));
-        else alert("Balance refresh failed: "+(error?.message||"Please try again."));
+        console.error("Balance-only sync failed:",error);
+        const message=error?.message||"Please try again.";
+        if(typeof showToast==="function") showToast("Balance refresh failed: "+message);
+        else if(typeof alert==="function") alert("Balance refresh failed: "+message);
     }finally{
-        setTimeout(()=>{
-            buttons.forEach((button,index)=>{
-                button.classList.remove("syncing");
-                button.disabled=false;
-                const label=button.querySelector("span:last-child");
-                if(label)label.textContent=oldLabels[index]||"Sync Balance";
-            });
-        },900);
+        buttons.forEach((button,index)=>{
+            button.classList.remove("syncing");
+            button.disabled=false;
+            const label=button.querySelector("span:last-child");
+            if(label) label.textContent=originalLabels[index]||"Sync Balance";
+        });
     }
 }
 
