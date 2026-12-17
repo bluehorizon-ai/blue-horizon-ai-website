@@ -1706,6 +1706,9 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(218,190,120,.13),transpar
 .overview-live{border:1px solid rgba(216,189,120,.5);background:linear-gradient(135deg,#fffaf0,#f2f6ff);padding:9px 13px;border-radius:999px;color:#8a6b2c;font-size:9px;font-weight:900;letter-spacing:1.1px}
 .overview-refresh-btn,.balance-sync-pill{border:1px solid #d9e5f6;background:linear-gradient(135deg,#fff,#edf4ff);color:#24599e;border-radius:999px;font-weight:800;box-shadow:0 5px 14px rgba(20,68,130,.07);transition:all .25s var(--ease-lux)}
 .overview-refresh-btn:hover,.balance-sync-pill:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(20,68,130,.13)}
+/* Compact premium loader: replace the refresh glyph with a small circular spinner. */
+.overview-refresh-btn.syncing .sync-spin,.balance-sync-pill.syncing span{display:inline-block;width:12px;height:12px;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;font-size:0;line-height:0;animation:bhSpin .75s linear infinite}
+
 .premium-stats{gap:14px}.premium-stat-card{position:relative;overflow:hidden;min-height:142px;padding:20px;border:1px solid rgba(255,255,255,.9);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,249,255,.96));box-shadow:0 12px 30px rgba(12,38,78,.065);transition:transform .28s var(--ease-lux),box-shadow .28s var(--ease-lux),border-color .28s ease}
 .premium-stat-card:after{content:"";position:absolute;right:-34px;bottom:-62px;width:130px;height:130px;border:1px solid rgba(23,105,224,.09);border-radius:50%;box-shadow:0 0 0 15px rgba(23,105,224,.025),0 0 0 30px rgba(23,105,224,.018);pointer-events:none}
 .premium-stat-card:hover{transform:translateY(-4px);box-shadow:0 20px 42px rgba(12,38,78,.11);border-color:#cbdcf5}.premium-stat-top span:first-child{font-size:9px;letter-spacing:1.25px;color:#7d8ba1;font-weight:900}.premium-stat-card h2{font-size:27px;letter-spacing:-.045em;color:#10294e;margin:14px 0 5px}.premium-stat-card p{color:#8491a5;font-size:11px}
@@ -5533,64 +5536,60 @@ async function loadAccountBalance(preloadedMember=null){
 }
 
 async function syncBalanceNow(){
-    // Balance-only refresh: deliberately avoid profile, ledger and payment-history
-    // renderers so a missing optional text element elsewhere cannot abort syncing.
     const btn=document.getElementById("overviewSyncBtn");
     const pill=document.getElementById("cardSyncBtn");
     const buttons=[btn,pill].filter(Boolean);
-    const originalLabels=buttons.map(button=>{
-        const label=button.querySelector("span:last-child");
-        return label ? label.textContent : "Sync Balance";
-    });
+    if(buttons.some(button=>button.disabled))return;
+    // Keep the existing labels/icons in place. The icon itself spins while
+    // the request is running; never replace it with wrapped status text.
     buttons.forEach(button=>{
         button.classList.add("syncing");
         button.disabled=true;
-        const label=button.querySelector("span:last-child");
-        if(label) label.textContent="Refreshing balance...";
+        button.setAttribute("aria-busy","true");
     });
 
     try{
-        if(!currentUser?.id) throw new Error("Please sign in again to refresh your balance.");
-        if(!supabaseClient) throw new Error("The secure database connection is unavailable. Please reload and try again.");
+        if(!currentUser?.id)throw new Error("Please sign in again to refresh your balance.");
 
+        // Members.balance is the authoritative credited total. Income must
+        // already be included by the credit transaction; do not add ledger
+        // rows or cached values here, which could double-count a credit.
         const {data:member,error}=await supabaseClient
             .from("Members")
-            .select("id,balance,restricted_balance,balance_locked")
+            .select("*")
             .eq("id",currentUser.id)
             .maybeSingle();
-        if(error) throw error;
-        if(!member) throw new Error("Your member account could not be found. Your displayed balance was not changed.");
 
-        const totalValue=extractBalanceValue(member);
-        if(totalValue===null) throw new Error("Supabase did not return a valid balance. Your displayed balance was not changed.");
-        const total=Math.max(0,Number(totalValue.toFixed(2)));
+        if(error)throw error;
+        if(!member)throw new Error("Your member account could not be found. Your displayed balance was not changed.");
+
+        const latestTotal=extractBalanceValue(member);
+        if(latestTotal===null)throw new Error("Supabase did not return a valid credited balance. Your displayed balance was not changed.");
+
+        const safeTotal=Math.max(0,Number(latestTotal.toFixed(2)));
         const restricted=Math.max(0,Number(member.restricted_balance)||0);
         const locked=member.balance_locked===true;
-
-        // This single guarded renderer updates total/available/restricted values
-        // and preserves the existing restricted-balance calculation.
-        updateDashboardBalanceBreakdown(total,restricted,locked);
-        if(typeof renderDashboardVipLevels==="function") renderDashboardVipLevels();
+        updateDashboardBalanceBreakdown(safeTotal,restricted,locked);
+        if(typeof renderDashboardVipLevels==="function")renderDashboardVipLevels();
 
         saveInstantProfileCache({
             userId:currentUser.id,
-            balance:total,
-            restrictedBalance:Math.min(total,restricted),
-            availableBalance:Math.max(0,Number((total-Math.min(total,restricted)).toFixed(2))),
+            balance:safeTotal,
+            restrictedBalance:Math.min(safeTotal,restricted),
+            availableBalance:Math.max(0,Number((safeTotal-Math.min(safeTotal,restricted)).toFixed(2))),
             balanceLocked:locked
         });
-        if(typeof showToast==="function") showToast("✓ Your credited balance is fully refreshed.");
+
+        if(typeof showToast==="function")showToast("✓ Your balance is up to date.");
     }catch(error){
-        console.error("Balance-only sync failed:",error);
-        const message=error?.message||"Please try again.";
-        if(typeof showToast==="function") showToast("Balance refresh failed: "+message);
-        else if(typeof alert==="function") alert("Balance refresh failed: "+message);
+        console.error("Balance sync failed:",error);
+        if(typeof showToast==="function")showToast("Balance refresh failed: "+(error?.message||"Please try again."));
+        else alert("Balance refresh failed: "+(error?.message||"Please try again."));
     }finally{
-        buttons.forEach((button,index)=>{
+        buttons.forEach(button=>{
             button.classList.remove("syncing");
             button.disabled=false;
-            const label=button.querySelector("span:last-child");
-            if(label) label.textContent=originalLabels[index]||"Sync Balance";
+            button.removeAttribute("aria-busy");
         });
     }
 }
