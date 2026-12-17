@@ -1676,10 +1676,6 @@ html body #profile #profileGenderDisplay{
 .payment-receipt-view-btn{flex:0 0 auto;border:0;border-radius:9px;padding:10px 13px;background:linear-gradient(120deg,#0c2142,#1769e0 60%,#7c3aed);color:#fff;font-size:10px;font-weight:900;letter-spacing:.4px;cursor:pointer}
 .payment-receipt-view-btn:disabled{opacity:.6;cursor:wait}
 @media(max-width:520px){.management-payout-receipt{align-items:flex-start;flex-direction:column}.payment-receipt-view-btn{width:100%}}
-
-.daily-checkin-card{margin:18px 0 22px;padding:20px;border:1px solid rgba(205,174,111,.42);border-radius:22px;background:linear-gradient(135deg,#071a38 0%,#102d55 58%,#172b4c 100%);color:#fff;box-shadow:0 14px 32px rgba(5,20,45,.16)}
-.daily-checkin-top{display:flex;justify-content:space-between;align-items:center;gap:14px}.daily-checkin-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#e7c77f}.daily-checkin-top h2{font-size:21px;margin:6px 0;color:#fff}.daily-checkin-top p{font-size:12px;line-height:1.6;color:#d2def0;margin:0;max-width:540px}.daily-checkin-reward{flex:0 0 76px;width:76px;height:76px;border-radius:20px;background:linear-gradient(145deg,#f5dfaa,#c69b4d);color:#142746;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.18)}.daily-checkin-reward strong{font-size:27px;line-height:1;font-weight:950}.daily-checkin-reward span{font-size:11px;font-weight:900;margin-top:4px}.daily-checkin-form{margin-top:17px}.daily-checkin-form label{display:block;font-size:11px;font-weight:850;color:#e5edf8;margin-bottom:7px}.daily-checkin-controls{display:flex;gap:9px}.daily-checkin-controls input{min-width:0;flex:1;height:46px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.1);padding:0 13px;color:#fff;font-size:16px;font-weight:800;letter-spacing:4px;outline:none}.daily-checkin-controls input::placeholder{color:#b9c8dd;letter-spacing:1px;font-size:12px;font-weight:500}.daily-checkin-controls input:focus{border-color:#e6c477;box-shadow:0 0 0 3px rgba(230,196,119,.15)}.daily-checkin-controls button{border:0;border-radius:12px;padding:0 17px;min-height:46px;background:linear-gradient(135deg,#f5dfa8,#c99e50);color:#152b4b;font-size:11px;font-weight:950;white-space:nowrap;cursor:pointer}.daily-checkin-controls button:disabled{opacity:.6;cursor:wait}.daily-checkin-status{font-size:11px;line-height:1.5;color:#c7d5e8;margin-top:9px}.daily-checkin-status.success{color:#b9f2d1}.daily-checkin-status.error{color:#ffc1c1}@media(max-width:520px){.daily-checkin-card{padding:16px;border-radius:18px}.daily-checkin-controls{flex-direction:column}.daily-checkin-controls button{width:100%}.daily-checkin-reward{width:66px;height:66px;flex-basis:66px}}
-
 </style>
 
 <style id="bh-see-more-styles">
@@ -2006,18 +2002,14 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <div class="overview-heading">
         <div><h2>Account Overview</h2><p>Your membership, real-time balance &amp; privacy controls</p></div>
         <div class="overview-actions">
-            <button type="button" class="overview-refresh-btn" id="overviewSyncBtn" onclick="syncBalanceNow()"><span class="sync-spin">&#8635;</span><span>Sync Balance</span></button>
+            <button type="button" class="overview-refresh-btn" id="overviewSyncBtn" onclick="syncBalanceNow()"><span class="sync-spin">&#8635;</span><span>Sync Balance</span></button><span id="balanceSyncStatus" role="status" aria-live="polite" style="font-size:10px;font-weight:700;color:#64748b;max-width:220px"></span>
             <span class="overview-live">&#10022; PREMIUM VAULT</span>
         </div>
     </div>
-    <section id="dailyCheckinCard" class="daily-checkin-card" aria-labelledby="dailyCheckinTitle">
-      <div class="daily-checkin-top"><div><span class="daily-checkin-eyebrow">BLUE HORIZON AI REWARDS</span><h2 id="dailyCheckinTitle">Daily Check-in</h2><p>Enter the six-digit code provided by management to claim your daily reward.</p></div><div class="daily-checkin-reward"><strong>+10</strong><span>ETB</span></div></div>
-      <div class="daily-checkin-form"><label for="dailyCheckinCode">Six-digit check-in code</label><div class="daily-checkin-controls"><input id="dailyCheckinCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" aria-describedby="dailyCheckinStatus"><button type="button" id="dailyCheckinButton" onclick="claimDailyCheckin()">CLAIM 10 ETB</button></div><div id="dailyCheckinStatus" class="daily-checkin-status" role="status" aria-live="polite">Available to eligible members, Levels 1–10. Daily claim limit is set by management.</div></div>
-    </section>
     <div class="premium-stats">
         <div class="premium-stat-card"><div class="premium-stat-top"><span>MEMBERSHIP LEVEL</span><span class="premium-stat-icon">&#9819;</span></div><h2 id="homeLevel">Level 0</h2><p>Your current membership</p></div>
         <div class="premium-stat-card"><div class="premium-stat-top"><span>ACCOUNT STATUS</span><span class="premium-stat-icon">&#10003;</span></div><h2 id="homeStatus">Pending</h2><p>Your account verification status</p></div>
-        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div><div id="homeBalanceLockStatus" role="status" aria-live="polite">&#128274; YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT</div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Math.max(0,Number(c.balance||0));var r=Math.min(b,Math.max(0,Number(c.restrictedBalance)||0));var a=Math.max(0,b-r);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}var av=document.getElementById("homeAvailableBalance");var re=document.getElementById("homeRestrictedBalance");if(av)av.textContent=a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(re)re.textContent=r.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";var lock=document.getElementById("homeBalanceLockStatus");if(lock&&c.balanceLocked){lock.classList.add("is-locked");lock.textContent="🔒 YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT. CONTACT SUPPORT FOR ASSISTANCE.";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
+        <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">TOTAL BALANCE</span><strong id="homeTotalBalance" style="display:block;color:#ffffff;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div><div id="homeBalanceLockStatus" role="status" aria-live="polite">&#128274; YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT</div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Math.max(0,Number(c.balance||0));var r=Math.min(b,Math.max(0,Number(c.restrictedBalance)||0));var a=Math.max(0,b-r);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}var totalEl=document.getElementById("homeTotalBalance");var av=document.getElementById("homeAvailableBalance");var re=document.getElementById("homeRestrictedBalance");if(totalEl)totalEl.textContent=b.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(av)av.textContent=a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(re)re.textContent=r.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";var lock=document.getElementById("homeBalanceLockStatus");if(lock&&c.balanceLocked){lock.classList.add("is-locked");lock.textContent="🔒 YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT. CONTACT SUPPORT FOR ASSISTANCE.";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
     </div>
     <div class="overview-heading"><div><h2>Quick Actions</h2><p>Access your member services</p></div></div>
     <div class="quick-actions">
@@ -2324,7 +2316,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
         <div class="invite-stat"><div class="stat-icon">&#10023;</div><small>Your Invitation Status</small><h2 id="referralStatus" style="font-size:19px">Loading...</h2></div>
     </div>
     <div class="invite-card"><h3>Your Personal Invitation Code</h3><p class="invite-subtitle">This unique code belongs to your account. Share it with people you want to invite.</p><div class="invite-code-box"><div class="invite-code" id="myReferralCode">Loading...</div><button class="invite-copy" onclick="copyReferralCode()">COPY CODE</button></div><div class="invite-message" id="codeMessage" role="status"></div></div>
-    <div class="invite-card"><h3>Your Personal Registration Link</h3><p class="invite-subtitle">Anyone who registers through this link will have your invitation code included in the registration address.</p><div class="invite-link-box"><input type="text" id="myReferralLink" class="invite-link-input" readonly placeholder="Generating your personal link..."><button class="invite-action" onclick="copyReferralLink()">COPY LINK</button></div><div style="margin-top:10px"><button class="invite-action" id="shortenReferralBtn" type="button" onclick="shortenReferralLink()" style="width:100%;padding:13px">GENERATE SHORT INVITATION LINK</button></div><div class="invite-share"><button onclick="shareReferralLink()">&#8599; SHARE INVITATION</button><button onclick="openRegistrationLink()">&#8599; OPEN REGISTRATION</button></div><div class="invite-message" id="linkMessage" role="status"></div></div>
+    <div class="invite-card"><h3>Your Personal Registration Link</h3><p class="invite-subtitle">Anyone who registers through this link will have your invitation code included in the registration address.</p><div class="invite-link-box"><input type="text" id="myReferralLink" class="invite-link-input" readonly placeholder="Generating your personal link..."><button class="invite-action" onclick="copyReferralLink()">COPY LINK</button></div><div class="invite-share"><button onclick="shareReferralLink()">&#8599; SHARE INVITATION</button><button onclick="openRegistrationLink()">&#8599; OPEN REGISTRATION</button></div><div class="invite-message" id="linkMessage" role="status"></div></div>
     <div class="invite-card team-level-card"><h3>Team Level Rewards</h3><p class="invite-subtitle">Published team reward percentages and your live Team A, Team B &amp; Team C breakdown.</p><div class="team-level-grid"><div class="team-level" onclick="openTeamMembersModal('A')" role="button" tabindex="0" aria-label="View Team A members"><span>TEAM A</span><strong id="teamARateDisplay">15%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(23,59,112,.12);font-size:11px;color:#334155"><div id="teamACount">0 members</div><div id="teamAEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamAPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('B')" role="button" tabindex="0" aria-label="View Team B members"><span>TEAM B</span><strong>3%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(109,40,217,.12);font-size:11px;color:#334155"><div id="teamBCount">0 members</div><div id="teamBEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamBPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('C')" role="button" tabindex="0" aria-label="View Team C members"><span>TEAM C</span><strong>1%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(5,150,105,.15);font-size:11px;color:#334155"><div id="teamCCount">0 members</div><div id="teamCEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamCPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div></div><p class="team-level-note">Your recorded invitation rewards are shown separately for Team A, Team B, and Team C using the currently published rates. Phone numbers are masked for privacy. Tap any team card to view its members.</p></div>
     <div class="invite-card"><h3>How It Works</h3><p class="invite-subtitle">Three simple steps to invite new members.</p><div class="invite-steps"><div class="invite-step"><span>1</span><h4>Share Your Link</h4><p>Send your personal invitation link to your friends.</p></div><div class="invite-step"><span>2</span><h4>Member Registers</h4><p>The new member opens your link and completes registration.</p></div><div class="invite-step"><span>3</span><h4>Referral Recorded</h4><p>The registration is associated with your member account.</p></div></div><div class="invite-note"><strong>Important Information</strong><br>Each member has a unique invitation code. Referral counts display registrations recorded under your account. Any invitation rewards are subject to the official program terms and eligibility requirements.</div></div>
     <div class="invite-card" id="invitationRewardHistoryCard">
@@ -2685,8 +2677,10 @@ function updateDashboardBalanceBreakdown(totalBalance, restrictedBalance, balanc
   dashboardTotalBalance = total;
   dashboardRestrictedBalance = restricted;
   dashboardBalanceLocked = Boolean(balanceLocked);
+  const totalEl = document.getElementById("homeTotalBalance");
   const availableEl = document.getElementById("homeAvailableBalance");
   const restrictedEl = document.getElementById("homeRestrictedBalance");
+  if(totalEl) totalEl.textContent = formatETB(total);
   if(availableEl) availableEl.textContent = formatETB(available);
   if(restrictedEl) restrictedEl.textContent = formatETB(restricted);
   // Show spendable funds in the large headline, but preserve the full ledger
@@ -2918,7 +2912,6 @@ let memberSyncChannel=null;
 let memberAnnouncementReadIds=new Set();
 let currentReferralCode="";
 let currentReferralLink="";
-let currentReferralShareLink="";
 let taskListCache=[];
 let paymentRequestsCache=new Map();
 let currentCEOTelegramURL=DEFAULT_CEO_TELEGRAM_URL;
@@ -5167,12 +5160,10 @@ async function loadInvitationCenter(){
         const registrationURL=new URL(REGISTRATION_URL);
         registrationURL.searchParams.set("ref",currentReferralCode);
         currentReferralLink=registrationURL.toString();
-        const cachedShortLink=localStorage.getItem("bh_short_invite_"+currentReferralCode);
-        currentReferralShareLink=cachedShortLink||currentReferralLink;
 
         // Show the valid code immediately. A separate team-data error must not hide it.
         if(codeEl)codeEl.textContent=currentReferralCode;
-        if(linkEl)linkEl.value=currentReferralShareLink;
+        if(linkEl)linkEl.value=currentReferralLink;
         const memberIdEl=document.getElementById("referralMemberID");
         const codeDetailEl=document.getElementById("referralCodeDetail");
         if(memberIdEl)memberIdEl.textContent=currentUser.id;
@@ -5219,46 +5210,19 @@ async function copyText(text,messageElementId,successText){
     }catch(error){showInviteMessage(messageElementId,"Copy was blocked by your browser. Please select and copy manually.",true)}
 }
 function copyReferralCode(){copyText(currentReferralCode,"codeMessage","✓ Invitation code copied to clipboard.")}
-async function shortenReferralLink(){
-    if(!currentReferralLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
-    const button=document.getElementById("shortenReferralBtn");
-    if(button){button.disabled=true;button.textContent="GENERATING SHORT LINK...";}
-    showInviteMessage("linkMessage","Creating your short invitation link...",false);
-    try{
-        const endpoint="https://is.gd/create.php?format=json&url="+encodeURIComponent(currentReferralLink);
-        const response=await fetch(endpoint,{method:"GET",cache:"no-store"});
-        if(!response.ok)throw new Error("The short-link service is temporarily unavailable.");
-        const result=await response.json();
-        if(result.errorcode||!result.shorturl)throw new Error(result.errormessage||"Could not create a short link.");
-        currentReferralShareLink=String(result.shorturl);
-        localStorage.setItem("bh_short_invite_"+currentReferralCode,currentReferralShareLink);
-        const linkEl=document.getElementById("myReferralLink");
-        if(linkEl)linkEl.value=currentReferralShareLink;
-        showInviteMessage("linkMessage","✓ Your short invitation link is ready. Referral tracking remains attached to your code.",false);
-    }catch(error){
-        currentReferralShareLink=currentReferralLink;
-        const linkEl=document.getElementById("myReferralLink");
-        if(linkEl)linkEl.value=currentReferralLink;
-        showInviteMessage("linkMessage","Short link could not be generated right now. Your original referral link still works. "+(error.message||""),true);
-    }finally{
-        if(button){button.disabled=false;button.textContent="GENERATE SHORT INVITATION LINK";}
-    }
-}
-function copyReferralLink(){copyText(currentReferralShareLink||currentReferralLink,"linkMessage","✓ Invitation link copied to clipboard.")}
+function copyReferralLink(){copyText(currentReferralLink,"linkMessage","✓ Registration link copied to clipboard.")}
 async function shareReferralLink(){
-    const shareLink=currentReferralShareLink||currentReferralLink;
-    if(!shareLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
+    if(!currentReferralLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
     const shareText="Join Blue Horizon AI using my invitation code "+currentReferralCode+":";
     if(navigator.share){
-        try{await navigator.share({title:"Blue Horizon AI Invitation",text:shareText,url:shareLink});showInviteMessage("linkMessage","✓ Invitation shared.",false);return}
+        try{await navigator.share({title:"Blue Horizon AI Invitation",text:shareText,url:currentReferralLink});showInviteMessage("linkMessage","✓ Invitation shared.",false);return}
         catch(error){if(error&&error.name==="AbortError")return}
     }
-    copyText(shareText+" "+shareLink,"linkMessage","✓ Invitation message copied. Paste it anywhere to share.");
+    copyText(shareText+" "+currentReferralLink,"linkMessage","✓ Invitation message copied. Paste it anywhere to share.");
 }
 function openRegistrationLink(){
-    const shareLink=currentReferralShareLink||currentReferralLink;
-    if(!shareLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
-    window.open(shareLink,"_blank","noopener,noreferrer");
+    if(!currentReferralLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
+    window.open(currentReferralLink,"_blank","noopener,noreferrer");
 }
 
 async function loadBankAccount(){
@@ -5438,8 +5402,10 @@ function hydrateFromInstantCache(userId){
                 Math.max(0,Number(cache.restrictedBalance)||0)
             );
             renderFormattedBalance(dashboardTotalBalance);
+            const totalEl=document.getElementById("homeTotalBalance");
             const availableEl=document.getElementById("homeAvailableBalance");
             const restrictedEl=document.getElementById("homeRestrictedBalance");
+            if(totalEl) totalEl.textContent=formatETB(dashboardTotalBalance);
             if(availableEl) availableEl.textContent=formatETB(Math.max(0,dashboardTotalBalance-dashboardRestrictedBalance));
             if(restrictedEl) restrictedEl.textContent=formatETB(dashboardRestrictedBalance);
             const lockStatus=document.getElementById("homeBalanceLockStatus");
@@ -5529,22 +5495,81 @@ async function loadAccountBalance(preloadedMember=null){
     }
 }
 
+let balanceSyncInProgress = false;
+
 async function syncBalanceNow(){
+    if(balanceSyncInProgress || !currentUser?.id) return;
+    balanceSyncInProgress = true;
+
     const btn=document.getElementById("overviewSyncBtn");
     const pill=document.getElementById("cardSyncBtn");
+    const status=document.getElementById("balanceSyncStatus");
+    const setStatus=(message,isError=false)=>{
+        if(status){
+            status.textContent=message;
+            status.style.color=isError?"#b42318":"#64748b";
+        }
+    };
     if(btn){btn.classList.add("syncing");btn.disabled=true}
     if(pill){pill.classList.add("syncing");pill.disabled=true}
+    setStatus("Checking your latest account balance...");
+
+    let timeoutId=null;
     try{
-        await Promise.allSettled([
-            syncMemberProfileAndBalance(),
-            loadEarningsLedger(),
-            loadPaymentHistory()
+        // Members.balance is the authoritative total. Never add a cached amount
+        // to it: a refresh must only read the latest database value.
+        const memberQuery=supabaseClient.from("Members")
+            .select("*")
+            .eq("id",currentUser.id)
+            .maybeSingle();
+        const memberResult=await Promise.race([
+            memberQuery,
+            new Promise((_,reject)=>{
+                timeoutId=setTimeout(()=>reject(new Error("Balance refresh timed out. Check your connection and try again.")),12000);
+            })
         ]);
+        clearTimeout(timeoutId);
+        if(memberResult.error) throw memberResult.error;
+        const member=memberResult.data;
+        if(!member) throw new Error("Your member account record could not be found.");
+
+        let total=extractBalanceValue(member);
+        if(total===null){
+            const fallbackQuery=supabaseClient.from("member_balances")
+                .select("balance")
+                .eq("user_id",currentUser.id)
+                .maybeSingle();
+            const fallbackResult=await Promise.race([
+                fallbackQuery,
+                new Promise((_,reject)=>{
+                    timeoutId=setTimeout(()=>reject(new Error("Balance refresh timed out. Check your connection and try again.")),8000);
+                })
+            ]);
+            clearTimeout(timeoutId);
+            if(fallbackResult.error) throw fallbackResult.error;
+            total=extractBalanceValue(fallbackResult.data);
+        }
+        if(total===null || !Number.isFinite(Number(total))){
+            throw new Error("The latest account balance is not available from the database.");
+        }
+
+        applyMemberProfileUI(member);
+        const safeTotal=Math.max(0,Number(Number(total).toFixed(2)));
+        const restricted=Math.max(0,Number(member.restricted_balance)||0);
+        updateDashboardBalanceBreakdown(safeTotal,restricted,member.balance_locked===true);
+        renderDashboardVipLevels();
+
+        const caption=document.getElementById("homeBalanceCaption");
+        if(caption) caption.textContent="Available account balance";
+        setStatus("Balance updated · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));
+    }catch(error){
+        clearTimeout(timeoutId);
+        console.error("Balance sync failed:",error);
+        setStatus(error?.message||"Could not refresh your balance. Please try again.",true);
     }finally{
-        setTimeout(()=>{
-            if(btn){btn.classList.remove("syncing");btn.disabled=false}
-            if(pill){pill.classList.remove("syncing");pill.disabled=false}
-        },350);
+        if(btn){btn.classList.remove("syncing");btn.disabled=false}
+        if(pill){pill.classList.remove("syncing");pill.disabled=false}
+        balanceSyncInProgress=false;
     }
 }
 
@@ -7838,37 +7863,6 @@ button,a,[role="button"]{
 }
 @media(prefers-reduced-motion:reduce){#paymentHistory .payment-transaction,#invitationRewardHistoryCard .payment-transaction{transition:none!important}}
 </style>
-
-
-<script>
-// Daily check-in is credited only by the Supabase SECURITY DEFINER RPC.
-async function claimDailyCheckin(){
-  const input=document.getElementById('dailyCheckinCode');
-  const button=document.getElementById('dailyCheckinButton');
-  const status=document.getElementById('dailyCheckinStatus');
-  if(!input||!button||!status)return;
-  const code=String(input.value||'').trim();
-  status.className='daily-checkin-status';
-  if(!/^\d{6}$/.test(code)){status.textContent='Enter exactly six digits.';status.classList.add('error');input.focus();return;}
-  if(!currentUser||!supabaseClient){status.textContent='Please sign in again to claim your reward.';status.classList.add('error');return;}
-  button.disabled=true;button.textContent='VERIFYING...';status.textContent='Verifying your code securely...';
-  try{
-    const {data,error}=await supabaseClient.rpc('claim_daily_checkin',{p_code:code});
-    if(error)throw error;
-    const result=Array.isArray(data)?data[0]:data;
-    if(!result)throw new Error('The reward response was empty. Please refresh and check your balance.');
-    input.value='';
-    status.textContent='Success! 10.00 ETB has been added to your account balance.';
-    status.classList.add('success');
-    if(typeof loadAccountBalance==='function')await loadAccountBalance();
-    if(typeof loadEarningsLedger==='function')await loadEarningsLedger();
-  }catch(err){
-    status.textContent=err?.message||'Unable to claim your daily reward. Please try again.';
-    status.classList.add('error');
-  }finally{button.disabled=false;button.textContent='CLAIM 10 ETB';}
-}
-(function(){const input=document.getElementById('dailyCheckinCode');if(input){input.addEventListener('input',()=>{input.value=input.value.replace(/\D/g,'').slice(0,6);});input.addEventListener('keydown',e=>{if(e.key==='Enter')claimDailyCheckin();});}})();
-</script>
 
 </body>
                                                     </html>
