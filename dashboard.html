@@ -4683,32 +4683,38 @@ function applyMemberProfileUI(member){
     const accountStatus=normalizeAccountStatus(member.account_status,membershipLevel);
     const phone=currentUser?.phone||member.phone||"Not available";
     const memberID=currentUser?.id||member.id||"Loading...";
+    // Some dashboard sections are conditionally rendered. Update an element
+    // only when it exists so one missing optional field cannot abort balance sync.
+    const setText=(id,value)=>{
+        const el=document.getElementById(id);
+        if(el) el.textContent=String(value??"");
+    };
 
-    document.getElementById("welcomeName").textContent=fullName;
-    document.getElementById("homeFullName").textContent=fullName;
-    document.getElementById("accountFullName").textContent=fullName;
-    document.getElementById("profileFullName").textContent=fullName;
-    document.getElementById("topPhone").textContent=phone;
-    document.getElementById("homePhone").textContent=phone;
-    document.getElementById("homeID").textContent=memberID;
+    setText("welcomeName",fullName);
+    setText("homeFullName",fullName);
+    setText("accountFullName",fullName);
+    setText("profileFullName",fullName);
+    setText("topPhone",phone);
+    setText("homePhone",phone);
+    setText("homeID",memberID);
     applyAllPurchasedLevelsToDOM(getStoredOwnedLevels(currentUser?.id || member?.id, membershipLevel), membershipLevel);
-    document.getElementById("homeStatus").textContent=accountStatus;
-    document.getElementById("homeMembership").textContent="Level "+membershipLevel;
-    document.getElementById("accountPhone").textContent=phone;
-    document.getElementById("accountID").textContent=memberID;
-    document.getElementById("accountStatus").textContent=accountStatus;
-    document.getElementById("accountLevel").textContent="Level "+membershipLevel;
-    document.getElementById("membershipLevel").textContent="Level "+membershipLevel;
-    document.getElementById("membershipStatus").textContent=accountStatus;
-    document.getElementById("profilePhone").textContent=phone;
+    setText("homeStatus",accountStatus);
+    setText("homeMembership","Level "+membershipLevel);
+    setText("accountPhone",phone);
+    setText("accountID",memberID);
+    setText("accountStatus",accountStatus);
+    setText("accountLevel","Level "+membershipLevel);
+    setText("membershipLevel","Level "+membershipLevel);
+    setText("membershipStatus",accountStatus);
+    setText("profilePhone",phone);
     const phoneCurrent=document.getElementById("phoneChangeCurrentPhone");if(phoneCurrent)phoneCurrent.textContent=phone;
-    document.getElementById("profileID").textContent=memberID;
-    document.getElementById("profileLevel").textContent="Level "+membershipLevel;
+    setText("profileID",memberID);
+    setText("profileLevel","Level "+membershipLevel);
     const savedGender=String(member.gender||"");
     const genderDisplay=document.getElementById("profileGenderDisplay");
     if(genderDisplay)genderDisplay.textContent=savedGender||"Not specified";
-    document.getElementById("membershipHeroLevel").textContent="Level "+membershipLevel;
-    document.getElementById("profilePhotoInitial").textContent=(fullName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("")||"BH").toUpperCase();
+    setText("membershipHeroLevel","Level "+membershipLevel);
+    setText("profilePhotoInitial",(fullName.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join("")||"BH").toUpperCase());
     const immediateBalance=extractBalanceValue(member);
     if(immediateBalance!==null){
         const safeImmediateBalance=Math.max(0,Number(immediateBalance.toFixed(2)));
