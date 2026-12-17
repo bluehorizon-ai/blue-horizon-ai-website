@@ -2324,7 +2324,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
         <div class="invite-stat"><div class="stat-icon">&#10023;</div><small>Your Invitation Status</small><h2 id="referralStatus" style="font-size:19px">Loading...</h2></div>
     </div>
     <div class="invite-card"><h3>Your Personal Invitation Code</h3><p class="invite-subtitle">This unique code belongs to your account. Share it with people you want to invite.</p><div class="invite-code-box"><div class="invite-code" id="myReferralCode">Loading...</div><button class="invite-copy" onclick="copyReferralCode()">COPY CODE</button></div><div class="invite-message" id="codeMessage" role="status"></div></div>
-    <div class="invite-card"><h3>Your Personal Registration Link</h3><p class="invite-subtitle">Anyone who registers through this link will have your invitation code included in the registration address.</p><div class="invite-link-box"><input type="text" id="myReferralLink" class="invite-link-input" readonly placeholder="Generating your personal link..."><button class="invite-action" onclick="copyReferralLink()">COPY LINK</button></div><div class="invite-share"><button onclick="shareReferralLink()">&#8599; SHARE INVITATION</button><button onclick="openRegistrationLink()">&#8599; OPEN REGISTRATION</button></div><div class="invite-message" id="linkMessage" role="status"></div></div>
+    <div class="invite-card"><h3>Your Personal Registration Link</h3><p class="invite-subtitle">Anyone who registers through this link will have your invitation code included in the registration address.</p><div class="invite-link-box"><input type="text" id="myReferralLink" class="invite-link-input" readonly placeholder="Generating your personal link..."><button class="invite-action" onclick="copyReferralLink()">COPY LINK</button></div><div style="margin-top:10px"><button class="invite-action" id="shortenReferralBtn" type="button" onclick="shortenReferralLink()" style="width:100%;padding:13px">GENERATE SHORT INVITATION LINK</button></div><div class="invite-share"><button onclick="shareReferralLink()">&#8599; SHARE INVITATION</button><button onclick="openRegistrationLink()">&#8599; OPEN REGISTRATION</button></div><div class="invite-message" id="linkMessage" role="status"></div></div>
     <div class="invite-card team-level-card"><h3>Team Level Rewards</h3><p class="invite-subtitle">Published team reward percentages and your live Team A, Team B &amp; Team C breakdown.</p><div class="team-level-grid"><div class="team-level" onclick="openTeamMembersModal('A')" role="button" tabindex="0" aria-label="View Team A members"><span>TEAM A</span><strong id="teamARateDisplay">15%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(23,59,112,.12);font-size:11px;color:#334155"><div id="teamACount">0 members</div><div id="teamAEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamAPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('B')" role="button" tabindex="0" aria-label="View Team B members"><span>TEAM B</span><strong>3%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(109,40,217,.12);font-size:11px;color:#334155"><div id="teamBCount">0 members</div><div id="teamBEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamBPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div><div class="team-level" onclick="openTeamMembersModal('C')" role="button" tabindex="0" aria-label="View Team C members"><span>TEAM C</span><strong>1%</strong><div class="team-tier-metrics" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(5,150,105,.15);font-size:11px;color:#334155"><div id="teamCCount">0 members</div><div id="teamCEarned" style="font-weight:800;color:#059669;margin-top:2px">+0.00 ETB</div></div><div class="team-phone-list" id="teamCPhones"><div class="team-phone-empty">(No numbers yet)</div></div></div></div><p class="team-level-note">Your recorded invitation rewards are shown separately for Team A, Team B, and Team C using the currently published rates. Phone numbers are masked for privacy. Tap any team card to view its members.</p></div>
     <div class="invite-card"><h3>How It Works</h3><p class="invite-subtitle">Three simple steps to invite new members.</p><div class="invite-steps"><div class="invite-step"><span>1</span><h4>Share Your Link</h4><p>Send your personal invitation link to your friends.</p></div><div class="invite-step"><span>2</span><h4>Member Registers</h4><p>The new member opens your link and completes registration.</p></div><div class="invite-step"><span>3</span><h4>Referral Recorded</h4><p>The registration is associated with your member account.</p></div></div><div class="invite-note"><strong>Important Information</strong><br>Each member has a unique invitation code. Referral counts display registrations recorded under your account. Any invitation rewards are subject to the official program terms and eligibility requirements.</div></div>
     <div class="invite-card" id="invitationRewardHistoryCard">
@@ -2918,6 +2918,7 @@ let memberSyncChannel=null;
 let memberAnnouncementReadIds=new Set();
 let currentReferralCode="";
 let currentReferralLink="";
+let currentReferralShareLink="";
 let taskListCache=[];
 let paymentRequestsCache=new Map();
 let currentCEOTelegramURL=DEFAULT_CEO_TELEGRAM_URL;
@@ -5166,10 +5167,12 @@ async function loadInvitationCenter(){
         const registrationURL=new URL(REGISTRATION_URL);
         registrationURL.searchParams.set("ref",currentReferralCode);
         currentReferralLink=registrationURL.toString();
+        const cachedShortLink=localStorage.getItem("bh_short_invite_"+currentReferralCode);
+        currentReferralShareLink=cachedShortLink||currentReferralLink;
 
         // Show the valid code immediately. A separate team-data error must not hide it.
         if(codeEl)codeEl.textContent=currentReferralCode;
-        if(linkEl)linkEl.value=currentReferralLink;
+        if(linkEl)linkEl.value=currentReferralShareLink;
         const memberIdEl=document.getElementById("referralMemberID");
         const codeDetailEl=document.getElementById("referralCodeDetail");
         if(memberIdEl)memberIdEl.textContent=currentUser.id;
@@ -5216,19 +5219,46 @@ async function copyText(text,messageElementId,successText){
     }catch(error){showInviteMessage(messageElementId,"Copy was blocked by your browser. Please select and copy manually.",true)}
 }
 function copyReferralCode(){copyText(currentReferralCode,"codeMessage","✓ Invitation code copied to clipboard.")}
-function copyReferralLink(){copyText(currentReferralLink,"linkMessage","✓ Registration link copied to clipboard.")}
-async function shareReferralLink(){
+async function shortenReferralLink(){
     if(!currentReferralLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
+    const button=document.getElementById("shortenReferralBtn");
+    if(button){button.disabled=true;button.textContent="GENERATING SHORT LINK...";}
+    showInviteMessage("linkMessage","Creating your short invitation link...",false);
+    try{
+        const endpoint="https://is.gd/create.php?format=json&url="+encodeURIComponent(currentReferralLink);
+        const response=await fetch(endpoint,{method:"GET",cache:"no-store"});
+        if(!response.ok)throw new Error("The short-link service is temporarily unavailable.");
+        const result=await response.json();
+        if(result.errorcode||!result.shorturl)throw new Error(result.errormessage||"Could not create a short link.");
+        currentReferralShareLink=String(result.shorturl);
+        localStorage.setItem("bh_short_invite_"+currentReferralCode,currentReferralShareLink);
+        const linkEl=document.getElementById("myReferralLink");
+        if(linkEl)linkEl.value=currentReferralShareLink;
+        showInviteMessage("linkMessage","✓ Your short invitation link is ready. Referral tracking remains attached to your code.",false);
+    }catch(error){
+        currentReferralShareLink=currentReferralLink;
+        const linkEl=document.getElementById("myReferralLink");
+        if(linkEl)linkEl.value=currentReferralLink;
+        showInviteMessage("linkMessage","Short link could not be generated right now. Your original referral link still works. "+(error.message||""),true);
+    }finally{
+        if(button){button.disabled=false;button.textContent="GENERATE SHORT INVITATION LINK";}
+    }
+}
+function copyReferralLink(){copyText(currentReferralShareLink||currentReferralLink,"linkMessage","✓ Invitation link copied to clipboard.")}
+async function shareReferralLink(){
+    const shareLink=currentReferralShareLink||currentReferralLink;
+    if(!shareLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
     const shareText="Join Blue Horizon AI using my invitation code "+currentReferralCode+":";
     if(navigator.share){
-        try{await navigator.share({title:"Blue Horizon AI Invitation",text:shareText,url:currentReferralLink});showInviteMessage("linkMessage","✓ Invitation shared.",false);return}
+        try{await navigator.share({title:"Blue Horizon AI Invitation",text:shareText,url:shareLink});showInviteMessage("linkMessage","✓ Invitation shared.",false);return}
         catch(error){if(error&&error.name==="AbortError")return}
     }
-    copyText(shareText+" "+currentReferralLink,"linkMessage","✓ Invitation message copied. Paste it anywhere to share.");
+    copyText(shareText+" "+shareLink,"linkMessage","✓ Invitation message copied. Paste it anywhere to share.");
 }
 function openRegistrationLink(){
-    if(!currentReferralLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
-    window.open(currentReferralLink,"_blank","noopener,noreferrer");
+    const shareLink=currentReferralShareLink||currentReferralLink;
+    if(!shareLink){showInviteMessage("linkMessage","Your registration link is not ready yet.",true);return}
+    window.open(shareLink,"_blank","noopener,noreferrer");
 }
 
 async function loadBankAccount(){
