@@ -1938,6 +1938,16 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 </style>
 
 
+<style id="ledger-withdrawal-breakdown-style">
+#earningsLedgerSection .ledger-withdrawal-breakdown{
+  display:flex!important;flex:1 0 100%!important;order:2;align-items:center;flex-wrap:wrap;gap:8px 22px;
+  width:100%;min-width:0;box-sizing:border-box;margin:0 0 1px 61px;padding:10px 13px;
+  border:1px solid rgba(42,104,178,.13);border-radius:12px;
+  background:linear-gradient(110deg,#f3f8ff,#fff);color:#53657d;font-size:12px;line-height:1.5;
+}
+#earningsLedgerSection .ledger-withdrawal-breakdown strong{color:#244c7b;font-weight:900}
+@media(max-width:480px){#earningsLedgerSection .ledger-withdrawal-breakdown{margin-left:51px;gap:7px 14px;padding:9px 10px;font-size:11px}}
+</style>
 <style id="ledger-management-message-style">
 .earnings-ledger-row .ledger-management-message{
   /* The activity cards use flex layout (not grid); force the message onto its own full-width row. */
@@ -1950,6 +1960,113 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 .ledger-management-message-heading{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:#24558f;font-size:10px;font-weight:900;letter-spacing:1.15px}
 .ledger-management-message-heading span{color:#bd9650;font-size:15px}
 .ledger-management-message-text{color:#334155;font-size:13px;line-height:1.65;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<style id="bh-executive-luxury-finish">
+/* BLUE HORIZON AI — EXECUTIVE LUXURY FINISH
+   Visual-only refinement. Existing markup, IDs, data flows and handlers remain intact. */
+:root{
+ --bh-ink:#101f36;--bh-navy:#07172f;--bh-blue:#1b579b;--bh-blue2:#2d72bd;
+ --bh-gold:#c7a96b;--bh-gold-soft:#f4ead2;--bh-muted:#748197;
+ --bh-line:rgba(22,48,82,.10);--bh-shadow:0 14px 38px rgba(12,32,61,.075);
+ --bh-ease:cubic-bezier(.22,.8,.24,1)
+}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+ background:radial-gradient(ellipse at 82% 0%,rgba(221,232,246,.62),transparent 36%),
+ linear-gradient(180deg,#f6f8fb 0%,#eff3f8 55%,#f7f8fa 100%)!important;
+ color:var(--bh-ink)!important
+}
+.sidebar{
+ background:linear-gradient(165deg,#071326 0%,#0b2040 58%,#12345b 100%)!important;
+ border-right:1px solid rgba(213,185,124,.28)!important;
+ box-shadow:12px 0 36px rgba(5,18,38,.13)!important;
+ scrollbar-width:thin;scrollbar-color:rgba(220,194,139,.45) transparent
+}
+.brand{border-bottom-color:rgba(220,194,139,.23)!important}
+.brand h2{letter-spacing:1.15px!important}
+.brand p,.nav-title{color:#ddc48e!important}
+.nav-button{
+ border:1px solid transparent!important;border-radius:12px!important;
+ padding:12px 13px!important;min-height:44px!important;
+ transition:background .24s var(--bh-ease),border-color .24s var(--bh-ease),transform .24s var(--bh-ease),box-shadow .24s var(--bh-ease)!important
+}
+.nav-button:hover{transform:translateX(3px)!important;background:rgba(255,255,255,.085)!important;border-color:rgba(220,194,139,.25)!important;box-shadow:0 5px 16px rgba(0,0,0,.10)!important}
+.nav-button.active,.nav-button[aria-current="page"]{
+ background:linear-gradient(110deg,rgba(218,190,132,.20),rgba(255,255,255,.075))!important;
+ border-color:rgba(220,194,139,.42)!important;color:#fff!important;
+ box-shadow:inset 3px 0 #d9bd83,0 7px 18px rgba(0,0,0,.12)!important
+}
+.main{padding:30px clamp(18px,3vw,42px)!important}
+.topbar{margin-bottom:30px!important;align-items:center!important}
+.topbar h2{background:none!important;color:#102846!important;font-size:clamp(22px,2vw,28px)!important;letter-spacing:-.7px!important}
+.topbar p{color:#78869a!important}
+.member-chip,.bh-live-clock{
+ border:1px solid rgba(190,164,112,.25)!important;border-radius:15px!important;
+ background:rgba(255,255,255,.88)!important;box-shadow:0 6px 20px rgba(15,38,68,.055)!important;
+ backdrop-filter:blur(12px)
+}
+.page-title{background:none!important;color:#142b49!important;letter-spacing:-.55px!important}
+.page-description{color:#7b8798!important;line-height:1.7!important}
+.premium-welcome{
+ border:1px solid rgba(225,202,151,.58)!important;border-radius:26px!important;
+ background:radial-gradient(circle at 88% 8%,rgba(213,185,124,.22),transparent 34%),
+ linear-gradient(118deg,#07162e 0%,#102d52 55%,#174777 100%)!important;
+ box-shadow:0 22px 48px rgba(8,28,55,.18),inset 0 1px rgba(255,255,255,.12)!important
+}
+.welcome-emblem{border-color:rgba(226,202,151,.48)!important;box-shadow:0 12px 34px rgba(0,0,0,.18)!important}
+.balance-card{
+ border-radius:24px!important;border-color:rgba(222,195,139,.75)!important;
+ background:radial-gradient(circle at 88% 12%,rgba(222,195,139,.25),transparent 34%),
+ linear-gradient(135deg,#08182f 0%,#12365f 68%,#1d5480 100%)!important;
+ box-shadow:0 18px 42px rgba(7,25,49,.20),inset 0 1px rgba(255,255,255,.16)!important
+}
+/* Consistent card language across every dashboard section */
+:is(.premium-stat-card,.stat-card,.overview-card,.info-card,.payment-panel,.earnings-ledger-panel,.team-card,.membership-card,.task-card,.profile-card,.bank-card,.complaint-card,.notification-card,.management-card,.balance-breakdown-card){
+ border-radius:19px!important;border-color:var(--bh-line)!important;
+ box-shadow:0 9px 26px rgba(17,42,72,.055),inset 0 1px rgba(255,255,255,.82)!important
+}
+.payment-panel,.earnings-ledger-panel{background:linear-gradient(150deg,#fff 0%,#f8fafd 100%)!important;border:1px solid rgba(24,55,91,.10)!important}
+:is(button,.button,.btn,.payment-submit,.overview-refresh-btn,.payment-refresh,.earnings-filter-btn,.telegram-button){
+ transition:transform .22s var(--bh-ease),box-shadow .22s var(--bh-ease),filter .22s ease!important
+}
+:is(button,.button,.btn,.payment-submit,.overview-refresh-btn,.payment-refresh,.earnings-filter-btn,.telegram-button):not(:disabled):active{transform:translateY(1px) scale(.99)!important}
+:is(button,.button,.btn):focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid rgba(45,114,189,.28)!important;outline-offset:2px!important
+}
+input,select,textarea{
+ border-color:rgba(30,62,99,.16)!important;border-radius:12px!important;
+ box-shadow:0 2px 8px rgba(15,38,68,.025)!important;transition:border-color .2s ease,box-shadow .2s ease!important
+}
+input:focus,select:focus,textarea:focus{border-color:rgba(45,114,189,.58)!important;box-shadow:0 0 0 4px rgba(45,114,189,.09)!important}
+table{border-collapse:separate!important;border-spacing:0!important}
+th{color:#6d7d92!important;letter-spacing:.55px!important}
+td,th{border-color:rgba(22,48,82,.08)!important}
+.payment-history-section,.bh-transaction-row,.earnings-ledger-row{
+ border-radius:17px!important;border-color:rgba(24,55,91,.11)!important;
+ box-shadow:0 7px 22px rgba(15,38,68,.045)!important
+}
+.payment-review-note,.bh-management-message,.management-message-panel{
+ border-radius:14px!important;border:1px solid rgba(190,164,112,.25)!important;
+ background:linear-gradient(110deg,#fffdf8,#f8f5ed)!important;color:#35445a!important
+}
+.badge,.status-pill{letter-spacing:.35px}
+.footer{color:#8792a2!important}
+/* Gentle motion; no perpetual animation or distracting glow. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ :is(.premium-stat-card,.stat-card,.overview-card,.info-card,.payment-panel,.earnings-ledger-panel,.team-card,.membership-card,.task-card,.profile-card,.bank-card,.complaint-card,.notification-card,.management-card,.balance-breakdown-card,.bh-transaction-row,.earnings-ledger-row){transition:transform .24s var(--bh-ease),box-shadow .24s var(--bh-ease)!important}
+ :is(.premium-stat-card,.stat-card,.overview-card,.info-card,.payment-panel,.earnings-ledger-panel,.team-card,.membership-card,.task-card,.profile-card,.bank-card,.complaint-card,.notification-card,.management-card,.balance-breakdown-card,.bh-transaction-row,.earnings-ledger-row):hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,38,68,.085)!important}
+}
+@media(max-width:900px){.main{padding:20px 16px!important}.topbar{gap:10px!important;margin-bottom:22px!important}}
+@media(max-width:600px){
+ .main{padding:15px 12px 28px!important}
+ .topbar{margin-bottom:18px!important;align-items:flex-start!important}
+ .topbar h2{font-size:21px!important}
+ .premium-welcome{padding:22px 18px!important;border-radius:21px!important}
+ .balance-card{border-radius:20px!important}
+ :is(.premium-stat-card,.stat-card,.overview-card,.info-card,.payment-panel,.earnings-ledger-panel,.team-card,.membership-card,.task-card,.profile-card,.bank-card,.complaint-card,.notification-card,.management-card,.balance-breakdown-card){border-radius:16px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -4893,6 +5010,9 @@ function renderEarningsLedger(){
         const displayAmount=formatLedgerSignedNumber(item.amount,sign);
         const dateStr=item.timestamp?formatPaymentDate(item.timestamp):"Recent";
         const subNote=item.detail?'<span>· '+escapeHTML(item.detail)+'</span>':"";
+        const withdrawalBreakdown=item.category==="WITHDRAWAL"
+            ?'<div class="ledger-withdrawal-breakdown"><span><strong>Net:</strong> '+escapeHTML(formatETB(item.netAmount??(Number(item.amount||0)-Number(item.withdrawalFee||0))))+'</span><span><strong>Fee:</strong> '+escapeHTML(formatETB(item.withdrawalFee||0))+'</span></div>'
+            :"";
         const receiptAction=(item.category==="DEPOSIT"||item.category==="WITHDRAWAL")&&item.management_receipt_path
             ?'<button type="button" class="ledger-admin-receipt-btn" data-ledger-receipt="'+escapeHTML(String(item.paymentRequestId||""))+'"><span aria-hidden="true">▧</span> VIEW OFFICIAL RECEIPT</button>'
             :"";
@@ -4914,6 +5034,7 @@ function renderEarningsLedger(){
                 '<div class="earnings-row-amount '+amtClass+'">'+escapeHTML(displayAmount)+'</div>'+
                 '<div class="earnings-row-caption">'+escapeHTML(item.badgeLabel||cat)+'</div>'+
             '</div>'+
+            withdrawalBreakdown+
             receiptAction+
             (item.category==="WITHDRAWAL"&&item.managementMessage
                 ?'<div class="ledger-management-message"><div class="ledger-management-message-heading"><span aria-hidden="true">✦</span> MESSAGE FROM MANAGEMENT</div><div class="ledger-management-message-text">'+escapeHTML(item.managementMessage)+'</div></div>'
@@ -4956,7 +5077,7 @@ async function loadEarningsLedger(){
         // Payment requests: use amount (net_amount is not present in this schema).
         const {data:payments,error:payErr}=await supabaseClient
             .from("payment_requests")
-            .select("id,request_type,amount,status,created_at,payment_method,reviewer_note,management_note,management_receipt_path")
+            .select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note,management_note,management_receipt_path")
             .or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
             .order("created_at",{ascending:false})
             .limit(50);
@@ -4965,7 +5086,7 @@ async function loadEarningsLedger(){
             for(const p of payments){
                 const rType=String(p.request_type||"").toLowerCase();
                 if(rType.includes("withdraw")){
-                    entries.push({category:"WITHDRAWAL",direction:"debit",title:"Withdrawal",badgeLabel:"Withdrawal",amount:Number(p.amount||0),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Registered bank account",timestamp:p.created_at,paymentRequestId:p.id,managementMessage:String(p.management_note||p.reviewer_note||"").trim(),management_receipt_path:p.management_receipt_path||null});
+                    entries.push({category:"WITHDRAWAL",direction:"debit",title:"Withdrawal",badgeLabel:"Withdrawal",amount:Number(p.amount||0),withdrawalFee:Number(p.withdrawal_fee||0),netAmount:p.net_amount==null?null:Number(p.net_amount),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Registered bank account",timestamp:p.created_at,paymentRequestId:p.id,managementMessage:String(p.management_note||p.reviewer_note||"").trim(),management_receipt_path:p.management_receipt_path||null});
                 }else if(rType.includes("deposit")){
                     entries.push({category:"DEPOSIT",direction:"credit",title:"Deposit",badgeLabel:"Deposit",amount:Number(p.amount||0),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Official transfer",timestamp:p.created_at,paymentRequestId:p.id,management_receipt_path:p.management_receipt_path||null});
                 }
