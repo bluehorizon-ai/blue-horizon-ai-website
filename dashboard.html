@@ -7964,5 +7964,62 @@ async function claimDailyCheckin(){
 }
 </style>
 
+
+
+<!-- Blue Horizon AI: consistent full-width management message styling -->
+<style id="bh-management-message-final-polish">
+/* Keep the management message on its own full-width row in every transaction layout. */
+#paymentHistory .bh-transaction-details,
+#paymentHistory .payment-transaction-details,
+#paymentHistory .transaction-details {
+  min-width: 0 !important;
+}
+#paymentHistory .payment-review-note {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  flex: 1 0 100% !important;
+  grid-column: 1 / -1 !important;
+  justify-self: stretch !important;
+  align-self: stretch !important;
+  margin: 8px 0 2px !important;
+  padding: 14px 17px !important;
+  border: 1px solid rgba(93, 139, 197, .24) !important;
+  border-left: 4px solid #4c83c8 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(120deg, #ffffff 0%, #f5f8ff 62%, #f9fbff 100%) !important;
+  color: #34445c !important;
+  font-size: 13px !important;
+  font-weight: 550 !important;
+  line-height: 1.58 !important;
+  letter-spacing: .04px !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  box-shadow: 0 7px 18px rgba(20, 48, 83, .07), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+#paymentHistory .payment-review-note strong {
+  display: block !important;
+  margin: 0 0 7px !important;
+  color: #8a6a2d !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+}
+@media (max-width: 520px) {
+  #paymentHistory .payment-review-note {
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
+  }
+}
+</style>
+
 </body>
                                                     </html>
