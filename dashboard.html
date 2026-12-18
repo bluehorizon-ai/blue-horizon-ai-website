@@ -4223,7 +4223,7 @@ async function loadPaymentHistory(){
     if(refresh){refresh.disabled=true;refresh.textContent="LOADING..."}
     history.innerHTML='<div class="payment-history-empty">Loading your transactions...</div>';
     try{
-        const {data,error}=await supabaseClient.from("payment_requests").select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note,telebirr_transaction_id,management_receipt_path").or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id).order("created_at",{ascending:false});
+        const {data,error}=await supabaseClient.from("payment_requests").select("id,request_type,amount,withdrawal_fee,net_amount,status,created_at,payment_method,reviewer_note,management_note,telebirr_transaction_id,management_receipt_path").or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id).order("created_at",{ascending:false});
         if(error)throw error;const items=data||[];
         // Fallback: discover management-uploaded proof in this withdrawal's private
         // storage folder if the path column was not populated on an older request.
@@ -4246,12 +4246,13 @@ async function loadPaymentHistory(){
                 const fee=type==="Withdrawal"?formatETB(item.withdrawal_fee||0):"—";
                 const net=type==="Withdrawal"?formatETB(item.net_amount??item.amount):formatETB(item.amount);
                 const method=type==="Deposit"?(item.payment_method||"Payment method not specified"):"Registered bank account";
-                const note=item.reviewer_note?'<div class="payment-review-note"><strong>Management update:</strong> '+escapeHTML(item.reviewer_note)+'</div>':'';
+                const managementMessage=String(item.reviewer_note||item.management_note||"").trim();
+                const note=managementMessage?'<div class="payment-review-note"><div class="payment-review-note-heading"><span class="payment-review-note-icon">✦</span><strong>MESSAGE FROM MANAGEMENT</strong></div><div class="payment-review-note-text">'+escapeHTML(managementMessage)+'</div></div>':'';
                 const transactionRef=item.telebirr_transaction_id?'<div class="payment-transaction-meta"><span><strong>Telebirr ID:</strong> '+escapeHTML(item.telebirr_transaction_id)+'</span></div>':'';
                 const managementReceipt=item.management_receipt_path
                     ?'<div class="management-payout-receipt"><div class="management-payout-copy"><strong>✦ ADMIN PAYMENT RECEIPT</strong><small>Payment confirmation attached by management.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">▣ VIEW RECEIPT</button></div>'
                     :'<div class="management-payout-receipt is-waiting"><div class="management-payout-copy"><strong>ADMIN PAYMENT RECEIPT</strong><small>Management can attach the payment confirmation here.</small></div><span class="receipt-waiting-label">AWAITING</span></div>';
-                return '<article class="bh-transaction-row '+(type==="Deposit"?'is-deposit':'is-withdrawal')+'"><div class="bh-transaction-icon">'+(type==="Deposit"?'↓':'↗')+'</div><div class="bh-transaction-main"><div class="bh-transaction-title">'+(type==="Deposit"?'Deposit':'Withdraw')+'</div><div class="bh-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div><div class="bh-transaction-state">'+escapeHTML(status)+'</div></div><div class="bh-transaction-right"><div class="bh-transaction-value '+(type==="Withdrawal"?'is-negative':'')+'">'+(type==="Withdrawal"?'−':' +').trim()+escapeHTML(formatETB(item.amount))+'</div><div class="bh-transaction-method">'+escapeHTML(method)+'</div></div><div class="bh-transaction-details"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span>'+transactionRef+note+'</div>'+managementReceipt+'</article>';
+                return '<article class="bh-transaction-row '+(type==="Deposit"?'is-deposit':'is-withdrawal')+'"><div class="bh-transaction-icon">'+(type==="Deposit"?'↓':'↗')+'</div><div class="bh-transaction-main"><div class="bh-transaction-title">'+(type==="Deposit"?'Deposit':'Withdraw')+'</div><div class="bh-transaction-date">'+escapeHTML(formatPaymentDate(item.created_at))+'</div><div class="bh-transaction-state">'+escapeHTML(status)+'</div></div><div class="bh-transaction-right"><div class="bh-transaction-value '+(type==="Withdrawal"?'is-negative':'')+'">'+(type==="Withdrawal"?'−':' +').trim()+escapeHTML(formatETB(item.amount))+'</div><div class="bh-transaction-method">'+escapeHTML(method)+'</div></div><div class="bh-transaction-details"><span><strong>Net:</strong> '+escapeHTML(net)+'</span><span><strong>Fee:</strong> '+escapeHTML(fee)+'</span>'+transactionRef+'</div>'+note+managementReceipt+'</article>';
             }):[];
             const content=selected.length?renderSeeMoreList(cards,'payment-'+type.toLowerCase(),type.toUpperCase()+' REQUESTS',2):'<div class="payment-history-empty">No '+type.toLowerCase()+' requests yet. Your submitted requests will appear here.</div>';
             return '<section class="payment-history-section"><div class="payment-history-section-head"><h4 class="payment-history-section-title">'+icon+' '+type.toUpperCase()+' HISTORY</h4><span class="payment-history-count">'+selected.length+' '+(selected.length===1?'REQUEST':'REQUESTS')+'</span></div>'+content+'</section>';
@@ -7994,5 +7995,22 @@ async function claimDailyCheckin(){
 }
 @media(prefers-reduced-motion:reduce){#paymentHistory .bh-transaction-row,#earningsLedgerSection .earnings-ledger-row{transition:none!important}}
 </style>
+
+
+<style id="bh-management-message-visibility-fix">
+#paymentHistory .bh-transaction-row > .payment-review-note{
+ display:block!important;grid-column:1/-1!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ box-sizing:border-box!important;margin:8px 0 3px!important;padding:14px 16px!important;
+ border:1px solid #dce6f2!important;border-left:4px solid #4c83c8!important;border-radius:16px!important;
+ background:linear-gradient(125deg,#fff 0%,#f4f8ff 70%,#fffaf0 100%)!important;color:#34445c!important;
+ box-shadow:0 8px 20px rgba(20,45,78,.07),inset 0 1px 0 #fff!important;overflow-wrap:anywhere!important;white-space:normal!important
+}
+#paymentHistory .payment-review-note-heading{display:flex!important;align-items:center!important;gap:9px!important;margin:0 0 9px!important}
+#paymentHistory .payment-review-note-icon{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;border-radius:10px!important;background:linear-gradient(135deg,#f4dfaa,#d6b66e)!important;color:#183454!important;font-size:16px!important;box-shadow:0 4px 10px rgba(127,99,43,.16)!important}
+#paymentHistory .payment-review-note-heading strong{color:#81632e!important;font-size:10px!important;font-weight:950!important;letter-spacing:1px!important}
+#paymentHistory .payment-review-note-text{color:#35475f!important;font-size:13px!important;font-weight:550!important;line-height:1.6!important;overflow-wrap:anywhere!important}
+@media(max-width:520px){#paymentHistory .bh-transaction-row>.payment-review-note{padding:12px 13px!important;border-radius:14px!important}#paymentHistory .payment-review-note-text{font-size:12.5px!important}}
+</style>
+
 </body>
                                                     </html>
