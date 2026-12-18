@@ -4245,7 +4245,10 @@ async function loadPaymentHistory(){
                 const fee=type==="Withdrawal"?formatETB(item.withdrawal_fee||0):"—";
                 const net=type==="Withdrawal"?formatETB(item.net_amount??item.amount):formatETB(item.amount);
                 const method=type==="Deposit"?(item.payment_method||"Payment method not specified"):"Registered bank account";
-                const note=item.reviewer_note?'<div class="payment-review-note"><strong>Management update:</strong> '+escapeHTML(item.reviewer_note)+'</div>':'';
+                const reviewerMessage=String(item.reviewer_note||'').trim();
+                const note=(type==="Withdrawal"&&reviewerMessage)
+                    ?'<div class="payment-review-note withdrawal-management-message"><span class="management-message-mark">✦</span><div><strong>MESSAGE FROM MANAGEMENT</strong><p>'+escapeHTML(reviewerMessage)+'</p></div></div>'
+                    :(reviewerMessage?'<div class="payment-review-note"><strong>Management update:</strong> '+escapeHTML(reviewerMessage)+'</div>':'');
                 const transactionRef=item.telebirr_transaction_id?'<div class="payment-transaction-meta"><span><strong>Telebirr ID:</strong> '+escapeHTML(item.telebirr_transaction_id)+'</span></div>':'';
                 const managementReceipt=item.management_receipt_path
                     ?'<div class="management-payout-receipt"><div class="management-payout-copy"><strong>✦ ADMIN PAYMENT RECEIPT</strong><small>Payment confirmation attached by management.</small></div><button type="button" class="payment-receipt-view-btn" data-member-payout-receipt="'+escapeHTML(item.id)+'">▣ VIEW RECEIPT</button></div>'
@@ -7883,6 +7886,16 @@ button,a,[role="button"]{
   #paymentHistory .payment-status,#invitationRewardHistoryCard .payment-status{padding:8px 10px!important;font-size:9px!important}
 }
 @media(prefers-reduced-motion:reduce){#paymentHistory .payment-transaction,#invitationRewardHistoryCard .payment-transaction{transition:none!important}}
+</style>
+
+<style id="bh-premium-withdrawal-management-message">
+#paymentHistory .withdrawal-management-message{grid-column:1/-1;display:flex;align-items:flex-start;gap:11px;margin-top:5px;padding:13px 15px;border:1px solid rgba(131,190,255,.34);border-radius:16px;background:linear-gradient(125deg,rgba(24,48,82,.96),rgba(39,62,100,.94) 58%,rgba(69,62,111,.92));box-shadow:0 9px 22px rgba(5,17,39,.20),inset 0 1px 0 rgba(255,255,255,.10);color:#f4f8ff;overflow-wrap:anywhere}
+#paymentHistory .withdrawal-management-message .management-message-mark{flex:0 0 29px;width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#f5d58a,#c89a48);color:#182b49;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+#paymentHistory .withdrawal-management-message strong{display:block;margin:1px 0 5px;color:#f4d99e;font-size:9px;font-weight:900;letter-spacing:1.15px}
+#paymentHistory .withdrawal-management-message p{margin:0;color:#f4f7ff;font-size:12px;font-weight:550;line-height:1.65;white-space:pre-wrap}
+@media(prefers-reduced-motion:no-preference){#paymentHistory .withdrawal-management-message{animation:bhMessageReveal .32s ease-out both}}
+@keyframes bhMessageReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#paymentHistory .withdrawal-management-message{animation:none}}
 </style>
 
 
