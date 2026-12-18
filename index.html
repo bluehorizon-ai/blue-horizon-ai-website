@@ -2034,8 +2034,8 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
     <div class="earnings-ledger-section" id="earningsLedgerSection">
         <div class="earnings-ledger-head">
             <div>
-                <h2>Earnings &amp; Activity Ledger</h2>
-                <p>Live record of your task completions, invitation rewards, deposits, and withdrawals</p>
+                <h2>Premium Activity Center</h2>
+                <p>Your deposits, withdrawals, task rewards, and invitation earnings — beautifully organized.</p>
             </div>
             <button type="button" class="overview-refresh-btn" id="ledgerRefreshBtn" onclick="loadEarningsLedger()">
                 <span class="sync-spin">&#8635;</span>
@@ -2065,6 +2065,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
                     <button type="button" class="earnings-filter-btn active" data-filter="ALL" onclick="setEarningsFilter('ALL',this)">All Activity</button>
                     <button type="button" class="earnings-filter-btn" data-filter="EARNINGS" onclick="setEarningsFilter('EARNINGS',this)">Earnings (+)</button>
                     <button type="button" class="earnings-filter-btn" data-filter="WITHDRAWAL" onclick="setEarningsFilter('WITHDRAWAL',this)">Withdrawals (-)</button>
+                    <button type="button" class="earnings-filter-btn" data-filter="DEPOSIT" onclick="setEarningsFilter('DEPOSIT',this)">Deposits</button>
                 </div>
                 <span class="task-file-hint" id="ledgerCountLabel" style="margin:0">Syncing ledger...</span>
             </div>
@@ -4836,6 +4837,9 @@ function renderEarningsLedger(){
         }
         if(earningsLedgerFilter==="WITHDRAWAL"){
             return entry.category==="WITHDRAWAL";
+        }
+        if(earningsLedgerFilter==="DEPOSIT"){
+            return entry.category==="DEPOSIT";
         }
         return true;
     });
@@ -7917,109 +7921,78 @@ async function claimDailyCheckin(){
 </script>
 
 
-
-<!-- Blue Horizon AI: full-width compact management message panel -->
-<style id="bh-wide-management-message">
-#paymentHistory .bh-transaction-details .payment-review-note {
-  display: block !important;
-  flex: 0 0 100% !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box !important;
-  margin: 5px 0 0 !important;
-  padding: 12px 16px !important;
-  border: 1px solid rgba(212,182,107,.48) !important;
-  border-left: 4px solid #c5a45b !important;
-  border-radius: 13px !important;
-  background: linear-gradient(110deg, #fffaf0 0%, #f4f8ff 58%, #fff 100%) !important;
-  color: #34445c !important;
-  font-size: 12.5px !important;
-  font-weight: 550 !important;
-  line-height: 1.55 !important;
-  letter-spacing: .05px !important;
-  white-space: normal !important;
-  overflow-wrap: break-word !important;
-  word-break: normal !important;
-  text-align: left !important;
-  box-shadow: 0 5px 15px rgba(18,45,82,.055), inset 0 1px 0 rgba(255,255,255,.9) !important;
+<style id="bh-premium-history-center">
+#paymentHistory{margin-top:18px!important}
+#paymentHistory .payment-history-section{margin:18px 0 0!important;padding:18px!important;border:1px solid rgba(180,197,220,.55)!important;border-radius:23px!important;background:linear-gradient(145deg,#fff 0%,#f7faff 70%,#fffaf0 100%)!important;box-shadow:0 13px 34px rgba(13,35,68,.075),inset 0 1px 0 #fff!important}
+#paymentHistory .payment-history-section-head{padding:2px 2px 13px!important;margin-bottom:13px!important;border-bottom:1px solid rgba(160,178,205,.25)!important}
+#paymentHistory .payment-history-section-title{font-size:13px!important;font-weight:950!important;letter-spacing:1.05px!important;color:#142d50!important}
+#paymentHistory .payment-history-count{background:linear-gradient(135deg,#e9f2ff,#fff5df)!important;border:1px solid rgba(190,164,105,.25)!important;color:#6e582e!important;padding:6px 11px!important}
+#paymentHistory .bh-transaction-row{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;align-items:center!important;gap:12px 13px!important;margin:12px 0 0!important;padding:16px!important;overflow:hidden!important;border:1px solid #e3eaf4!important;border-radius:19px!important;background:linear-gradient(135deg,#fff 0%,#f8fbff 78%,#fffdf7 100%)!important;color:#243954!important;box-shadow:0 7px 20px rgba(20,45,78,.055)!important;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important}
+#paymentHistory .bh-transaction-row:before{width:150px!important;height:150px!important;right:-80px!important;top:-100px!important;background:radial-gradient(circle,rgba(76,131,200,.09),transparent 70%)!important}
+#paymentHistory .bh-transaction-row:after{width:4px!important;background:linear-gradient(180deg,#5c9be4,#b99a58)!important}
+#paymentHistory .bh-transaction-row:active{transform:scale(.992)!important;box-shadow:0 4px 12px rgba(20,45,78,.07)!important}
+#paymentHistory .bh-transaction-icon{width:46px!important;height:46px!important;border-radius:15px!important;color:#24466f!important;background:linear-gradient(145deg,#eaf2ff,#fff5df)!important;border:1px solid #dce6f3!important;box-shadow:0 5px 13px rgba(22,49,83,.07)!important}
+#paymentHistory .bh-transaction-title{color:#152e50!important;font-size:15px!important;font-weight:950!important;letter-spacing:.1px!important;overflow-wrap:anywhere!important}
+#paymentHistory .bh-transaction-date{color:#8190a3!important;font-size:11px!important;line-height:1.45!important}
+#paymentHistory .bh-transaction-state{background:#e8f7f0!important;border:1px solid #ccebdd!important;color:#23785a!important;font-size:9px!important;letter-spacing:.75px!important;padding:5px 9px!important}
+#paymentHistory .bh-transaction-right{text-align:right!important;min-width:0!important}
+#paymentHistory .bh-transaction-value{color:#b64e64!important;font-size:clamp(14px,3.8vw,19px)!important;font-weight:950!important;letter-spacing:-.35px!important;white-space:nowrap!important}
+#paymentHistory .bh-transaction-method{color:#8492a5!important;font-size:9px!important;font-weight:850!important;letter-spacing:.75px!important;line-height:1.4!important;margin-top:4px!important;overflow-wrap:anywhere!important}
+#paymentHistory .bh-transaction-details{grid-column:1/-1!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;min-width:0!important;padding-top:11px!important;border-top:1px solid #edf1f6!important;color:#65758b!important}
+#paymentHistory .bh-transaction-details>span{display:inline-flex!important;align-items:center!important;padding:6px 10px!important;border-radius:10px!important;background:#f0f4fa!important;color:#52657e!important;font-size:11px!important}
+#paymentHistory .bh-transaction-details strong{color:#213b5d!important}
+#paymentHistory .bh-transaction-details .payment-review-note{display:block!important;flex:1 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:3px 0 1px!important;padding:13px 15px!important;border:1px solid #e3eaf4!important;border-left:4px solid #4c83c8!important;border-radius:15px!important;background:linear-gradient(120deg,#fff 0%,#f4f8ff 72%,#fffaf0 100%)!important;color:#35475f!important;font-size:12px!important;line-height:1.58!important;overflow-wrap:anywhere!important;box-shadow:0 6px 16px rgba(20,45,78,.045)!important}
+#paymentHistory .payment-review-note strong{display:block!important;margin:0 0 6px!important;color:#896b35!important;font-size:9px!important;font-weight:950!important;letter-spacing:1px!important}
+#paymentHistory .management-payout-receipt{grid-column:1/-1!important;width:100%!important;box-sizing:border-box!important;margin-top:1px!important;border:1px solid #e1e9f4!important;border-radius:15px!important;background:linear-gradient(120deg,#f7faff,#fff)!important;padding:12px 14px!important}
+#paymentHistory .payment-receipt-view-btn{border-radius:11px!important;font-weight:900!important;letter-spacing:.45px!important}
+#earningsLedgerSection{margin-top:30px!important}
+#earningsLedgerSection .earnings-ledger-head{padding:19px 20px!important;margin-bottom:15px!important;border:1px solid rgba(186,164,112,.28)!important;border-radius:22px!important;background:linear-gradient(120deg,#102747 0%,#1b3d68 62%,#294c70 100%)!important;box-shadow:0 13px 30px rgba(13,35,68,.16)!important}
+#earningsLedgerSection .earnings-ledger-head h2{color:#fff!important;font-size:19px!important;font-weight:950!important;letter-spacing:-.35px!important}
+#earningsLedgerSection .earnings-ledger-head p{color:#c6d5e8!important;font-size:11px!important;line-height:1.55!important}
+#earningsLedgerSection .overview-refresh-btn{border:1px solid rgba(240,214,157,.45)!important;border-radius:12px!important;background:linear-gradient(135deg,#f7e7bd,#d9bd7d)!important;color:#263c59!important;font-weight:950!important;box-shadow:0 5px 14px rgba(0,0,0,.12)!important}
+#earningsLedgerSection .earnings-summary-strip{gap:10px!important}
+#earningsLedgerSection .earnings-mini-card{border-radius:18px!important;padding:15px!important;border-color:#e4eaf3!important;box-shadow:0 8px 22px rgba(13,35,68,.055)!important}
+#earningsLedgerSection .earnings-mini-card.credit{background:linear-gradient(145deg,#fff,#f0fbf7)!important}
+#earningsLedgerSection .earnings-mini-card.debit{background:linear-gradient(145deg,#fff,#fff4f5)!important}
+#earningsLedgerSection .earnings-mini-card.net{background:linear-gradient(145deg,#fff,#f3f6ff)!important}
+#earningsLedgerSection .earnings-ledger-panel{border:1px solid #e1e8f2!important;border-radius:22px!important;padding:18px!important;background:linear-gradient(145deg,#fff,#f8fbff)!important;box-shadow:0 12px 30px rgba(13,35,68,.065)!important}
+#earningsLedgerSection .earnings-ledger-panel:before{background:linear-gradient(90deg,#244d7c,#5c9be4,#c5a66a)!important}
+#earningsLedgerSection .earnings-filter-bar{padding:0 0 14px!important;margin-bottom:14px!important}
+#earningsLedgerSection .earnings-filter-btn{padding:8px 12px!important;border-radius:11px!important;background:#f2f6fc!important;border-color:#e0e8f3!important;color:#536781!important;font-size:10px!important;font-weight:900!important;transition:all .2s ease!important}
+#earningsLedgerSection .earnings-filter-btn.active{background:linear-gradient(120deg,#132d50,#2c5b8c)!important;border-color:#c4a76c!important;color:#fff!important;box-shadow:0 5px 13px rgba(19,45,80,.17)!important}
+#earningsLedgerSection .earnings-ledger-list{gap:10px!important}
+#earningsLedgerSection .earnings-ledger-row{position:relative!important;display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:11px 13px!important;padding:14px!important;border:1px solid #e5ebf3!important;border-radius:17px!important;background:linear-gradient(125deg,#fff 0%,#f8fbff 100%)!important;box-shadow:0 5px 15px rgba(13,35,68,.035)!important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important}
+#earningsLedgerSection .earnings-ledger-row:active{transform:scale(.992)!important;box-shadow:0 3px 10px rgba(13,35,68,.05)!important}
+#earningsLedgerSection .earnings-type-badge{border-radius:14px!important}
+#earningsLedgerSection .earnings-row-title{color:#183454!important;font-weight:950!important}
+#earningsLedgerSection .earnings-row-meta{line-height:1.55!important}
+#earningsLedgerSection .earnings-status-chip{padding:4px 8px!important;font-size:9px!important;letter-spacing:.55px!important}
+#earningsLedgerSection .earnings-row-amount{font-size:16px!important}
+#earningsLedgerSection .ledger-admin-receipt-btn{flex:1 0 100%!important;width:100%!important;border-radius:11px!important;border:1px solid #d9e5f4!important;background:linear-gradient(110deg,#edf4ff,#fff)!important;color:#315d8d!important;font-weight:900!important}
+#earningsLedgerSection .ledger-expand-wrap{padding-top:8px!important}
+#earningsLedgerSection .ledger-expand-btn{border-radius:11px!important;padding:10px 16px!important;background:linear-gradient(120deg,#142f52,#315f91)!important;color:#fff!important;border:1px solid #c6a96e!important}
+@media(max-width:620px){
+#paymentHistory .payment-history-section{padding:13px!important;border-radius:19px!important}
+#paymentHistory .bh-transaction-row{grid-template-columns:42px minmax(0,1fr) auto!important;gap:10px!important;padding:13px 12px!important;border-radius:17px!important}
+#paymentHistory .bh-transaction-icon{width:40px!important;height:40px!important}
+#paymentHistory .bh-transaction-title{font-size:14px!important}
+#paymentHistory .bh-transaction-date{font-size:10px!important}
+#paymentHistory .bh-transaction-value{font-size:14px!important}
+#paymentHistory .bh-transaction-method{font-size:8px!important}
+#paymentHistory .bh-transaction-details{gap:6px!important}
+#paymentHistory .bh-transaction-details>span{font-size:10px!important;padding:6px 8px!important}
+#earningsLedgerSection .earnings-ledger-head{padding:16px!important;border-radius:18px!important}
+#earningsLedgerSection .earnings-summary-strip{grid-template-columns:1fr 1fr!important}
+#earningsLedgerSection .earnings-mini-card.net{grid-column:1/-1!important}
+#earningsLedgerSection .earnings-ledger-panel{padding:13px!important;border-radius:18px!important}
+#earningsLedgerSection .earnings-ledger-row{padding:12px!important}
+#earningsLedgerSection .earnings-row-left{gap:9px!important}
+#earningsLedgerSection .earnings-row-title{font-size:12px!important}
+#earningsLedgerSection .earnings-row-meta{font-size:9px!important;gap:5px!important}
+#earningsLedgerSection .earnings-row-amount{font-size:13px!important}
+#earningsLedgerSection .earnings-row-caption{font-size:8px!important}
 }
-#paymentHistory .bh-transaction-details .payment-review-note strong {
-  display: block !important;
-  margin: 0 0 4px !important;
-  color: #8a6a2d !important;
-  font-size: 10px !important;
-  font-weight: 900 !important;
-  line-height: 1.35 !important;
-  letter-spacing: .85px !important;
-  text-transform: uppercase !important;
-}
-@media (max-width: 520px) {
-  #paymentHistory .bh-transaction-details .payment-review-note {
-    padding: 11px 13px !important;
-    font-size: 12px !important;
-    line-height: 1.5 !important;
-    border-radius: 12px !important;
-  }
-}
+@media(prefers-reduced-motion:reduce){#paymentHistory .bh-transaction-row,#earningsLedgerSection .earnings-ledger-row{transition:none!important}}
 </style>
-
-
-
-<!-- Blue Horizon AI: consistent full-width management message styling -->
-<style id="bh-management-message-final-polish">
-/* Keep the management message on its own full-width row in every transaction layout. */
-#paymentHistory .bh-transaction-details,
-#paymentHistory .payment-transaction-details,
-#paymentHistory .transaction-details {
-  min-width: 0 !important;
-}
-#paymentHistory .payment-review-note {
-  display: block !important;
-  box-sizing: border-box !important;
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  flex: 1 0 100% !important;
-  grid-column: 1 / -1 !important;
-  justify-self: stretch !important;
-  align-self: stretch !important;
-  margin: 8px 0 2px !important;
-  padding: 14px 17px !important;
-  border: 1px solid rgba(93, 139, 197, .24) !important;
-  border-left: 4px solid #4c83c8 !important;
-  border-radius: 16px !important;
-  background: linear-gradient(120deg, #ffffff 0%, #f5f8ff 62%, #f9fbff 100%) !important;
-  color: #34445c !important;
-  font-size: 13px !important;
-  font-weight: 550 !important;
-  line-height: 1.58 !important;
-  letter-spacing: .04px !important;
-  text-align: left !important;
-  white-space: normal !important;
-  overflow-wrap: anywhere !important;
-  word-break: normal !important;
-  box-shadow: 0 7px 18px rgba(20, 48, 83, .07), inset 0 1px 0 rgba(255,255,255,.95) !important;
-}
-#paymentHistory .payment-review-note strong {
-  display: block !important;
-  margin: 0 0 7px !important;
-  color: #8a6a2d !important;
-  font-size: 10px !important;
-  font-weight: 900 !important;
-  line-height: 1.35 !important;
-  letter-spacing: 1px !important;
-  text-transform: uppercase !important;
-}
-@media (max-width: 520px) {
-  #paymentHistory .payment-review-note {
-    padding: 12px 14px !important;
-    border-radius: 14px !important;
-    font-size: 12.5px !important;
-    line-height: 1.55 !important;
-  }
-}
-</style>
-
 </body>
                                                     </html>
