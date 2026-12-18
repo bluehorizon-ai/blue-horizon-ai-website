@@ -1937,6 +1937,20 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:#4b9
 @media(max-width:480px){.earnings-ledger-panel{padding:13px;border-radius:23px}.earnings-filter-bar{align-items:flex-start}.earnings-filter-pills{width:100%;gap:6px}.earnings-filter-btn{flex:1;padding:10px 8px!important;font-size:10px!important}.earnings-ledger-row{gap:8px;padding:13px 10px;border-radius:19px}.earnings-row-left{gap:9px}.earnings-type-badge{width:42px!important;height:42px!important;min-width:42px;border-radius:14px!important;font-size:18px!important}.earnings-row-title{font-size:12px!important}.earnings-row-meta{font-size:10px!important;gap:6px}.earnings-row-right{min-width:88px}.earnings-row-amount{font-size:14px!important}.earnings-row-caption{font-size:8px!important}.ledger-admin-receipt-btn{margin-left:51px;font-size:9px;padding:8px 10px}}
 </style>
 
+
+<style id="ledger-management-message-style">
+.earnings-ledger-row .ledger-management-message{
+  /* The activity cards use flex layout (not grid); force the message onto its own full-width row. */
+  display:block!important; flex:1 0 100%!important; order:3; min-width:0; width:100%!important;
+  grid-column:1 / -1; box-sizing:border-box; margin:12px 0 2px;
+  padding:14px 16px; border:1px solid rgba(42,104,178,.18); border-left:3px solid #397bd2;
+  border-radius:14px; background:linear-gradient(135deg,#f3f8ff 0%,#fff 100%);
+  white-space:normal; overflow-wrap:anywhere;
+}
+.ledger-management-message-heading{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:#24558f;font-size:10px;font-weight:900;letter-spacing:1.15px}
+.ledger-management-message-heading span{color:#bd9650;font-size:15px}
+.ledger-management-message-text{color:#334155;font-size:13px;line-height:1.65;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -4901,6 +4915,9 @@ function renderEarningsLedger(){
                 '<div class="earnings-row-caption">'+escapeHTML(item.badgeLabel||cat)+'</div>'+
             '</div>'+
             receiptAction+
+            (item.category==="WITHDRAWAL"&&item.managementMessage
+                ?'<div class="ledger-management-message"><div class="ledger-management-message-heading"><span aria-hidden="true">✦</span> MESSAGE FROM MANAGEMENT</div><div class="ledger-management-message-text">'+escapeHTML(item.managementMessage)+'</div></div>'
+                :"")+ 
         '</div>';
     }).join("");
     if(filtered.length>visibleLimit){
@@ -4939,7 +4956,7 @@ async function loadEarningsLedger(){
         // Payment requests: use amount (net_amount is not present in this schema).
         const {data:payments,error:payErr}=await supabaseClient
             .from("payment_requests")
-            .select("id,request_type,amount,status,created_at,payment_method,management_receipt_path")
+            .select("id,request_type,amount,status,created_at,payment_method,reviewer_note,management_note,management_receipt_path")
             .or("member_id.eq."+currentUser.id+",user_id.eq."+currentUser.id)
             .order("created_at",{ascending:false})
             .limit(50);
@@ -4948,7 +4965,7 @@ async function loadEarningsLedger(){
             for(const p of payments){
                 const rType=String(p.request_type||"").toLowerCase();
                 if(rType.includes("withdraw")){
-                    entries.push({category:"WITHDRAWAL",direction:"debit",title:"Withdrawal",badgeLabel:"Withdrawal",amount:Number(p.amount||0),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Registered bank account",timestamp:p.created_at,paymentRequestId:p.id,management_receipt_path:p.management_receipt_path||null});
+                    entries.push({category:"WITHDRAWAL",direction:"debit",title:"Withdrawal",badgeLabel:"Withdrawal",amount:Number(p.amount||0),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Registered bank account",timestamp:p.created_at,paymentRequestId:p.id,managementMessage:String(p.management_note||p.reviewer_note||"").trim(),management_receipt_path:p.management_receipt_path||null});
                 }else if(rType.includes("deposit")){
                     entries.push({category:"DEPOSIT",direction:"credit",title:"Deposit",badgeLabel:"Deposit",amount:Number(p.amount||0),status:String(p.status||"PENDING").toUpperCase(),detail:p.payment_method||"Official transfer",timestamp:p.created_at,paymentRequestId:p.id,management_receipt_path:p.management_receipt_path||null});
                 }
