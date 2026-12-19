@@ -2173,6 +2173,16 @@ td,th{border-color:rgba(22,48,82,.08)!important}
                 <span>Refresh Ledger</span>
             </button>
         </div>
+        <div class="panel" id="memberRewardCodePanel" style="margin:18px 0;border:1px solid #d8bd79;border-radius:16px;background:linear-gradient(135deg,#07172f,#12345f);color:#fff;padding:20px;box-shadow:0 12px 28px rgba(7,23,47,.16)">
+            <div style="font-size:10px;letter-spacing:1.6px;color:#ebd394;font-weight:900">✦ BLUE HORIZON AI · MEMBER REWARDS</div>
+            <h3 style="color:#fff;font-size:18px;margin:9px 0 6px">Redeem Your Reward Code</h3>
+            <p style="color:#d5e2f2;font-size:12px;line-height:1.6;margin-bottom:14px">Enter the unique code sent to you by the company. Each code can be redeemed once and only by its assigned account.</p>
+            <form id="memberRewardRedeemForm" style="display:flex;gap:9px;flex-wrap:wrap">
+                <input id="memberRewardCodeInput" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Enter your BH reward code" required style="flex:1;min-width:190px;padding:13px;border:1px solid #d8bd79;border-radius:10px;background:#fff;color:#102447;font-size:13px;font-weight:800;letter-spacing:1px">
+                <button id="memberRewardRedeemBtn" type="submit" style="border:0;border-radius:10px;padding:13px 18px;background:linear-gradient(110deg,#8b6b2f,#d4b66b);color:#fff;font-size:11px;font-weight:900">REDEEM CODE</button>
+            </form>
+            <div id="memberRewardRedeemMessage" role="status" style="margin-top:10px;font-size:11px;line-height:1.5;color:#ebd394;min-height:16px"></div>
+        </div>
         <div class="earnings-summary-strip">
             <div class="earnings-mini-card credit">
                 <div class="earnings-mini-label">Total Earned</div>
@@ -5032,7 +5042,7 @@ function renderEarningsLedger(){
     let withdrawnSum=0;
     for(const item of earningsLedgerEntries){
         const st=String(item.status||"").toUpperCase();
-        if(item.category==="TASK"||item.category==="INVITE"){
+        if(item.category==="TASK"||item.category==="INVITE"||item.category==="REWARD_CODE"){
             if(st==="APPROVED"||st==="CREDITED"||st==="COMPLETED"){
                 earnedSum+=Math.abs(Number(item.amount||0));
             }
@@ -5052,7 +5062,7 @@ function renderEarningsLedger(){
 
     const filtered=earningsLedgerEntries.filter(entry=>{
         if(earningsLedgerFilter==="EARNINGS"){
-            return entry.category==="TASK"||entry.category==="INVITE";
+            return entry.category==="TASK"||entry.category==="INVITE"||entry.category==="REWARD_CODE";
         }
         if(earningsLedgerFilter==="WITHDRAWAL"){
             return entry.category==="WITHDRAWAL";
@@ -5078,8 +5088,8 @@ function renderEarningsLedger(){
 
     listEl.innerHTML=visibleEntries.map(item=>{
         const cat=item.category||"TASK";
-        const badgeClass=cat==="INVITE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task"));
-        const icon=cat==="INVITE"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;"));
+        const badgeClass=cat==="INVITE"?"invite":(cat==="REWARD_CODE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task")));
+        const icon=cat==="INVITE"||cat==="REWARD_CODE"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;"));
         const stUpper=String(item.status||"PENDING").toUpperCase();
         const isDeclined=(stUpper==="DECLINED"||stUpper==="REJECTED");
         const chipClass=stUpper==="APPROVED"?"approved":(isDeclined?"declined":"pending");
@@ -5216,6 +5226,22 @@ async function loadEarningsLedger(){
             }
         }
 
+        // One-time member reward code credits.
+        const {data:rewardRows,error:rewardErr}=await supabaseClient
+            .from("reward_code_redemptions")
+            .select("id,code,amount,redeemed_at")
+            .eq("member_id",currentUser.id)
+            .order("redeemed_at",{ascending:false})
+            .limit(100);
+        if(rewardErr)console.warn("Reward code history query failed:",rewardErr);
+        if(Array.isArray(rewardRows)){
+            for(const reward of rewardRows){
+                const amount=Number(reward.amount||0);
+                if(amount<=0)continue;
+                entries.push({category:"REWARD_CODE",direction:"credit",title:"Reward Code Credit",badgeLabel:"Company Reward",amount,status:"CREDITED",detail:"Redeemed code "+String(reward.code||""),timestamp:reward.redeemed_at});
+            }
+        }
+
         entries.sort((a,b)=>{
             const ta=a.timestamp?new Date(a.timestamp).getTime():0;
             const tb=b.timestamp?new Date(b.timestamp).getTime():0;
@@ -5233,6 +5259,30 @@ async function loadEarningsLedger(){
         if(refreshBtn){refreshBtn.classList.remove("syncing");refreshBtn.disabled=false;}
     }
 }
+
+async function redeemMemberRewardCode(event){
+    event.preventDefault();
+    const input=document.getElementById("memberRewardCodeInput");
+    const button=document.getElementById("memberRewardRedeemBtn");
+    const message=document.getElementById("memberRewardRedeemMessage");
+    const code=String(input?.value||"").trim().toUpperCase();
+    if(!code||!currentUser){if(message)message.textContent="Sign in and enter your reward code.";return;}
+    if(button){button.disabled=true;button.textContent="REDEEMING…";}
+    if(message){message.style.color="#ebd394";message.textContent="Verifying your reward code…";}
+    try{
+        const {data,error}=await supabaseClient.rpc("redeem_reward_code",{p_code:code});
+        if(error)throw error;
+        const result=Array.isArray(data)?data[0]:data;
+        const amount=Number(result?.reward_amount||0);
+        if(!amount)throw new Error("The database did not confirm the reward amount.");
+        if(message){message.style.color="#a7f3d0";message.textContent="Success! "+formatETB(amount)+" has been credited to your wallet.";}
+        if(input)input.value="";
+        await Promise.all([loadAccountBalance(),loadEarningsLedger()]);
+    }catch(err){
+        if(message){message.style.color="#fecaca";message.textContent=err.message||"Unable to redeem this code.";}
+    }finally{if(button){button.disabled=false;button.textContent="REDEEM CODE";}}
+}
+document.getElementById("memberRewardRedeemForm")?.addEventListener("submit",redeemMemberRewardCode);
 
 async function loadDashboard(){
     try{
@@ -8236,227 +8286,6 @@ async function claimDailyCheckin(){
 #paymentHistory .payment-review-note-heading strong{color:#81632e!important;font-size:10px!important;font-weight:950!important;letter-spacing:1px!important}
 #paymentHistory .payment-review-note-text{color:#35475f!important;font-size:13px!important;font-weight:550!important;line-height:1.6!important;overflow-wrap:anywhere!important}
 @media(max-width:520px){#paymentHistory .bh-transaction-row>.payment-review-note{padding:12px 13px!important;border-radius:14px!important}#paymentHistory .payment-review-note-text{font-size:12.5px!important}}
-</style>
-
-
-<style id="bh-program-highlights-signature">
-/* BLUE HORIZON AI — SIGNATURE PROGRAM HIGHLIGHTS */
-#programModal.program-overlay{
-  padding:clamp(8px,2.5vw,22px)!important;
-  background:
-    radial-gradient(circle at 12% 8%,rgba(44,133,235,.18),transparent 32%),
-    rgba(3,13,31,.84)!important;
-  -webkit-backdrop-filter:blur(16px)!important;
-  backdrop-filter:blur(16px)!important;
-}
-#programModal .program-modal{
-  width:min(100%,650px)!important;
-  max-height:min(91dvh,940px)!important;
-  padding:clamp(13px,3.2vw,25px)!important;
-  overflow-y:auto!important;
-  overscroll-behavior:contain;
-  scrollbar-width:thin;
-  scrollbar-color:#9db9df transparent;
-  border:1px solid rgba(183,211,245,.75)!important;
-  border-radius:26px!important;
-  background:
-    radial-gradient(circle at 100% 0%,rgba(218,235,255,.8),transparent 34%),
-    linear-gradient(160deg,#fff 0%,#f7faff 58%,#f1f6ff 100%)!important;
-  box-shadow:0 34px 100px rgba(0,8,25,.48),0 0 0 5px rgba(255,255,255,.055),inset 0 1px #fff!important;
-}
-#programModal .program-modal::-webkit-scrollbar{width:5px}
-#programModal .program-modal::-webkit-scrollbar-thumb{background:linear-gradient(#7eb8f0,#9b9ee8);border-radius:99px}
-#programModal .program-header{
-  isolation:isolate;
-  position:relative;
-  overflow:hidden;
-  padding:clamp(22px,5vw,32px)!important;
-  margin:0 0 17px!important;
-  border:1px solid rgba(183,220,255,.35)!important;
-  border-radius:22px!important;
-  background:
-    radial-gradient(circle at 90% 8%,rgba(255,220,143,.24),transparent 34%),
-    radial-gradient(circle at 5% 100%,rgba(42,190,220,.23),transparent 40%),
-    linear-gradient(125deg,#06152e 0%,#103d79 48%,#1769c8 76%,#3b3b91 100%)!important;
-  box-shadow:0 16px 34px rgba(12,48,103,.24),inset 0 1px rgba(255,255,255,.16)!important;
-}
-#programModal .program-header:before{
-  content:"";
-  position:absolute;z-index:-1;
-  width:230px;height:230px;right:-105px;top:-135px;
-  border:1px solid rgba(255,224,160,.35);border-radius:50%;
-  box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.025);
-}
-#programModal .program-header:after{
-  content:"";
-  position:absolute;z-index:-1;left:-40%;top:0;width:45%;height:100%;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.075),transparent);
-  transform:skewX(-18deg);animation:bhProgramSheen 9s ease-in-out infinite;
-}
-@keyframes bhProgramSheen{0%,65%,100%{left:-45%}82%{left:115%}}
-#programModal .program-header h2{
-  color:#fff!important;
-  font-size:clamp(20px,5vw,27px)!important;
-  line-height:1.18!important;
-  letter-spacing:.015em!important;
-  font-weight:950!important;
-  margin:0 0 14px!important;
-  padding-right:35px!important;
-  text-shadow:0 3px 14px rgba(0,0,0,.22);
-}
-#programModal .program-header p:first-of-type{
-  display:inline-flex!important;
-  align-items:center;
-  width:max-content;
-  max-width:100%;
-  padding:8px 13px!important;
-  margin:0 0 13px!important;
-  border:1px solid rgba(246,218,157,.48)!important;
-  border-radius:999px!important;
-  background:linear-gradient(120deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;
-  box-shadow:inset 0 1px rgba(255,255,255,.12);
-  color:#ffe6a9!important;
-  font-size:10px!important;
-  letter-spacing:1.55px!important;
-  font-weight:950!important;
-}
-#programModal .program-header p:last-of-type{
-  max-width:55ch!important;
-  color:#e4efff!important;
-  font-size:clamp(12px,3.1vw,14px)!important;
-  line-height:1.65!important;
-  font-weight:500!important;
-}
-#programModal .modal-close{
-  z-index:5!important;
-  top:13px!important;right:13px!important;
-  width:39px!important;height:39px!important;
-  display:grid;place-items:center;
-  border:1px solid rgba(255,255,255,.78)!important;
-  background:linear-gradient(145deg,#fff,#eaf2ff)!important;
-  color:#12345c!important;
-  font-size:25px!important;
-  font-weight:700;
-  box-shadow:0 7px 20px rgba(0,0,0,.2)!important;
-}
-#programModal .program-item{
-  position:relative;
-  display:flex!important;
-  align-items:flex-start!important;
-  gap:15px!important;
-  padding:17px!important;
-  margin:11px 0!important;
-  border:1px solid #e0e9f5!important;
-  border-radius:19px!important;
-  background:linear-gradient(135deg,#fff 0%,#f8fbff 72%,#f2f7ff 100%)!important;
-  box-shadow:0 7px 20px rgba(13,43,82,.055),inset 0 1px #fff!important;
-  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important;
-}
-#programModal .program-item:before{
-  content:"";
-  position:absolute;left:0;top:17px;bottom:17px;width:3px;
-  border-radius:0 5px 5px 0;
-  background:linear-gradient(180deg,#4e9ee9,#7d7be2);
-  opacity:.8;
-}
-#programModal .program-item:hover{
-  transform:translateY(-2px)!important;
-  border-color:#bfd5ef!important;
-  box-shadow:0 13px 27px rgba(13,55,105,.095)!important;
-}
-#programModal .program-item .emoji{
-  flex:0 0 49px!important;width:49px!important;height:49px!important;
-  display:grid!important;place-items:center!important;
-  border:1px solid rgba(94,151,218,.13);
-  border-radius:15px!important;
-  background:linear-gradient(145deg,#eaf3ff,#e8eaff)!important;
-  box-shadow:0 6px 14px rgba(45,91,155,.09),inset 0 1px #fff!important;
-  font-size:23px!important;
-}
-#programModal .program-item>div:last-child{min-width:0;flex:1}
-#programModal .program-item h3{
-  margin:2px 0 6px!important;
-  color:#102b50!important;
-  font-size:clamp(13px,3.4vw,15px)!important;
-  line-height:1.38!important;
-  letter-spacing:-.02em!important;
-  font-weight:900!important;
-}
-#programModal .program-item p{
-  margin:0!important;
-  color:#687b95!important;
-  font-size:clamp(11.5px,3vw,13px)!important;
-  line-height:1.62!important;
-  font-weight:500!important;
-}
-#programModal .program-item.highlight-withdrawal{
-  border-color:#c7d5fa!important;
-  background:
-    radial-gradient(circle at 100% 0%,rgba(255,255,255,.72),transparent 38%),
-    linear-gradient(125deg,#eaf2ff 0%,#f0efff 58%,#f8f5ff 100%)!important;
-}
-#programModal .program-item.highlight-withdrawal:before{background:linear-gradient(#367de0,#7863dc)}
-#programModal .program-item.highlight-withdrawal .emoji{
-  background:linear-gradient(145deg,#2169d2,#6254c7)!important;
-  color:#fff!important;border-color:rgba(255,255,255,.3)!important;
-}
-#programModal .program-item.highlight-withdrawal h3{color:#263e91!important}
-#programModal .program-item.highlight-timing{
-  border-color:#c9e4f1!important;
-  background:linear-gradient(125deg,#eaf7ff,#eff6ff 55%,#f4f3ff)!important;
-}
-#programModal .program-item.highlight-timing:before{background:linear-gradient(#1597b5,#4d7bdc)}
-#programModal .program-item.highlight-timing .emoji{
-  background:linear-gradient(145deg,#087fa8,#426bc5)!important;
-  color:#fff!important;
-}
-#programModal .program-item.highlight-timing h3{color:#145579!important}
-#programModal .program-disclaimer{
-  margin:16px 0 13px!important;
-  padding:15px 16px!important;
-  border:1px solid #d9e5f3!important;
-  border-radius:16px!important;
-  background:linear-gradient(125deg,#f0f6ff,#f7f8ff 65%,#fffaf0)!important;
-  color:#526985!important;
-  font-size:11px!important;
-  line-height:1.7!important;
-  box-shadow:inset 0 1px #fff;
-}
-#programModal .program-disclaimer strong{color:#163e70!important;font-weight:900}
-#programModal .continue-button{
-  min-height:54px!important;
-  margin-top:16px!important;
-  border:1px solid rgba(255,255,255,.18)!important;
-  border-radius:15px!important;
-  background:linear-gradient(110deg,#071a36 0%,#1455a3 54%,#286fd0 78%,#4d4b9f 100%)!important;
-  color:#fff!important;
-  font-size:12px!important;
-  font-weight:950!important;
-  letter-spacing:.9px!important;
-  box-shadow:0 12px 25px rgba(17,73,139,.24),inset 0 1px rgba(255,255,255,.17)!important;
-}
-#programModal .continue-button:hover{transform:translateY(-2px)!important;filter:brightness(1.06)}
-@media(max-width:520px){
-  #programModal.program-overlay{align-items:center!important;padding:7px!important}
-  #programModal .program-modal{
-    width:100%!important;max-width:100%!important;
-    max-height:91dvh!important;
-    padding:12px!important;border-radius:21px!important;
-  }
-  #programModal .program-header{padding:21px 16px!important;margin-bottom:12px!important;border-radius:17px!important}
-  #programModal .program-header h2{font-size:20px!important;padding-right:35px!important}
-  #programModal .program-header p:last-of-type{font-size:12.5px!important;line-height:1.58!important}
-  #programModal .program-item{gap:12px!important;padding:13px 12px!important;margin:8px 0!important;border-radius:16px!important}
-  #programModal .program-item .emoji{flex-basis:43px!important;width:43px!important;height:43px!important;font-size:21px!important;border-radius:13px!important}
-  #programModal .program-item h3{font-size:13.5px!important}
-  #programModal .program-item p{font-size:12px!important;line-height:1.55!important}
-  #programModal .program-disclaimer{padding:12px!important;font-size:10.5px!important}
-  #programModal .continue-button{min-height:49px!important;font-size:11.5px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  #programModal .program-header:after{animation:none!important}
-  #programModal .program-item,#programModal .continue-button{transition:none!important}
-}
 </style>
 
 </body>
