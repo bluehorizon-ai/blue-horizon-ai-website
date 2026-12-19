@@ -3679,56 +3679,33 @@ function normalizeCommunityGroupUrl(raw){
 async function loadMemberCommunityLinks(){
     let telegramUrl="",whatsappUrl="";
     try{
-        // Admin-managed links are stored in app_settings. Read the key/value
-        // rows and identify the discussion-group settings without depending
-        // on one particular spelling of the setting key.
+        // Match the exact settings record saved by the latest admin.html:
+        // platform_settings.key = "support_links", value = {telegram, whatsapp}.
         const {data,error}=await supabaseClient
-            .from("app_settings")
-            .select("key_name,setting_value");
+            .from("platform_settings")
+            .select("value")
+            .eq("key","support_links")
+            .maybeSingle();
         if(error)throw error;
-        for(const row of (data||[])){
-            const key=String(row.key_name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-            const value=normalizeCommunityGroupUrl(row.setting_value);
-            if(!value)continue;
-            if(key.includes("whatsapp") && (key.includes("group")||key.includes("discussion")||key.includes("community"))){
-                whatsappUrl=value;
-            }else if(key.includes("telegram") && key!=="ceotelegramurl" &&
-                (key.includes("group")||key.includes("discussion")||key.includes("community"))){
-                telegramUrl=value;
-            }
-        }
+        const saved=data?.value||{};
+        telegramUrl=normalizeCommunityGroupUrl(saved.telegram||saved.telegram_url||saved.telegram_group_url);
+        whatsappUrl=normalizeCommunityGroupUrl(saved.whatsapp||saved.whatsapp_url||saved.whatsapp_group_url);
     }catch(error){
-        console.warn("Community links could not be read from app_settings:",error);
+        console.warn("Admin-managed support links could not be loaded:",error);
     }
 
-    // Also accept a combined community_links object if the admin settings
-    // page stores both links together in platform_settings.
-    if(!telegramUrl || !whatsappUrl){
-        try{
-            const {data,error}=await supabaseClient.from("platform_settings")
-                .select("value").eq("key","community_links").maybeSingle();
-            if(!error && data?.value){
-                telegramUrl=telegramUrl||normalizeCommunityGroupUrl(data.value.telegram_url||data.value.telegram||data.value.telegram_group_url);
-                whatsappUrl=whatsappUrl||normalizeCommunityGroupUrl(data.value.whatsapp_url||data.value.whatsapp||data.value.whatsapp_group_url);
-            }
-        }catch(error){
-            console.warn("Combined community link setting unavailable:",error);
-        }
-    }
-
-    // The main Discussion Group shortcut opens whichever admin-managed
-    // group is available (Telegram first, then WhatsApp). If neither has
-    // been configured, retain the dashboard's existing Telegram destination.
+    // The main Discussion Group shortcut opens Telegram first, then WhatsApp.
+    // If neither has been saved yet, retain the dashboard's previous Telegram destination.
     const discussionUrl=telegramUrl||whatsappUrl||DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL;
-    telegramUrl=telegramUrl||DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL;
+    const visibleTelegramUrl=telegramUrl||DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL;
     document.querySelectorAll('[data-community-link="discussion"]').forEach(link=>{
         link.href=discussionUrl;
         link.target="_blank";
         link.rel="noopener noreferrer";
     });
     document.querySelectorAll('[data-community-link="telegram"]').forEach(link=>{
-        link.href=telegramUrl;
-        link.hidden=!telegramUrl;
+        link.href=visibleTelegramUrl;
+        link.hidden=!visibleTelegramUrl;
         link.target="_blank";
         link.rel="noopener noreferrer";
     });
