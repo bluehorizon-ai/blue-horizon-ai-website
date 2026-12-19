@@ -2068,6 +2068,21 @@ td,th{border-color:rgba(22,48,82,.08)!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 </style>
+
+<style>
+.bh-reward-access-zone{margin:34px 0 8px;padding:14px 0 4px;border-top:1px solid rgba(148,163,184,.12);display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.bh-reward-access-trigger{display:flex;align-items:center;gap:9px;border:1px solid rgba(184,157,99,.17);background:rgba(13,31,55,.035);color:#8290a3;border-radius:999px;padding:8px 13px;font-size:10px;font-weight:800;letter-spacing:.55px;cursor:pointer;opacity:.62;transition:all .25s ease}
+.bh-reward-access-trigger:hover,.bh-reward-access-trigger[aria-expanded="true"]{opacity:1;color:#9a783b;border-color:rgba(184,157,99,.48);background:rgba(212,185,124,.09)}
+.bh-reward-access-mark{color:#b99552;font-size:13px}.bh-reward-access-chevron{font-size:14px;color:#b99552}
+.bh-reward-vault{position:relative;overflow:hidden;width:min(100%,520px);box-sizing:border-box;padding:25px 24px 19px;border-radius:22px;border:1px solid rgba(219,190,126,.65);background:radial-gradient(circle at 50% 0%,rgba(214,185,119,.18),transparent 42%),linear-gradient(145deg,#06152b 0%,#102d50 58%,#183b60 100%);box-shadow:0 22px 55px rgba(4,17,36,.25),inset 0 1px rgba(255,255,255,.1);color:#fff;animation:bhVaultIn .3s ease both}
+.bh-reward-vault[hidden],.bh-reward-success-overlay[hidden]{display:none!important}
+@keyframes bhVaultIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.bh-vault-topline{display:flex;justify-content:space-between;gap:10px;color:#d9c18e;font-size:8px;font-weight:900;letter-spacing:1.55px}.bh-vault-emblem{width:48px;height:48px;margin:23px auto 12px;border:1px solid rgba(224,195,132,.65);border-radius:50%;display:grid;place-items:center;color:#f0d99f;font-size:27px;box-shadow:0 0 0 6px rgba(219,190,126,.07),0 0 28px rgba(219,190,126,.12)}
+.bh-vault-kicker{text-align:center;color:#d6bd85;font-size:8px;font-weight:900;letter-spacing:1.8px}.bh-reward-vault h3{text-align:center;color:#fff!important;font-size:22px!important;font-weight:950;margin:8px 0!important;letter-spacing:-.4px}.bh-vault-copy{text-align:center;max-width:390px;margin:0 auto 20px!important;color:#c5d3e4;font-size:11px;line-height:1.7}.bh-vault-form{display:grid;gap:9px}.bh-vault-label{font-size:9px;color:#e3cb96;font-weight:900;letter-spacing:1.3px}.bh-vault-form input{width:100%;box-sizing:border-box;border:1px solid rgba(224,195,132,.7);border-radius:12px;padding:15px 14px;background:rgba(255,255,255,.97);color:#102747;font-size:14px;font-weight:900;letter-spacing:1.8px;outline:none}.bh-vault-form input:focus{box-shadow:0 0 0 3px rgba(224,195,132,.2)}.bh-vault-form button{display:flex;justify-content:center;align-items:center;gap:14px;border:0;border-radius:12px;padding:14px;background:linear-gradient(110deg,#8c6b31,#e1c47f 55%,#a78342);color:#172b45;font-size:10px;font-weight:950;letter-spacing:1.1px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.2)}.bh-vault-form button:disabled{opacity:.6;cursor:wait}.bh-vault-message{min-height:17px;margin-top:10px;text-align:center;color:#e7d19f;font-size:10px;line-height:1.5}.bh-vault-foot{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);text-align:center;color:#91a7bf;font-size:8px;font-weight:800;letter-spacing:1.1px}.bh-vault-foot span{color:#e0c17c}
+.bh-reward-success-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(2,10,23,.78);backdrop-filter:blur(9px)}.bh-reward-success-card{width:min(100%,390px);box-sizing:border-box;padding:30px 25px 24px;border:1px solid rgba(222,193,131,.72);border-radius:25px;background:radial-gradient(circle at 50% 0%,rgba(222,193,131,.2),transparent 43%),linear-gradient(145deg,#07172e,#14365c);box-shadow:0 28px 90px rgba(0,0,0,.45);text-align:center;color:#fff;animation:bhVaultIn .3s ease both}.bh-success-orbit{width:65px;height:65px;margin:0 auto 18px;border:1px solid #d9bd7d;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 7px rgba(217,189,125,.09),0 0 30px rgba(217,189,125,.18)}.bh-success-orbit span{font-size:30px;color:#f0d99f}.bh-success-kicker{font-size:8px;font-weight:900;letter-spacing:1.5px;color:#d9bd7d}.bh-reward-success-card h3{margin:12px 0 7px;color:#fff;font-size:20px;font-weight:950}.bh-success-amount{font-size:29px;font-weight:950;letter-spacing:-.5px;color:#f0d99f;margin:8px 0 12px}.bh-reward-success-card p{font-size:11px;line-height:1.7;color:#c5d3e4;margin:0 auto 20px;max-width:290px}.bh-reward-success-card button{width:100%;border:0;border-radius:11px;padding:14px;background:linear-gradient(110deg,#8c6b31,#e1c47f);color:#172b45;font-size:10px;font-weight:950;letter-spacing:1.2px;cursor:pointer}
+@media(max-width:520px){.bh-reward-vault{padding:21px 17px 17px}.bh-vault-topline{font-size:7px;letter-spacing:1px}.bh-reward-success-card{padding:26px 19px 20px}}
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -2173,16 +2188,6 @@ td,th{border-color:rgba(22,48,82,.08)!important}
                 <span>Refresh Ledger</span>
             </button>
         </div>
-        <div class="panel" id="memberRewardCodePanel" style="margin:18px 0;border:1px solid #d8bd79;border-radius:16px;background:linear-gradient(135deg,#07172f,#12345f);color:#fff;padding:20px;box-shadow:0 12px 28px rgba(7,23,47,.16)">
-            <div style="font-size:10px;letter-spacing:1.6px;color:#ebd394;font-weight:900">✦ BLUE HORIZON AI · MEMBER REWARDS</div>
-            <h3 style="color:#fff;font-size:18px;margin:9px 0 6px">Redeem Your Reward Code</h3>
-            <p style="color:#d5e2f2;font-size:12px;line-height:1.6;margin-bottom:14px">Enter the unique code sent to you by the company. Each code can be redeemed once and only by its assigned account.</p>
-            <form id="memberRewardRedeemForm" style="display:flex;gap:9px;flex-wrap:wrap">
-                <input id="memberRewardCodeInput" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Enter your BH reward code" required style="flex:1;min-width:190px;padding:13px;border:1px solid #d8bd79;border-radius:10px;background:#fff;color:#102447;font-size:13px;font-weight:800;letter-spacing:1px">
-                <button id="memberRewardRedeemBtn" type="submit" style="border:0;border-radius:10px;padding:13px 18px;background:linear-gradient(110deg,#8b6b2f,#d4b66b);color:#fff;font-size:11px;font-weight:900">REDEEM CODE</button>
-            </form>
-            <div id="memberRewardRedeemMessage" role="status" style="margin-top:10px;font-size:11px;line-height:1.5;color:#ebd394;min-height:16px"></div>
-        </div>
         <div class="earnings-summary-strip">
             <div class="earnings-mini-card credit">
                 <div class="earnings-mini-label">Total Earned</div>
@@ -2228,6 +2233,35 @@ td,th{border-color:rgba(22,48,82,.08)!important}
             <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; JOIN TELEGRAM CHANNEL</a>
             <a class="telegram-link member-discussion-link" data-community-link="telegram" href="#" target="_blank" rel="noopener noreferrer">&#9673; JOIN TELEGRAM DISCUSSION GROUP</a>
             <a class="telegram-link member-discussion-link" data-community-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>&#9673; JOIN WHATSAPP GROUP</a>
+        </div>
+    </div>
+    <div class="bh-reward-access-zone">
+        <button type="button" class="bh-reward-access-trigger" id="bhRewardAccessTrigger" aria-expanded="false" aria-controls="memberRewardCodePanel" onclick="togglePrivateRewardPortal()">
+            <span class="bh-reward-access-mark">✦</span><span>Private reward access</span><span class="bh-reward-access-chevron" id="bhRewardAccessChevron">＋</span>
+        </button>
+        <div class="bh-reward-vault" id="memberRewardCodePanel" hidden>
+            <div class="bh-vault-topline"><span>BLUE HORIZON AI</span><span>PRIVATE MEMBER VAULT</span></div>
+            <div class="bh-vault-emblem">✧</div>
+            <div class="bh-vault-kicker">A PERSONAL REWARD FROM THE COMPANY</div>
+            <h3>Reward Code Portal</h3>
+            <p class="bh-vault-copy">Enter the exclusive reward code issued to your account. Each code is personal and can be claimed only once.</p>
+            <form id="memberRewardRedeemForm" class="bh-vault-form">
+                <label class="bh-vault-label" for="memberRewardCodeInput">YOUR REWARD CODE</label>
+                <input id="memberRewardCodeInput" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="BH-••••••••••••••••" required>
+                <button id="memberRewardRedeemBtn" type="submit"><span>CLAIM REWARD</span><span aria-hidden="true">↗</span></button>
+            </form>
+            <div id="memberRewardRedeemMessage" role="status" aria-live="polite" class="bh-vault-message"></div>
+            <div class="bh-vault-foot"><span>✦</span> SECURE · PERSONAL · ONE-TIME REDEMPTION</div>
+        </div>
+    </div>
+    <div class="bh-reward-success-overlay" id="bhRewardSuccessOverlay" role="dialog" aria-modal="true" aria-labelledby="bhRewardSuccessTitle" hidden>
+        <div class="bh-reward-success-card">
+            <div class="bh-success-orbit"><span>✓</span></div>
+            <div class="bh-success-kicker">BLUE HORIZON AI · REWARD CONFIRMED</div>
+            <h3 id="bhRewardSuccessTitle">Reward claimed successfully!</h3>
+            <div class="bh-success-amount" id="bhRewardSuccessAmount">2,000 ETB</div>
+            <p>Your reward has been credited to your wallet and recorded in your Earnings ledger.</p>
+            <button type="button" onclick="closeRewardSuccessAnnouncement()">CONTINUE</button>
         </div>
     </div>
 </section>
@@ -5272,6 +5306,31 @@ async function loadEarningsLedger(){
     }
 }
 
+function togglePrivateRewardPortal(){
+    const panel=document.getElementById("memberRewardCodePanel");
+    const trigger=document.getElementById("bhRewardAccessTrigger");
+    const chevron=document.getElementById("bhRewardAccessChevron");
+    if(!panel||!trigger)return;
+    const opening=panel.hidden;
+    panel.hidden=!opening;
+    trigger.setAttribute("aria-expanded",String(opening));
+    if(chevron)chevron.textContent=opening?"−":"＋";
+    if(opening)setTimeout(()=>document.getElementById("memberRewardCodeInput")?.focus(),80);
+}
+function showRewardSuccessAnnouncement(amount){
+    const overlay=document.getElementById("bhRewardSuccessOverlay");
+    const amountEl=document.getElementById("bhRewardSuccessAmount");
+    const title=document.getElementById("bhRewardSuccessTitle");
+    const n=Number(amount||0);
+    if(amountEl)amountEl.textContent=n.toLocaleString("en-US",{maximumFractionDigits:2})+" ETB";
+    if(title)title.textContent=n.toLocaleString("en-US",{maximumFractionDigits:2})+" ETB claimed successfully!";
+    if(overlay)overlay.hidden=false;
+}
+function closeRewardSuccessAnnouncement(){
+    const overlay=document.getElementById("bhRewardSuccessOverlay");
+    if(overlay)overlay.hidden=true;
+}
+
 async function redeemMemberRewardCode(event){
     event.preventDefault();
     const input=document.getElementById("memberRewardCodeInput");
@@ -5287,9 +5346,11 @@ async function redeemMemberRewardCode(event){
         const result=Array.isArray(data)?data[0]:data;
         const amount=Number(result?.reward_amount||0);
         if(!amount)throw new Error("The database did not confirm the reward amount.");
-        if(message){message.style.color="#a7f3d0";message.textContent="Success! "+formatETB(amount)+" has been credited to your wallet.";}
+        if(message){message.style.color="#a7f3d0";message.textContent="Reward confirmed. Updating your wallet and Earnings ledger…";}
         if(input)input.value="";
         await Promise.all([loadAccountBalance(),loadEarningsLedger()]);
+        if(message)message.textContent="Claim confirmed and recorded in your Earnings ledger.";
+        showRewardSuccessAnnouncement(amount);
     }catch(err){
         if(message){message.style.color="#fecaca";message.textContent=err.message||"Unable to redeem this code.";}
     }finally{if(button){button.disabled=false;button.textContent="REDEEM CODE";}}
