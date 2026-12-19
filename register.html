@@ -850,7 +850,15 @@ async function createMemberRecord(user,fullName,referralCode,gender){
   };
   const {error}=await supabaseClient.from("Members").insert(memberRecord);
   if(error){console.error("Member profile error:",error);throw new Error(error.message);}
-  return true;
+  // The database trigger credits the welcome bonus atomically with the new Members row.
+  // This optional read is only for the success message; it never performs the credit.
+  const {data:bonusRow,error:bonusReadError}=await supabaseClient
+    .from("member_signup_bonus_ledger")
+    .select("amount")
+    .eq("user_id",session.user.id)
+    .maybeSingle();
+  if(bonusReadError)console.warn("Welcome bonus confirmation could not be loaded:",bonusReadError);
+  return {bonusAmount:bonusReadError?0:Number(bonusRow?.amount||0)};
 }
 
 function showRegister(event){
@@ -979,8 +987,11 @@ form.onsubmit=async function(event){
         showMessage("Your account was created. Complete the phone verification step if prompted, then sign in to finish setting up your member profile.",false);
         return;
       }
-      await createMemberRecord(data.user,fullName,referralCode,gender);
-      const successMsg="You are successfully registered to Blue Horizon AI Company successfully";
+      const memberSetup=await createMemberRecord(data.user,fullName,referralCode,gender);
+      const bonusAmount=Number(memberSetup?.bonusAmount||0);
+      const successMsg=bonusAmount>0
+        ?"Registration successful! Your one-time welcome bonus of "+bonusAmount.toFixed(2)+" ETB has been credited to your account."
+        :"Your registration was successful. Welcome to Blue Horizon AI Company.";
       showNotification(successMsg,4200);
       showMessage(successMsg,false);
       setTimeout(openDashboardSmoothly,950);
