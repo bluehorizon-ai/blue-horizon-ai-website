@@ -1803,6 +1803,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="two-col">
    <div class="panel"><h3>Issue a New Reward</h3><p class="sub">Choose the member and amount. The generated code is shown once after creation; copy it and send it to that member privately.</p>
     <form id="rewardCodeForm" style="margin-top:15px">
+     <div class="field"><label for="rewardMemberSearch">SEARCH MEMBER BY NAME, PHONE NUMBER OR MEMBER ID</label><input id="rewardMemberSearch" type="search" autocomplete="off" placeholder="Type member name, phone number, or full member ID"></div>
+     <div id="rewardMemberSearchResults" class="vip-search-results" style="display:none"></div>
      <div class="field"><label for="rewardMemberSelect">SELECT MEMBER</label><select id="rewardMemberSelect" required><option value="">Loading members...</option></select></div>
      <div class="member-preview-box" id="rewardMemberPreview">Select a member to review the recipient.</div>
      <div class="field"><label for="rewardAmount">REWARD AMOUNT (ETB)</label><input id="rewardAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Enter reward amount"></div>
@@ -2179,10 +2181,28 @@ function populateRewardMemberSelect(){
  if(previous&&rows.some(m=>String(m.id)===previous))sel.value=previous;
  updateRewardMemberPreview();
 }
+function renderRewardMemberSearch(){
+ const input=$("rewardMemberSearch"),box=$("rewardMemberSearchResults");
+ if(!input||!box)return;
+ const q=input.value.trim();
+ if(!q){box.style.display="none";box.innerHTML="";return;}
+ const matches=(memberRows||[]).filter(m=>matchesMemberQuery(m,q)).slice(0,30);
+ box.style.display="grid";
+ if(!matches.length){box.innerHTML='<div class="vip-search-empty">No matching member found. Search by name, phone number, or full member ID.</div>';return;}
+ box.innerHTML=matches.map(m=>'<button type="button" class="vip-search-result" data-reward-member-select="'+esc(String(m.id))+'"><span><strong>'+esc(m["Full name"]||"Member")+'</strong><small>'+esc(getMemberPhone(m)||"No phone number")+'</small></span><span><small>MEMBER ID</small><small>'+esc(String(m.id))+'</small></span></button>').join("");
+ box.querySelectorAll("[data-reward-member-select]").forEach(btn=>btn.addEventListener("click",()=>{
+  const selected=(memberRows||[]).find(m=>String(m.id)===String(btn.dataset.rewardMemberSelect));
+  if(!selected)return;
+  $("rewardMemberSelect").value=String(selected.id);
+  input.value=(selected["Full name"]||"Member")+' · '+(getMemberPhone(selected)||String(selected.id));
+  box.style.display="none";box.innerHTML="";
+  updateRewardMemberPreview();
+ }));
+}
 function updateRewardMemberPreview(){
  const m=(memberRows||[]).find(x=>String(x.id)===$("rewardMemberSelect")?.value);
  const el=$("rewardMemberPreview");if(!el)return;
- el.textContent=m?((m["Full name"]||"Member")+" · "+(m.phone||m.Phone||"No phone")+" · "+String(m.id)):"Select a member to review the recipient.";
+ el.textContent=m?((m["Full name"]||"Member")+" · "+(getMemberPhone(m)||"No phone")+" · Member ID: "+String(m.id)):"Select a member to review the recipient.";
 }
 function rewardCodeFeedback(message,isError=false){const el=$("rewardCodeFeedback");if(el){el.textContent=message||"";el.classList.toggle("err",!!isError);}}
 async function createRewardCode(e){
@@ -2222,6 +2242,7 @@ async function revokeRewardCode(code,btn){
 }
 $("rewardCodeForm")?.addEventListener("submit",createRewardCode);
 $("rewardMemberSelect")?.addEventListener("change",updateRewardMemberPreview);
+$("rewardMemberSearch")?.addEventListener("input",renderRewardMemberSearch);
 $("rewardCodesRefresh")?.addEventListener("click",()=>{populateRewardMemberSelect();loadRewardCodes();});
 $("rewardCodeSearch")?.addEventListener("input",loadRewardCodes);
 $("rewardCopyCode")?.addEventListener("click",async()=>{const code=$("rewardGeneratedCode")?.textContent||"";if(!code)return;try{await navigator.clipboard.writeText(code);showToast("Reward code copied.","success");}catch(_){rewardCodeFeedback("Copy unavailable. Select and copy the code manually.",true);}});
