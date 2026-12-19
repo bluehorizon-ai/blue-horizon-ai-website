@@ -1188,6 +1188,7 @@ body{
 .earnings-type-badge{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;font-size:17px;font-weight:800;border:1px solid transparent}
 .earnings-type-badge.task{background:linear-gradient(135deg,#d1fae5,#cffafe);color:#047857;border-color:#a7f3d0}
 .earnings-type-badge.invite{background:linear-gradient(135deg,#fef3c7,#fae8ff);color:#9333ea;border-color:#e9d5ff}
+.earnings-type-badge.bonus{background:linear-gradient(135deg,#fff3c4,#fce7f3);color:#9a5b12;border-color:#f2d49b}
 .earnings-type-badge.deposit{background:linear-gradient(135deg,#dbeafe,#e0e7ff);color:#1d4ed8;border-color:#bfdbfe}
 .earnings-type-badge.withdrawal{background:linear-gradient(135deg,#ffe4e6,#ffedd5);color:#be123c;border-color:#fecdd3}
 .earnings-row-info{min-width:0}
@@ -2195,6 +2196,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
                 <div class="earnings-filter-pills" role="tablist" aria-label="Filter earnings ledger">
                     <button type="button" class="earnings-filter-btn active" data-filter="ALL" onclick="setEarningsFilter('ALL',this)">All Activity</button>
                     <button type="button" class="earnings-filter-btn" data-filter="EARNINGS" onclick="setEarningsFilter('EARNINGS',this)">Earnings (+)</button>
+                    <button type="button" class="earnings-filter-btn" data-filter="BONUS" onclick="setEarningsFilter('BONUS',this)">Signup Bonus</button>
                     <button type="button" class="earnings-filter-btn" data-filter="WITHDRAWAL" onclick="setEarningsFilter('WITHDRAWAL',this)">Withdrawals (-)</button>
                     <button type="button" class="earnings-filter-btn" data-filter="DEPOSIT" onclick="setEarningsFilter('DEPOSIT',this)">Deposits</button>
                 </div>
@@ -4945,7 +4947,7 @@ function renderEarningsLedger(){
     let withdrawnSum=0;
     for(const item of earningsLedgerEntries){
         const st=String(item.status||"").toUpperCase();
-        if(item.category==="TASK"||item.category==="INVITE"){
+        if(item.category==="TASK"||item.category==="INVITE"||item.category==="BONUS"){
             if(st==="APPROVED"||st==="CREDITED"||st==="COMPLETED"){
                 earnedSum+=Math.abs(Number(item.amount||0));
             }
@@ -4965,7 +4967,10 @@ function renderEarningsLedger(){
 
     const filtered=earningsLedgerEntries.filter(entry=>{
         if(earningsLedgerFilter==="EARNINGS"){
-            return entry.category==="TASK"||entry.category==="INVITE";
+            return entry.category==="TASK"||entry.category==="INVITE"||entry.category==="BONUS";
+        }
+        if(earningsLedgerFilter==="BONUS"){
+            return entry.category==="BONUS";
         }
         if(earningsLedgerFilter==="WITHDRAWAL"){
             return entry.category==="WITHDRAWAL";
@@ -4991,11 +4996,11 @@ function renderEarningsLedger(){
 
     listEl.innerHTML=visibleEntries.map(item=>{
         const cat=item.category||"TASK";
-        const badgeClass=cat==="INVITE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task"));
-        const icon=cat==="INVITE"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;"));
+        const badgeClass=cat==="BONUS"?"bonus":(cat==="INVITE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task")));
+        const icon=cat==="BONUS"?"&#127873;":(cat==="INVITE"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;")));
         const stUpper=String(item.status||"PENDING").toUpperCase();
         const isDeclined=(stUpper==="DECLINED"||stUpper==="REJECTED");
-        const chipClass=stUpper==="APPROVED"?"approved":(isDeclined?"declined":"pending");
+        const chipClass=(stUpper==="APPROVED"||stUpper==="CREDITED"||stUpper==="COMPLETED")?"approved":(isDeclined?"declined":"pending");
         const chipLabel=stUpper==="REJECTED"?"DECLINED":stUpper;
 
         let sign="";
@@ -5126,6 +5131,33 @@ async function loadEarningsLedger(){
                 const tier=String(reward.team_tier||"").trim().toUpperCase();
                 const teamLabel=tier==="A"?"Team A":(tier==="B"?"Team B":(tier==="C"?"Team C":"Invitation Reward"));
                 entries.push({category:"INVITE",direction:"credit",title:"Invitation Reward",badgeLabel:teamLabel,amount,status:"CREDITED",detail:teamLabel+" referral reward",timestamp:reward.created_at});
+            }
+        }
+
+        // One-time welcome credits created by the secure server-side Members trigger.
+        // A missing table is non-fatal so the rest of the earnings ledger still loads.
+        const {data:bonusRows,error:bonusErr}=await supabaseClient
+            .from("member_signup_bonus_ledger")
+            .select("user_id,amount,created_at")
+            .eq("user_id",currentUser.id)
+            .order("created_at",{ascending:false})
+            .limit(10);
+        if(bonusErr){
+            console.warn("Signup bonus history query failed:",bonusErr);
+        }else if(Array.isArray(bonusRows)){
+            for(const bonus of bonusRows){
+                const amount=Number(bonus.amount||0);
+                if(!Number.isFinite(amount)||amount<=0)continue;
+                entries.push({
+                    category:"BONUS",
+                    direction:"credit",
+                    title:"Welcome Registration Bonus",
+                    badgeLabel:"Signup Bonus",
+                    amount,
+                    status:"CREDITED",
+                    detail:"One-time welcome bonus",
+                    timestamp:bonus.created_at
+                });
             }
         }
 
