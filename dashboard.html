@@ -1188,7 +1188,6 @@ body{
 .earnings-type-badge{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:grid;place-items:center;font-size:17px;font-weight:800;border:1px solid transparent}
 .earnings-type-badge.task{background:linear-gradient(135deg,#d1fae5,#cffafe);color:#047857;border-color:#a7f3d0}
 .earnings-type-badge.invite{background:linear-gradient(135deg,#fef3c7,#fae8ff);color:#9333ea;border-color:#e9d5ff}
-.earnings-type-badge.bonus{background:linear-gradient(135deg,#fff3c4,#fce7f3);color:#9a5b12;border-color:#f2d49b}
 .earnings-type-badge.deposit{background:linear-gradient(135deg,#dbeafe,#e0e7ff);color:#1d4ed8;border-color:#bfdbfe}
 .earnings-type-badge.withdrawal{background:linear-gradient(135deg,#ffe4e6,#ffedd5);color:#be123c;border-color:#fecdd3}
 .earnings-row-info{min-width:0}
@@ -2112,7 +2111,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <button class="nav-button management-nav" id="managementNav" style="display:none" onclick="showPage('management',this)">&#9881; Management</button>
         <button class="nav-button" onclick="showPage('support',this)">&#9993; Customer Service</button>
         <a class="nav-button" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; Telegram Channel</a>
-        <a class="nav-button" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; Discussion Group</a>
+        <a class="nav-button member-discussion-link" data-community-link="discussion" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; Discussion Group</a>
         <a class="nav-button ceo-telegram-link" href="https://t.me/AlexanderBHCEO" target="_blank" rel="noopener noreferrer">&#9819; CEO Telegram</a>
     </div>
     <button class="nav-button logout" onclick="logout()">&#8618; Logout</button>
@@ -2196,7 +2195,6 @@ td,th{border-color:rgba(22,48,82,.08)!important}
                 <div class="earnings-filter-pills" role="tablist" aria-label="Filter earnings ledger">
                     <button type="button" class="earnings-filter-btn active" data-filter="ALL" onclick="setEarningsFilter('ALL',this)">All Activity</button>
                     <button type="button" class="earnings-filter-btn" data-filter="EARNINGS" onclick="setEarningsFilter('EARNINGS',this)">Earnings (+)</button>
-                    <button type="button" class="earnings-filter-btn" data-filter="BONUS" onclick="setEarningsFilter('BONUS',this)">Signup Bonus</button>
                     <button type="button" class="earnings-filter-btn" data-filter="WITHDRAWAL" onclick="setEarningsFilter('WITHDRAWAL',this)">Withdrawals (-)</button>
                     <button type="button" class="earnings-filter-btn" data-filter="DEPOSIT" onclick="setEarningsFilter('DEPOSIT',this)">Deposits</button>
                 </div>
@@ -2218,7 +2216,8 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <h3>Official Community</h3>
         <div class="telegram-links">
             <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; JOIN TELEGRAM CHANNEL</a>
-            <a class="telegram-link" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; JOIN DISCUSSION GROUP</a>
+            <a class="telegram-link member-discussion-link" data-community-link="telegram" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; JOIN TELEGRAM DISCUSSION GROUP</a>
+            <a class="telegram-link member-discussion-link" data-community-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>&#9673; JOIN WHATSAPP GROUP</a>
         </div>
     </div>
 </section>
@@ -2515,7 +2514,8 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <p style="color:#98a2b1;font-size:12px;margin-top:17px">Official Telegram: @Blue_Horizon_Service1</p>
         <div class="telegram-links">
             <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; OFFICIAL CHANNEL</a>
-            <a class="telegram-link" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; DISCUSSION GROUP</a>
+            <a class="telegram-link member-discussion-link" data-community-link="telegram" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; TELEGRAM DISCUSSION GROUP</a>
+            <a class="telegram-link member-discussion-link" data-community-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>&#9673; WHATSAPP GROUP</a>
         </div>
         <div style="margin-top:25px;padding-top:20px;border-top:1px solid #edf0f5">
             <h3>CEO Telegram Contact</h3>
@@ -3662,6 +3662,87 @@ async function createSafeSignedUrl(bucket,path,expiresIn=900){
         const parsed=new URL(data.signedUrl);
         return (parsed.protocol==="https:"||parsed.protocol==="http:")?parsed.href:"";
     }catch(_){return ""}
+}
+
+const DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL = "https://t.me/+Zp_hnjMi2rU2YTZk";
+function normalizeCommunityGroupUrl(raw){
+    const value=String(raw||"").trim();
+    if(!value)return "";
+    try{
+        const parsed=new URL(value);
+        const host=parsed.hostname.toLowerCase().replace(/^www\./,"");
+        if(parsed.protocol!=="https:")return "";
+        if(host==="t.me"||host==="telegram.me"||host==="chat.whatsapp.com"||host==="wa.me")return parsed.href;
+    }catch(_){}
+    return "";
+}
+async function loadMemberCommunityLinks(){
+    let telegramUrl="",whatsappUrl="";
+    try{
+        // Admin-managed links are stored in app_settings. Read the key/value
+        // rows and identify the discussion-group settings without depending
+        // on one particular spelling of the setting key.
+        const {data,error}=await supabaseClient
+            .from("app_settings")
+            .select("key_name,setting_value");
+        if(error)throw error;
+        for(const row of (data||[])){
+            const key=String(row.key_name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+            const value=normalizeCommunityGroupUrl(row.setting_value);
+            if(!value)continue;
+            if(key.includes("whatsapp") && (key.includes("group")||key.includes("discussion")||key.includes("community"))){
+                whatsappUrl=value;
+            }else if(key.includes("telegram") && key!=="ceotelegramurl" &&
+                (key.includes("group")||key.includes("discussion")||key.includes("community"))){
+                telegramUrl=value;
+            }
+        }
+    }catch(error){
+        console.warn("Community links could not be read from app_settings:",error);
+    }
+
+    // Also accept a combined community_links object if the admin settings
+    // page stores both links together in platform_settings.
+    if(!telegramUrl || !whatsappUrl){
+        try{
+            const {data,error}=await supabaseClient.from("platform_settings")
+                .select("value").eq("key","community_links").maybeSingle();
+            if(!error && data?.value){
+                telegramUrl=telegramUrl||normalizeCommunityGroupUrl(data.value.telegram_url||data.value.telegram||data.value.telegram_group_url);
+                whatsappUrl=whatsappUrl||normalizeCommunityGroupUrl(data.value.whatsapp_url||data.value.whatsapp||data.value.whatsapp_group_url);
+            }
+        }catch(error){
+            console.warn("Combined community link setting unavailable:",error);
+        }
+    }
+
+    // The main Discussion Group shortcut opens whichever admin-managed
+    // group is available (Telegram first, then WhatsApp). If neither has
+    // been configured, retain the dashboard's existing Telegram destination.
+    const discussionUrl=telegramUrl||whatsappUrl||DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL;
+    telegramUrl=telegramUrl||DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL;
+    document.querySelectorAll('[data-community-link="discussion"]').forEach(link=>{
+        link.href=discussionUrl;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+    });
+    document.querySelectorAll('[data-community-link="telegram"]').forEach(link=>{
+        link.href=telegramUrl;
+        link.hidden=!telegramUrl;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+    });
+    document.querySelectorAll('[data-community-link="whatsapp"]').forEach(link=>{
+        if(whatsappUrl){
+            link.href=whatsappUrl;
+            link.hidden=false;
+        }else{
+            link.removeAttribute("href");
+            link.hidden=true;
+        }
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+    });
 }
 
 async function loadCEOTelegramSetting(){
@@ -4947,7 +5028,7 @@ function renderEarningsLedger(){
     let withdrawnSum=0;
     for(const item of earningsLedgerEntries){
         const st=String(item.status||"").toUpperCase();
-        if(item.category==="TASK"||item.category==="INVITE"||item.category==="BONUS"){
+        if(item.category==="TASK"||item.category==="INVITE"){
             if(st==="APPROVED"||st==="CREDITED"||st==="COMPLETED"){
                 earnedSum+=Math.abs(Number(item.amount||0));
             }
@@ -4967,10 +5048,7 @@ function renderEarningsLedger(){
 
     const filtered=earningsLedgerEntries.filter(entry=>{
         if(earningsLedgerFilter==="EARNINGS"){
-            return entry.category==="TASK"||entry.category==="INVITE"||entry.category==="BONUS";
-        }
-        if(earningsLedgerFilter==="BONUS"){
-            return entry.category==="BONUS";
+            return entry.category==="TASK"||entry.category==="INVITE";
         }
         if(earningsLedgerFilter==="WITHDRAWAL"){
             return entry.category==="WITHDRAWAL";
@@ -4996,11 +5074,11 @@ function renderEarningsLedger(){
 
     listEl.innerHTML=visibleEntries.map(item=>{
         const cat=item.category||"TASK";
-        const badgeClass=cat==="BONUS"?"bonus":(cat==="INVITE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task")));
-        const icon=cat==="BONUS"?"&#127873;":(cat==="INVITE"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;")));
+        const badgeClass=cat==="INVITE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task"));
+        const icon=cat==="INVITE"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;"));
         const stUpper=String(item.status||"PENDING").toUpperCase();
         const isDeclined=(stUpper==="DECLINED"||stUpper==="REJECTED");
-        const chipClass=(stUpper==="APPROVED"||stUpper==="CREDITED"||stUpper==="COMPLETED")?"approved":(isDeclined?"declined":"pending");
+        const chipClass=stUpper==="APPROVED"?"approved":(isDeclined?"declined":"pending");
         const chipLabel=stUpper==="REJECTED"?"DECLINED":stUpper;
 
         let sign="";
@@ -5131,33 +5209,6 @@ async function loadEarningsLedger(){
                 const tier=String(reward.team_tier||"").trim().toUpperCase();
                 const teamLabel=tier==="A"?"Team A":(tier==="B"?"Team B":(tier==="C"?"Team C":"Invitation Reward"));
                 entries.push({category:"INVITE",direction:"credit",title:"Invitation Reward",badgeLabel:teamLabel,amount,status:"CREDITED",detail:teamLabel+" referral reward",timestamp:reward.created_at});
-            }
-        }
-
-        // One-time welcome credits created by the secure server-side Members trigger.
-        // A missing table is non-fatal so the rest of the earnings ledger still loads.
-        const {data:bonusRows,error:bonusErr}=await supabaseClient
-            .from("member_signup_bonus_ledger")
-            .select("user_id,amount,created_at")
-            .eq("user_id",currentUser.id)
-            .order("created_at",{ascending:false})
-            .limit(10);
-        if(bonusErr){
-            console.warn("Signup bonus history query failed:",bonusErr);
-        }else if(Array.isArray(bonusRows)){
-            for(const bonus of bonusRows){
-                const amount=Number(bonus.amount||0);
-                if(!Number.isFinite(amount)||amount<=0)continue;
-                entries.push({
-                    category:"BONUS",
-                    direction:"credit",
-                    title:"Welcome Registration Bonus",
-                    badgeLabel:"Signup Bonus",
-                    amount,
-                    status:"CREDITED",
-                    detail:"One-time welcome bonus",
-                    timestamp:bonus.created_at
-                });
             }
         }
 
@@ -5293,6 +5344,7 @@ async function loadDashboard(){
             loadPlatformLimits(),
             loadDashboardDynamicRates(),
             loadMemberPlatformRules(),
+            loadMemberCommunityLinks(),
             loadCEOTelegramSetting(),
             loadLiveVipPlans(),
             loadMyVipPurchaseProgress(),
