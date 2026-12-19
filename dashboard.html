@@ -2111,7 +2111,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <button class="nav-button management-nav" id="managementNav" style="display:none" onclick="showPage('management',this)">&#9881; Management</button>
         <button class="nav-button" onclick="showPage('support',this)">&#9993; Customer Service</button>
         <a class="nav-button" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; Telegram Channel</a>
-        <a class="nav-button member-discussion-link" data-community-link="discussion" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; Discussion Group</a>
+        <a class="nav-button member-discussion-link" data-community-link="discussion" href="#" target="_blank" rel="noopener noreferrer">&#9673; Discussion Group</a>
         <a class="nav-button ceo-telegram-link" href="https://t.me/AlexanderBHCEO" target="_blank" rel="noopener noreferrer">&#9819; CEO Telegram</a>
     </div>
     <button class="nav-button logout" onclick="logout()">&#8618; Logout</button>
@@ -2216,7 +2216,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <h3>Official Community</h3>
         <div class="telegram-links">
             <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; JOIN TELEGRAM CHANNEL</a>
-            <a class="telegram-link member-discussion-link" data-community-link="telegram" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; JOIN TELEGRAM DISCUSSION GROUP</a>
+            <a class="telegram-link member-discussion-link" data-community-link="telegram" href="#" target="_blank" rel="noopener noreferrer">&#9673; JOIN TELEGRAM DISCUSSION GROUP</a>
             <a class="telegram-link member-discussion-link" data-community-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>&#9673; JOIN WHATSAPP GROUP</a>
         </div>
     </div>
@@ -2514,7 +2514,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <p style="color:#98a2b1;font-size:12px;margin-top:17px">Official Telegram: @Blue_Horizon_Service1</p>
         <div class="telegram-links">
             <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; OFFICIAL CHANNEL</a>
-            <a class="telegram-link member-discussion-link" data-community-link="telegram" href="https://t.me/+Zp_hnjMi2rU2YTZk" target="_blank" rel="noopener noreferrer">&#9673; TELEGRAM DISCUSSION GROUP</a>
+            <a class="telegram-link member-discussion-link" data-community-link="telegram" href="#" target="_blank" rel="noopener noreferrer">&#9673; TELEGRAM DISCUSSION GROUP</a>
             <a class="telegram-link member-discussion-link" data-community-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>&#9673; WHATSAPP GROUP</a>
         </div>
         <div style="margin-top:25px;padding-top:20px;border-top:1px solid #edf0f5">
@@ -3664,48 +3664,63 @@ async function createSafeSignedUrl(bucket,path,expiresIn=900){
     }catch(_){return ""}
 }
 
-const DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL = "https://t.me/+Zp_hnjMi2rU2YTZk";
 function normalizeCommunityGroupUrl(raw){
-    const value=String(raw||"").trim();
+    let value=raw;
+    if(typeof value==="string"){
+        value=value.trim();
+        // Accept a JSON-encoded settings value as well as a normal URL.
+        if(value.startsWith("{")&&value.endsWith("}")){
+            try{value=JSON.parse(value);}catch(_){}
+        }
+    }
+    if(value&&typeof value==="object"){
+        value=value.telegram||value.telegram_url||value.telegram_group_url||value.url||"";
+    }
+    value=String(value||"").trim();
     if(!value)return "";
     try{
         const parsed=new URL(value);
         const host=parsed.hostname.toLowerCase().replace(/^www\./,"");
         if(parsed.protocol!=="https:")return "";
-        if(host==="t.me"||host==="telegram.me"||host==="chat.whatsapp.com"||host==="wa.me")return parsed.href;
+        if(host==="t.me"||host==="telegram.me")return parsed.href;
     }catch(_){}
     return "";
 }
 async function loadMemberCommunityLinks(){
-    let telegramUrl="",whatsappUrl="";
+    let telegramUrl="",whatsappUrl="",loadError=null;
     try{
-        // Match the exact settings record saved by the latest admin.html:
-        // platform_settings.key = "support_links", value = {telegram, whatsapp}.
+        // This is the exact record written by Admin > Telegram & WhatsApp Settings.
         const {data,error}=await supabaseClient
             .from("platform_settings")
             .select("value")
             .eq("key","support_links")
             .maybeSingle();
         if(error)throw error;
-        const saved=data?.value||{};
+        let saved=data?.value||{};
+        if(typeof saved==="string"){
+            try{saved=JSON.parse(saved);}catch(_){saved={};}
+        }
         telegramUrl=normalizeCommunityGroupUrl(saved.telegram||saved.telegram_url||saved.telegram_group_url);
-        whatsappUrl=normalizeCommunityGroupUrl(saved.whatsapp||saved.whatsapp_url||saved.whatsapp_group_url);
+        whatsappUrl=normalizeCommunityWhatsAppUrl(saved.whatsapp||saved.whatsapp_url||saved.whatsapp_group_url);
     }catch(error){
-        console.warn("Admin-managed support links could not be loaded:",error);
+        loadError=error;
+        console.error("Could not load Admin-managed community links from platform_settings/support_links:",error);
     }
 
-    // The main Discussion Group shortcut opens Telegram first, then WhatsApp.
-    // If neither has been saved yet, retain the dashboard's previous Telegram destination.
-    const discussionUrl=telegramUrl||whatsappUrl||DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL;
-    const visibleTelegramUrl=telegramUrl||DEFAULT_MEMBER_TELEGRAM_DISCUSSION_URL;
-    document.querySelectorAll('[data-community-link="discussion"]').forEach(link=>{
-        link.href=discussionUrl;
-        link.target="_blank";
-        link.rel="noopener noreferrer";
-    });
-    document.querySelectorAll('[data-community-link="telegram"]').forEach(link=>{
-        link.href=visibleTelegramUrl;
-        link.hidden=!visibleTelegramUrl;
+    // Never send members to an old hard-coded invite link. The Admin-saved URL is the only source.
+    document.querySelectorAll('[data-community-link="discussion"],[data-community-link="telegram"]').forEach(link=>{
+        if(telegramUrl){
+            link.href=telegramUrl;
+            link.removeAttribute("aria-disabled");
+            link.removeAttribute("tabindex");
+            link.classList.remove("community-link-unavailable");
+        }else{
+            link.removeAttribute("href");
+            link.setAttribute("aria-disabled","true");
+            link.setAttribute("tabindex","-1");
+            link.classList.add("community-link-unavailable");
+            link.title=loadError?"Telegram link is temporarily unavailable. Please try again later.":"Telegram group link has not been configured by Admin yet.";
+        }
         link.target="_blank";
         link.rel="noopener noreferrer";
     });
@@ -3713,13 +3728,25 @@ async function loadMemberCommunityLinks(){
         if(whatsappUrl){
             link.href=whatsappUrl;
             link.hidden=false;
+            link.removeAttribute("aria-disabled");
         }else{
             link.removeAttribute("href");
             link.hidden=true;
+            link.setAttribute("aria-disabled","true");
         }
         link.target="_blank";
         link.rel="noopener noreferrer";
     });
+}
+function normalizeCommunityWhatsAppUrl(raw){
+    const value=String(raw||"").trim();
+    if(!value)return "";
+    try{
+        const parsed=new URL(value);
+        const host=parsed.hostname.toLowerCase().replace(/^www\./,"");
+        if(parsed.protocol==="https:"&&(host==="chat.whatsapp.com"||host==="wa.me"))return parsed.href;
+    }catch(_){}
+    return "";
 }
 
 async function loadCEOTelegramSetting(){
