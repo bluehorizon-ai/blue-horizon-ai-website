@@ -2166,7 +2166,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <div class="earnings-ledger-head">
             <div>
                 <h2>Premium Activity Center</h2>
-                <p>Your deposits, withdrawals, task rewards, and invitation earnings — beautifully organized.</p>
+                <p>Your daily check-ins, redeemed reward codes, task rewards, invitation earnings, and payment activity — beautifully organized.</p>
             </div>
             <button type="button" class="overview-refresh-btn" id="ledgerRefreshBtn" onclick="loadEarningsLedger()">
                 <span class="sync-spin">&#8635;</span>
@@ -5042,7 +5042,7 @@ function renderEarningsLedger(){
     let withdrawnSum=0;
     for(const item of earningsLedgerEntries){
         const st=String(item.status||"").toUpperCase();
-        if(item.category==="TASK"||item.category==="INVITE"||item.category==="REWARD_CODE"){
+        if(item.category==="TASK"||item.category==="INVITE"||item.category==="REWARD_CODE"||item.category==="DAILY_CHECKIN"){
             if(st==="APPROVED"||st==="CREDITED"||st==="COMPLETED"){
                 earnedSum+=Math.abs(Number(item.amount||0));
             }
@@ -5062,7 +5062,7 @@ function renderEarningsLedger(){
 
     const filtered=earningsLedgerEntries.filter(entry=>{
         if(earningsLedgerFilter==="EARNINGS"){
-            return entry.category==="TASK"||entry.category==="INVITE"||entry.category==="REWARD_CODE";
+            return entry.category==="TASK"||entry.category==="INVITE"||entry.category==="REWARD_CODE"||entry.category==="DAILY_CHECKIN";
         }
         if(earningsLedgerFilter==="WITHDRAWAL"){
             return entry.category==="WITHDRAWAL";
@@ -5082,14 +5082,14 @@ function renderEarningsLedger(){
     }
 
     if(!filtered.length){
-        listEl.innerHTML='<div class="earnings-empty-state">No entries match this filter yet. Approved task completions, invitation rewards, and withdrawal requests will appear here automatically.</div>';
+        listEl.innerHTML='<div class="earnings-empty-state">No entries match this filter yet. Daily check-in rewards, redeemed reward codes, task completions, invitation rewards, and payment activity will appear here automatically.</div>';
         return;
     }
 
     listEl.innerHTML=visibleEntries.map(item=>{
         const cat=item.category||"TASK";
-        const badgeClass=cat==="INVITE"?"invite":(cat==="REWARD_CODE"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task")));
-        const icon=cat==="INVITE"||cat==="REWARD_CODE"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;"));
+        const badgeClass=cat==="INVITE"?"invite":(cat==="REWARD_CODE"||cat==="DAILY_CHECKIN"?"invite":(cat==="WITHDRAWAL"?"withdrawal":(cat==="DEPOSIT"?"deposit":"task")));
+        const icon=cat==="INVITE"||cat==="REWARD_CODE"||cat==="DAILY_CHECKIN"?"&#10023;":(cat==="WITHDRAWAL"?"&#127974;":(cat==="DEPOSIT"?"↓":"&#10003;"));
         const stUpper=String(item.status||"PENDING").toUpperCase();
         const isDeclined=(stUpper==="DECLINED"||stUpper==="REJECTED");
         const chipClass=stUpper==="APPROVED"?"approved":(isDeclined?"declined":"pending");
@@ -5223,6 +5223,18 @@ async function loadEarningsLedger(){
                 const tier=String(reward.team_tier||"").trim().toUpperCase();
                 const teamLabel=tier==="A"?"Team A":(tier==="B"?"Team B":(tier==="C"?"Team C":"Invitation Reward"));
                 entries.push({category:"INVITE",direction:"credit",title:"Invitation Reward",badgeLabel:teamLabel,amount,status:"CREDITED",detail:teamLabel+" referral reward",timestamp:reward.created_at});
+            }
+        }
+
+        // Daily check-in rewards (read securely through a member-scoped RPC).
+        const {data:checkinRows,error:checkinErr}=await supabaseClient
+            .rpc("get_my_daily_checkin_earnings");
+        if(checkinErr)console.warn("Daily check-in earnings query failed:",checkinErr);
+        if(Array.isArray(checkinRows)){
+            for(const claim of checkinRows){
+                const amount=Number(claim.amount||0);
+                if(amount<=0)continue;
+                entries.push({category:"DAILY_CHECKIN",direction:"credit",title:"Daily Check-in Reward",badgeLabel:"Daily Check-in",amount,status:"CREDITED",detail:"Daily check-in #"+String(claim.claim_number||1),timestamp:claim.claimed_at||claim.claim_date});
             }
         }
 
