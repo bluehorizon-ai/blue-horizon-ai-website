@@ -2438,7 +2438,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
     <div id="withdrawalAccessNotice" style="display:none;margin-top:12px;padding:14px 15px;border:1px solid #d8e2f3;border-radius:14px;background:linear-gradient(120deg,#f2f7ff,#fffaf0);color:#17345d;box-shadow:0 7px 18px rgba(16,36,71,.07);font-size:12px;line-height:1.65" role="status" aria-live="polite"></div>
     <div class="task-file-hint" id="withdrawalScheduleHint" style="margin-top:8px">Withdrawal availability is checked using the administrator's current schedule (Ethiopia time).</div>
     <div class="payment-message" id="paymentMessage" role="status"></div>
-    <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" data-customer-service-link target="_blank" rel="noopener noreferrer">&#9992; CONTACT OFFICIAL CUSTOMER SERVICE</a>
+    <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer">&#9992; CONTACT OFFICIAL CUSTOMER SERVICE</a>
     <div class="payment-disclaimer"><strong>Important:</strong> Submitting a withdrawal immediately deducts the requested amount from your balance so it cannot be spent twice; if declined by management, the amount is refunded. <span id="withdrawalFeeDisclaimer">Your applicable withdrawal fee and estimated net payout are shown in the request summary.</span></div>
 </div>
 
@@ -2510,10 +2510,10 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <div class="telegram-icon"><svg viewBox="0 0 24 24" fill="#229ED9" aria-hidden="true"><path d="M21.9 4.2c.2-1-.8-1.8-1.7-1.4L2.6 9.7c-1.2.5-1.2 2.2.1 2.6l4.5 1.4 1.7 5.2c.4 1.1 1.8 1.3 2.5.4l2.5-3.1 4.6 3.4c.9.7 2.2.2 2.4-.9l3-14.5ZM9.2 13.1l8.9-5.8-7.2 7.1-.3 3.1-1.4-4.4Z"/></svg></div>
         <h3>Blue Horizon AI Customer Service</h3>
         <p style="color:#7b8798;font-size:14px;line-height:1.8;margin-bottom:25px">Do you have a question or need assistance with your account, membership, tasks or payments? Our customer service team is ready to help you.</p>
-        <a href="https://t.me/Blue_Horizon_Service1" data-customer-service-link target="_blank" rel="noopener noreferrer" class="telegram-button">Contact Us on Telegram</a>
-        <p style="color:#98a2b1;font-size:12px;margin-top:17px">Official Telegram: <span data-customer-service-username>@Blue_Horizon_Service1</span></p>
+        <a href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer" class="telegram-button">Contact Us on Telegram</a>
+        <p style="color:#98a2b1;font-size:12px;margin-top:17px">Official Telegram: @Blue_Horizon_Service1</p>
         <div class="telegram-links">
-            <a class="telegram-link" data-telegram-channel-link href="#" target="_blank" rel="noopener noreferrer">&#9992; OFFICIAL CHANNEL</a>
+            <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; OFFICIAL CHANNEL</a>
             <a class="telegram-link member-discussion-link" data-community-link="telegram" href="#" target="_blank" rel="noopener noreferrer">&#9673; TELEGRAM DISCUSSION GROUP</a>
             <a class="telegram-link member-discussion-link" data-community-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>&#9673; WHATSAPP GROUP</a>
         </div>
@@ -3686,12 +3686,8 @@ function normalizeCommunityGroupUrl(raw){
     }catch(_){}
     return "";
 }
-function normalizeCustomerServiceUsername(raw){
-    const username=String(raw||"").trim().replace(/^@+/,"");
-    return /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username)?username:"";
-}
 async function loadMemberCommunityLinks(){
-    let telegramUrl="",telegramChannelUrl="",whatsappUrl="",loadError=null;
+    let telegramUrl="",whatsappUrl="",loadError=null;
     try{
         // This is the exact record written by Admin > Telegram & WhatsApp Settings.
         const {data,error}=await supabaseClient
@@ -3705,23 +3701,7 @@ async function loadMemberCommunityLinks(){
             try{saved=JSON.parse(saved);}catch(_){saved={};}
         }
         telegramUrl=normalizeCommunityGroupUrl(saved.telegram||saved.telegram_url||saved.telegram_group_url);
-        telegramChannelUrl=normalizeCommunityGroupUrl(saved.telegram_channel||saved.telegram_channel_url||saved.channel_url);
         whatsappUrl=normalizeCommunityWhatsAppUrl(saved.whatsapp||saved.whatsapp_url||saved.whatsapp_group_url);
-        const serviceUsername=normalizeCustomerServiceUsername(saved.customer_service_username||saved.customer_service||"Blue_Horizon_Service1");
-        const serviceUrl=serviceUsername?"https://t.me/"+serviceUsername:"";
-        document.querySelectorAll("[data-customer-service-link]").forEach(link=>{
-            if(serviceUrl){link.href=serviceUrl;link.removeAttribute("aria-disabled");link.removeAttribute("tabindex");}
-            else{link.removeAttribute("href");link.setAttribute("aria-disabled","true");link.setAttribute("tabindex","-1");}
-            link.target="_blank";link.rel="noopener noreferrer";
-        });
-        document.querySelectorAll("[data-customer-service-username]").forEach(node=>{
-            node.textContent=serviceUsername?"@"+serviceUsername:"Not configured";
-        });
-        document.querySelectorAll("[data-telegram-channel-link]").forEach(link=>{
-            if(telegramChannelUrl){link.href=telegramChannelUrl;link.hidden=false;link.removeAttribute("aria-disabled");}
-            else{link.removeAttribute("href");link.hidden=true;link.setAttribute("aria-disabled","true");}
-            link.target="_blank";link.rel="noopener noreferrer";
-        });
     }catch(error){
         loadError=error;
         console.error("Could not load Admin-managed community links from platform_settings/support_links:",error);
@@ -8256,6 +8236,227 @@ async function claimDailyCheckin(){
 #paymentHistory .payment-review-note-heading strong{color:#81632e!important;font-size:10px!important;font-weight:950!important;letter-spacing:1px!important}
 #paymentHistory .payment-review-note-text{color:#35475f!important;font-size:13px!important;font-weight:550!important;line-height:1.6!important;overflow-wrap:anywhere!important}
 @media(max-width:520px){#paymentHistory .bh-transaction-row>.payment-review-note{padding:12px 13px!important;border-radius:14px!important}#paymentHistory .payment-review-note-text{font-size:12.5px!important}}
+</style>
+
+
+<style id="bh-program-highlights-signature">
+/* BLUE HORIZON AI — SIGNATURE PROGRAM HIGHLIGHTS */
+#programModal.program-overlay{
+  padding:clamp(8px,2.5vw,22px)!important;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(44,133,235,.18),transparent 32%),
+    rgba(3,13,31,.84)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  backdrop-filter:blur(16px)!important;
+}
+#programModal .program-modal{
+  width:min(100%,650px)!important;
+  max-height:min(91dvh,940px)!important;
+  padding:clamp(13px,3.2vw,25px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#9db9df transparent;
+  border:1px solid rgba(183,211,245,.75)!important;
+  border-radius:26px!important;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(218,235,255,.8),transparent 34%),
+    linear-gradient(160deg,#fff 0%,#f7faff 58%,#f1f6ff 100%)!important;
+  box-shadow:0 34px 100px rgba(0,8,25,.48),0 0 0 5px rgba(255,255,255,.055),inset 0 1px #fff!important;
+}
+#programModal .program-modal::-webkit-scrollbar{width:5px}
+#programModal .program-modal::-webkit-scrollbar-thumb{background:linear-gradient(#7eb8f0,#9b9ee8);border-radius:99px}
+#programModal .program-header{
+  isolation:isolate;
+  position:relative;
+  overflow:hidden;
+  padding:clamp(22px,5vw,32px)!important;
+  margin:0 0 17px!important;
+  border:1px solid rgba(183,220,255,.35)!important;
+  border-radius:22px!important;
+  background:
+    radial-gradient(circle at 90% 8%,rgba(255,220,143,.24),transparent 34%),
+    radial-gradient(circle at 5% 100%,rgba(42,190,220,.23),transparent 40%),
+    linear-gradient(125deg,#06152e 0%,#103d79 48%,#1769c8 76%,#3b3b91 100%)!important;
+  box-shadow:0 16px 34px rgba(12,48,103,.24),inset 0 1px rgba(255,255,255,.16)!important;
+}
+#programModal .program-header:before{
+  content:"";
+  position:absolute;z-index:-1;
+  width:230px;height:230px;right:-105px;top:-135px;
+  border:1px solid rgba(255,224,160,.35);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.025);
+}
+#programModal .program-header:after{
+  content:"";
+  position:absolute;z-index:-1;left:-40%;top:0;width:45%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.075),transparent);
+  transform:skewX(-18deg);animation:bhProgramSheen 9s ease-in-out infinite;
+}
+@keyframes bhProgramSheen{0%,65%,100%{left:-45%}82%{left:115%}}
+#programModal .program-header h2{
+  color:#fff!important;
+  font-size:clamp(20px,5vw,27px)!important;
+  line-height:1.18!important;
+  letter-spacing:.015em!important;
+  font-weight:950!important;
+  margin:0 0 14px!important;
+  padding-right:35px!important;
+  text-shadow:0 3px 14px rgba(0,0,0,.22);
+}
+#programModal .program-header p:first-of-type{
+  display:inline-flex!important;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  padding:8px 13px!important;
+  margin:0 0 13px!important;
+  border:1px solid rgba(246,218,157,.48)!important;
+  border-radius:999px!important;
+  background:linear-gradient(120deg,rgba(255,255,255,.13),rgba(255,255,255,.055))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12);
+  color:#ffe6a9!important;
+  font-size:10px!important;
+  letter-spacing:1.55px!important;
+  font-weight:950!important;
+}
+#programModal .program-header p:last-of-type{
+  max-width:55ch!important;
+  color:#e4efff!important;
+  font-size:clamp(12px,3.1vw,14px)!important;
+  line-height:1.65!important;
+  font-weight:500!important;
+}
+#programModal .modal-close{
+  z-index:5!important;
+  top:13px!important;right:13px!important;
+  width:39px!important;height:39px!important;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.78)!important;
+  background:linear-gradient(145deg,#fff,#eaf2ff)!important;
+  color:#12345c!important;
+  font-size:25px!important;
+  font-weight:700;
+  box-shadow:0 7px 20px rgba(0,0,0,.2)!important;
+}
+#programModal .program-item{
+  position:relative;
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:15px!important;
+  padding:17px!important;
+  margin:11px 0!important;
+  border:1px solid #e0e9f5!important;
+  border-radius:19px!important;
+  background:linear-gradient(135deg,#fff 0%,#f8fbff 72%,#f2f7ff 100%)!important;
+  box-shadow:0 7px 20px rgba(13,43,82,.055),inset 0 1px #fff!important;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease!important;
+}
+#programModal .program-item:before{
+  content:"";
+  position:absolute;left:0;top:17px;bottom:17px;width:3px;
+  border-radius:0 5px 5px 0;
+  background:linear-gradient(180deg,#4e9ee9,#7d7be2);
+  opacity:.8;
+}
+#programModal .program-item:hover{
+  transform:translateY(-2px)!important;
+  border-color:#bfd5ef!important;
+  box-shadow:0 13px 27px rgba(13,55,105,.095)!important;
+}
+#programModal .program-item .emoji{
+  flex:0 0 49px!important;width:49px!important;height:49px!important;
+  display:grid!important;place-items:center!important;
+  border:1px solid rgba(94,151,218,.13);
+  border-radius:15px!important;
+  background:linear-gradient(145deg,#eaf3ff,#e8eaff)!important;
+  box-shadow:0 6px 14px rgba(45,91,155,.09),inset 0 1px #fff!important;
+  font-size:23px!important;
+}
+#programModal .program-item>div:last-child{min-width:0;flex:1}
+#programModal .program-item h3{
+  margin:2px 0 6px!important;
+  color:#102b50!important;
+  font-size:clamp(13px,3.4vw,15px)!important;
+  line-height:1.38!important;
+  letter-spacing:-.02em!important;
+  font-weight:900!important;
+}
+#programModal .program-item p{
+  margin:0!important;
+  color:#687b95!important;
+  font-size:clamp(11.5px,3vw,13px)!important;
+  line-height:1.62!important;
+  font-weight:500!important;
+}
+#programModal .program-item.highlight-withdrawal{
+  border-color:#c7d5fa!important;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(255,255,255,.72),transparent 38%),
+    linear-gradient(125deg,#eaf2ff 0%,#f0efff 58%,#f8f5ff 100%)!important;
+}
+#programModal .program-item.highlight-withdrawal:before{background:linear-gradient(#367de0,#7863dc)}
+#programModal .program-item.highlight-withdrawal .emoji{
+  background:linear-gradient(145deg,#2169d2,#6254c7)!important;
+  color:#fff!important;border-color:rgba(255,255,255,.3)!important;
+}
+#programModal .program-item.highlight-withdrawal h3{color:#263e91!important}
+#programModal .program-item.highlight-timing{
+  border-color:#c9e4f1!important;
+  background:linear-gradient(125deg,#eaf7ff,#eff6ff 55%,#f4f3ff)!important;
+}
+#programModal .program-item.highlight-timing:before{background:linear-gradient(#1597b5,#4d7bdc)}
+#programModal .program-item.highlight-timing .emoji{
+  background:linear-gradient(145deg,#087fa8,#426bc5)!important;
+  color:#fff!important;
+}
+#programModal .program-item.highlight-timing h3{color:#145579!important}
+#programModal .program-disclaimer{
+  margin:16px 0 13px!important;
+  padding:15px 16px!important;
+  border:1px solid #d9e5f3!important;
+  border-radius:16px!important;
+  background:linear-gradient(125deg,#f0f6ff,#f7f8ff 65%,#fffaf0)!important;
+  color:#526985!important;
+  font-size:11px!important;
+  line-height:1.7!important;
+  box-shadow:inset 0 1px #fff;
+}
+#programModal .program-disclaimer strong{color:#163e70!important;font-weight:900}
+#programModal .continue-button{
+  min-height:54px!important;
+  margin-top:16px!important;
+  border:1px solid rgba(255,255,255,.18)!important;
+  border-radius:15px!important;
+  background:linear-gradient(110deg,#071a36 0%,#1455a3 54%,#286fd0 78%,#4d4b9f 100%)!important;
+  color:#fff!important;
+  font-size:12px!important;
+  font-weight:950!important;
+  letter-spacing:.9px!important;
+  box-shadow:0 12px 25px rgba(17,73,139,.24),inset 0 1px rgba(255,255,255,.17)!important;
+}
+#programModal .continue-button:hover{transform:translateY(-2px)!important;filter:brightness(1.06)}
+@media(max-width:520px){
+  #programModal.program-overlay{align-items:center!important;padding:7px!important}
+  #programModal .program-modal{
+    width:100%!important;max-width:100%!important;
+    max-height:91dvh!important;
+    padding:12px!important;border-radius:21px!important;
+  }
+  #programModal .program-header{padding:21px 16px!important;margin-bottom:12px!important;border-radius:17px!important}
+  #programModal .program-header h2{font-size:20px!important;padding-right:35px!important}
+  #programModal .program-header p:last-of-type{font-size:12.5px!important;line-height:1.58!important}
+  #programModal .program-item{gap:12px!important;padding:13px 12px!important;margin:8px 0!important;border-radius:16px!important}
+  #programModal .program-item .emoji{flex-basis:43px!important;width:43px!important;height:43px!important;font-size:21px!important;border-radius:13px!important}
+  #programModal .program-item h3{font-size:13.5px!important}
+  #programModal .program-item p{font-size:12px!important;line-height:1.55!important}
+  #programModal .program-disclaimer{padding:12px!important;font-size:10.5px!important}
+  #programModal .continue-button{min-height:49px!important;font-size:11.5px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #programModal .program-header:after{animation:none!important}
+  #programModal .program-item,#programModal .continue-button{transition:none!important}
+}
 </style>
 
 </body>
