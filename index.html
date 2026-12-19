@@ -5274,20 +5274,37 @@ async function loadEarningsLedger(){
             }
         }
 
-        // One-time member reward code credits.
-        const {data:rewardRows,error:rewardErr}=await supabaseClient
-            .from("reward_code_redemptions")
-            .select("id,code,amount,redeemed_at")
-            .eq("member_id",currentUser.id)
-            .order("redeemed_at",{ascending:false})
-            .limit(100);
-        if(rewardErr)console.warn("Reward code history query failed:",rewardErr);
-        if(Array.isArray(rewardRows)){
-            for(const reward of rewardRows){
-                const amount=Number(reward.amount||0);
-                if(amount<=0)continue;
-                entries.push({category:"REWARD_CODE",direction:"credit",title:"Private Reward Redemption",badgeLabel:"Private Reward",amount,status:"CREDITED",detail:"Reward code redeemed",timestamp:reward.redeemed_at});
+        // One-time private reward redemptions. Support either recipient column
+        // used by existing deployments (member_id or user_id), and tolerate
+        // optional column-name differences without hiding valid ledger rows.
+        const rewardRowsById=new Map();
+        const rewardRecipientQueries=[
+            supabaseClient.from("reward_code_redemptions").select("*").eq("member_id",currentUser.id).limit(100),
+            supabaseClient.from("reward_code_redemptions").select("*").eq("user_id",currentUser.id).limit(100)
+        ];
+        const rewardResults=await Promise.all(rewardRecipientQueries);
+        for(let i=0;i<rewardResults.length;i++){
+            const result=rewardResults[i];
+            if(result.error){
+                console.warn("Private reward history lookup ("+(i===0?"member_id":"user_id")+"):",result.error.message||result.error);
+                continue;
             }
+            if(Array.isArray(result.data)){
+                for(const row of result.data){
+                    const rowId=row.id==null?JSON.stringify(row):String(row.id);
+                    rewardRowsById.set(rowId,row);
+                }
+            }
+        }
+        const rewardRows=Array.from(rewardRowsById.values()).sort((a,b)=>{
+            const ta=new Date(a.redeemed_at||a.created_at||a.claimed_at||0).getTime()||0;
+            const tb=new Date(b.redeemed_at||b.created_at||b.claimed_at||0).getTime()||0;
+            return tb-ta;
+        });
+        for(const reward of rewardRows){
+            const amount=Number(reward.amount??reward.reward_amount??reward.credited_amount??0);
+            if(amount<=0)continue;
+            entries.push({category:"REWARD_CODE",direction:"credit",title:"Private Reward Redemption",badgeLabel:"Private Reward",amount,status:"CREDITED",detail:"Reward code redeemed",timestamp:reward.redeemed_at||reward.created_at||reward.claimed_at||null});
         }
 
         entries.sort((a,b)=>{
