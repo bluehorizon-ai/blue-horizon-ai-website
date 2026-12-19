@@ -2438,7 +2438,7 @@ td,th{border-color:rgba(22,48,82,.08)!important}
     <div id="withdrawalAccessNotice" style="display:none;margin-top:12px;padding:14px 15px;border:1px solid #d8e2f3;border-radius:14px;background:linear-gradient(120deg,#f2f7ff,#fffaf0);color:#17345d;box-shadow:0 7px 18px rgba(16,36,71,.07);font-size:12px;line-height:1.65" role="status" aria-live="polite"></div>
     <div class="task-file-hint" id="withdrawalScheduleHint" style="margin-top:8px">Withdrawal availability is checked using the administrator's current schedule (Ethiopia time).</div>
     <div class="payment-message" id="paymentMessage" role="status"></div>
-    <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer">&#9992; CONTACT OFFICIAL CUSTOMER SERVICE</a>
+    <a class="payment-support" href="https://t.me/Blue_Horizon_Service1" data-customer-service-link target="_blank" rel="noopener noreferrer">&#9992; CONTACT OFFICIAL CUSTOMER SERVICE</a>
     <div class="payment-disclaimer"><strong>Important:</strong> Submitting a withdrawal immediately deducts the requested amount from your balance so it cannot be spent twice; if declined by management, the amount is refunded. <span id="withdrawalFeeDisclaimer">Your applicable withdrawal fee and estimated net payout are shown in the request summary.</span></div>
 </div>
 
@@ -2510,10 +2510,10 @@ td,th{border-color:rgba(22,48,82,.08)!important}
         <div class="telegram-icon"><svg viewBox="0 0 24 24" fill="#229ED9" aria-hidden="true"><path d="M21.9 4.2c.2-1-.8-1.8-1.7-1.4L2.6 9.7c-1.2.5-1.2 2.2.1 2.6l4.5 1.4 1.7 5.2c.4 1.1 1.8 1.3 2.5.4l2.5-3.1 4.6 3.4c.9.7 2.2.2 2.4-.9l3-14.5ZM9.2 13.1l8.9-5.8-7.2 7.1-.3 3.1-1.4-4.4Z"/></svg></div>
         <h3>Blue Horizon AI Customer Service</h3>
         <p style="color:#7b8798;font-size:14px;line-height:1.8;margin-bottom:25px">Do you have a question or need assistance with your account, membership, tasks or payments? Our customer service team is ready to help you.</p>
-        <a href="https://t.me/Blue_Horizon_Service1" target="_blank" rel="noopener noreferrer" class="telegram-button">Contact Us on Telegram</a>
-        <p style="color:#98a2b1;font-size:12px;margin-top:17px">Official Telegram: @Blue_Horizon_Service1</p>
+        <a href="https://t.me/Blue_Horizon_Service1" data-customer-service-link target="_blank" rel="noopener noreferrer" class="telegram-button">Contact Us on Telegram</a>
+        <p style="color:#98a2b1;font-size:12px;margin-top:17px">Official Telegram: <span data-customer-service-username>@Blue_Horizon_Service1</span></p>
         <div class="telegram-links">
-            <a class="telegram-link" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; OFFICIAL CHANNEL</a>
+            <a class="telegram-link" data-telegram-channel-link href="#" target="_blank" rel="noopener noreferrer">&#9992; OFFICIAL CHANNEL</a>
             <a class="telegram-link member-discussion-link" data-community-link="telegram" href="#" target="_blank" rel="noopener noreferrer">&#9673; TELEGRAM DISCUSSION GROUP</a>
             <a class="telegram-link member-discussion-link" data-community-link="whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>&#9673; WHATSAPP GROUP</a>
         </div>
@@ -3686,8 +3686,12 @@ function normalizeCommunityGroupUrl(raw){
     }catch(_){}
     return "";
 }
+function normalizeCustomerServiceUsername(raw){
+    const username=String(raw||"").trim().replace(/^@+/,"");
+    return /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(username)?username:"";
+}
 async function loadMemberCommunityLinks(){
-    let telegramUrl="",whatsappUrl="",loadError=null;
+    let telegramUrl="",telegramChannelUrl="",whatsappUrl="",loadError=null;
     try{
         // This is the exact record written by Admin > Telegram & WhatsApp Settings.
         const {data,error}=await supabaseClient
@@ -3701,7 +3705,23 @@ async function loadMemberCommunityLinks(){
             try{saved=JSON.parse(saved);}catch(_){saved={};}
         }
         telegramUrl=normalizeCommunityGroupUrl(saved.telegram||saved.telegram_url||saved.telegram_group_url);
+        telegramChannelUrl=normalizeCommunityGroupUrl(saved.telegram_channel||saved.telegram_channel_url||saved.channel_url);
         whatsappUrl=normalizeCommunityWhatsAppUrl(saved.whatsapp||saved.whatsapp_url||saved.whatsapp_group_url);
+        const serviceUsername=normalizeCustomerServiceUsername(saved.customer_service_username||saved.customer_service||"Blue_Horizon_Service1");
+        const serviceUrl=serviceUsername?"https://t.me/"+serviceUsername:"";
+        document.querySelectorAll("[data-customer-service-link]").forEach(link=>{
+            if(serviceUrl){link.href=serviceUrl;link.removeAttribute("aria-disabled");link.removeAttribute("tabindex");}
+            else{link.removeAttribute("href");link.setAttribute("aria-disabled","true");link.setAttribute("tabindex","-1");}
+            link.target="_blank";link.rel="noopener noreferrer";
+        });
+        document.querySelectorAll("[data-customer-service-username]").forEach(node=>{
+            node.textContent=serviceUsername?"@"+serviceUsername:"Not configured";
+        });
+        document.querySelectorAll("[data-telegram-channel-link]").forEach(link=>{
+            if(telegramChannelUrl){link.href=telegramChannelUrl;link.hidden=false;link.removeAttribute("aria-disabled");}
+            else{link.removeAttribute("href");link.hidden=true;link.setAttribute("aria-disabled","true");}
+            link.target="_blank";link.rel="noopener noreferrer";
+        });
     }catch(error){
         loadError=error;
         console.error("Could not load Admin-managed community links from platform_settings/support_links:",error);
