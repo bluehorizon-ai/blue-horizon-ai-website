@@ -3868,10 +3868,14 @@ async function loadMemberTaskSchedule(){
     return memberTaskSchedule;
 }
 function isWithinMemberTaskSchedule(now,schedule){
+    // Admin task_schedule stores days as 1=Monday ... 7=Sunday,
+    // while getEthiopiaScheduleNow() returns 0=Sunday ... 6=Saturday.
+    // Convert the dashboard day to the admin format before checking access.
+    const adminDay=Number(now.day)===0?7:Number(now.day);
     const allowedDays=(schedule.days||[]).map(Number);
     const start=taskScheduleMinutes(schedule.start_time,180);
     const end=taskScheduleMinutes(schedule.end_time,1320);
-    return allowedDays.includes(now.day)&&now.minutes>=start&&now.minutes<end;
+    return allowedDays.includes(adminDay)&&now.minutes>=start&&now.minutes<end;
 }
 
 async function loadTasks(){
