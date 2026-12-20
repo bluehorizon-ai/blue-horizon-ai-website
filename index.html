@@ -8439,6 +8439,7 @@ async function claimDailyCheckin(){
  "use strict";
  const BUCKET="support-attachments";
  let conversation=null,channel=null,selectedFile=null,initialized=false,memberSupportBlocked=false;
+ let supportRenderSignature="",supportLoadInFlight=false,supportLoadAgain=false;
  const $c=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const dateLabel=v=>v?new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
@@ -8491,6 +8492,8 @@ async function claimDailyCheckin(){
  }
  async function loadMessages(){
   if(!conversation)return;
+  if(supportLoadInFlight){supportLoadAgain=true;return;}
+  supportLoadInFlight=true;
   const box=$c("bhSupportMessages");
   try{
    const {data,error}=await supabaseClient.from("support_messages").select("id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read,deleted_for_everyone").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(1000);
@@ -8513,7 +8516,9 @@ async function claimDailyCheckin(){
     if(readError)console.warn("Support read status:",readError.message);
     rows.forEach(m=>{if(m.sender_role==="admin"&&unread.includes(m.id))m.is_read=true;});
    }
-   if(!rows.length){box.innerHTML='<div class="bh-support-msg">Hello! How can we help you today?</div>';return}
+   if(!rows.length){const empty='<div class="bh-support-msg">Hello! How can we help you today?</div>';if(supportRenderSignature!=="empty"){box.innerHTML=empty;supportRenderSignature="empty";}return}
+   const wasNearBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<110;
+   const previousScrollTop=box.scrollTop;
    const html=await Promise.all(rows.map(async m=>{
     const url=m.attachment_url?await attachmentUrl(m.attachment_url):"";
     const type=String(m.attachment_type||"").toLowerCase();
@@ -8528,8 +8533,18 @@ async function claimDailyCheckin(){
     const messageClass=m.sender_role==="member"?"mine member":"admin";
     return '<div class="bh-support-msg '+messageClass+'">'+content+'<time>'+(m.sender_role==="member"?"You":"Online support")+' · '+esc(dateLabel(m.created_at))+'</time>'+actions+(m.sender_role==='member'&&m.is_read?'<span class="bh-support-seen">Seen ✓✓</span>':(m.sender_role==='admin'?'<span class="bh-support-delivered">Delivered ✓✓</span>':''))+'</div>';
    }));
-   box.innerHTML=html.join("");requestAnimationFrame(()=>{box.scrollTo({top:box.scrollHeight,behavior:"smooth"});});
-  }catch(err){box.innerHTML='<div class="bh-support-msg">Unable to load messages. Please try again.</div>';console.warn("Member support load:",err)}
+   const nextHtml=html.join("");
+   const signature=rows.map(m=>[m.id,m.is_read,m.deleted_for_everyone,m.body,m.attachment_url].join("|")).join("~");
+   if(signature!==supportRenderSignature){
+    const firstRender=!supportRenderSignature;
+    box.innerHTML=nextHtml;supportRenderSignature=signature;
+    requestAnimationFrame(()=>{
+     if(firstRender||wasNearBottom){box.scrollTop=box.scrollHeight;}
+     else{box.scrollTop=previousScrollTop;}
+    });
+   }
+  }catch(err){console.warn("Member support load:",err);if(!box.children.length)box.innerHTML='<div class="bh-support-msg">Unable to load messages. Please try again.</div>';}
+  finally{supportLoadInFlight=false;if(supportLoadAgain){supportLoadAgain=false;void loadMessages();}}
  }
  async function uploadAttachment(file){
   if(!file)return null;
@@ -8680,6 +8695,35 @@ async function claimDailyCheckin(){
 .bh-support-hint{color:#8193a9;font-size:9px}
 @media(max-width:520px){#bhSupportLauncher{right:14px;bottom:16px}#bhSupportPanel{right:0;bottom:0;width:100vw;height:min(86dvh,720px);border-radius:22px 22px 0 0}}
 @media(prefers-reduced-motion:reduce){#bhSupportPanel,#bhSupportLauncher,#bhSupportLauncher *{animation:none!important;transition:none!important}}
+</style>
+
+
+<style id="bh-golden-signature-dashboard">
+:root{--bh-gold:#d8bd78;--bh-gold-bright:#f4dfa4;--bh-gold-deep:#9e7a35;--bh-ink:#07152b;--bh-navy:#0b1d39;--bh-panel:#102746;--bh-line:rgba(220,190,120,.22)}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 12% 0%,rgba(212,182,107,.10),transparent 34%),radial-gradient(ellipse at 92% 18%,rgba(42,83,139,.20),transparent 35%),#07152b!important;color:#edf2fa}
+body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+:where(.card,.panel,.stat-card,.dashboard-card,.section-card,.task-card,.balance-card,.profile-card,.vip-card,.announcement-card,.notification-card){border-color:var(--bh-line)!important;box-shadow:0 14px 38px rgba(0,0,0,.18)}
+:where(.card,.panel,.stat-card,.dashboard-card,.section-card,.task-card,.profile-card,.announcement-card,.notification-card){background:linear-gradient(145deg,rgba(20,43,73,.97),rgba(9,26,49,.98))!important}
+:where(h1,h2,h3,.section-title,.page-title){letter-spacing:-.035em}
+:where(button,.btn,[type=button],[type=submit]){transition:transform .18s ease,box-shadow .2s ease,filter .2s ease}
+:where(button,.btn,[type=button],[type=submit]):not(:disabled):active{transform:translateY(1px) scale(.985)}
+:where(.btn-primary,.primary-btn,.gold-btn,.btn.gold,[type=submit]){background:linear-gradient(125deg,#f3dfa5 0%,#d5b66c 48%,#aa843d 100%);color:#10213b;border:1px solid rgba(255,239,190,.55);box-shadow:0 7px 20px rgba(184,145,67,.20);font-weight:850}
+:where(input,select,textarea){accent-color:#d8bd78}
+:where(input:not([type=checkbox]):not([type=radio]),select,textarea){border-color:rgba(216,189,120,.28)!important}
+:where(input,select,textarea):focus{border-color:#d8bd78!important;box-shadow:0 0 0 3px rgba(216,189,120,.12)!important;outline:none}
+:where(a){text-decoration-color:rgba(216,189,120,.5)}
+:where(.badge,.pill,.tag){border-color:rgba(216,189,120,.28)}
+#bhSupportLauncher{background:linear-gradient(130deg,#f4dfa4,#d6b66c 60%,#a98440)!important;color:#10213b!important;border:1px solid rgba(255,238,190,.7)!important;box-shadow:0 12px 32px rgba(0,0,0,.35),0 0 0 1px rgba(216,189,120,.12)!important;font-weight:900!important}
+#bhSupportPanel{border:1px solid rgba(226,199,133,.55)!important;box-shadow:0 25px 75px rgba(0,0,0,.48)!important;background:#0a1a31!important}
+#bhSupportPanel .bh-support-head{background:linear-gradient(120deg,#132d50,#0a1a31)!important;border-bottom:1px solid rgba(216,189,120,.28)!important}
+#bhSupportPanel .bh-support-msg.member{background:linear-gradient(135deg,#f0d99b,#c8a75d)!important;color:#14233a!important;border:1px solid rgba(255,239,190,.65)!important}
+#bhSupportPanel .bh-support-msg.admin{background:linear-gradient(145deg,#18385f,#102846)!important;border:1px solid rgba(216,189,120,.25)!important;color:#f5f7fb!important}
+#bhSupportPanel .bh-support-compose{background:linear-gradient(180deg,#0d203a,#09182d)!important;border-top:1px solid rgba(216,189,120,.25)!important}
+#bhSupportPanel #bhSupportSend{background:linear-gradient(125deg,#f3dfa5,#d5b66c,#aa843d)!important;color:#10213b!important}
+#bhSupportPanel .bh-support-messages{overflow-anchor:auto;scroll-behavior:auto!important;contain:layout paint;}
+#bhSupportPanel .bh-support-msg{animation:bhGoldMessageIn .16s ease-out both;}
+@keyframes bhGoldMessageIn{from{opacity:.72;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#bhSupportPanel .bh-support-msg{animation:none!important}*{transition:none!important}}
 </style>
 
 </body>
