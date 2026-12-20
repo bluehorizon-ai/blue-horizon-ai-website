@@ -2083,6 +2083,10 @@ td,th{border-color:rgba(22,48,82,.08)!important}
 @media(max-width:520px){.bh-reward-vault{padding:21px 17px 17px}.bh-vault-topline{font-size:7px;letter-spacing:1px}.bh-reward-success-card{padding:26px 19px 20px}}
 </style>
 
+
+<style id="bhSupportPremiumDeleteStyles">
+#bhSupportDeleteConfirm{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(3,12,27,.78);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;font-family:inherit}#bhSupportDeleteConfirm.open{opacity:1;visibility:visible}#bhSupportDeleteConfirm .bh-delete-dialog{width:min(430px,100%);padding:27px 23px 21px;text-align:center;border-radius:25px;border:1px solid rgba(212,182,107,.7);background:linear-gradient(155deg,#102447 0%,#0b1930 68%,#132f55 100%);box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04);transform:translateY(12px) scale(.97);transition:transform .22s ease;color:#f5f7fc}#bhSupportDeleteConfirm.open .bh-delete-dialog{transform:translateY(0) scale(1)}#bhSupportDeleteConfirm .bh-delete-mark{width:48px;height:48px;margin:0 auto 12px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#e9d69d,#c5a657);color:#102447;font-size:25px;box-shadow:0 8px 22px rgba(212,182,107,.2)}#bhSupportDeleteConfirm .bh-delete-kicker{font-size:10px;font-weight:850;letter-spacing:1.8px;color:#e0c77f}#bhSupportDeleteConfirm h3{margin:12px 0 8px;font-size:22px;line-height:1.25;color:#fff}#bhSupportDeleteConfirm .bh-delete-desc{margin:0 auto 17px;max-width:340px;color:#cbd7e8;font-size:13px;line-height:1.65}#bhSupportDeleteConfirm .bh-delete-detail{padding:11px 10px;margin-bottom:19px;border-radius:12px;background:rgba(212,182,107,.1);border:1px solid rgba(212,182,107,.28);color:#f0d99c;font-size:10px;font-weight:850;letter-spacing:.8px}#bhSupportDeleteConfirm .bh-delete-dialog-actions{display:flex;gap:10px}#bhSupportDeleteConfirm button{flex:1;min-height:46px;border-radius:13px;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:.45px;cursor:pointer}#bhSupportDeleteConfirm .bh-delete-cancel{background:rgba(255,255,255,.08);border:1px solid rgba(210,222,240,.3);color:#e7edf7}#bhSupportDeleteConfirm .bh-delete-confirm{background:linear-gradient(135deg,#e6cd87,#c4a04c);border:1px solid #f0d99c;color:#102447;box-shadow:0 8px 18px rgba(0,0,0,.2)}#bhSupportDeleteConfirm small{display:block;margin-top:14px;color:#91a5c0;font-size:10px;line-height:1.5}#bhSupportActionToast{position:fixed;z-index:2147483001;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;pointer-events:none;max-width:calc(100vw - 30px);padding:13px 19px;border-radius:14px;background:linear-gradient(120deg,#102447,#1769e0);border:1px solid rgba(212,182,107,.55);box-shadow:0 12px 35px rgba(0,0,0,.35);color:#fff;font-family:inherit;font-size:13px;font-weight:700;line-height:1.4;text-align:center;transition:opacity .2s ease,transform .2s ease}#bhSupportActionToast.show{opacity:1;transform:translate(-50%,0)}#bhSupportActionToast.error{background:linear-gradient(120deg,#4a1720,#8e2935);border-color:#d77b85}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -8536,12 +8540,37 @@ async function claimDailyCheckin(){
   if(notice)notice.hidden=!memberSupportBlocked;
   if(form){form.classList.toggle("is-blocked",memberSupportBlocked);["bhSupportText","bhSupportAttachment","bhSupportSend"].forEach(id=>{const el=$c(id);if(el)el.disabled=memberSupportBlocked;});}
  }
+ function premiumMemberDeleteConfirm(scope,messageId){
+  const everyone=scope==="everyone";
+  return new Promise(resolve=>{
+   let layer=document.getElementById("bhSupportDeleteConfirm");
+   if(!layer){
+    layer=document.createElement("div");layer.id="bhSupportDeleteConfirm";
+    layer.innerHTML='<div class="bh-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="bhDeleteTitle"><div class="bh-delete-mark">✦</div><div class="bh-delete-kicker">BLUE HORIZON AI · SECURE CHAT</div><h3 id="bhDeleteTitle"></h3><p class="bh-delete-desc"></p><div class="bh-delete-detail"></div><div class="bh-delete-dialog-actions"><button type="button" class="bh-delete-cancel">CANCEL</button><button type="button" class="bh-delete-confirm">CONFIRM DELETE</button></div><small>Your choice will be applied securely to this conversation.</small></div>';
+    document.body.appendChild(layer);
+   }
+   layer.querySelector("h3").textContent=everyone?"Delete for everyone?":"Delete for me?";
+   layer.querySelector(".bh-delete-desc").textContent=everyone?"This message will be removed from both sides of the conversation. This action cannot be undone.":"This message will disappear from your chat only. Customer support will still be able to see it.";
+   layer.querySelector(".bh-delete-detail").textContent=everyone?"BOTH SIDES · PERMANENT MESSAGE REMOVAL":"YOUR VIEW · ONLY YOU WILL BE AFFECTED";
+   const cancel=layer.querySelector(".bh-delete-cancel"),confirmBtn=layer.querySelector(".bh-delete-confirm");
+   const finish=value=>{layer.classList.remove("open");cancel.onclick=null;confirmBtn.onclick=null;layer.onclick=null;document.removeEventListener("keydown",onKey);resolve(value)};
+   const onKey=e=>{if(e.key==="Escape")finish(false)};
+   cancel.onclick=()=>finish(false);confirmBtn.onclick=()=>finish(true);layer.onclick=e=>{if(e.target===layer)finish(false)};
+   document.addEventListener("keydown",onKey);layer.classList.add("open");confirmBtn.focus();
+  });
+ }
+ function showMemberSupportToast(message,isError=false){
+  let toast=document.getElementById("bhSupportActionToast");
+  if(!toast){toast=document.createElement("div");toast.id="bhSupportActionToast";toast.setAttribute("role","status");document.body.appendChild(toast)}
+  toast.textContent=message;toast.className="show"+(isError?" error":"");clearTimeout(showMemberSupportToast.timer);showMemberSupportToast.timer=setTimeout(()=>toast.classList.remove("show"),3600);
+ }
  async function deleteMemberSupportMessage(messageId,scope){
-  const label=scope==="everyone"?"for everyone":"for me";
-  if(!confirm("Delete this message "+label+"?"))return;
+  const everyone=scope==="everyone",label=everyone?"for everyone":"for me";
+  if(!await premiumMemberDeleteConfirm(scope,messageId))return;
+  const buttons=document.querySelectorAll('[data-bh-delete][data-message-id="'+String(messageId)+'"]');buttons.forEach(b=>b.disabled=true);
   const {error}=await supabaseClient.rpc("support_delete_message",{p_message_id:Number(messageId),p_scope:scope});
-  if(error){alert(error.message||"Unable to delete message.");return;}
-  await loadMessages();
+  if(error){buttons.forEach(b=>b.disabled=false);showMemberSupportToast(error.message||"Unable to delete message. Please try again.",true);return;}
+  await loadMessages();showMemberSupportToast("Message successfully deleted "+label+".");
  }
  async function sendMessage(e){
   e.preventDefault();if(!conversation||!currentUser||memberSupportBlocked)return;
