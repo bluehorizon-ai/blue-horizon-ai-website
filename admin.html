@@ -1069,6 +1069,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <button data-page="bank"><span class="ico">▤</span>Bank Changes</button>
   <button data-page="community"><span class="ico">▤</span>Blog & Receipt Board</button>
   <button data-page="complaints"><span class="ico">✉</span>Complaints</button>
+  <button data-page="liveSupport"><span class="ico">💬</span>Live Customer Support <span id="supportAdminUnreadBadge" class="support-nav-badge" hidden>0</span></button>
   <button data-page="dailyCheckin"><span class="ico">🎁</span>Daily Check-in Codes</button>
   <button data-page="rewardCodes"><span class="ico">✧</span>Reward Code Generator</button>
   <button data-page="levelBalance"><span class="ico">♛</span>Level & Balance</button>
@@ -1865,7 +1866,61 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <div class="panel"><div class="panel-head"><div><h3>Code History</h3><p class="sub">Deactivate a code at any time. Expired codes are rejected automatically.</p></div></div><div id="checkinCodesTable" class="loading">Loading codes...</div></div>
   <div class="panel"><div class="panel-head"><div><h3>Successful Member Claims</h3><p class="sub">Latest 500 claims, including member, level, date, and reward.</p></div></div><div id="checkinClaimsTable" class="loading">Loading claims...</div></div>
  </section>
- <div class="footer">© 2026 Blue Horizon AI Company · Secure Administration Workspace</div>
+ 
+ <section class="page" id="liveSupport">
+  <div class="page-head">
+   <div><h1>Live Customer Support</h1><p>Reply directly to member conversations. Messages are saved in Supabase.</p></div>
+   <button class="btn secondary" type="button" id="supportAdminRefresh">↻ REFRESH INBOX</button>
+  </div>
+  <div class="panel bh-support-profile-manager" id="bhSupportProfileManager">
+   <div class="panel-head"><div><h3>Customer Service Profile</h3><p class="sub">Update the name, profile photo and availability shown to every member.</p></div><span class="bh-profile-live-pill"><i></i> SHARED PROFILE</span></div>
+   <div class="bh-profile-editor">
+    <div class="bh-profile-preview" id="bhAdminSupportAvatar"><span id="bhAdminSupportAvatarFallback">✦</span></div>
+    <div class="bh-profile-fields">
+     <label for="bhAdminSupportName">DISPLAY NAME</label><input id="bhAdminSupportName" type="text" maxlength="60" value="Blue Horizon Customer Care" placeholder="Example: Anna">
+     <label for="bhAdminSupportPhoto">PROFILE PHOTO</label><input id="bhAdminSupportPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+     <div class="bh-profile-actions"><label class="bh-profile-file-label" for="bhAdminSupportPhoto">CHOOSE PHOTO</label><button class="btn gold" type="button" id="bhAdminSupportSave">SAVE PROFILE</button></div>
+     <label class="bh-profile-online-toggle"><input type="checkbox" id="bhAdminSupportOnline" checked> Show customer service as online</label>
+     <div class="feedback" id="bhAdminSupportProfileFeedback" role="status"></div>
+    </div>
+   </div>
+   <p class="bh-profile-note">Your saved changes are shared across all member dashboards automatically.</p>
+  </div>
+  <div class="panel" id="supportDeleteSettings" style="margin:16px 0">
+   <div class="panel-head"><div><h3>Member Message Deletion Settings</h3><p class="sub">Admins always have unlimited deletion access. Configure the time members have to delete messages.</p></div></div>
+   <div style="display:flex;gap:14px;align-items:end;flex-wrap:wrap">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="supportMemberDeleteEnabled" checked> Allow members to delete messages</label>
+    <label style="display:grid;gap:6px;font-size:12px">Time limit
+     <input id="supportMemberDeleteTime" type="number" min="0" max="10080" value="5" style="width:120px;padding:10px;border-radius:9px;border:1px solid #506078;background:#101d30;color:#fff">
+    </label>
+    <label style="display:grid;gap:6px;font-size:12px">Unit
+     <select id="supportMemberDeleteUnit" style="padding:10px;border-radius:9px;border:1px solid #506078;background:#101d30;color:#fff"><option value="60">Minutes</option><option value="1">Seconds</option></select>
+    </label>
+    <button class="btn gold" type="button" id="supportSaveDeleteSettings">SAVE DELETION SETTINGS</button>
+   </div>
+   <p class="sub" style="margin-top:10px">Set the switch off to disable both deletion options for members. Set the time to 0 to allow no member deletion window.</p>
+   <div class="feedback" id="supportDeleteSettingsFeedback" role="status"></div>
+  </div>
+  <div class="support-admin-layout">
+   <div class="panel support-admin-list-panel">
+    <div class="panel-head"><div><h3>Member Conversations</h3><p class="sub" id="supportAdminSummary">Loading conversations…</p></div></div>
+    <input class="search" id="supportAdminSearch" type="search" placeholder="Search member name or phone">
+    <div id="supportAdminConversationList" class="support-admin-conversations"><div class="empty">Loading support inbox…</div></div>
+   </div>
+   <div class="panel support-admin-chat-panel">
+    <div class="support-admin-chat-head"><div><h3 id="supportAdminMemberName">Select a conversation</h3><p class="sub" id="supportAdminMemberMeta">Choose a member from the inbox to view messages.</p></div><select id="supportAdminStatus" aria-label="Conversation status" disabled><option value="open">Open</option><option value="closed">Closed</option></select><button type="button" class="btn" id="supportAdminBlockToggle" disabled style="margin-left:8px">BLOCK MEMBER</button></div>
+    <div id="supportAdminMessages" class="support-chat-messages support-admin-messages"><div class="empty">No conversation selected.</div></div>
+    <div id="supportAdminTyping" class="support-typing-indicator" aria-live="polite"></div>
+    <form id="supportAdminReplyForm" class="support-chat-composer">
+     <textarea id="supportAdminReplyText" maxlength="4000" rows="2" placeholder="Write your reply…" disabled required></textarea>
+     <div class="support-composer-actions"><label class="support-attach-label">📎 Attach screenshot<input id="supportAdminAttachment" type="file" accept="image/*" hidden disabled></label><span id="supportAdminAttachmentName" class="support-attachment-name"></span><button class="btn" id="supportAdminSend" type="submit" disabled>SEND REPLY</button></div>
+    </form>
+    <div class="feedback" id="supportAdminFeedback" role="status"></div>
+   </div>
+  </div>
+ </section>
+
+<div class="footer">© 2026 Blue Horizon AI Company · Secure Administration Workspace</div>
 </main>
 </div>
 <script>
@@ -1936,12 +1991,29 @@ async function loadAdminActivityNotifications(){
   const eventTime=r[q.orderBy||"created_at"]||r.created_at||null;
   rows.push({key:q.kind+":"+String(r.id),kind:q.kind,page:q.page,icon:q.kind==="payment"?"◇":q.kind==="complaint"?"✉":q.kind==="name"?"✎":q.kind==="phone"?"☎":"📸",title:eventTitle,detail,created_at:eventTime});
  }));
- adminNotifRows=rows.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));renderRegistrationNotifications();
+ try{
+  const {data:unreadSupport,error:supportError}=await supabaseClient.from("support_messages")
+   .select("id,conversation_id,body,created_at,is_read")
+   .eq("sender_role","member").eq("is_read",false).order("created_at",{ascending:false}).limit(150);
+  if(supportError)throw supportError;
+  const convIds=[...new Set((unreadSupport||[]).map(x=>x.conversation_id).filter(Boolean))];
+  let convMap=new Map();
+  if(convIds.length){
+   const {data:convRows}=await supabaseClient.from("support_conversations").select("id,member_id").in("id",convIds);
+   (convRows||[]).forEach(c=>convMap.set(c.id,c.member_id));
+  }
+  (unreadSupport||[]).forEach(msg=>{
+   const uid=String(convMap.get(msg.conversation_id)||""),m=adminNotifMember(uid);
+   const name=m["Full name"]||m.full_name||m.name||"Member";
+   rows.push({key:"support:"+String(msg.id),kind:"support",page:"liveSupport",icon:"✉",title:"New customer service message",detail:name+" · "+String(msg.body||"Attachment").slice(0,130),created_at:msg.created_at});
+  });
+ }catch(error){console.warn("Customer service notification source unavailable:",error.message)}
+  adminNotifRows=rows.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));renderRegistrationNotifications();
 }
 function setupRegistrationRealtime(){
  if(registrationRealtimeChannel)return;
  const channel=supabaseClient.channel("admin-all-member-activity-feed");
- ["Members","payment_requests","member_complaints","member_name_change_requests","member_phone_change_requests","task_submissions"].forEach(table=>{
+ ["Members","payment_requests","member_complaints","member_name_change_requests","member_phone_change_requests","task_submissions","support_messages"].forEach(table=>{
   channel.on("postgres_changes",{event:"*",schema:"public",table},payload=>{
    if(table==="Members"&&payload.eventType==="INSERT"){
     const m=payload.new||{};if(m.id&&!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.unshift(m);
@@ -2266,6 +2338,7 @@ function showPage(id){
   rewardCodes:"Reward Code Generator",
   payments:"Payment Review Center",
   complaints:"Customer Support",
+  liveSupport:"Live Customer Support",
   bank:"Bank Change Requests",
   nameChanges:"Name & Phone Number Change Requests",
   photos:"Member Profile Photos",
@@ -2279,6 +2352,7 @@ function showPage(id){
  if(id==="controls"){updateBalMemberPreview();renderBannedAccounts();}
  if(id==="payments")renderPayments();
  if(id==="complaints")renderComplaints();
+ if(id==="liveSupport")loadAdminSupportInbox();
  if(id==="bank")renderBankRequests();
  if(id==="nameChanges"){loadNameChangeRequests();loadPhoneChangeRequests();}
  if(id==="submissions")renderTaskSubmissions();
@@ -5324,5 +5398,349 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  tick();setInterval(tick,1000);
 })();
 </script>
+
+<style id="bh-live-support-admin-css">
+.support-nav-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:auto;border-radius:20px;background:#e34b5c;color:#fff;font-size:9px;font-weight:900}
+.support-admin-layout{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.5fr);gap:14px;align-items:stretch}
+.support-admin-list-panel,.support-admin-chat-panel{min-width:0}
+.support-admin-conversations{display:grid;gap:7px;margin-top:12px;max-height:620px;overflow:auto}
+.support-conversation-item{width:100%;border:1px solid #e1e8f1;background:#fbfcff;border-radius:12px;padding:12px;text-align:left;color:#203650;display:block}
+.support-conversation-item.active{border-color:#d8bd79;background:#fffaf0;box-shadow:0 4px 13px #10244710}
+.support-conversation-item strong{display:block;font-size:12px}.support-conversation-item small{display:block;margin-top:4px;color:#8090a5;font-size:10px;line-height:1.45}
+.support-conversation-item .support-preview{display:block;margin-top:7px;color:#5b6d84;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.support-admin-chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #e8edf4}
+.support-admin-chat-head select{border:1px solid #dce4ef;border-radius:9px;padding:8px;background:#fff;color:#234}
+.support-chat-messages{height:470px;max-height:58vh;overflow:auto;padding:13px;background:linear-gradient(180deg,#07172f,#091426);border-radius:13px;margin:12px 0;display:flex;flex-direction:column;gap:9px}
+.support-message{max-width:84%;padding:10px 12px;border-radius:13px;color:#eaf1fb;background:#18243a;border:1px solid #2b3b54;align-self:flex-start;overflow-wrap:anywhere;font-size:12px;line-height:1.55}
+.support-message.admin{align-self:flex-end;background:linear-gradient(135deg,#087c52,#20b96d);border-color:#36d487;color:#062b1c}
+.support-message .support-message-time{display:block;margin-top:5px;font-size:9px;opacity:.72}
+.bh-delete-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.bh-delete-actions button{border:1px solid currentColor;border-radius:7px;padding:4px 7px;background:transparent;color:inherit;font-size:9px;cursor:pointer;opacity:.85}
+.support-message img{display:block;max-width:220px;max-height:180px;object-fit:contain;border-radius:8px;margin-top:7px;background:#fff}
+.support-chat-composer{border:1px solid #dce5ef;border-radius:13px;padding:10px;background:#f8faff}
+.support-chat-composer textarea{width:100%;border:0;outline:0;resize:vertical;min-height:54px;background:transparent;color:#203650;font-size:12px}
+.support-composer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.support-attach-label{font-size:10px;color:#526781;font-weight:800;cursor:pointer}.support-attachment-name{font-size:10px;color:#7c8ca2;min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){.support-admin-layout{grid-template-columns:1fr}.support-admin-conversations{max-height:260px}.support-chat-messages{height:390px;max-height:52vh}}
+</style>
+
+
+<script id="bh-live-support-admin-script">
+(function(){
+ "use strict";
+ const BUCKET="support-attachments";
+ let conversations=[], activeConversationId=null, supportRealtime=null, activeSupportChannel=null;
+ let selectedAttachment=null;
+ const $s=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const dateLabel=v=>v?new Date(v).toLocaleString():"";
+ const PROFILE_BUCKET="support-profile-photos",PROFILE_TABLE="support_profile_settings";
+ let selectedProfilePhoto=null,profileChannel=null;
+ function profileFeedback(message,error=false){const el=$s("bhAdminSupportProfileFeedback");if(el){el.textContent=message||"";el.classList.toggle("err",!!error)}}
+ function previewSupportProfile(row){
+  const name=$s("bhAdminSupportName"),online=$s("bhAdminSupportOnline"),avatar=$s("bhAdminSupportAvatar"),fallback=$s("bhAdminSupportAvatarFallback");
+  if(name&&row?.display_name)name.value=row.display_name;
+  if(online)online.checked=row?.is_online!==false;
+  const photo=String(row?.photo_url||"");
+  if(avatar){avatar.style.backgroundImage=photo?"url(\""+photo.replace(/[\"\\]/g,"\\$&")+"\")":"";avatar.classList.toggle("has-photo",!!photo)}
+  if(fallback)fallback.style.display=photo?"none":"grid";
+ }
+ async function loadAdminSupportProfile(){
+  const {data,error}=await supabaseClient.from(PROFILE_TABLE).select("id,display_name,photo_url,is_online,updated_at").eq("id","primary").maybeSingle();
+  if(error){profileFeedback("Profile settings could not be loaded: "+error.message,true);return}
+  previewSupportProfile(data||{display_name:"Blue Horizon Customer Care",is_online:true});
+  if(!profileChannel)profileChannel=supabaseClient.channel("bh-admin-support-profile")
+   .on("postgres_changes",{event:"*",schema:"public",table:PROFILE_TABLE,filter:"id=eq.primary"},p=>previewSupportProfile(p.new||{})).subscribe();
+ }
+ async function saveAdminSupportProfile(){
+  if(!isAdmin())return;
+  const name=String($s("bhAdminSupportName")?.value||"").trim();
+  if(!name){profileFeedback("Enter the customer service display name.",true);return}
+  const btn=$s("bhAdminSupportSave");if(btn){btn.disabled=true;btn.textContent="SAVING…"}
+  try{
+   let photoUrl=null;
+   if(selectedProfilePhoto){
+    const f=selectedProfilePhoto;
+    if(!["image/jpeg","image/png","image/webp"].includes(f.type))throw new Error("Choose a JPG, PNG or WebP image.");
+    if(f.size>5*1024*1024)throw new Error("Profile photo must be 5 MB or smaller.");
+    const ext=f.type==="image/png"?"png":f.type==="image/webp"?"webp":"jpg";
+    const path="primary/customer-service-"+Date.now()+"."+ext;
+    const {error:uploadError}=await supabaseClient.storage.from(PROFILE_BUCKET).upload(path,f,{upsert:true,cacheControl:"3600",contentType:f.type});
+    if(uploadError)throw uploadError;
+    const {data}=supabaseClient.storage.from(PROFILE_BUCKET).getPublicUrl(path);photoUrl=data?.publicUrl||null;
+    if(!photoUrl)throw new Error("Could not create the profile photo URL.");
+   }
+   const current=await supabaseClient.from(PROFILE_TABLE).select("photo_url").eq("id","primary").maybeSingle();
+   if(current.error)throw current.error;
+   const payload={id:"primary",display_name:name,is_online:!!$s("bhAdminSupportOnline")?.checked,updated_at:new Date().toISOString()};
+   if(photoUrl)payload.photo_url=photoUrl;else if(current.data?.photo_url)payload.photo_url=current.data.photo_url;
+   const {data,error}=await supabaseClient.from(PROFILE_TABLE).upsert(payload,{onConflict:"id"}).select().single();
+   if(error)throw error;
+   previewSupportProfile(data);selectedProfilePhoto=null;$s("bhAdminSupportPhoto").value="";
+   profileFeedback("Customer service profile updated. All members will see the new details.");
+  }catch(err){profileFeedback(err.message||"Unable to save customer service profile.",true)}
+  finally{if(btn){btn.disabled=false;btn.textContent="SAVE PROFILE"}}
+ }
+
+ const isAdmin=()=>!!currentUser&&["owner","supervisor","admin"].includes(roleOf(currentUser));
+ function supportFeedback(message,error=false){const el=$s("supportAdminFeedback");if(el){el.textContent=message||"";el.classList.toggle("err",!!error)}}
+ function memberFor(id){return (memberRows||[]).find(m=>String(m.id)===String(id))||{}}
+ function memberName(id){const m=memberFor(id);return m["Full name"]||m.full_name||m.name||"Blue Horizon member"}
+ function memberMeta(id){const m=memberFor(id);return m.phone||m.Phone||m.phone_number||id}
+ function updateUnreadBadge(){
+  const n=conversations.filter(c=>c.status!=="closed"&&Number(c.unread_count||0)>0).length;
+  const b=$s("supportAdminUnreadBadge");if(b){b.textContent=n>99?"99+":String(n);b.hidden=n===0}
+ }
+ async function signedAttachment(path){
+  if(!path)return "";
+  const {data,error}=await supabaseClient.storage.from(BUCKET).createSignedUrl(path,1800);
+  if(error){console.warn("Support attachment URL:",error.message);return ""}
+  return data?.signedUrl||"";
+ }
+ async function loadAdminSupportInbox(){
+  if(!isAdmin())return;
+  const list=$s("supportAdminConversationList");
+  if(list)list.innerHTML='<div class="empty">Loading conversations…</div>';
+  try{
+   const {data,error}=await supabaseClient.from("support_conversations")
+    .select("id,member_id,status,is_blocked,blocked_reason,created_at,updated_at")
+    .order("updated_at",{ascending:false}).limit(500);
+   if(error)throw error;
+   const ids=(data||[]).map(c=>c.id);
+   let latestByConversation=new Map(),unreadByConversation=new Map();
+   if(ids.length){
+    const {data:msgs,error:msgError}=await supabaseClient.from("support_messages")
+      .select("conversation_id,body,sender_role,created_at,is_read")
+      .in("conversation_id",ids).order("created_at",{ascending:false}).limit(2000);
+    if(msgError)throw msgError;
+    for(const m of msgs||[]){
+     if(!latestByConversation.has(m.conversation_id))latestByConversation.set(m.conversation_id,m);
+     if(m.sender_role==="member"&&m.is_read===false)unreadByConversation.set(m.conversation_id,(unreadByConversation.get(m.conversation_id)||0)+1);
+    }
+   }
+   conversations=(data||[]).map(c=>({...c,latest:latestByConversation.get(c.id)||null,unread_count:unreadByConversation.get(c.id)||0}));
+   updateUnreadBadge();renderAdminSupportList();
+   const summary=$s("supportAdminSummary");if(summary)summary.textContent=conversations.length+" saved conversation(s)";
+   if(activeConversationId&&!conversations.some(c=>c.id===activeConversationId))activeConversationId=null;
+   if(activeConversationId)await loadAdminSupportMessages(activeConversationId);
+  }catch(err){
+   if(list)list.innerHTML='<div class="empty">Unable to load support inbox: '+esc(err.message||"Database error")+'</div>';
+   supportFeedback(err.message||"Unable to load support inbox.",true);
+  }
+  if(!supportRealtime){
+   supportRealtime=supabaseClient.channel("bh-admin-live-support")
+    .on("postgres_changes",{event:"*",schema:"public",table:"support_messages"},()=>{if($s("liveSupport")?.classList.contains("active"))void loadAdminSupportInbox()})
+    .on("postgres_changes",{event:"*",schema:"public",table:"support_conversations"},()=>{if($s("liveSupport")?.classList.contains("active"))void loadAdminSupportInbox()})
+    .subscribe(status=>{
+      const summary=$s("supportAdminSummary");
+      if(summary&&status!=="SUBSCRIBED"&&$s("liveSupport")?.classList.contains("active"))summary.textContent="Reconnecting to live inbox…";
+    });
+   if(!window.bhAdminSupportRefreshTimer){
+    window.bhAdminSupportRefreshTimer=setInterval(()=>{
+      if($s("liveSupport")?.classList.contains("active"))void loadAdminSupportInbox();
+    },9000);
+   }
+  }
+ }
+ function renderAdminSupportList(){
+  const list=$s("supportAdminConversationList");if(!list)return;
+  const query=String($s("supportAdminSearch")?.value||"").trim().toLowerCase();
+  const rows=conversations.filter(c=>(memberName(c.member_id)+" "+memberMeta(c.member_id)).toLowerCase().includes(query));
+  if(!rows.length){list.innerHTML='<div class="empty">No member conversations yet.</div>';return}
+  list.innerHTML=rows.map(c=>{
+   const latest=c.latest,preview=latest?(latest.body||"📎 Attachment"):"No messages yet";
+   return '<button type="button" class="support-conversation-item '+(c.id===activeConversationId?"active":"")+'" data-support-conversation="'+esc(c.id)+'">'+
+    '<strong>'+esc(memberName(c.member_id))+(c.unread_count?' · '+c.unread_count+' unread':'')+'</strong>'+
+    '<small>'+esc(memberMeta(c.member_id))+' · '+(c.is_blocked?'<b style="color:#d97757">BLOCKED</b>':esc(String(c.status||"open").toUpperCase()))+' · '+esc(dateLabel(c.updated_at))+'</small>'+
+    '<span class="support-preview">'+esc(preview)+'</span></button>';
+  }).join("");
+ }
+ async function loadAdminSupportMessages(conversationId){
+  if(!isAdmin())return;
+  const c=conversations.find(x=>x.id===conversationId);if(!c)return;
+  activeConversationId=conversationId;
+  $s("supportAdminMemberName").textContent=memberName(c.member_id);
+  $s("supportAdminMemberMeta").textContent=memberMeta(c.member_id)+" · Conversation opened "+dateLabel(c.created_at);
+  $s("supportAdminStatus").disabled=false;$s("supportAdminStatus").value=c.status||"open";
+  const blockBtn=$s("supportAdminBlockToggle");if(blockBtn){blockBtn.disabled=false;blockBtn.textContent=c.is_blocked?"UNBLOCK MEMBER":"BLOCK MEMBER";blockBtn.style.background=c.is_blocked?"linear-gradient(135deg,#087f68,#0d9b7d)":"linear-gradient(135deg,#8f3340,#c34e5b)";}
+  $s("supportAdminReplyText").disabled=!!c.is_blocked;$s("supportAdminSend").disabled=!!c.is_blocked;$s("supportAdminAttachment").disabled=!!c.is_blocked;
+  $s("supportAdminReplyText").disabled=false;$s("supportAdminSend").disabled=false;$s("supportAdminAttachment").disabled=false;
+  const box=$s("supportAdminMessages");box.innerHTML='<div class="empty">Loading messages…</div>';
+  try{
+   const {data,error}=await supabaseClient.from("support_messages")
+    .select("id,conversation_id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read,deleted_for_everyone")
+    .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(1000);
+   if(error)throw error;
+   const {data:hiddenRows,error:hiddenError}=await supabaseClient.from("support_message_hidden").select("message_id").eq("user_id",currentUser.id);
+   if(hiddenError)throw hiddenError;
+   const hiddenIds=new Set((hiddenRows||[]).map(x=>String(x.message_id)));
+   const rows=(data||[]).filter(m=>!hiddenIds.has(String(m.id)));
+   const unread=rows.filter(m=>m.sender_role==="member"&&m.is_read===false).map(m=>m.id);
+   if(unread.length){
+    const {error:updateError}=await supabaseClient.from("support_messages").update({is_read:true}).in("id",unread);
+    if(updateError)console.warn("Could not mark support messages read:",updateError.message);
+   }
+   if(!rows.length){box.innerHTML='<div class="empty">Start the conversation by sending a reply.</div>';return}
+   const rendered=await Promise.all(rows.map(async m=>{
+    const attachment=m.attachment_url?await signedAttachment(m.attachment_url):"";
+    const image=attachment&&String(m.attachment_type||"").startsWith("image/")?'<a href="'+esc(attachment)+'" target="_blank" rel="noopener"><img src="'+esc(attachment)+'" alt="'+esc(m.attachment_name||"Support attachment")+'"></a>':(attachment?'<a href="'+esc(attachment)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment_name||"Attachment")+'</a>':"");
+    const content=m.deleted_for_everyone?'<em>This message was deleted for everyone.</em>':((m.body?esc(m.body).replace(/\n/g,"<br>"):"")+image);
+    return '<div class="support-message '+(m.sender_role==="admin"?"admin":"")+'">'+content+'<span class="support-message-time">'+(m.sender_role==="admin"?"Support team":"Member")+' · '+esc(dateLabel(m.created_at))+'</span><div class="bh-delete-actions"><button type="button" data-support-delete="me" data-message-id="'+m.id+'">Delete for me</button><button type="button" data-support-delete="everyone" data-message-id="'+m.id+'">Delete for everyone</button></div></div>';
+   }));
+   box.innerHTML=rendered.join("");box.scrollTop=box.scrollHeight;
+   const conv=conversations.find(x=>x.id===conversationId);if(conv)conv.unread_count=0;updateUnreadBadge();renderAdminSupportList();
+   if(activeSupportChannel)supabaseClient.removeChannel(activeSupportChannel);
+   activeSupportChannel=supabaseClient.channel("bh-admin-support-"+conversationId)
+    .on("broadcast",{event:"typing"},({payload})=>{const el=$s("supportAdminTyping");if(el)el.textContent=payload?.role==="member"&&payload?.active?"Member is typing…":"";})
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversationId},()=>{if(activeConversationId===conversationId)void loadAdminSupportMessages(conversationId)})
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversationId},()=>{if(activeConversationId===conversationId)void loadAdminSupportMessages(conversationId)})
+    .subscribe();
+  }catch(err){box.innerHTML='<div class="empty">Unable to load messages: '+esc(err.message||"Database error")+'</div>'}
+ }
+ async function uploadSupportAttachment(file,conversationId){
+  if(!file)return null;
+  if(file.size>10*1024*1024)throw new Error("Attachment must be 10 MB or smaller.");
+  if(!file.type.startsWith("image/"))throw new Error("Please attach an image.");
+  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100);
+  const path=currentUser.id+"/"+conversationId+"/"+Date.now()+"_"+clean;
+  const {error}=await supabaseClient.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+  if(error)throw error;
+  return {path,name:file.name,type:file.type};
+ }
+ async function loadSupportDeleteSettings(){
+  const {data,error}=await supabaseClient.from("support_chat_settings").select("member_delete_enabled,member_delete_window_seconds").eq("id","primary").maybeSingle();
+  if(error)throw error;
+  const enabled=$s("supportMemberDeleteEnabled"),time=$s("supportMemberDeleteTime"),unit=$s("supportMemberDeleteUnit");
+  if(enabled)enabled.checked=data?.member_delete_enabled!==false;
+  const seconds=Number(data?.member_delete_window_seconds??300);
+  if(time)time.value=String(seconds%60===0?seconds/60:seconds);
+  if(unit)unit.value=String(seconds%60===0?60:1);
+ }
+ async function saveSupportDeleteSettings(){
+  const enabled=$s("supportMemberDeleteEnabled").checked;
+  const seconds=Math.max(0,Math.min(604800,Number($s("supportMemberDeleteTime").value||0)*Number($s("supportMemberDeleteUnit").value||60)));
+  const feedback=$s("supportDeleteSettingsFeedback"),btn=$s("supportSaveDeleteSettings");
+  btn.disabled=true;btn.textContent="SAVING…";
+  try{const {error}=await supabaseClient.rpc("support_update_delete_settings",{p_enabled:enabled,p_window_seconds:Math.round(seconds)});if(error)throw error;feedback.textContent="Deletion settings saved successfully.";feedback.style.color="#20b96d";}
+  catch(err){feedback.textContent=err.message||"Unable to save settings.";feedback.style.color="#e58b8b";}
+  finally{btn.disabled=false;btn.textContent="SAVE DELETION SETTINGS";}
+ }
+ async function deleteSupportMessage(messageId,scope){
+  const label=scope==="everyone"?"for everyone":"for me";
+  if(!confirm("Delete this message "+label+"?"))return;
+  const {error}=await supabaseClient.rpc("support_delete_message",{p_message_id:Number(messageId),p_scope:scope});
+  if(error){supportFeedback(error.message||"Unable to delete message.",true);return;}
+  if(activeConversationId)await loadAdminSupportMessages(activeConversationId);
+  supportFeedback("Message deleted "+label+".");
+ }
+ async function sendAdminSupportReply(e){
+  e.preventDefault();if(!activeConversationId||!isAdmin())return;
+  const body=$s("supportAdminReplyText").value.trim(),file=selectedAttachment;
+  if(!body&&!file){supportFeedback("Write a reply or attach an image.",true);return}
+  const btn=$s("supportAdminSend");btn.disabled=true;btn.textContent="SENDING…";
+  try{
+   let attachment=null;if(file)attachment=await uploadSupportAttachment(file,activeConversationId);
+   const payload={conversation_id:activeConversationId,sender_id:currentUser.id,sender_role:"admin",body,attachment_url:attachment?.path||null,attachment_name:attachment?.name||null,attachment_type:attachment?.type||null};
+   const {error}=await supabaseClient.from("support_messages").insert(payload);if(error)throw error;
+   await supabaseClient.from("support_conversations").update({status:"open",updated_at:new Date().toISOString()}).eq("id",activeConversationId);
+   $s("supportAdminReplyText").value="";selectedAttachment=null;$s("supportAdminAttachment").value="";$s("supportAdminAttachmentName").textContent="";
+   supportFeedback(attachment?"Photo sent successfully and delivered to the member support conversation.":"Reply sent successfully.");await loadAdminSupportInbox();
+  }catch(err){supportFeedback(err.message||"Could not send reply.",true)}
+  finally{btn.disabled=false;btn.textContent="SEND REPLY"}
+ }
+ async function toggleAdminSupportBlock(){
+  const c=conversations.find(x=>x.id===activeConversationId);if(!c||!isAdmin())return;
+  const next=!c.is_blocked;const reason=next?(prompt("Optional reason shown only to the support team:")||""):null;
+  try{const {error}=await supabaseClient.from("support_conversations").update({is_blocked:next,blocked_reason:reason,blocked_at:next?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq("id",c.id);if(error)throw error;supportFeedback(next?"Member blocked from customer support.":"Member support access restored.");await loadAdminSupportInbox();if(activeConversationId)await loadAdminSupportMessages(activeConversationId);}catch(err){supportFeedback(err.message||"Could not update member access.",true)}
+ }
+ async function changeAdminSupportStatus(){
+  if(!activeConversationId)return;
+  const status=$s("supportAdminStatus").value;
+  try{
+   const {error}=await supabaseClient.from("support_conversations").update({status,updated_at:new Date().toISOString()}).eq("id",activeConversationId);
+   if(error)throw error;supportFeedback("Conversation status updated.");await loadAdminSupportInbox();
+  }catch(err){supportFeedback(err.message||"Could not update status.",true)}
+ }
+ void loadAdminSupportProfile();
+ $s("bhAdminSupportPhoto")?.addEventListener("change",e=>{selectedProfilePhoto=e.target.files?.[0]||null;if(selectedProfilePhoto){const u=URL.createObjectURL(selectedProfilePhoto);$s("bhAdminSupportAvatar").style.backgroundImage="url(\""+u+"\")";$s("bhAdminSupportAvatar").classList.add("has-photo");$s("bhAdminSupportAvatarFallback").style.display="none";}});
+ $s("bhAdminSupportSave")?.addEventListener("click",saveAdminSupportProfile);
+ $s("supportAdminConversationList")?.addEventListener("click",e=>{const b=e.target.closest("[data-support-conversation]");if(b)void loadAdminSupportMessages(b.dataset.supportConversation)});
+ $s("supportAdminSearch")?.addEventListener("input",renderAdminSupportList);
+ $s("supportAdminRefresh")?.addEventListener("click",()=>void loadAdminSupportInbox());
+ $s("supportAdminReplyForm")?.addEventListener("submit",sendAdminSupportReply);
+ $s("supportSaveDeleteSettings")?.addEventListener("click",saveSupportDeleteSettings);
+ $s("supportAdminMessages")?.addEventListener("click",e=>{const b=e.target.closest("[data-support-delete]");if(b)void deleteSupportMessage(b.dataset.messageId,b.dataset.supportDelete)});
+ void loadSupportDeleteSettings().catch(err=>{const f=$s("supportDeleteSettingsFeedback");if(f){f.textContent=err.message||"Unable to load deletion settings.";f.style.color="#e58b8b";}});
+ $s("supportAdminBlockToggle")?.addEventListener("click",()=>void toggleAdminSupportBlock());
+ $s("supportAdminStatus")?.addEventListener("change",changeAdminSupportStatus);
+ $s("supportAdminAttachment")?.addEventListener("change",e=>{selectedAttachment=e.target.files?.[0]||null;$s("supportAdminAttachmentName").textContent=selectedAttachment?selectedAttachment.name:""});
+ window.loadAdminSupportInbox=loadAdminSupportInbox;
+})();
+</script>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style id="bh-admin-support-profile-premium">
+#bhSupportProfileManager{margin:0 0 18px;border:1px solid rgba(185,154,87,.3);background:linear-gradient(145deg,#fff 0%,#fbfaf6 100%);box-shadow:0 14px 36px rgba(14,35,62,.07);border-radius:18px}
+#bhSupportProfileManager,#bhSupportProfileManager *{font-family:"Manrope","DM Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#bhSupportProfileManager .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#bhSupportProfileManager .panel-head h3{font-size:17px;font-weight:850;letter-spacing:-.035em;color:#142943}
+.bh-profile-live-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:99px;background:#edf7f1;color:#176b49;font-size:9px;font-weight:900;letter-spacing:.08em}
+.bh-profile-live-pill i{width:7px;height:7px;border-radius:50%;background:#2eb77b;box-shadow:0 0 0 3px #2eb77b22}
+.bh-profile-editor{display:flex;align-items:center;gap:20px;padding:15px 0 5px}
+.bh-profile-preview{width:92px;height:92px;flex:0 0 92px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(145deg,#e7d5a5,#b38d4c);color:#132944;border:2px solid #fff;outline:1px solid #d5c18d;box-shadow:0 9px 24px rgba(27,43,65,.14);background-position:center;background-size:cover;background-repeat:no-repeat;font-size:30px}
+.bh-profile-preview.has-photo{border-radius:50%}.bh-profile-preview span{display:grid;place-items:center;width:100%;height:100%}
+.bh-profile-fields{flex:1;min-width:0;display:grid;grid-template-columns:1fr;gap:7px}
+.bh-profile-fields>label:not(.bh-profile-online-toggle){font-size:9px;font-weight:900;letter-spacing:.09em;color:#7a6844;margin-top:3px}
+.bh-profile-fields>input[type=text]{width:100%;max-width:420px;padding:12px 14px;border:1px solid #e2d9c5;border-radius:11px;background:#fff;color:#152b45;font-size:14px;font-weight:700;outline:none}
+.bh-profile-fields>input[type=text]:focus{border-color:#b99a57;box-shadow:0 0 0 3px rgba(185,154,87,.12)}
+.bh-profile-fields>input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bh-profile-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.bh-profile-file-label{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border:1px solid #ded2b5;border-radius:10px;background:#f8f5ed;color:#6b5730;font-size:10px;font-weight:900;letter-spacing:.05em;cursor:pointer}
+.bh-profile-online-toggle{display:flex;align-items:center;gap:8px;margin-top:8px;color:#38506b;font-size:11px;font-weight:700}.bh-profile-online-toggle input{accent-color:#1d9a69;width:16px;height:16px}
+.bh-profile-note{margin:12px 0 0;color:#7b8798;font-size:10px;line-height:1.6}
+#bhAdminSupportProfileFeedback{font-size:11px;margin-top:2px}
+@media(max-width:600px){.bh-profile-editor{align-items:flex-start;gap:14px}.bh-profile-preview{width:72px;height:72px;flex-basis:72px;border-radius:22px}.bh-profile-fields>input[type=text]{max-width:none}.bh-profile-actions .btn{flex:1}}
+</style>
+<style id="bh-live-support-admin-premium-v2">
+#liveSupport,#liveSupport *{font-family:"Manrope","DM Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#liveSupport .page-head h1,#liveSupport .panel h3{letter-spacing:-.035em}
+#liveSupport .page-head p,#liveSupport .sub{letter-spacing:.005em}
+#liveSupport .support-admin-layout{gap:16px}
+#liveSupport .support-admin-list-panel,#liveSupport .support-admin-chat-panel{border:1px solid rgba(191,169,116,.2);box-shadow:0 12px 34px rgba(12,29,53,.07)}
+#liveSupport .support-admin-conversations{gap:9px;padding-right:2px}
+#liveSupport .support-conversation-item{position:relative;padding:14px;border:1px solid #e8e4d8;border-radius:14px;background:linear-gradient(145deg,#fff,#fbfaf6);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#liveSupport .support-conversation-item:hover{transform:translateY(-1px);border-color:#c8ad70;box-shadow:0 8px 20px rgba(23,39,62,.08)}
+#liveSupport .support-conversation-item.active{border-color:#b99a57;background:linear-gradient(145deg,#fffdf7,#f7f1e4);box-shadow:0 7px 20px rgba(131,101,44,.12)}
+#liveSupport .support-conversation-item strong{font-size:12px;font-weight:800;color:#172a43}
+#liveSupport .support-conversation-item small{font-size:9px;color:#7a8798}
+#liveSupport .support-conversation-item .support-preview{font-size:10.5px;color:#56667a}
+#liveSupport .support-admin-chat-head{padding-bottom:15px;border-color:#e9e4d8}
+#liveSupport .support-admin-chat-head h3{font-size:15px;font-weight:800;color:#142943}
+#liveSupport .support-admin-chat-head select{border:1px solid #d9cfb8;background:#fffdf8;color:#263a54;font-family:inherit;font-weight:700;font-size:10px}
+#liveSupport .support-chat-messages{padding:16px;background:radial-gradient(ellipse at 90% 0%,rgba(39,94,77,.22),transparent 40%),linear-gradient(180deg,#091729,#0b1728);border:1px solid rgba(190,169,116,.25);border-radius:16px;scroll-behavior:smooth}
+#liveSupport .support-message{padding:11px 14px;border:1px solid rgba(190,205,222,.15);border-radius:15px 15px 15px 5px;background:linear-gradient(145deg,#1b2b40,#142338);font-size:11px;line-height:1.65;box-shadow:0 5px 16px #0002}
+#liveSupport .support-message.admin{border:1px solid rgba(235,213,160,.42);border-radius:15px 15px 5px 15px;background:linear-gradient(135deg,#e5d19b,#b99453);color:#18263a}
+#liveSupport .support-message .support-message-time{font-size:9px}
+#liveSupport .support-chat-composer{padding:12px;border:1px solid #e5dfd1;border-radius:15px;background:linear-gradient(145deg,#fff,#faf8f2)}
+#liveSupport .support-chat-composer textarea{font-family:inherit;font-size:11px;line-height:1.55;color:#1b2d45}
+#liveSupport .support-attach-label{padding:9px 11px;border:1px solid #e7e0d1;border-radius:9px;background:#f8f5ed;color:#6b5b39}
+#liveSupport .support-admin-layout .btn{font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.035em}
+#liveSupport .support-nav-badge{background:#b58d45;border:1px solid #fff;color:#fff;box-shadow:0 3px 9px #0002}
+@media(prefers-reduced-motion:reduce){#liveSupport *{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
 </body>
 </html>
+
+<style id="bh-admin-support-brand-refresh">
+#liveSupport{font-family:'Manrope','Inter',Arial,sans-serif!important}
+#liveSupport .support-message{font-size:14px!important;line-height:1.65!important;padding:13px 15px!important}
+#liveSupport .support-chat-composer textarea{font-size:14px!important;min-height:68px!important}
+#liveSupport .support-conversation-item{font-size:13px!important}
+#liveSupport .support-typing-indicator{min-height:22px;padding:4px 12px;color:#1769e0;font-size:12px;font-weight:700}
+#liveSupport .support-message .support-message-time{font-size:10px!important}
+#liveSupport .support-nav-badge{background:#1769e0!important}
+</style>
