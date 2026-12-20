@@ -8428,8 +8428,8 @@ async function claimDailyCheckin(){
  <div id="bhSupportTyping" class="bh-support-typing" aria-live="polite"></div>
  <form id="bhSupportForm" class="bh-support-compose">
   <textarea id="bhSupportText" maxlength="4000" rows="2" placeholder="Type your message…"></textarea>
-  <div class="bh-support-compose-bottom"><label class="bh-support-attach">📎<input id="bhSupportAttachment" type="file" accept="image/*" hidden></label><span id="bhSupportFileName" class="bh-support-file-name"></span><button id="bhSupportSend" type="submit">Send</button></div>
-  <div class="bh-support-hint">You can attach a screenshot (maximum 10 MB).</div>
+  <div class="bh-support-compose-bottom"><label class="bh-support-attach">📎<input id="bhSupportAttachment" type="file" accept="image/*,video/mp4,video/webm,video/ogg" hidden></label><span id="bhSupportFileName" class="bh-support-file-name"></span><button id="bhSupportSend" type="submit">Send</button></div>
+  <div class="bh-support-hint">Attach a photo or video (maximum 10 MB).</div>
  </form>
 </section>
 
@@ -8493,7 +8493,7 @@ async function claimDailyCheckin(){
   if(!conversation)return;
   const box=$c("bhSupportMessages");
   try{
-   const {data,error}=await supabaseClient.from("support_messages").select("id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(1000);
+   const {data,error}=await supabaseClient.from("support_messages").select("id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read,deleted_for_everyone").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(1000);
    if(error)throw error;
    const {data:hiddenRows,error:hiddenError}=await supabaseClient.from("support_message_hidden").select("message_id").eq("user_id",currentUser.id);
    if(hiddenError)throw hiddenError;
@@ -8506,7 +8506,8 @@ async function claimDailyCheckin(){
    if(!rows.length){box.innerHTML='<div class="bh-support-msg">Hello! How can we help you today?</div>';return}
    const html=await Promise.all(rows.map(async m=>{
     const url=m.attachment_url?await attachmentUrl(m.attachment_url):"";
-    const media=url&&String(m.attachment_type||"").startsWith("image/")?'<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="'+esc(m.attachment_name||"Support image")+'"></a>':(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment_name||"Attachment")+'</a>':"");
+    const type=String(m.attachment_type||"").toLowerCase();
+    const media=!url?"":(type.startsWith("image/")?'<a class="bh-support-media-link" href="'+esc(url)+'" target="_blank" rel="noopener"><img class="bh-support-media-image" loading="lazy" src="'+esc(url)+'" alt="'+esc(m.attachment_name||"Support image")+'"></a>':(type.startsWith("video/")?'<video class="bh-support-media-video" controls playsinline preload="metadata" aria-label="Support video"><source src="'+esc(url)+'" type="'+esc(type)+'">Your browser cannot play this video. <a href="'+esc(url)+'" target="_blank" rel="noopener">Open video</a></video>':'<a class="bh-support-file-link" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment_name||"Open attachment")+'</a>'));
     const content=m.deleted_for_everyone?'<em>This message was deleted for everyone.</em>':((m.body?esc(m.body).replace(/\n/g,"<br>"):"")+media);
     const isAdmin=String(currentUser?.app_metadata?.role||"").match(/^(owner|supervisor|admin)$/);
     const elapsed=(Date.now()-new Date(m.created_at).getTime())/1000;
@@ -8514,13 +8515,13 @@ async function claimDailyCheckin(){
     const actions=allowed?'<div class="bh-support-delete-actions"><button type="button" data-bh-delete="me" data-message-id="'+m.id+'">Delete for me</button><button type="button" data-bh-delete="everyone" data-message-id="'+m.id+'">Delete for everyone</button></div>':'';
     return '<div class="bh-support-msg '+(m.sender_role==="member"?"mine":"")+'">'+content+'<time>'+(m.sender_role==="member"?"You":"Online support")+' · '+esc(dateLabel(m.created_at))+'</time>'+actions+(m.sender_role==='member'&&m.is_read?'<span class="bh-support-seen">Seen ✓✓</span>':(m.sender_role==='admin'?'<span class="bh-support-delivered">Delivered ✓✓</span>':''))+'</div>';
    }));
-   box.innerHTML=html.join("");box.scrollTop=box.scrollHeight;
+   box.innerHTML=html.join("");requestAnimationFrame(()=>{box.scrollTo({top:box.scrollHeight,behavior:"smooth"});});
   }catch(err){box.innerHTML='<div class="bh-support-msg">Unable to load messages. Please try again.</div>';console.warn("Member support load:",err)}
  }
  async function uploadAttachment(file){
   if(!file)return null;
-  if(file.size>10*1024*1024)throw new Error("Screenshot must be 10 MB or smaller.");
-  if(!file.type.startsWith("image/"))throw new Error("Please attach an image.");
+  if(file.size>10*1024*1024)throw new Error("Photo or video must be 10 MB or smaller.");
+  if(!file.type.startsWith("image/")&&!file.type.startsWith("video/"))throw new Error("Please attach a photo or video.");
   const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100);
   const path=currentUser.id+"/"+conversation.id+"/"+Date.now()+"_"+clean;
   const {error}=await supabaseClient.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
@@ -8689,4 +8690,21 @@ async function claimDailyCheckin(){
 
 <style id="bh-support-blocked-delivered-premium">
 #bhSupportPanel .bh-support-blocked-notice{margin:12px;padding:16px;border:1px solid rgba(212,182,107,.55);border-radius:16px;background:linear-gradient(135deg,#382b20,#182d4b);color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:7px;font:500 13px/1.55 Manrope, sans-serif}#bhSupportPanel .bh-support-blocked-notice[hidden]{display:none}#bhSupportPanel .bh-support-blocked-notice strong{color:#f0d99c;font-size:14px}#bhSupportPanel .bh-support-compose.is-blocked{opacity:.42;pointer-events:none}#bhSupportPanel .bh-support-delivered{display:block;text-align:right;font-size:10px;color:#b8d7ff;margin-top:5px;font-weight:700}
+</style>
+
+<style id="bh-support-luxury-media-motion">
+#bhSupportPanel .bh-support-messages{scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(212,182,107,.45) transparent}
+#bhSupportPanel .bh-support-msg{animation:bhSupportMessageIn .28s cubic-bezier(.2,.75,.25,1) both;overflow-wrap:anywhere;will-change:transform,opacity}
+@keyframes bhSupportMessageIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#bhSupportPanel .bh-support-media-link{display:block;margin-top:10px;overflow:hidden;border-radius:15px;border:1px solid rgba(226,204,151,.34);background:#07152a;box-shadow:0 8px 25px rgba(0,0,0,.24)}
+#bhSupportPanel .bh-support-media-image{display:block;width:100%;max-height:310px;object-fit:contain;background:#07152a;transition:transform .35s ease}
+#bhSupportPanel .bh-support-media-link:hover .bh-support-media-image{transform:scale(1.015)}
+#bhSupportPanel .bh-support-media-video{display:block;width:min(100%,360px);max-height:310px;margin-top:10px;border-radius:15px;border:1px solid rgba(226,204,151,.38);background:#020914;box-shadow:0 8px 25px rgba(0,0,0,.26)}
+#bhSupportPanel .bh-support-file-link{display:inline-flex;margin-top:9px;padding:9px 12px;border:1px solid rgba(212,182,107,.35);border-radius:11px;color:inherit;background:rgba(255,255,255,.07);text-decoration:none}
+#bhSupportPanel .bh-support-compose textarea{resize:none;max-height:130px;overflow-y:auto;transition:height .18s ease,border-color .2s ease,box-shadow .2s ease}
+#bhSupportPanel #bhSupportSend{min-width:84px;transition:transform .18s ease,filter .18s ease,opacity .18s ease}
+#bhSupportPanel #bhSupportSend:disabled{opacity:.62;cursor:wait}
+#bhSupportPanel .bh-support-attach{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:40px;font-size:17px}
+#bhSupportPanel .bh-support-typing{transition:opacity .18s ease}
+@media(prefers-reduced-motion:reduce){#bhSupportPanel .bh-support-msg{animation:none}#bhSupportPanel .bh-support-media-image{transition:none}#bhSupportPanel .bh-support-messages{scroll-behavior:auto}}
 </style>
