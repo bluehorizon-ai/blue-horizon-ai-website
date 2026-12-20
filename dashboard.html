@@ -6283,7 +6283,7 @@ async function loadMemberNotifications(){
         const rows=[];
         for(let offset=0;;offset+=pageSize){
             const {data,error}=await supabaseClient.from("member_notifications")
-                .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at,attachment_url,attachment_name,attachment_type")
+                .select("id,user_id,target_user_id,title,body,message,type,is_read,created_at,attachment_url,attachment_name,attachment_type,attachments")
                 .or("user_id.eq."+currentUser.id+",target_user_id.eq."+currentUser.id)
                 .order("created_at",{ascending:false})
                 .range(offset,offset+pageSize-1);
@@ -6328,20 +6328,7 @@ async function loadMemberNotifications(){
         const cards=await Promise.all(rows.map(async n=>{
             const text=n.message||n.body||"";
             const unread=originallyUnreadIds.has(String(n.id));
-            let attachmentHTML="";
-            const attachmentPath=n.attachment_url||"";
-            const attachmentName=escapeHTML(n.attachment_name||attachmentPath.split("/").pop()||"Attachment");
-            const attachmentType=String(n.attachment_type||"").toLowerCase();
-            if(attachmentPath){
-                const signedUrl=await createSafeSignedUrl(ANNOUNCEMENT_BUCKET,attachmentPath,900);
-                if(signedUrl){
-                    if(attachmentType.startsWith("image/")){
-                        attachmentHTML='<div class="member-notification-photo-wrap"><img class="announcement-feed-attachment member-notification-photo" src="'+escapeHTML(signedUrl)+'" alt="'+attachmentName+'" loading="lazy"></div>';
-                    }else{
-                        attachmentHTML='<a class="announcement-feed-file" href="'+escapeHTML(signedUrl)+'" target="_blank" rel="noopener noreferrer">&#128206; '+attachmentName+'</a>';
-                    }
-                }
-            }
+            const attachmentHTML=await renderMemberAttachmentGallery(n.attachments,n.attachment_url,n.attachment_name,n.attachment_type,"member-notification-photo");
             return '<article class="announcement-feed-card member-notification-card '+(unread?'is-unread':'')+'">'+attachmentHTML+'<div class="announcement-feed-meta"><span class="member-notification-type">'+escapeHTML(String(n.type||"OFFICIAL").replace(/[_-]+/g," ").toUpperCase())+'</span><span>'+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':' · READ')+'</span></div><h3>'+escapeHTML(n.title||"Notification")+'</h3>'+(text?'<p>'+escapeHTML(text)+'</p>':'')+'</article>';
         }));
         box.innerHTML=renderSeeMoreList(cards,'member-notifications','NOTIFICATIONS',cards.length);
@@ -6371,13 +6358,32 @@ if(!window.memberNotificationBadgeTimer){
     });
 }
 
+async function renderMemberAttachmentGallery(attachments,legacyPath="",legacyName="",legacyType="",extraClass=""){
+    const list=Array.isArray(attachments)&&attachments.length?attachments:(legacyPath?[{url:legacyPath,name:legacyName,type:legacyType}]:[]);
+    if(!list.length)return "";
+    const items=await Promise.all(list.map(async item=>{
+        const path=typeof item==="string"?item:(item?.url||item?.path||item?.attachment_url||"");
+        if(!path)return "";
+        const name=escapeHTML((typeof item==="object"&&item?.name)||path.split("/").pop()||"Attachment");
+        const type=String((typeof item==="object"&&item?.type)||"").toLowerCase();
+        const url=/^https?:\/\//i.test(path)?path:await createSafeSignedUrl(ANNOUNCEMENT_BUCKET,path,900);
+        if(!url)return "";
+        const isImage=type.startsWith("image/")||/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(path);
+        return isImage
+            ?'<a class="member-attachment-gallery-item" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer"><img class="announcement-feed-attachment '+escapeHTML(extraClass)+'" src="'+escapeHTML(url)+'" alt="'+name+'" loading="lazy"></a>'
+            :'<a class="announcement-feed-file" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">&#128206; '+name+'</a>';
+    }));
+    const visible=items.filter(Boolean);
+    return visible.length?'<div class="member-attachment-gallery">'+visible.join("")+'</div>':"";
+}
+
 async function loadMemberAnnouncements(){
     const box=document.getElementById("memberAnnouncementFeed");
     if(!box||!currentUser)return;
     box.innerHTML='<div class="announcement-feed-empty">Loading announcements...</div>';
     try{
         const [{data:rows,error},{data:reads,error:readsError}]=await Promise.all([
-            supabaseClient.from("member_announcements").select("id,title,body,type,is_pinned,created_by,created_at,attachment_url,attachment_name,attachment_type").order("is_pinned",{ascending:false}).order("created_at",{ascending:false}).limit(100),
+            supabaseClient.from("member_announcements").select("id,title,body,type,is_pinned,created_by,created_at,attachment_url,attachment_name,attachment_type,attachments").order("is_pinned",{ascending:false}).order("created_at",{ascending:false}).limit(100),
             supabaseClient.from("member_announcement_reads").select("announcement_id").eq("member_id",currentUser.id)
         ]);
         if(error)throw error;
@@ -6402,19 +6408,8 @@ async function renderAnnouncementCard(announcement){
     const body=escapeHTML(announcement.message||announcement.body||"");
     const created=escapeHTML(formatPaymentDate(announcement.created_at));
     const isUnread=!memberAnnouncementReadIds.has(String(announcement.id));
-    let attachmentHTML="";
     const attachmentPath=announcement.attachment_url||announcement.attachment_path||announcement.image_path||announcement.file_path||"";
-    const attachmentName=escapeHTML(announcement.attachment_name||attachmentPath.split("/").pop()||"Attachment");
-    const attachmentType=String(announcement.attachment_type||"").toLowerCase();
-    if(attachmentPath){
-        const signedUrl=await createSafeSignedUrl(ANNOUNCEMENT_BUCKET,attachmentPath,900);
-        if(signedUrl){
-            const looksLikeImage=attachmentType.startsWith("image/")||/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(attachmentPath);
-            attachmentHTML=looksLikeImage
-                ?'<img class="announcement-feed-attachment" src="'+escapeHTML(signedUrl)+'" alt="'+attachmentName+'" loading="lazy">'
-                :'<a class="announcement-feed-file" href="'+escapeHTML(signedUrl)+'" target="_blank" rel="noopener noreferrer">&#128206; '+attachmentName+"</a>";
-        }
-    }
+    const attachmentHTML=await renderMemberAttachmentGallery(announcement.attachments,attachmentPath,announcement.attachment_name,announcement.attachment_type,"official-announcement-photo");
     return '<article class="announcement-feed-card"><div class="announcement-feed-meta">'+created+(isUnread?' &middot; NEW':"")+"</div><h3>"+title+"</h3>"+(body?"<p>"+body+"</p>":"")+attachmentHTML+"</article>";
 }
 
@@ -8906,6 +8901,14 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 @media(prefers-reduced-motion:reduce){
   #bhSupportLauncher,#bhSupportPanel *,#membership .dash-vip-card,#membership .dash-vip-btn{transition:none!important;animation:none!important}
 }
+</style>
+
+
+<style id="bh-member-announcement-photo-gallery-v1">
+.member-attachment-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:12px 0 2px;align-items:start}
+.member-attachment-gallery-item{display:block;min-width:0;border-radius:13px;overflow:hidden;background:#f3f7fc;border:1px solid #dce7f4}
+.member-attachment-gallery .announcement-feed-attachment{display:block;width:100%;max-width:100%;height:auto;max-height:420px;object-fit:contain;margin:0;border:0;border-radius:0;background:#f7f9fc}
+@media(max-width:520px){.member-attachment-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.member-attachment-gallery .announcement-feed-attachment{max-height:260px}}
 </style>
 
 </body>
