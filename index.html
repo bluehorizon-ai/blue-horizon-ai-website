@@ -8403,7 +8403,7 @@ async function claimDailyCheckin(){
 .bh-support-messages{flex:1;min-height:0;overflow:auto;padding:13px 11px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(circle at 85% 0%,#122a35,transparent 35%),#09111f}
 .bh-support-msg{max-width:88%;align-self:flex-start;background:#182131;border:1px solid #314253;border-radius:14px 14px 14px 4px;padding:10px 12px;color:#e4ebf5;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
 .bh-support-msg.mine{align-self:flex-end;background:linear-gradient(130deg,#4ce98d,#1bbd65);border-color:#4be88c;color:#062d1b;border-radius:14px 14px 4px 14px}
-.bh-support-msg time{display:block;font-size:9px;opacity:.7;margin-top:5px}
+.bh-support-msg time{display:block;font-size:9px;opacity:.7;margin-top:5px}.bh-support-delete-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.bh-support-delete-actions button{border:1px solid currentColor;border-radius:7px;padding:4px 7px;background:transparent;color:inherit;font-size:9px;cursor:pointer;opacity:.85}
 .bh-support-msg img{display:block;max-width:220px;max-height:160px;object-fit:contain;margin-top:7px;border-radius:8px;background:#fff}
 .bh-support-compose{padding:10px;border-top:1px solid #24463b;background:#0b1b20}
 .bh-support-compose textarea{width:100%;min-height:58px;max-height:110px;resize:vertical;border:1px solid #315447;border-radius:12px;background:#151f30;color:#fff;padding:10px;font-size:12px;outline:none}
@@ -8485,39 +8485,30 @@ async function claimDailyCheckin(){
   if(error){console.warn("Support attachment URL:",error.message);return ""}
   return data?.signedUrl||"";
  }
- async function refreshUnreadBadge(){
-  if(!conversation)return;
-  try{
-   const {count,error}=await supabaseClient.from("support_messages").select("id",{count:"exact",head:true})
-    .eq("conversation_id",conversation.id).eq("sender_role","admin").eq("is_read",false);
-   if(error)throw error;
-   const badge=$c("bhSupportBadge"),launcher=$c("bhSupportLauncher"),unread=Number(count||0);
-   if(!badge||!launcher)return;
-   badge.textContent=unread>99?"99+":String(unread);
-   badge.style.display=unread>0?"inline-flex":"none";
-   launcher.setAttribute("aria-label",unread>0?`Open live customer support, ${unread} unread message${unread===1?"":"s"}`:"Open live customer support");
-  }catch(err){console.warn("Support unread count:",err.message||err)}
- }
  async function loadMessages(){
   if(!conversation)return;
   const box=$c("bhSupportMessages");
   try{
    const {data,error}=await supabaseClient.from("support_messages").select("id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(1000);
    if(error)throw error;
-   const rows=data||[];
+   const {data:hiddenRows,error:hiddenError}=await supabaseClient.from("support_message_hidden").select("message_id").eq("user_id",currentUser.id);
+   if(hiddenError)throw hiddenError;
+   const hiddenIds=new Set((hiddenRows||[]).map(x=>String(x.message_id)));
+   const rows=(data||[]).filter(m=>!hiddenIds.has(String(m.id)));
+   const {data:deleteSettings}=await supabaseClient.from("support_chat_settings").select("member_delete_enabled,member_delete_window_seconds").eq("id","primary").maybeSingle();
    syncMemberSupportBlockedUI();
-   const panelOpen=$c("bhSupportPanel")?.classList.contains("open");
-   const unread=panelOpen?rows.filter(m=>m.sender_role==="admin"&&m.is_read===false).map(m=>m.id):[];
-   if(unread.length){
-    const {error:readError}=await supabaseClient.from("support_messages").update({is_read:true}).in("id",unread);
-    if(readError)console.warn("Could not mark support replies as read:",readError.message);
-   }
-   await refreshUnreadBadge();
+   const unread=rows.filter(m=>m.sender_role==="admin"&&m.is_read===false).map(m=>m.id);
+   if(unread.length)await supabaseClient.from("support_messages").update({is_read:true}).in("id",unread);
    if(!rows.length){box.innerHTML='<div class="bh-support-msg">Hello! How can we help you today?</div>';return}
    const html=await Promise.all(rows.map(async m=>{
     const url=m.attachment_url?await attachmentUrl(m.attachment_url):"";
     const media=url&&String(m.attachment_type||"").startsWith("image/")?'<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="'+esc(m.attachment_name||"Support image")+'"></a>':(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment_name||"Attachment")+'</a>':"");
-    return '<div class="bh-support-msg '+(m.sender_role==="member"?"mine":"")+'">'+(m.body?esc(m.body).replace(/\n/g,"<br>"):"")+media+'<time>'+(m.sender_role==="member"?"You":"Online support")+' · '+esc(dateLabel(m.created_at))+'</time>'+(m.sender_role==='member'&&m.is_read?'<span class="bh-support-seen">Seen ✓✓</span>':(m.sender_role==='admin'?'<span class="bh-support-delivered">Delivered ✓✓</span>':''))+'</div>';
+    const content=m.deleted_for_everyone?'<em>This message was deleted for everyone.</em>':((m.body?esc(m.body).replace(/\n/g,"<br>"):"")+media);
+    const isAdmin=String(currentUser?.app_metadata?.role||"").match(/^(owner|supervisor|admin)$/);
+    const elapsed=(Date.now()-new Date(m.created_at).getTime())/1000;
+    const allowed=!!isAdmin||(deleteSettings?.member_delete_enabled!==false&&Number(deleteSettings?.member_delete_window_seconds??300)>0&&elapsed<=Number(deleteSettings?.member_delete_window_seconds??300));
+    const actions=allowed?'<div class="bh-support-delete-actions"><button type="button" data-bh-delete="me" data-message-id="'+m.id+'">Delete for me</button><button type="button" data-bh-delete="everyone" data-message-id="'+m.id+'">Delete for everyone</button></div>':'';
+    return '<div class="bh-support-msg '+(m.sender_role==="member"?"mine":"")+'">'+content+'<time>'+(m.sender_role==="member"?"You":"Online support")+' · '+esc(dateLabel(m.created_at))+'</time>'+actions+(m.sender_role==='member'&&m.is_read?'<span class="bh-support-seen">Seen ✓✓</span>':(m.sender_role==='admin'?'<span class="bh-support-delivered">Delivered ✓✓</span>':''))+'</div>';
    }));
    box.innerHTML=html.join("");box.scrollTop=box.scrollHeight;
   }catch(err){box.innerHTML='<div class="bh-support-msg">Unable to load messages. Please try again.</div>';console.warn("Member support load:",err)}
@@ -8545,6 +8536,13 @@ async function claimDailyCheckin(){
   if(notice)notice.hidden=!memberSupportBlocked;
   if(form){form.classList.toggle("is-blocked",memberSupportBlocked);["bhSupportText","bhSupportAttachment","bhSupportSend"].forEach(id=>{const el=$c(id);if(el)el.disabled=memberSupportBlocked;});}
  }
+ async function deleteMemberSupportMessage(messageId,scope){
+  const label=scope==="everyone"?"for everyone":"for me";
+  if(!confirm("Delete this message "+label+"?"))return;
+  const {error}=await supabaseClient.rpc("support_delete_message",{p_message_id:Number(messageId),p_scope:scope});
+  if(error){alert(error.message||"Unable to delete message.");return;}
+  await loadMessages();
+ }
  async function sendMessage(e){
   e.preventDefault();if(!conversation||!currentUser||memberSupportBlocked)return;
   const body=$c("bhSupportText").value.trim(),file=selectedFile;
@@ -8567,29 +8565,29 @@ async function claimDailyCheckin(){
    conversation=await getConversation();
    await loadSupportProfile();watchSupportProfile();syncMemberSupportBlockedUI();
    $c("bhSupportLauncher").style.display="inline-flex";
-   await refreshUnreadBadge();
    await loadMessages();
    channel=supabaseClient.channel("bh-member-support-"+conversation.id)
     .on("broadcast",{event:"typing"},({payload})=>{const el=$c("bhSupportTyping");if(el)el.textContent=payload?.role==="admin"&&payload?.active?"Customer service is typing…":"";})
      .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},payload=>{
-     void refreshUnreadBadge();
-     if($c("bhSupportPanel")?.classList.contains("open"))void loadMessages();
-    }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_conversations",filter:"id=eq."+conversation.id},payload=>{memberSupportBlocked=!!payload.new?.is_blocked;syncMemberSupportBlockedUI();void loadMessages();}).subscribe(status=>{
+     if(payload.new?.sender_role==="admin"&&payload.new?.is_read===false){
+      const badge=$c("bhSupportBadge");badge.textContent="1";badge.style.display="inline-flex";
+     }
+     void loadMessages();
+    }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},()=>void loadMessages()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_conversations",filter:"id=eq."+conversation.id},payload=>{memberSupportBlocked=!!payload.new?.is_blocked;syncMemberSupportBlockedUI();void loadMessages();}).subscribe(status=>{
       const dot=$c("bhSupportLauncher")?.querySelector(".bh-support-dot");
       if(dot){dot.style.background=status==="SUBSCRIBED"?"#0b7048":"#c28b42";dot.title=status==="SUBSCRIBED"?"Support connected":"Reconnecting to support";}
     });
    if(!window.bhMemberSupportRefreshTimer){
     window.bhMemberSupportRefreshTimer=setInterval(()=>{
-      if(!conversation)return;
-      void refreshUnreadBadge();
-      if($c("bhSupportPanel")?.classList.contains("open"))void loadMessages();
+      if(conversation&&$c("bhSupportPanel")?.classList.contains("open"))void loadMessages();
     },7000);
    }
   }catch(err){initialized=false;console.warn("Customer support initialization:",err)}
  }
- $c("bhSupportLauncher")?.addEventListener("click",()=>{$c("bhSupportPanel").classList.add("open");void loadMessages();});
+ $c("bhSupportLauncher")?.addEventListener("click",()=>{$c("bhSupportPanel").classList.add("open");$c("bhSupportBadge").style.display="none";void loadMessages();});
  $c("bhSupportClose")?.addEventListener("click",()=>$c("bhSupportPanel").classList.remove("open"));
  $c("bhSupportForm")?.addEventListener("submit",sendMessage);
+ $c("bhSupportMessages")?.addEventListener("click",e=>{const b=e.target.closest("[data-bh-delete]");if(b)void deleteMemberSupportMessage(b.dataset.messageId,b.dataset.bhDelete)});
  $c("bhSupportAttachment")?.addEventListener("change",e=>{selectedFile=e.target.files?.[0]||null;$c("bhSupportFileName").textContent=selectedFile?selectedFile.name:""});
  const timer=setInterval(()=>{if(currentUser){clearInterval(timer);void init()}},350);
 })();
