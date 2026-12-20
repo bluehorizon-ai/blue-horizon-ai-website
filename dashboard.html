@@ -8501,19 +8501,32 @@ async function claimDailyCheckin(){
    const rows=(data||[]).filter(m=>!hiddenIds.has(String(m.id)));
    const {data:deleteSettings}=await supabaseClient.from("support_chat_settings").select("member_delete_enabled,member_delete_window_seconds").eq("id","primary").maybeSingle();
    syncMemberSupportBlockedUI();
+   const panelOpen=!!$c("bhSupportPanel")?.classList.contains("open");
    const unread=rows.filter(m=>m.sender_role==="admin"&&m.is_read===false).map(m=>m.id);
-   if(unread.length)await supabaseClient.from("support_messages").update({is_read:true}).in("id",unread);
+   const badge=$c("bhSupportBadge");
+   if(badge){
+    if(!panelOpen&&unread.length){badge.textContent=String(unread.length);badge.style.display="inline-flex";}
+    else{badge.textContent="";badge.style.display="none";}
+   }
+   if(panelOpen&&unread.length){
+    const {error:readError}=await supabaseClient.from("support_messages").update({is_read:true}).in("id",unread);
+    if(readError)console.warn("Support read status:",readError.message);
+    rows.forEach(m=>{if(m.sender_role==="admin"&&unread.includes(m.id))m.is_read=true;});
+   }
    if(!rows.length){box.innerHTML='<div class="bh-support-msg">Hello! How can we help you today?</div>';return}
    const html=await Promise.all(rows.map(async m=>{
     const url=m.attachment_url?await attachmentUrl(m.attachment_url):"";
     const type=String(m.attachment_type||"").toLowerCase();
     const media=!url?"":(type.startsWith("image/")?'<a class="bh-support-media-link" href="'+esc(url)+'" target="_blank" rel="noopener"><img class="bh-support-media-image" loading="lazy" src="'+esc(url)+'" alt="'+esc(m.attachment_name||"Support image")+'"></a>':(type.startsWith("video/")?'<video class="bh-support-media-video" controls playsinline preload="metadata" aria-label="Support video"><source src="'+esc(url)+'" type="'+esc(type)+'">Your browser cannot play this video. <a href="'+esc(url)+'" target="_blank" rel="noopener">Open video</a></video>':'<a class="bh-support-file-link" href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment_name||"Open attachment")+'</a>'));
     const content=m.deleted_for_everyone?'<em>This message was deleted for everyone.</em>':((m.body?esc(m.body).replace(/\n/g,"<br>"):"")+media);
+    const isAdmin=String(currentUser?.app_metadata?.role||"").match(/^(owner|supervisor|admin)$/);
     const elapsed=(Date.now()-new Date(m.created_at).getTime())/1000;
-    const isMemberMessage=m.sender_role==="member";
-    const allowed=isMemberMessage&&deleteSettings?.member_delete_enabled!==false&&Number(deleteSettings?.member_delete_window_seconds??300)>0&&elapsed<=Number(deleteSettings?.member_delete_window_seconds??300);
+    const withinWindow=deleteSettings?.member_delete_enabled!==false&&Number(deleteSettings?.member_delete_window_seconds??300)>0&&elapsed<=Number(deleteSettings?.member_delete_window_seconds??300);
+    // Members may delete only their own messages; admins retain controls on both sides.
+    const allowed=!!isAdmin||(m.sender_role==="member"&&withinWindow);
     const actions=allowed?'<div class="bh-support-delete-actions"><button type="button" data-bh-delete="me" data-message-id="'+m.id+'">Delete for me</button><button type="button" data-bh-delete="everyone" data-message-id="'+m.id+'">Delete for everyone</button></div>':'';
-    return '<div class="bh-support-msg '+(m.sender_role==="member"?"mine":"")+'">'+content+'<time>'+(m.sender_role==="member"?"You":"Online support")+' · '+esc(dateLabel(m.created_at))+'</time>'+actions+(m.sender_role==='member'&&m.is_read?'<span class="bh-support-seen">Seen ✓✓</span>':(m.sender_role==='admin'?'<span class="bh-support-delivered">Delivered ✓✓</span>':''))+'</div>';
+    const messageClass=m.sender_role==="member"?"mine member":"admin";
+    return '<div class="bh-support-msg '+messageClass+'">'+content+'<time>'+(m.sender_role==="member"?"You":"Online support")+' · '+esc(dateLabel(m.created_at))+'</time>'+actions+(m.sender_role==='member'&&m.is_read?'<span class="bh-support-seen">Seen ✓✓</span>':(m.sender_role==='admin'?'<span class="bh-support-delivered">Delivered ✓✓</span>':''))+'</div>';
    }));
    box.innerHTML=html.join("");requestAnimationFrame(()=>{box.scrollTo({top:box.scrollHeight,behavior:"smooth"});});
   }catch(err){box.innerHTML='<div class="bh-support-msg">Unable to load messages. Please try again.</div>';console.warn("Member support load:",err)}
@@ -8599,8 +8612,9 @@ async function claimDailyCheckin(){
    channel=supabaseClient.channel("bh-member-support-"+conversation.id)
     .on("broadcast",{event:"typing"},({payload})=>{const el=$c("bhSupportTyping");if(el)el.textContent=payload?.role==="admin"&&payload?.active?"Customer service is typing…":"";})
      .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},payload=>{
-     if(payload.new?.sender_role==="admin"&&payload.new?.is_read===false){
-      const badge=$c("bhSupportBadge");badge.textContent="1";badge.style.display="inline-flex";
+     if(payload.new?.sender_role==="admin"&&payload.new?.is_read===false&&!$c("bhSupportPanel")?.classList.contains("open")){
+      const badge=$c("bhSupportBadge");
+      if(badge){const count=Math.max(0,Number(badge.textContent)||0);badge.textContent=String(count+1);badge.style.display="inline-flex";}
      }
      void loadMessages();
     }).on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},()=>void loadMessages()).on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_conversations",filter:"id=eq."+conversation.id},payload=>{memberSupportBlocked=!!payload.new?.is_blocked;syncMemberSupportBlockedUI();void loadMessages();}).subscribe(status=>{
@@ -8614,7 +8628,7 @@ async function claimDailyCheckin(){
    }
   }catch(err){initialized=false;console.warn("Customer support initialization:",err)}
  }
- $c("bhSupportLauncher")?.addEventListener("click",()=>{$c("bhSupportPanel").classList.add("open");$c("bhSupportBadge").style.display="none";void loadMessages();});
+ $c("bhSupportLauncher")?.addEventListener("click",()=>{$c("bhSupportPanel").classList.add("open");void loadMessages();});
  $c("bhSupportClose")?.addEventListener("click",()=>$c("bhSupportPanel").classList.remove("open"));
  $c("bhSupportForm")?.addEventListener("submit",sendMessage);
  $c("bhSupportMessages")?.addEventListener("click",e=>{const b=e.target.closest("[data-bh-delete]");if(b)void deleteMemberSupportMessage(b.dataset.messageId,b.dataset.bhDelete)});
