@@ -8654,8 +8654,8 @@ async function claimDailyCheckin(){
    await loadSupportProfile();watchSupportProfile();syncMemberSupportBlockedUI();
    $c("bhSupportLauncher").style.display="inline-flex";
    await loadMessages();
-   channel=supabaseClient.channel("bh-member-support-"+conversation.id)
-    .on("broadcast",{event:"typing"},({payload})=>{const el=$c("bhSupportTyping");if(el)el.textContent=payload?.role==="admin"&&payload?.active?"Customer service is typing…":"";})
+   channel=supabaseClient.channel("bh-admin-support-"+conversation.id)
+    .on("broadcast",{event:"typing"},({payload})=>{const el=$c("bhSupportTyping");if(el)el.textContent=payload?.role==="admin"&&payload?.active?((String(payload?.display_name||"").trim()||"Customer Support")+" is typing…"):"";})
      .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},payload=>{
      if(payload.new?.sender_role==="admin"&&payload.new?.is_read===false&&!$c("bhSupportPanel")?.classList.contains("open")){
       const badge=$c("bhSupportBadge");
