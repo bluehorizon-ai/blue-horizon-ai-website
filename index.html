@@ -8418,8 +8418,9 @@ async function claimDailyCheckin(){
 </style>
 <button type="button" id="bhSupportLauncher" aria-label="Open live customer support"><span class="bh-support-dot"></span> Online Support <span id="bhSupportBadge"></span></button>
 <section id="bhSupportPanel" role="dialog" aria-modal="false" aria-label="Blue Horizon AI customer support">
- <header class="bh-support-head"><div class="bh-support-avatar">☏</div><div><strong>Online support</strong><small>We usually reply within minutes.</small></div><button type="button" class="bh-support-close" id="bhSupportClose" aria-label="Close support chat">×</button></header>
+ <header class="bh-support-head"><div class="bh-support-avatar" id="bhSupportAvatar"><span id="bhSupportAvatarFallback">✦</span></div><div class="bh-support-identity"><strong id="bhSupportDisplayName">Blue Horizon Customer Care</strong><small><span class="bh-support-online-dot" id="bhSupportOnlineDot"></span><span id="bhSupportOnlineText">Online · We are here to help</span></small></div><button type="button" class="bh-support-close" id="bhSupportClose" aria-label="Close support chat">×</button></header>
  <div id="bhSupportMessages" class="bh-support-messages"><div class="bh-support-msg">Hello! How can we help you today?</div></div>
+ <div id="bhSupportTyping" class="bh-support-typing" aria-live="polite"></div>
  <form id="bhSupportForm" class="bh-support-compose">
   <textarea id="bhSupportText" maxlength="4000" rows="2" placeholder="Type your message…"></textarea>
   <div class="bh-support-compose-bottom"><label class="bh-support-attach">📎<input id="bhSupportAttachment" type="file" accept="image/*" hidden></label><span id="bhSupportFileName" class="bh-support-file-name"></span><button id="bhSupportSend" type="submit">Send</button></div>
@@ -8436,6 +8437,32 @@ async function claimDailyCheckin(){
  const $c=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const dateLabel=v=>v?new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+ const PROFILE_TABLE="support_profile_settings";
+ let profileRealtime=null;
+ function applySupportProfile(row){
+  const name=String(row?.display_name||"Blue Horizon Customer Care").trim()||"Blue Horizon Customer Care";
+  const photo=String(row?.photo_url||"").trim();
+  const online=row?.is_online!==false;
+  const nameEl=$c("bhSupportDisplayName"),avatar=$c("bhSupportAvatar"),fallback=$c("bhSupportAvatarFallback"),dot=$c("bhSupportOnlineDot"),status=$c("bhSupportOnlineText");
+  if(nameEl)nameEl.textContent=name;
+  if(avatar){avatar.style.backgroundImage=photo?"url(\""+photo.replace(/[\"\\]/g,"\\$&")+"\")":"";avatar.classList.toggle("has-photo",!!photo);}
+  if(fallback)fallback.style.display=photo?"none":"grid";
+  if(dot)dot.classList.toggle("offline",!online);
+  if(status)status.textContent=online?"Online · We are here to help":"Currently away · Leave us a message";
+ }
+ async function loadSupportProfile(){
+  const {data,error}=await supabaseClient.from(PROFILE_TABLE).select("display_name,photo_url,is_online,updated_at").eq("id","primary").maybeSingle();
+  if(error){console.warn("Support profile:",error.message);return}
+  applySupportProfile(data||{});
+ }
+ function watchSupportProfile(){
+  if(profileRealtime)return;
+  profileRealtime=supabaseClient.channel("bh-member-support-profile")
+   .on("postgres_changes",{event:"*",schema:"public",table:PROFILE_TABLE,filter:"id=eq.primary"},payload=>applySupportProfile(payload.new||{}))
+   .subscribe();
+  if(!window.bhSupportProfileRefreshTimer)window.bhSupportProfileRefreshTimer=setInterval(()=>void loadSupportProfile(),60000);
+ }
+
  async function getConversation(){
   if(!currentUser)return null;
   const {data,error}=await supabaseClient.from("support_conversations").select("id,member_id,status").eq("member_id",currentUser.id).maybeSingle();
@@ -8512,6 +8539,7 @@ async function claimDailyCheckin(){
   initialized=true;
   try{
    conversation=await getConversation();
+   await loadSupportProfile();watchSupportProfile();
    $c("bhSupportLauncher").style.display="inline-flex";
    await loadMessages();
    channel=supabaseClient.channel("bh-member-support-"+conversation.id)
@@ -8547,6 +8575,16 @@ async function claimDailyCheckin(){
 
 <style id="bh-live-support-premium-v2">
 #bhSupportLauncher,#bhSupportPanel,#bhSupportPanel *{font-family:"Manrope","DM Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.012em}
+#bhSupportPanel .bh-support-avatar{overflow:hidden;background-position:center;background-size:cover;background-repeat:no-repeat;display:grid;place-items:center}
+#bhSupportPanel .bh-support-avatar.has-photo{border:2px solid #e8d39b;box-shadow:0 5px 18px rgba(0,0,0,.25)}
+#bhSupportPanel .bh-support-avatar span{display:grid;place-items:center;width:100%;height:100%}
+#bhSupportPanel .bh-support-identity{min-width:0;flex:1}
+#bhSupportPanel .bh-support-identity strong{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bhSupportPanel .bh-support-identity small{display:flex;align-items:center;gap:6px}
+#bhSupportPanel .bh-support-online-dot{width:7px;height:7px;border-radius:50%;background:#48d597;box-shadow:0 0 0 3px rgba(72,213,151,.14)}
+#bhSupportPanel .bh-support-online-dot.offline{background:#d5a85b;box-shadow:0 0 0 3px rgba(213,168,91,.14)}
+#bhSupportPanel .bh-support-typing{min-height:0;padding:0 15px;color:#d9bd7a;background:#0b1727;font-size:11px;font-weight:700}
+
 #bhSupportLauncher{right:22px;bottom:24px;padding:13px 19px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:linear-gradient(135deg,#d9bd7a 0%,#b8954f 48%,#8d6d32 100%);color:#171b20;box-shadow:0 12px 32px rgba(4,12,25,.28),inset 0 1px 0 rgba(255,255,255,.42);font-size:12px;font-weight:800;letter-spacing:.015em;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
 #bhSupportLauncher:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 17px 38px rgba(4,12,25,.34)}
 #bhSupportLauncher .bh-support-dot{width:8px;height:8px;background:#0b7048;box-shadow:0 0 0 4px rgba(255,255,255,.34),0 0 12px #fff}
