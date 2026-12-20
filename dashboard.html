@@ -8547,8 +8547,6 @@ async function claimDailyCheckin(){
     rows.forEach(m=>{if(m.sender_role==="admin"&&unread.includes(m.id))m.is_read=true;});
    }
    if(!rows.length){const empty='<div class="bh-support-msg">Hello! How can we help you today?</div>';if(supportRenderSignature!=="empty"){box.innerHTML=empty;supportRenderSignature="empty";}return}
-   const wasNearBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<110;
-   const previousScrollTop=box.scrollTop;
    const html=await Promise.all(rows.map(async m=>{
     const url=m.attachment_url?await attachmentUrl(m.attachment_url):"";
     const type=String(m.attachment_type||"").toLowerCase();
@@ -8567,10 +8565,15 @@ async function claimDailyCheckin(){
    const signature=rows.map(m=>[m.id,m.is_read,m.deleted_for_everyone,m.body,m.attachment_url].join("|")).join("~");
    if(signature!==supportRenderSignature){
     const firstRender=!supportRenderSignature;
+    // Capture the live position just before replacing messages, after async media work.
+    const wasNearBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<120;
+    const previousScrollTop=box.scrollTop;
     box.innerHTML=nextHtml;supportRenderSignature=signature;
     requestAnimationFrame(()=>{
+     const oldBehavior=box.style.scrollBehavior;box.style.scrollBehavior="auto";
      if(firstRender||wasNearBottom){box.scrollTop=box.scrollHeight;}
      else{box.scrollTop=previousScrollTop;}
+     requestAnimationFrame(()=>{box.style.scrollBehavior=oldBehavior;});
     });
    }
   }catch(err){console.warn("Member support load:",err);if(!box.children.length)box.innerHTML='<div class="bh-support-msg">Unable to load messages. Please try again.</div>';}
@@ -8655,7 +8658,7 @@ async function claimDailyCheckin(){
    $c("bhSupportLauncher").style.display="inline-flex";
    await loadMessages();
    channel=supabaseClient.channel("bh-admin-support-"+conversation.id)
-    .on("broadcast",{event:"typing"},({payload})=>{const el=$c("bhSupportTyping");if(el)el.textContent=payload?.role==="admin"&&payload?.active?((String(payload?.display_name||"").trim()||"Customer Support")+" is typing…"):"";})
+    .on("broadcast",{event:"typing"},({payload})=>{const el=$c("bhSupportTyping");if(!el)return;const name=String(payload?.display_name||"").trim()||"Customer Support";el.classList.toggle("is-typing",payload?.role==="admin"&&!!payload?.active);el.innerHTML=payload?.role==="admin"&&payload?.active?'<span class="bh-typing-orbit" aria-hidden="true"><i></i><i></i><i></i></span><span class="bh-typing-copy"><strong>'+esc(name)+'</strong><span>is typing</span></span><span class="bh-typing-live">LIVE</span>':"";})
      .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},payload=>{
      if(payload.new?.sender_role==="admin"&&payload.new?.is_read===false&&!$c("bhSupportPanel")?.classList.contains("open")){
       const badge=$c("bhSupportBadge");
@@ -8793,7 +8796,7 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 </style>
 
 <style id="bh-support-luxury-media-motion">
-#bhSupportPanel .bh-support-messages{scroll-behavior:smooth;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(212,182,107,.45) transparent}
+#bhSupportPanel .bh-support-messages{scroll-behavior:auto;overflow-anchor:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(212,182,107,.45) transparent}
 #bhSupportPanel .bh-support-msg{animation:bhSupportMessageIn .28s cubic-bezier(.2,.75,.25,1) both;overflow-wrap:anywhere;will-change:transform,opacity}
 @keyframes bhSupportMessageIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 #bhSupportPanel .bh-support-media-link{display:block;margin-top:10px;overflow:hidden;border-radius:15px;border:1px solid rgba(226,204,151,.34);background:#07152a;box-shadow:0 8px 25px rgba(0,0,0,.24)}
@@ -8807,4 +8810,34 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 #bhSupportPanel .bh-support-attach{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:40px;font-size:17px}
 #bhSupportPanel .bh-support-typing{transition:opacity .18s ease}
 @media(prefers-reduced-motion:reduce){#bhSupportPanel .bh-support-msg{animation:none}#bhSupportPanel .bh-support-media-image{transition:none}#bhSupportPanel .bh-support-messages{scroll-behavior:auto}}
+</style>
+
+
+<style id="bh-member-support-typing-elegant">
+#bhSupportPanel #bhSupportTyping{
+  display:flex;align-items:center;gap:10px;min-height:0;height:0;max-height:0;
+  overflow:hidden;padding:0 16px;margin:0;border:0;opacity:0;transform:translateY(5px);
+  color:#f4e6c2;background:linear-gradient(105deg,rgba(12,31,51,.98),rgba(20,39,59,.96));
+  font-family:"Manrope","DM Sans",sans-serif;font-size:11px;line-height:1.2;
+  transition:height .24s ease,max-height .24s ease,min-height .24s ease,padding .24s ease,
+             opacity .2s ease,transform .24s ease,border-color .24s ease;
+}
+#bhSupportPanel #bhSupportTyping.is-typing{
+  height:43px;max-height:43px;min-height:43px;padding:0 16px;margin:0 10px 7px;
+  border:1px solid rgba(218,190,126,.22);border-radius:13px;opacity:1;transform:translateY(0);
+  box-shadow:0 7px 20px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035);
+}
+#bhSupportPanel .bh-typing-orbit{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}
+#bhSupportPanel .bh-typing-orbit i{width:5px;height:5px;border-radius:50%;background:#e4c77f;
+  box-shadow:0 0 8px rgba(228,199,127,.45);animation:bhTypingPulse 1.05s ease-in-out infinite}
+#bhSupportPanel .bh-typing-orbit i:nth-child(2){animation-delay:.15s}
+#bhSupportPanel .bh-typing-orbit i:nth-child(3){animation-delay:.3s}
+#bhSupportPanel .bh-typing-copy{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap}
+#bhSupportPanel .bh-typing-copy strong{overflow:hidden;text-overflow:ellipsis;max-width:170px;color:#f7e5b8;font-size:11px;font-weight:800;letter-spacing:.005em}
+#bhSupportPanel .bh-typing-copy>span{color:#aebed0;font-size:10px;font-weight:600}
+#bhSupportPanel .bh-typing-live{margin-left:auto;padding:4px 7px;border:1px solid rgba(93,211,163,.22);
+  border-radius:999px;background:rgba(44,155,111,.12);color:#7de0b1;font-size:8px;
+  font-weight:900;letter-spacing:.13em}
+@keyframes bhTypingPulse{0%,60%,100%{opacity:.45;transform:translateY(0) scale(.82)}30%{opacity:1;transform:translateY(-3px) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#bhSupportPanel #bhSupportTyping{transition:none}#bhSupportPanel .bh-typing-orbit i{animation:none;opacity:1}}
 </style>
