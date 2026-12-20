@@ -8401,7 +8401,7 @@ async function claimDailyCheckin(){
 #bhSupportPanel.open{display:flex;animation:bhSupportIn .24s cubic-bezier(.22,1,.36,1)}
 @keyframes bhSupportIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 .bh-support-head{display:flex;align-items:center;gap:11px;padding:14px 15px;background:linear-gradient(110deg,#52ed91,#12aa5a);color:#062719}
-.bh-support-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#eafff2;border:2px solid #fff;font-size:21px;flex-shrink:0}
+.bh-support-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#eafff2;border:2px solid #fff;font-size:21px;flex-shrink:0}.bh-support-avatar img.bh-support-profile-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .bh-support-head strong{display:block;font-size:15px}.bh-support-head small{display:block;margin-top:3px;font-size:11px;color:#064d2a}
 .bh-support-close{margin-left:auto;border:0;border-radius:9px;background:#07964a;color:#062719;font-size:23px;width:36px;height:36px}
 .bh-support-messages{flex:1;min-height:0;overflow:auto;padding:13px 11px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(circle at 85% 0%,#122a35,transparent 35%),#09111f}
@@ -8481,8 +8481,20 @@ async function claimDailyCheckin(){
   const online=row?.is_online!==false;
   const nameEl=$c("bhSupportDisplayName"),avatar=$c("bhSupportAvatar"),fallback=$c("bhSupportAvatarFallback"),dot=$c("bhSupportOnlineDot"),status=$c("bhSupportOnlineText");
   if(nameEl)updateSupportNameMarquee(nameEl,name);
-  if(avatar){avatar.style.backgroundImage=photo?"url(\""+photo.replace(/[\"\\]/g,"\\$&")+"\")":"";avatar.classList.toggle("has-photo",!!photo);}
-  if(fallback)fallback.style.display=photo?"none":"grid";
+  if(avatar){
+   let img=avatar.querySelector("img.bh-support-profile-image");
+   if(photo){
+    if(!img){img=document.createElement("img");img.className="bh-support-profile-image";img.alt="Customer service profile photo";img.decoding="async";avatar.insertBefore(img,avatar.firstChild);}
+    const cacheKey=String(row?.updated_at||"");
+    let displayUrl=photo;
+    if(cacheKey){try{const u=new URL(photo,window.location.href);u.searchParams.set("bh_profile_updated",cacheKey);displayUrl=u.href;}catch(_){displayUrl=photo+(photo.includes("?")?"&":"?")+"bh_profile_updated="+encodeURIComponent(cacheKey);}}
+    if(img.dataset.sourceUrl!==photo){img.dataset.sourceUrl=photo;img.onload=()=>{if(fallback)fallback.style.display="none";};img.onerror=()=>{img.remove();if(fallback)fallback.style.display="grid";};img.src=displayUrl;}
+    if(fallback)fallback.style.display="none";
+   }else{
+    if(img)img.remove();
+    if(fallback)fallback.style.display="grid";
+   }
+  }
   if(dot)dot.classList.toggle("offline",!online);
   if(status)status.textContent=online?"Online · We are here to help":"Currently away · Leave us a message";
  }
