@@ -8388,5 +8388,139 @@ async function claimDailyCheckin(){
 @media(max-width:520px){#paymentHistory .bh-transaction-row>.payment-review-note{padding:12px 13px!important;border-radius:14px!important}#paymentHistory .payment-review-note-text{font-size:12.5px!important}}
 </style>
 
+
+<style id="bh-member-live-support-css">
+#bhSupportLauncher{position:fixed;right:18px;bottom:22px;z-index:9000;border:1px solid #8ef0b3;border-radius:999px;padding:13px 17px;background:linear-gradient(120deg,#39e889,#12a957);color:#052b19;font-size:13px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.22);display:none;align-items:center;gap:9px}
+#bhSupportLauncher .bh-support-dot{width:9px;height:9px;border-radius:50%;background:#07552f;box-shadow:0 0 0 4px #ffffff55}
+#bhSupportBadge{display:none;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#0b2547;color:#fff;font-size:10px;align-items:center;justify-content:center}
+#bhSupportPanel{position:fixed;right:16px;bottom:82px;z-index:9001;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100dvh - 112px));display:none;flex-direction:column;overflow:hidden;border:1px solid #55d98e;border-radius:23px;background:#0b1424;box-shadow:0 25px 70px rgba(0,0,0,.38)}
+#bhSupportPanel.open{display:flex;animation:bhSupportIn .24s cubic-bezier(.22,1,.36,1)}
+@keyframes bhSupportIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.bh-support-head{display:flex;align-items:center;gap:11px;padding:14px 15px;background:linear-gradient(110deg,#52ed91,#12aa5a);color:#062719}
+.bh-support-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#eafff2;border:2px solid #fff;font-size:21px;flex-shrink:0}
+.bh-support-head strong{display:block;font-size:15px}.bh-support-head small{display:block;margin-top:3px;font-size:11px;color:#064d2a}
+.bh-support-close{margin-left:auto;border:0;border-radius:9px;background:#07964a;color:#062719;font-size:23px;width:36px;height:36px}
+.bh-support-messages{flex:1;min-height:0;overflow:auto;padding:13px 11px;display:flex;flex-direction:column;gap:9px;background:radial-gradient(circle at 85% 0%,#122a35,transparent 35%),#09111f}
+.bh-support-msg{max-width:88%;align-self:flex-start;background:#182131;border:1px solid #314253;border-radius:14px 14px 14px 4px;padding:10px 12px;color:#e4ebf5;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.bh-support-msg.mine{align-self:flex-end;background:linear-gradient(130deg,#4ce98d,#1bbd65);border-color:#4be88c;color:#062d1b;border-radius:14px 14px 4px 14px}
+.bh-support-msg time{display:block;font-size:9px;opacity:.7;margin-top:5px}
+.bh-support-msg img{display:block;max-width:220px;max-height:160px;object-fit:contain;margin-top:7px;border-radius:8px;background:#fff}
+.bh-support-compose{padding:10px;border-top:1px solid #24463b;background:#0b1b20}
+.bh-support-compose textarea{width:100%;min-height:58px;max-height:110px;resize:vertical;border:1px solid #315447;border-radius:12px;background:#151f30;color:#fff;padding:10px;font-size:12px;outline:none}
+.bh-support-compose textarea:focus{border-color:#4be88c;box-shadow:0 0 0 3px #4be88c22}
+.bh-support-compose-bottom{display:flex;align-items:center;gap:8px;margin-top:8px}
+.bh-support-attach{font-size:11px;color:#b8c8d8;cursor:pointer;padding:9px;background:#1c293b;border-radius:9px}
+.bh-support-file-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#91a2b7;font-size:9px}
+#bhSupportSend{border:0;border-radius:10px;padding:11px 19px;background:linear-gradient(110deg,#38d980,#16aa5a);color:#052719;font-weight:900}
+#bhSupportSend:disabled{opacity:.55}
+.bh-support-hint{font-size:9px;color:#8497a9;margin-top:6px}
+@media(max-width:520px){#bhSupportLauncher{right:12px;bottom:15px;padding:12px 14px}#bhSupportPanel{right:0;bottom:0;width:100vw;height:min(82dvh,680px);border-radius:20px 20px 0 0}}
+</style>
+<button type="button" id="bhSupportLauncher" aria-label="Open live customer support"><span class="bh-support-dot"></span> Online Support <span id="bhSupportBadge"></span></button>
+<section id="bhSupportPanel" role="dialog" aria-modal="false" aria-label="Blue Horizon AI customer support">
+ <header class="bh-support-head"><div class="bh-support-avatar">☏</div><div><strong>Online support</strong><small>We usually reply within minutes.</small></div><button type="button" class="bh-support-close" id="bhSupportClose" aria-label="Close support chat">×</button></header>
+ <div id="bhSupportMessages" class="bh-support-messages"><div class="bh-support-msg">Hello! How can we help you today?</div></div>
+ <form id="bhSupportForm" class="bh-support-compose">
+  <textarea id="bhSupportText" maxlength="4000" rows="2" placeholder="Type your message…"></textarea>
+  <div class="bh-support-compose-bottom"><label class="bh-support-attach">📎<input id="bhSupportAttachment" type="file" accept="image/*" hidden></label><span id="bhSupportFileName" class="bh-support-file-name"></span><button id="bhSupportSend" type="submit">Send</button></div>
+  <div class="bh-support-hint">You can attach a screenshot (maximum 10 MB).</div>
+ </form>
+</section>
+
+
+<script id="bh-member-live-support-script">
+(function(){
+ "use strict";
+ const BUCKET="support-attachments";
+ let conversation=null,channel=null,selectedFile=null,initialized=false;
+ const $c=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const dateLabel=v=>v?new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+ async function getConversation(){
+  if(!currentUser)return null;
+  const {data,error}=await supabaseClient.from("support_conversations").select("id,member_id,status").eq("member_id",currentUser.id).maybeSingle();
+  if(error)throw error;
+  if(data){
+   if(data.status==="closed"){
+    const {data:updated,error:updateError}=await supabaseClient.from("support_conversations").update({status:"open",updated_at:new Date().toISOString()}).eq("id",data.id).select("id,member_id,status").single();
+    if(updateError)throw updateError;return updated;
+   }
+   return data;
+  }
+  const {data:created,error:createError}=await supabaseClient.from("support_conversations").insert({member_id:currentUser.id,status:"open"}).select("id,member_id,status").single();
+  if(createError)throw createError;return created;
+ }
+ async function attachmentUrl(path){
+  if(!path)return "";
+  const {data,error}=await supabaseClient.storage.from(BUCKET).createSignedUrl(path,1800);
+  if(error){console.warn("Support attachment URL:",error.message);return ""}
+  return data?.signedUrl||"";
+ }
+ async function loadMessages(){
+  if(!conversation)return;
+  const box=$c("bhSupportMessages");
+  try{
+   const {data,error}=await supabaseClient.from("support_messages").select("id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(1000);
+   if(error)throw error;
+   const rows=data||[];
+   const unread=rows.filter(m=>m.sender_role==="admin"&&m.is_read===false).map(m=>m.id);
+   if(unread.length)await supabaseClient.from("support_messages").update({is_read:true}).in("id",unread);
+   if(!rows.length){box.innerHTML='<div class="bh-support-msg">Hello! How can we help you today?</div>';return}
+   const html=await Promise.all(rows.map(async m=>{
+    const url=m.attachment_url?await attachmentUrl(m.attachment_url):"";
+    const media=url&&String(m.attachment_type||"").startsWith("image/")?'<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="'+esc(m.attachment_name||"Support image")+'"></a>':(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment_name||"Attachment")+'</a>':"");
+    return '<div class="bh-support-msg '+(m.sender_role==="member"?"mine":"")+'">'+(m.body?esc(m.body).replace(/\n/g,"<br>"):"")+media+'<time>'+(m.sender_role==="member"?"You":"Online support")+' · '+esc(dateLabel(m.created_at))+'</time></div>';
+   }));
+   box.innerHTML=html.join("");box.scrollTop=box.scrollHeight;
+  }catch(err){box.innerHTML='<div class="bh-support-msg">Unable to load messages. Please try again.</div>';console.warn("Member support load:",err)}
+ }
+ async function uploadAttachment(file){
+  if(!file)return null;
+  if(file.size>10*1024*1024)throw new Error("Screenshot must be 10 MB or smaller.");
+  if(!file.type.startsWith("image/"))throw new Error("Please attach an image.");
+  const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100);
+  const path=currentUser.id+"/"+conversation.id+"/"+Date.now()+"_"+clean;
+  const {error}=await supabaseClient.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+  if(error)throw error;return {path,name:file.name,type:file.type};
+ }
+ async function sendMessage(e){
+  e.preventDefault();if(!conversation||!currentUser)return;
+  const body=$c("bhSupportText").value.trim(),file=selectedFile;
+  if(!body&&!file)return;
+  const btn=$c("bhSupportSend");btn.disabled=true;btn.textContent="Sending…";
+  try{
+   const attachment=await uploadAttachment(file);
+   const {error}=await supabaseClient.from("support_messages").insert({conversation_id:conversation.id,sender_id:currentUser.id,sender_role:"member",body,attachment_url:attachment?.path||null,attachment_name:attachment?.name||null,attachment_type:attachment?.type||null});
+   if(error)throw error;
+   await supabaseClient.from("support_conversations").update({status:"open",updated_at:new Date().toISOString()}).eq("id",conversation.id);
+   $c("bhSupportText").value="";$c("bhSupportAttachment").value="";$c("bhSupportFileName").textContent="";selectedFile=null;
+   await loadMessages();
+  }catch(err){alert(err.message||"Unable to send your message. Please try again.")}
+  finally{btn.disabled=false;btn.textContent="Send"}
+ }
+ async function init(){
+  if(initialized||!currentUser||!supabaseClient)return;
+  initialized=true;
+  try{
+   conversation=await getConversation();
+   $c("bhSupportLauncher").style.display="inline-flex";
+   await loadMessages();
+   channel=supabaseClient.channel("bh-member-support-"+conversation.id)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},payload=>{
+     if(payload.new?.sender_role==="admin"&&payload.new?.is_read===false){
+      const badge=$c("bhSupportBadge");badge.textContent="1";badge.style.display="inline-flex";
+     }
+     void loadMessages();
+    }).subscribe();
+  }catch(err){initialized=false;console.warn("Customer support initialization:",err)}
+ }
+ $c("bhSupportLauncher")?.addEventListener("click",()=>{$c("bhSupportPanel").classList.add("open");$c("bhSupportBadge").style.display="none";void loadMessages();});
+ $c("bhSupportClose")?.addEventListener("click",()=>$c("bhSupportPanel").classList.remove("open"));
+ $c("bhSupportForm")?.addEventListener("submit",sendMessage);
+ $c("bhSupportAttachment")?.addEventListener("change",e=>{selectedFile=e.target.files?.[0]||null;$c("bhSupportFileName").textContent=selectedFile?selectedFile.name:""});
+ const timer=setInterval(()=>{if(currentUser){clearInterval(timer);void init()}},350);
+})();
+</script>
+
 </body>
                                                     </html>
