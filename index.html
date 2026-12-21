@@ -2493,6 +2493,223 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){#earningsLedgerSection .earnings-ledger-list.ledger-history-visible,#earningsLedgerSection .ledger-filter-options:not([hidden]){animation:none!important}}
 </style>
 
+
+<style id="bh-global-section-visibility-refinement">
+/* Blue Horizon AI — consistent high-visibility section introductions */
+#dashboardContent .page > .page-title,
+#dashboardContent .page > h2.page-title {
+  color:#f4e4b7!important;
+  -webkit-text-fill-color:#f4e4b7!important;
+  font-weight:900!important;
+  letter-spacing:-.035em!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.22)!important;
+  line-height:1.2!important;
+  margin:14px 0 6px!important;
+}
+#dashboardContent .page > .page-description {
+  color:#c2d1e3!important;
+  -webkit-text-fill-color:#c2d1e3!important;
+  font-size:13px!important;
+  font-weight:550!important;
+  line-height:1.55!important;
+  margin:0 0 14px!important;
+  opacity:1!important;
+}
+#dashboardContent .page > .section-heading,
+#dashboardContent .page .section-heading {
+  color:#f0d99c!important;
+  -webkit-text-fill-color:#f0d99c!important;
+  font-weight:850!important;
+  text-shadow:0 1px 8px rgba(0,0,0,.18)!important;
+}
+#dashboardContent .page > .page-title::before {
+  box-shadow:0 3px 10px rgba(212,182,107,.2)!important;
+}
+/* Keep headings inside light cards dark and crisp */
+#dashboardContent .panel h3,
+#dashboardContent .bank-form h3,
+#dashboardContent .task-card h3,
+#dashboardContent .bank-hero h3 {
+  color:#142f52!important;
+  -webkit-text-fill-color:#142f52!important;
+  font-weight:900!important;
+}
+/* Compact, premium member dashboard topbar */
+#dashboardContent > .topbar {
+  min-height:0!important;
+  padding:13px 15px!important;
+  gap:12px!important;
+  border-radius:19px!important;
+  align-items:center!important;
+}
+#dashboardContent > .topbar > div:first-child h2 {
+  font-size:clamp(18px,4.5vw,22px)!important;
+  line-height:1.16!important;
+  margin:0 0 4px!important;
+  color:#102b50!important;
+  font-weight:900!important;
+}
+#dashboardContent > .topbar > div:first-child p {
+  font-size:12px!important;
+  line-height:1.4!important;
+  margin:0!important;
+  color:#667b96!important;
+}
+#dashboardContent > .topbar .bh-live-clock {
+  padding:9px 11px!important;
+  border-radius:14px!important;
+  min-width:0!important;
+}
+#dashboardContent > .topbar .bh-clock-label {font-size:9px!important;letter-spacing:1px!important}
+#dashboardContent > .topbar .bh-clock-time {font-size:15px!important;line-height:1.2!important}
+#dashboardContent > .topbar .bh-clock-date {font-size:9px!important;line-height:1.25!important}
+#dashboardContent > .topbar .member-chip {
+  padding:8px 10px!important;
+  gap:8px!important;
+  border-radius:14px!important;
+  min-width:0!important;
+  font-size:11px!important;
+}
+#dashboardContent > .topbar .member-chip .avatar {
+  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  font-size:12px!important;
+}
+@media(max-width:560px){
+  #dashboardContent > .topbar {padding:11px 12px!important;gap:8px!important;flex-wrap:wrap!important}
+  #dashboardContent > .topbar > div:first-child {flex:1 1 100%!important}
+  #dashboardContent > .topbar .bh-live-clock,
+  #dashboardContent > .topbar .member-chip {flex:1 1 0!important;justify-content:center!important}
+  #dashboardContent > .topbar .member-chip span {overflow-wrap:anywhere!important}
+  #dashboardContent .page > .page-title {font-size:21px!important}
+  #dashboardContent .page > .page-description {font-size:12px!important}
+}
+
+/* Unified premium member identity + account overview */
+#dashboardContent .member-overview-combined{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:0!important;
+  padding:clamp(15px,3.4vw,24px)!important;
+  margin:0 0 24px!important;
+  border-radius:26px!important;
+  border:1px solid rgba(125,190,235,.48)!important;
+  background:
+    radial-gradient(circle at 92% 5%,rgba(54,190,205,.20),transparent 32%),
+    radial-gradient(circle at 5% 100%,rgba(212,177,98,.13),transparent 34%),
+    linear-gradient(135deg,#102b50 0%,#123d68 54%,#0d5870 100%)!important;
+  box-shadow:0 20px 48px rgba(2,18,42,.24),inset 0 1px rgba(255,255,255,.13)!important;
+}
+#dashboardContent .member-overview-combined:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.24;
+  background-image:radial-gradient(rgba(255,255,255,.35) .7px,transparent .7px);
+  background-size:19px 19px;
+}
+#dashboardContent .member-overview-combined .premium-welcome{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:2px 2px 15px!important;margin:0!important;
+}
+#dashboardContent .member-overview-combined .premium-welcome:before,
+#dashboardContent .member-overview-combined .premium-welcome:after{display:none!important}
+#dashboardContent .member-overview-combined .premium-welcome-content{
+  margin:13px 0 14px!important;gap:12px!important
+}
+#dashboardContent .member-overview-combined .premium-label{
+  display:inline-flex!important;max-width:100%;font-size:10px!important;
+  letter-spacing:1.35px!important;padding:7px 11px!important;
+  border-color:rgba(210,231,255,.25)!important;background:rgba(255,255,255,.09)!important
+}
+#dashboardContent .member-overview-combined .welcome-greeting{
+  color:#8de5ff!important;font-size:10px!important;letter-spacing:1.2px!important;
+  font-weight:900!important;margin:0 0 7px!important
+}
+#dashboardContent .member-overview-combined .premium-welcome h1{
+  font-size:clamp(23px,5vw,31px)!important;margin:0 0 6px!important;
+  line-height:1.15!important;color:#fff!important
+}
+#dashboardContent .member-overview-combined .premium-welcome-content p:last-child{
+  color:#d5e6f8!important;font-size:12px!important;margin:0!important
+}
+#dashboardContent .member-overview-combined .welcome-emblem{
+  width:58px!important;height:58px!important;flex:0 0 58px!important;
+  font-size:19px!important
+}
+#dashboardContent .member-overview-combined .welcome-bottom{
+  border-top:1px solid rgba(214,232,255,.18)!important;padding-top:12px!important;
+  margin:0!important;color:#f3dfaa!important;font-size:9px!important;
+  letter-spacing:1.1px!important
+}
+#dashboardContent .member-overview-combined .overview-heading{
+  margin:0!important;padding:13px 2px 12px!important;
+  border-top:1px solid rgba(214,232,255,.18)!important;
+  align-items:center!important
+}
+#dashboardContent .member-overview-combined .overview-heading h2{
+  color:#fff!important;font-size:17px!important;font-weight:900!important;margin:0!important
+}
+#dashboardContent .member-overview-combined .overview-heading p{
+  color:#bdd0e5!important;font-size:11px!important;margin-top:3px!important
+}
+#dashboardContent .member-overview-combined .overview-refresh-btn{
+  padding:9px 12px!important;min-height:37px!important;font-size:10px!important;
+  border-radius:13px!important
+}
+#dashboardContent .member-overview-combined .overview-live{font-size:8px!important}
+#dashboardContent .member-overview-combined .premium-stats{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important
+}
+#dashboardContent .member-overview-combined .premium-stat-card{
+  min-height:0!important;padding:13px!important;border-radius:16px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.065))!important;
+  border:1px solid rgba(201,225,250,.24)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.08)!important;
+  color:#fff!important
+}
+#dashboardContent .member-overview-combined .premium-stat-card:before{
+  height:2px!important;opacity:.9
+}
+#dashboardContent .member-overview-combined .premium-stat-card:after{display:none!important}
+#dashboardContent .member-overview-combined .premium-stat-top span:first-child{
+  color:#c8d9eb!important;font-size:8px!important;letter-spacing:1px!important
+}
+#dashboardContent .member-overview-combined .premium-stat-icon{
+  width:29px!important;height:29px!important;font-size:12px!important
+}
+#dashboardContent .member-overview-combined .premium-stat-card h2{
+  color:#fff!important;font-size:clamp(18px,4.8vw,23px)!important;
+  line-height:1.15!important;margin:9px 0 3px!important
+}
+#dashboardContent .member-overview-combined .premium-stat-card p{
+  color:#b9cce0!important;font-size:9px!important;line-height:1.35!important
+}
+#dashboardContent .member-overview-combined .premium-stat-card.balance-card{
+  grid-column:1/-1!important;
+  background:linear-gradient(110deg,rgba(255,255,255,.15),rgba(41,157,184,.17))!important
+}
+#dashboardContent .member-overview-combined .balance-card h2{
+  font-size:clamp(23px,6vw,30px)!important;letter-spacing:-.035em!important
+}
+#dashboardContent .member-overview-combined #homeBalanceBreakdown{
+  max-width:360px!important;gap:8px!important;margin-top:10px!important;
+  padding-top:9px!important;font-size:9px!important
+}
+#dashboardContent .member-overview-combined #homeAvailableBalance,
+#dashboardContent .member-overview-combined #homeRestrictedBalance{
+  font-size:12px!important;overflow-wrap:anywhere!important
+}
+@media(max-width:560px){
+  #dashboardContent .member-overview-combined{padding:14px!important;border-radius:21px!important}
+  #dashboardContent .member-overview-combined .overview-heading{flex-wrap:wrap!important}
+  #dashboardContent .member-overview-combined .overview-actions{width:100%!important}
+  #dashboardContent .member-overview-combined .premium-stats{gap:8px!important}
+  #dashboardContent .member-overview-combined .premium-stat-card{padding:11px!important}
+}
+
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -2550,6 +2767,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 
 <section class="page active" id="home">
+    <section class="member-overview-combined" aria-label="Member welcome and account overview">
     <div class="premium-welcome">
         <div class="premium-label">&#10022; BLUE HORIZON AI &middot; MEMBER PORTAL</div>
         <div class="premium-welcome-content">
@@ -2578,6 +2796,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="premium-stat-card"><div class="premium-stat-top"><span>ACCOUNT STATUS</span><span class="premium-stat-icon">&#10003;</span></div><h2 id="homeStatus">Pending</h2><p>Your account verification status</p></div>
         <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div><div id="homeBalanceLockStatus" role="status" aria-live="polite">&#128274; YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT</div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Math.max(0,Number(c.balance||0));var r=Math.min(b,Math.max(0,Number(c.restrictedBalance)||0));var a=Math.max(0,b-r);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}var av=document.getElementById("homeAvailableBalance");var re=document.getElementById("homeRestrictedBalance");if(av)av.textContent=a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(re)re.textContent=r.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";var lock=document.getElementById("homeBalanceLockStatus");if(lock&&c.balanceLocked){lock.classList.add("is-locked");lock.textContent="🔒 YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT. CONTACT SUPPORT FOR ASSISTANCE.";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
     </div>
+    </section>
     <div class="overview-heading"><div><h2>Quick Actions</h2><p>Access your member services</p></div></div>
     <div class="quick-actions">
         <button onclick="showPage('account')"><span>&#9635;</span>My Account</button>
