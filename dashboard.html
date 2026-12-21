@@ -4314,7 +4314,7 @@ async function loadTasks(){
         if(upcomingBox)upcomingBox.innerHTML=upcomingTasks.length?'<h3 style="margin:16px 0 9px">Upcoming Scheduled Tasks</h3>'+upcomingTasks.map(t=>'<div class="panel" style="padding:13px;margin-bottom:8px"><strong>'+escapeHTML(t.title||"Task")+'</strong><div class="task-file-hint">Available from: '+escapeHTML(formatTaskDeadline(t.published_at))+'</div></div>').join(""):'';
         const historyBox=document.getElementById("taskHistoryList");
         if(historyBox){
-          const shortTaskName=(id,index)=>{const raw=String(taskNameById.get(String(id))||"").trim();const hasUuid=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(raw);return raw&&!hasUuid&&!/^task\s*#?\s*$/i.test(raw)?raw:("Submission "+String(index+1).padStart(2,"0"));};
+          const shortTaskName=(id,index)=>{const raw=String(taskNameById.get(String(id))||"").trim();const hasUuid=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(raw);return raw&&!hasUuid&&!/^task\s*#?\s*$/i.test(raw)?raw:("Task #"+String(index+1).padStart(2,"0"));};
           const assignmentCards=assignments.map((row,index)=>{const task=tasks.find(t=>String(t.id)===String(row.task_id));const submitted=allSubRows.find(x=>String(x.task_id)===String(row.task_id));const st=submitted?String(submitted.status||"PENDING").toUpperCase():String(row.status||"ASSIGNED").toUpperCase();return '<article class="bh-history-card"><div class="bh-history-top"><div><span class="bh-history-kicker">ASSIGNED TASK · '+String(index+1).padStart(2,"0")+'</span><strong class="bh-history-title">'+escapeHTML(shortTaskName(row.task_id,index))+'</strong></div><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="bh-history-meta"><span>Assigned: '+escapeHTML(formatTaskDeadline(row.assigned_at))+'</span><span>Deadline: '+escapeHTML(task&&task.deadline?formatTaskDeadline(task.deadline):"No deadline")+'</span></div></article>';}).join("");
           const submissionCards=allSubRows.map((x,index)=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<article class="bh-history-card"><div class="bh-history-top"><div><span class="bh-history-kicker">TASK SUBMISSION · '+String(index+1).padStart(2,"0")+'</span><strong class="bh-history-title">'+escapeHTML(shortTaskName(x.task_id,index))+'</strong></div><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="bh-history-meta"><span>Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+'</span>'+(x.reviewed_at?'<span>Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at))+'</span>':'')+'</div>'+(amount>0?'<div class="bh-history-credit">Approved credit <strong>'+escapeHTML(formatETB(amount))+'</strong></div>':'')+(x.reviewer_note?'<div class="bh-history-feedback">'+escapeHTML(x.reviewer_note)+'</div>':'')+'</article>';}).join("");
           const makeHistoryList=(id,cards,total)=>cards?'<div class="bh-history-list" id="'+id+'">'+cards.split('</article>').filter(Boolean).map((card,i)=>card+'</article>').map((card,i)=>i>=3?card.replace('bh-history-card','bh-history-card bh-history-extra'):card).join("")+'</div>'+(total>3?'<button type="button" class="bh-see-more" onclick="toggleTaskHistoryList(&quot;'+id+'&quot;,this)">SEE MORE <span>↓</span></button>':''):'';
@@ -5421,6 +5421,7 @@ async function syncMemberProfileAndBalance(){
 let earningsLedgerEntries=[];
 let earningsLedgerExpanded = false;
 let earningsLedgerFilter="ALL";
+let earningsLedgerFilterChosen=false;
 
 function formatLedgerSignedNumber(amount, sign){
     const val=Math.abs(Number(amount||0));
@@ -5442,6 +5443,7 @@ function toggleLedgerFilters(){
 }
 function setEarningsFilter(filter, btn){
     earningsLedgerFilter=filter||"ALL";
+    earningsLedgerFilterChosen=true;
     const labels={ALL:"All Activity",EARNINGS:"Earnings",WITHDRAWAL:"Withdrawals",DEPOSIT:"Deposits"};
     const currentLabel=document.getElementById("ledgerCurrentFilter");
     if(currentLabel)currentLabel.textContent=labels[earningsLedgerFilter]||"All Activity";
@@ -5512,6 +5514,12 @@ function renderEarningsLedger(){
     if(netEarningsEl){
         const sign=netVal>0?"+":(netVal<0?"-":"");
         netEarningsEl.textContent=formatLedgerSignedNumber(Math.abs(netVal),sign);
+    }
+
+    if(!earningsLedgerFilterChosen){
+        if(countEl)countEl.textContent="Choose a category to view history";
+        listEl.innerHTML='<div class="ledger-choose-state"><span aria-hidden="true">✦</span><strong>Your activity history is tucked away</strong><small>Tap All Activity above, then choose withdrawals, deposits or earnings.</small></div>';
+        return;
     }
 
     const filtered=earningsLedgerEntries.filter(entry=>{
@@ -9351,6 +9359,71 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 #bhSupportLauncher{position:fixed;overflow:hidden;border:1px solid rgba(255,235,181,.9)!important;background:linear-gradient(115deg,#0b2446,#174f88,#b18a3f)!important;color:#fff8e7!important;box-shadow:0 12px 32px rgba(4,23,49,.38),0 0 0 1px rgba(255,255,255,.08)!important;animation:bhSupportFloat 3.2s ease-in-out infinite;letter-spacing:.25px}#bhSupportLauncher:after{content:"";position:absolute;top:-60%;left:-55%;width:32%;height:220%;background:rgba(255,255,255,.2);transform:rotate(25deg);animation:bhLauncherShine 4.2s linear infinite}@keyframes bhSupportFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes bhLauncherShine{0%{left:-55%}100%{left:140%}}#bhSupportLauncher .bh-support-dot{background:#65f2a6!important;box-shadow:0 0 0 4px rgba(101,242,166,.16),0 0 13px #65f2a6!important;animation:bhDotPulse 1.8s ease-out infinite}@keyframes bhDotPulse{50%{box-shadow:0 0 0 8px rgba(101,242,166,0),0 0 16px #65f2a6}}
 @media(prefers-reduced-motion:reduce){#bhSupportLauncher,.bh-support-identity strong,.bh-support-head:before,.bh-support-head:after,#bhSupportLauncher:after,#bhSupportLauncher .bh-support-dot{animation:none!important}}
 </style>
+
+<style id="bh-dashboard-premium-refresh-2026">
+/* Wallet: refined navy finish, no oversized decorative orb, compact readable breakdown. */
+.premium-stats>.balance-card,
+.balance-card{
+  background:linear-gradient(128deg,#102b4c 0%,#173e63 55%,#1c5276 100%)!important;
+  border:1px solid rgba(190,211,231,.42)!important;
+  border-radius:24px!important;
+  box-shadow:0 16px 36px rgba(3,20,42,.24),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+.balance-card:before{display:none!important;content:none!important}
+.balance-card .premium-stat-top span:first-child{color:#c9e5f8!important;letter-spacing:1.65px!important;font-weight:900!important}
+.balance-card .premium-stat-icon{color:#b9e7f4!important}
+.premium-stats>.balance-card h2{
+  color:#fff!important;text-shadow:none!important;font-weight:950!important;
+  font-size:clamp(25px,6vw,39px)!important;letter-spacing:-1.05px!important;
+  white-space:nowrap!important;overflow-wrap:normal!important;
+}
+.premium-stats>.balance-card p{color:#d4e5f3!important;font-weight:700!important}
+#homeBalanceBreakdown{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;margin-top:13px!important;padding-top:13px!important;
+  border-top:1px solid rgba(213,231,246,.22)!important;
+}
+#homeBalanceBreakdown>div:not(#homeBalanceLockStatus){
+  min-width:0!important;padding:11px 12px!important;border:1px solid rgba(211,229,245,.24)!important;
+  border-radius:15px!important;background:rgba(239,247,255,.075)!important;
+}
+#homeBalanceBreakdown>div>span{font-size:10px!important;line-height:1.35!important;letter-spacing:.35px!important;color:#d7e7f4!important}
+#homeBalanceBreakdown strong,#homeBalanceBreakdown #homeAvailableBalance,#homeBalanceBreakdown #homeRestrictedBalance{
+  display:block!important;margin-top:6px!important;font-size:clamp(11px,3.15vw,14px)!important;
+  line-height:1.35!important;letter-spacing:-.25px!important;white-space:nowrap!important;
+  overflow-wrap:normal!important;font-weight:900!important;
+}
+#homeBalanceBreakdown #homeAvailableBalance{color:#8ff0c2!important}
+#homeBalanceBreakdown #homeRestrictedBalance{color:#ffe29a!important}
+#homeBalanceLockStatus{grid-column:1/-1!important}
+/* Compact summary: the values remain clear without dominating the dashboard. */
+#earningsLedgerSection .earnings-summary-strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:9px 0 12px!important}
+#earningsLedgerSection .earnings-mini-card{min-width:0!important;padding:11px 12px!important;border-radius:15px!important}
+#earningsLedgerSection .earnings-mini-card.net{grid-column:1/-1!important}
+#earningsLedgerSection .earnings-mini-label{font-size:9px!important;letter-spacing:.55px!important}
+#earningsLedgerSection .earnings-mini-value{font-size:clamp(17px,4.8vw,23px)!important;line-height:1.12!important;margin:5px 0 3px!important;letter-spacing:-.65px!important}
+#earningsLedgerSection .earnings-mini-sub{font-size:9px!important;line-height:1.25!important}
+/* Activity history remains concealed until a member opens the All Activity selector. */
+#earningsLedgerSection .ledger-choose-state{display:grid;justify-items:center;gap:7px;text-align:center;padding:23px 15px;border:1px dashed #c9d5e3;border-radius:16px;background:linear-gradient(145deg,#f8fbff,#fffdf7);color:#233f60;animation:bhLedgerReveal .22s ease}
+#earningsLedgerSection .ledger-choose-state>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#f7e7bd,#d9bd7d);color:#173653;font-size:17px}
+#earningsLedgerSection .ledger-choose-state strong{font-size:12px;font-weight:900}
+#earningsLedgerSection .ledger-choose-state small{max-width:270px;color:#748399;font-size:10px;line-height:1.55}
+#earningsLedgerSection .earnings-ledger-row{border-color:#dce5ef!important;background:linear-gradient(125deg,#fff,#f5f8fc)!important;box-shadow:0 5px 15px rgba(10,35,65,.055)!important}
+#earningsLedgerSection .ledger-expand-btn{border:1px solid #d8c18e!important;border-radius:12px!important;background:linear-gradient(110deg,#102d50,#1b527d)!important;color:#fff!important;font-weight:900!important;letter-spacing:.65px!important;box-shadow:0 6px 16px rgba(12,42,75,.16)!important}
+#taskHistoryPanel .bh-history-title{overflow-wrap:anywhere!important}
+.bh-history-card,.bh-history-extra{transition:opacity .22s ease,transform .22s ease!important}
+.bh-see-more{cursor:pointer!important;transition:transform .2s ease,filter .2s ease!important}
+.bh-see-more:active,#earningsLedgerSection .ledger-expand-btn:active{transform:scale(.985)!important}
+@keyframes bhLedgerReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){
+ .premium-stats>.balance-card{padding:18px 16px!important;row-gap:11px!important}
+ .premium-stats>.balance-card h2{font-size:clamp(23px,6vw,31px)!important;letter-spacing:-.8px!important}
+ #homeBalanceBreakdown>div:not(#homeBalanceLockStatus){padding:10px!important}
+ #homeBalanceBreakdown strong,#homeBalanceBreakdown #homeAvailableBalance,#homeBalanceBreakdown #homeRestrictedBalance{font-size:clamp(10px,3.1vw,13px)!important}
+}
+@media(prefers-reduced-motion:reduce){.bh-history-card,.bh-history-extra,.bh-see-more{transition:none!important}}
+</style>
+
 </body>
                                                     </html>
 <style id="bh-support-brand-refresh">
