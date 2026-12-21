@@ -2463,6 +2463,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){#earningsLedgerSection .earnings-ledger-list.ledger-history-visible{animation:none!important}}
 </style>
 
+
+<style id="bh-activity-compact-final">
+/* Compact, readable earnings totals */
+#earningsLedgerSection .earnings-summary-strip{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:7px 0 10px!important}
+#earningsLedgerSection .earnings-mini-card{min-width:0!important;padding:8px 10px!important;border-radius:12px!important;box-shadow:0 4px 12px rgba(13,35,68,.045)!important}
+#earningsLedgerSection .earnings-mini-label{font-size:8.5px!important;letter-spacing:.45px!important;line-height:1.2!important}
+#earningsLedgerSection .earnings-mini-value{font-size:clamp(14px,3.8vw,18px)!important;line-height:1.12!important;margin:4px 0 2px!important;letter-spacing:-.35px!important;overflow-wrap:anywhere!important}
+#earningsLedgerSection .earnings-mini-sub{font-size:8.5px!important;line-height:1.2!important;margin-top:2px!important}
+#earningsLedgerSection .earnings-mini-card.net{grid-column:1/-1!important;padding:8px 10px!important}
+#earningsLedgerSection .earnings-mini-card.net .earnings-mini-value{font-size:clamp(15px,4vw,19px)!important}
+/* Elegant activity selector: compact at rest, expanded only on member request */
+#earningsLedgerSection .earnings-ledger-panel{padding:12px!important;border-radius:18px!important}
+#earningsLedgerSection .ledger-filter-compact{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+#earningsLedgerSection .ledger-filter-toggle{width:auto!important;max-width:100%!important;min-width:0!important;flex:1 1 210px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:10px 12px!important;border:1px solid rgba(198,169,110,.55)!important;border-radius:14px!important;background:linear-gradient(115deg,#102747 0%,#1b456d 100%)!important;color:#fff!important;box-shadow:0 5px 14px rgba(13,35,68,.12)!important;text-align:left!important}
+#earningsLedgerSection .ledger-filter-toggle-icon{width:34px!important;height:34px!important;flex:0 0 34px!important;display:grid!important;place-items:center!important;border-radius:10px!important;background:linear-gradient(135deg,#f5e4b7,#d6b976)!important;color:#173454!important;font-size:17px!important}
+#earningsLedgerSection .ledger-filter-toggle strong{display:block!important;font-size:12px!important;line-height:1.2!important;color:#fff!important}
+#earningsLedgerSection .ledger-filter-toggle small{display:block!important;margin-top:3px!important;font-size:9px!important;color:#d8e3ef!important}
+#earningsLedgerSection .ledger-filter-chevron{margin-left:auto!important;color:#f1d99e!important;font-size:19px!important;font-weight:900!important}
+#earningsLedgerSection #ledgerCountLabel{font-size:9px!important;line-height:1.3!important;color:#7c899a!important}
+#earningsLedgerSection .ledger-filter-options[hidden]{display:none!important}
+#earningsLedgerSection .ledger-filter-options:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:9px 0 2px!important;margin:0!important;animation:bhFilterReveal .18s ease-out!important}
+#earningsLedgerSection .earnings-filter-btn{min-height:36px!important;padding:8px 9px!important;border-radius:10px!important;border:1px solid #e0e7ef!important;background:linear-gradient(145deg,#fff,#f4f7fb)!important;color:#52657b!important;font-size:10px!important;font-weight:850!important}
+#earningsLedgerSection .earnings-filter-btn.active{background:linear-gradient(115deg,#102747,#24537d)!important;border-color:#c7aa70!important;color:#fff!important;box-shadow:0 4px 10px rgba(16,39,71,.13)!important}
+#earningsLedgerSection .earnings-ledger-list{display:none!important}
+#earningsLedgerSection .earnings-ledger-list.ledger-history-visible{display:grid!important;gap:9px!important;padding-top:10px!important;animation:bhFilterReveal .2s ease-out!important}
+@keyframes bhFilterReveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:380px){#earningsLedgerSection .earnings-summary-strip{gap:6px!important}#earningsLedgerSection .earnings-mini-card{padding:7px 8px!important}#earningsLedgerSection .ledger-filter-compact{align-items:stretch!important}#earningsLedgerSection #ledgerCountLabel{flex:1 1 100%!important}}
+@media(prefers-reduced-motion:reduce){#earningsLedgerSection .earnings-ledger-list.ledger-history-visible,#earningsLedgerSection .ledger-filter-options:not([hidden]){animation:none!important}}
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -2589,7 +2619,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <div class="ledger-filter-compact">
                 <button type="button" class="ledger-filter-toggle" id="ledgerFilterToggle" aria-expanded="false" aria-controls="ledgerFilterOptions" onclick="toggleLedgerFilters()">
                     <span class="ledger-filter-toggle-icon">☷</span>
-                    <span><strong id="ledgerCurrentFilter">All Activity</strong><small>Choose activity type</small></span>
+                    <span><strong id="ledgerCurrentFilter">All Activity</strong><small>Tap to show or hide history</small></span>
                     <span class="ledger-filter-chevron" id="ledgerFilterChevron">＋</span>
                 </button>
                 <span class="task-file-hint" id="ledgerCountLabel" style="margin:0">Syncing ledger...</span>
@@ -2600,7 +2630,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                 <button type="button" class="earnings-filter-btn" data-filter="WITHDRAWAL" onclick="setEarningsFilter('WITHDRAWAL',this)">Withdrawals (-)</button>
                 <button type="button" class="earnings-filter-btn" data-filter="DEPOSIT" onclick="setEarningsFilter('DEPOSIT',this)">Deposits</button>
             </div>
-            <button type="button" class="ledger-history-visibility" id="ledgerHistoryVisibilityBtn" hidden aria-expanded="false" onclick="toggleEarningsHistory()">Show transaction history <span>＋</span></button>
             <div class="earnings-ledger-list" id="earningsLedgerList">
                 <div class="earnings-empty-state">Loading your earnings and transaction history...</div>
             </div>
@@ -5485,25 +5514,37 @@ function toggleLedgerFilters(){
     const panel=document.getElementById("ledgerFilterOptions");
     const trigger=document.getElementById("ledgerFilterToggle");
     const chevron=document.getElementById("ledgerFilterChevron");
-    if(!panel||!trigger)return;
+    const list=document.getElementById("earningsLedgerList");
+    if(!panel||!trigger||!list)return;
     const opening=panel.hidden;
     panel.hidden=!opening;
+    earningsHistoryVisible=opening;
+    if(opening){
+        earningsLedgerFilterChosen=true;
+        renderEarningsLedger();
+        list.classList.add("ledger-history-visible");
+    }else{
+        list.classList.remove("ledger-history-visible");
+    }
     trigger.setAttribute("aria-expanded",String(opening));
+    trigger.setAttribute("aria-label",opening?"Hide activity history":"Show activity history");
     if(chevron)chevron.textContent=opening?"−":"＋";
 }
 function setEarningsFilter(filter, btn){
     earningsLedgerFilter=filter||"ALL";
     earningsLedgerFilterChosen=true;
-    earningsHistoryVisible=false;
     const labels={ALL:"All Activity",EARNINGS:"Earnings",WITHDRAWAL:"Withdrawals",DEPOSIT:"Deposits"};
     const currentLabel=document.getElementById("ledgerCurrentFilter");
-    if(currentLabel)currentLabel.textContent=labels[earningsLedgerFilter]||"All Activity";
+    if(currentLabel)currentLabel.textContent="All Activity";
     const panel=document.getElementById("ledgerFilterOptions");
     const trigger=document.getElementById("ledgerFilterToggle");
     const chevron=document.getElementById("ledgerFilterChevron");
-    if(panel)panel.hidden=true;
-    if(trigger)trigger.setAttribute("aria-expanded","false");
-    if(chevron)chevron.textContent="＋";
+    if(panel)panel.hidden=false;
+    if(trigger)trigger.setAttribute("aria-expanded","true");
+    if(chevron)chevron.textContent="−";
+    earningsHistoryVisible=true;
+    const list=document.getElementById("earningsLedgerList");
+    if(list)list.classList.add("ledger-history-visible");
     earningsLedgerExpanded=false;
     document.querySelectorAll(".earnings-filter-btn").forEach(b=>b.classList.remove("active"));
     if(btn){
@@ -9473,6 +9514,36 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
  #homeBalanceBreakdown strong,#homeBalanceBreakdown #homeAvailableBalance,#homeBalanceBreakdown #homeRestrictedBalance{font-size:clamp(10px,3.1vw,13px)!important}
 }
 @media(prefers-reduced-motion:reduce){.bh-history-card,.bh-history-extra,.bh-see-more{transition:none!important}}
+</style>
+
+
+<style id="bh-task-history-readable-text">
+/* Slightly stronger contrast and weight for task history readability only. */
+#taskHistoryPanel .bh-history-card .bh-history-kicker{
+  color:#80652f!important;
+  font-weight:900!important;
+  opacity:1!important;
+}
+#taskHistoryPanel .bh-history-card .bh-history-title{
+  color:#102b50!important;
+  font-weight:900!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#taskHistoryPanel .bh-history-card .bh-history-meta,
+#taskHistoryPanel .bh-history-card .bh-history-meta span{
+  color:#52677e!important;
+  font-weight:650!important;
+  opacity:1!important;
+}
+#taskHistoryPanel .bh-history-card .bh-history-credit,
+#taskHistoryPanel .bh-history-card .bh-history-feedback{
+  font-weight:650!important;
+  opacity:1!important;
+}
+#taskHistoryPanel .bh-history-card .bh-history-credit strong{
+  font-weight:900!important;
+}
 </style>
 
 </body>
