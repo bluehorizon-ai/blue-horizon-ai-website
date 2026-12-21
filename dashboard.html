@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07132b">
-<title>Blue Horizon AI | Member Dashboard</title>
+<title>Blue Horizon AI | Member Experience</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2086,6 +2086,135 @@ td,th{border-color:rgba(22,48,82,.08)!important}
 
 <style id="bhSupportPremiumDeleteStyles">
 #bhSupportDeleteConfirm{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(3,12,27,.78);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;font-family:inherit}#bhSupportDeleteConfirm.open{opacity:1;visibility:visible}#bhSupportDeleteConfirm .bh-delete-dialog{width:min(430px,100%);padding:27px 23px 21px;text-align:center;border-radius:25px;border:1px solid rgba(212,182,107,.7);background:linear-gradient(155deg,#102447 0%,#0b1930 68%,#132f55 100%);box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04);transform:translateY(12px) scale(.97);transition:transform .22s ease;color:#f5f7fc}#bhSupportDeleteConfirm.open .bh-delete-dialog{transform:translateY(0) scale(1)}#bhSupportDeleteConfirm .bh-delete-mark{width:48px;height:48px;margin:0 auto 12px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#e9d69d,#c5a657);color:#102447;font-size:25px;box-shadow:0 8px 22px rgba(212,182,107,.2)}#bhSupportDeleteConfirm .bh-delete-kicker{font-size:10px;font-weight:850;letter-spacing:1.8px;color:#e0c77f}#bhSupportDeleteConfirm h3{margin:12px 0 8px;font-size:22px;line-height:1.25;color:#fff}#bhSupportDeleteConfirm .bh-delete-desc{margin:0 auto 17px;max-width:340px;color:#cbd7e8;font-size:13px;line-height:1.65}#bhSupportDeleteConfirm .bh-delete-detail{padding:11px 10px;margin-bottom:19px;border-radius:12px;background:rgba(212,182,107,.1);border:1px solid rgba(212,182,107,.28);color:#f0d99c;font-size:10px;font-weight:850;letter-spacing:.8px}#bhSupportDeleteConfirm .bh-delete-dialog-actions{display:flex;gap:10px}#bhSupportDeleteConfirm button{flex:1;min-height:46px;border-radius:13px;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:.45px;cursor:pointer}#bhSupportDeleteConfirm .bh-delete-cancel{background:rgba(255,255,255,.08);border:1px solid rgba(210,222,240,.3);color:#e7edf7}#bhSupportDeleteConfirm .bh-delete-confirm{background:linear-gradient(135deg,#e6cd87,#c4a04c);border:1px solid #f0d99c;color:#102447;box-shadow:0 8px 18px rgba(0,0,0,.2)}#bhSupportDeleteConfirm small{display:block;margin-top:14px;color:#91a5c0;font-size:10px;line-height:1.5}#bhSupportActionToast{position:fixed;z-index:2147483001;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;pointer-events:none;max-width:calc(100vw - 30px);padding:13px 19px;border-radius:14px;background:linear-gradient(120deg,#102447,#1769e0);border:1px solid rgba(212,182,107,.55);box-shadow:0 12px 35px rgba(0,0,0,.35);color:#fff;font-family:inherit;font-size:13px;font-weight:700;line-height:1.4;text-align:center;transition:opacity .2s ease,transform .2s ease}#bhSupportActionToast.show{opacity:1;transform:translate(-50%,0)}#bhSupportActionToast.error{background:linear-gradient(120deg,#4a1720,#8e2935);border-color:#d77b85}
+</style>
+
+<style id="bh-signature-polish-2026">
+/* Blue Horizon Signature Edition — presentation-only refinement */
+:root{
+ --bh-ink:#091a35;--bh-navy:#07152d;--bh-blue:#1769d2;--bh-cyan:#35c5df;
+ --bh-gold:#d8bd78;--bh-gold-light:#f3dda1;--bh-line:rgba(16,42,78,.10);
+ --bh-ease:cubic-bezier(.22,1,.36,1)
+}
+html{scroll-behavior:smooth;scroll-padding-top:22px}
+body{
+ background:
+  radial-gradient(ellipse at 88% 0%,rgba(216,189,120,.13),transparent 32%),
+  radial-gradient(ellipse at 4% 18%,rgba(53,197,223,.09),transparent 30%),
+  linear-gradient(145deg,#f5f8fd 0%,#edf3fa 54%,#f7f8fc 100%);
+ color:var(--bh-ink)
+}
+.sidebar{
+ background:
+  radial-gradient(circle at 8% 0%,rgba(216,189,120,.16),transparent 32%),
+  radial-gradient(circle at 100% 70%,rgba(53,197,223,.12),transparent 34%),
+  linear-gradient(165deg,#061124 0%,#0a2042 56%,#102c53 100%);
+ border-right:1px solid rgba(243,221,161,.28);
+ box-shadow:12px 0 42px rgba(5,20,44,.18);
+ scrollbar-width:thin;scrollbar-color:rgba(243,221,161,.32) transparent
+}
+.brand{border-bottom-color:rgba(243,221,161,.22)}
+.brand h2{letter-spacing:.045em}
+.nav-title{color:#e9d49a}
+.nav-button{
+ border:1px solid rgba(255,255,255,.065);
+ border-radius:13px;
+ background:rgba(255,255,255,.035);
+ transition:background .24s var(--bh-ease),border-color .24s var(--bh-ease),
+  color .24s var(--bh-ease),transform .24s var(--bh-ease),box-shadow .24s var(--bh-ease)
+}
+.nav-button:hover{
+ background:linear-gradient(120deg,rgba(216,189,120,.17),rgba(23,105,210,.22));
+ border-color:rgba(243,221,161,.42);transform:translateX(3px)
+}
+.nav-button.active{
+ background:linear-gradient(120deg,rgba(216,189,120,.25),rgba(23,105,210,.34));
+ border-color:rgba(243,221,161,.72);
+ box-shadow:inset 3px 0 #e8d092,0 7px 20px rgba(0,0,0,.13)
+}
+.main{min-width:0}
+.topbar{align-items:center}
+.topbar h2,.page-title{
+ background:linear-gradient(105deg,#07152d 0%,#174d91 62%,#94743a 100%);
+ -webkit-background-clip:text;background-clip:text
+}
+.member-chip,.premium-stat-card,.panel,.invite-card,.task-card,.bank-form,.invite-stat{
+ box-shadow:0 8px 26px rgba(9,26,53,.055);
+ transition:transform .28s var(--bh-ease),box-shadow .28s var(--bh-ease),border-color .28s var(--bh-ease)
+}
+.premium-welcome,.balance-card,.bank-hero,.invite-hero{
+ background:
+  radial-gradient(circle at 88% 8%,rgba(243,221,161,.25),transparent 38%),
+  radial-gradient(circle at 8% 92%,rgba(53,197,223,.19),transparent 38%),
+  linear-gradient(125deg,#061329 0%,#0b2b57 56%,#14508b 100%);
+ border-color:rgba(243,221,161,.55);
+ box-shadow:0 18px 44px rgba(7,21,45,.18),inset 0 1px rgba(255,255,255,.08)
+}
+.premium-welcome::before{opacity:.52;animation-duration:32s}
+.premium-welcome::after{border-color:rgba(243,221,161,.25)}
+.premium-label,.welcome-greeting,.welcome-bottom{color:#f3dda1}
+.premium-stat-card,.panel,.invite-card,.invite-stat,.task-card,.bank-form{
+ border-color:rgba(19,54,96,.10);border-radius:19px
+}
+.premium-stat-card:hover,.invite-card:hover,.task-card:hover,.invite-stat:hover{
+ transform:translateY(-3px);box-shadow:0 15px 34px rgba(9,39,79,.10);border-color:rgba(216,189,120,.48)
+}
+.premium-stat-card::before{background:linear-gradient(90deg,#c6a65d,#2baecb)!important}
+.premium-stat-card h2{letter-spacing:-.035em}
+.balance-card{border:1px solid rgba(243,221,161,.65)}
+.quick-actions button{
+ border-color:rgba(19,54,96,.11);border-radius:16px;
+ transition:transform .25s var(--bh-ease),box-shadow .25s var(--bh-ease),border-color .25s ease
+}
+.quick-actions button:hover{transform:translateY(-3px);box-shadow:0 13px 27px rgba(9,39,79,.10);border-color:rgba(216,189,120,.55)}
+.quick-actions button span{box-shadow:0 7px 17px rgba(8,30,60,.16)}
+.quick-actions button:nth-child(2) span{background:linear-gradient(135deg,#155a9e,#2b9fbd)!important}
+.quick-actions button:nth-child(3) span{background:linear-gradient(135deg,#9a7635,#dfbd70)!important}
+.quick-actions button:nth-child(4) span{background:linear-gradient(135deg,#173d70,#287eaa)!important}
+.quick-actions button:nth-child(5) span{background:linear-gradient(135deg,#155a9e,#2baecb)!important}
+.quick-actions button:nth-child(6) span{background:linear-gradient(135deg,#8d6b34,#c79a4d)!important}
+.primary-button,.bank-submit,.task-submit,.invite-action,.telegram-button{
+ background:linear-gradient(115deg,#092044 0%,#14569c 62%,#2389a9 100%);
+ box-shadow:0 7px 18px rgba(13,66,119,.18);
+ transition:transform .22s var(--bh-ease),box-shadow .22s var(--bh-ease),filter .22s ease
+}
+.primary-button:hover,.bank-submit:hover,.task-submit:hover,.invite-action:hover,.telegram-button:hover{
+ transform:translateY(-2px);box-shadow:0 12px 25px rgba(13,66,119,.23);filter:brightness(1.04)
+}
+.form-group input,.form-group select,.invite-link-input,.task-upload-area input[type=file]{
+ border-color:#d7e1ed;border-radius:12px;transition:border-color .2s ease,box-shadow .2s ease
+}
+.form-group input:focus,.form-group select:focus,.invite-link-input:focus{
+ border-color:#2c91b4;box-shadow:0 0 0 4px rgba(53,197,223,.12)
+}
+button,a,.nav-button{ -webkit-tap-highlight-color:transparent }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid rgba(53,197,223,.55);outline-offset:3px
+}
+.panel h3,.section-heading,.overview-heading h2{letter-spacing:-.02em}
+.program-overlay{backdrop-filter:blur(12px)}
+.program-modal{box-shadow:0 30px 90px rgba(3,14,32,.42)}
+/* Keep motion fluid without making the page feel busy. */
+@media(prefers-reduced-motion:no-preference){
+ .page.active{animation-duration:.32s}
+ .nav-button,.quick-actions button,.premium-stat-card,.panel,.primary-button{will-change:auto}
+}
+@media(max-width:1050px){
+ .sidebar{box-shadow:8px 0 28px rgba(5,20,44,.16)}
+}
+@media(max-width:600px){
+ .main{padding-left:13px!important;padding-right:13px!important}
+ .premium-welcome{padding:21px 17px!important}
+ .premium-welcome h1{font-size:clamp(24px,6vw,31px)}
+ .premium-stats,.quick-actions{gap:11px}
+ .premium-stat-card{padding:16px}
+ .premium-stat-card h2{font-size:clamp(18px,5vw,23px)}
+ .panel,.invite-card,.task-card,.bank-form{padding:17px}
+ .topbar h2{letter-spacing:-.035em}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .premium-welcome::before{animation:none}
+}
 </style>
 </head>
 <body>
