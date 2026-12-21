@@ -2556,6 +2556,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="task-toolbar"><div><strong style="color:#102447;font-size:14px">Available Tasks</strong><div class="task-count" id="taskCount">Loading tasks...</div></div><button class="task-refresh" id="taskRefreshButton" onclick="loadTasks()">&#8635; REFRESH TASKS</button></div>
     <div class="task-file-hint" id="memberTaskScheduleHint" style="margin:0 0 12px">Loading member task schedule...</div>
     <div id="taskList"><div class="task-loading">Loading published tasks...</div></div>
+    <section class="panel" id="taskHistoryPanel" style="margin-top:18px">
+      <div class="panel-head"><div><h3>My Task Overview &amp; History</h3><p class="sub">Track assigned tasks, review results, and see approved task credits.</p></div><button type="button" class="task-refresh" onclick="loadTasks()">↻ REFRESH HISTORY</button></div>
+      <div id="taskHistoryStats" class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:12px 0"></div>
+      <div id="upcomingTaskList"></div>
+      <div id="taskHistoryList"><div class="task-loading">Loading your task history...</div></div>
+    </section>
 </section>
 
 <section class="page" id="payments">
@@ -4052,18 +4058,34 @@ async function loadTasks(){
         }
         const schedule=await loadMemberTaskSchedule();
         const scheduleNow=getEthiopiaScheduleNow();
-        if(!isWithinMemberTaskSchedule(scheduleNow,schedule)){
-            count.textContent="Task access is currently closed";
-            list.innerHTML='<div class="task-empty"><div class="task-empty-icon">&#128274;</div><h3>Task Access Closed</h3><p>Task access is currently outside the management-set schedule. Please return during the published task hours.</p></div>';
-            taskListCache=[];
-            return;
-        }
+        const taskAccessOpen=isWithinMemberTaskSchedule(scheduleNow,schedule);
         let taskQuery=supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,required_level,created_at,published_at").eq("status","PUBLISHED");
         if(!isTaskStaff)taskQuery=taskQuery.lte("required_level",purchasedLevel);
         const {data:tasks,error:taskError}=await taskQuery.order("published_at",{ascending:false});
         if(taskError)throw taskError;
-        const activeTasks=(tasks||[]).filter(task=>!isTaskExpired(task));
+        const nowMs=Date.now();
+        const eligibleTasks=(tasks||[]).filter(task=>!task.published_at||new Date(task.published_at).getTime()<=nowMs);
+        const upcomingTasks=(tasks||[]).filter(task=>task.published_at&&new Date(task.published_at).getTime()>nowMs).sort((a,b)=>new Date(a.published_at)-new Date(b.published_at));
+        const activeTasks=eligibleTasks.filter(task=>!isTaskExpired(task));
         taskListCache=activeTasks;
+        const allTaskIds=(tasks||[]).map(task=>task.id);
+        const {data:allSubs,error:allSubsError}=await supabaseClient.from("task_submissions").select("id,task_id,user_id,status,reviewer_note,submitted_at,reviewed_at,credited,credited_amount").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(300);
+        if(allSubsError)throw allSubsError;
+        const allSubRows=allSubs||[];
+        const statCounts={assigned:(tasks||[]).filter(t=>!t.published_at||new Date(t.published_at).getTime()<=nowMs).length,completed:allSubRows.filter(x=>String(x.status).toUpperCase()==="APPROVED").length,pending:allSubRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length,rejected:allSubRows.filter(x=>["REJECTED","DECLINED"].includes(String(x.status).toUpperCase())).length};
+        const statsBox=document.getElementById("taskHistoryStats");
+        if(statsBox)statsBox.innerHTML=[ ["ASSIGNED",statCounts.assigned],["COMPLETED",statCounts.completed],["PENDING",statCounts.pending],["REJECTED",statCounts.rejected] ].map(([label,value])=>'<div class="panel" style="padding:13px;text-align:center"><div style="font-size:10px;font-weight:850;letter-spacing:.7px;color:#9b7a36">'+label+'</div><strong style="display:block;font-size:24px;color:#102447;margin-top:5px">'+value+'</strong></div>').join("");
+        const taskNameById=new Map((tasks||[]).map(t=>[String(t.id),t.title||"Task"]));
+        const upcomingBox=document.getElementById("upcomingTaskList");
+        if(upcomingBox)upcomingBox.innerHTML=upcomingTasks.length?'<h3 style="margin:16px 0 9px">Upcoming Scheduled Tasks</h3>'+upcomingTasks.map(t=>'<div class="panel" style="padding:13px;margin-bottom:8px"><strong>'+escapeHTML(t.title||"Task")+'</strong><div class="task-file-hint">Available from: '+escapeHTML(formatTaskDeadline(t.published_at))+'</div></div>').join(""):'';
+        const historyBox=document.getElementById("taskHistoryList");
+        if(historyBox)historyBox.innerHTML=allSubRows.length?'<h3 style="margin:16px 0 9px">Full Task History</h3>'+allSubRows.map(x=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<div class="panel" style="padding:13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+escapeHTML(taskNameById.get(String(x.task_id))||("Task #"+x.task_id))+'</strong><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="task-file-hint">Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+(x.reviewed_at?' · Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at)):'')+'</div>'+(amount>0?'<div style="margin-top:7px;font-weight:850;color:#98742d">Approved task credit: '+escapeHTML(formatETB(amount))+'</div>':'')+(x.reviewer_note?'<div class="task-file-hint">Feedback: '+escapeHTML(x.reviewer_note)+'</div>':'')+'</div>'}).join(""):'<div class="task-empty">No task submissions yet. Your submitted tasks will appear here.</div>';
+
+        if(!taskAccessOpen){
+            count.textContent="Task access is currently closed";
+            list.innerHTML='<div class="task-empty"><div class="task-empty-icon">&#128274;</div><h3>Task Access Closed</h3><p>Task access is outside the management-set schedule. Your task history remains available below.</p></div>';
+            return;
+        }
         if(!activeTasks.length){
             count.textContent="0 active tasks";
             list.innerHTML='<div class="task-empty"><div class="task-empty-icon">&#128203;</div><h3>No Active Tasks Available</h3><p>There are currently no active tasks available for members.<br>New tasks will appear here once posted.</p></div>';
