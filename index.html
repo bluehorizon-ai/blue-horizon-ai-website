@@ -2287,105 +2287,140 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </style>
 
 
-<style id="bh-task-history-signature-refinement">
-/* Signature Blue Horizon finish: richer contrast, restrained texture, cyan + champagne gold */
+<style id="bh-task-history-premium-finish">
+/* Refined royal-blue and gold submission cards; keep the surrounding dashboard white. */
 #taskHistoryPanel{
-  isolation:isolate!important;
-  border:1px solid rgba(105,205,255,.68)!important;
-  border-radius:25px!important;
-  padding:18px!important;
-  background:
-    radial-gradient(ellipse at 0% 0%,rgba(26,151,226,.30),transparent 38%),
-    radial-gradient(ellipse at 100% 100%,rgba(221,171,67,.12),transparent 32%),
-    linear-gradient(138deg,#062653 0%,#073f7d 48%,#041d43 100%)!important;
-  box-shadow:0 16px 38px rgba(0,15,45,.27),inset 0 1px 0 rgba(255,255,255,.17)!important;
+  background:linear-gradient(155deg,#ffffff 0%,#f7fbff 72%,#fffdf6 100%)!important;
+  border:1px solid rgba(25,119,194,.18)!important;
+  border-radius:23px!important;
+  box-shadow:0 14px 36px rgba(8,42,83,.10)!important;
+  color:#142d50!important;
 }
-#taskHistoryPanel:before{
-  opacity:.10!important;
-  background-image:
-    linear-gradient(120deg,transparent 0 49%,rgba(116,220,255,.18) 50%,transparent 51%),
-    radial-gradient(circle,rgba(255,221,139,.72) 0 1px,transparent 1.8px)!important;
-  background-size:150px 150px,58px 58px!important;
-}
-#taskHistoryPanel .panel-head h3{
-  color:#fff!important;text-shadow:0 2px 10px rgba(0,0,0,.22)!important;
-  letter-spacing:-.55px!important;font-size:clamp(19px,4.8vw,23px)!important;
-}
-#taskHistoryPanel .panel-head p{color:#d4eaff!important;font-size:13px!important;line-height:1.55!important}
-#taskHistoryPanel .panel-head .task-refresh{
-  border:1px solid rgba(255,222,143,.72)!important;
-  border-radius:13px!important;
-  background:linear-gradient(110deg,#f4d782,#d8a53c 58%,#f9e6a7)!important;
-  color:#092d5b!important;font-weight:950!important;
-  box-shadow:0 7px 16px rgba(0,13,39,.20),inset 0 1px rgba(255,255,255,.55)!important;
-  transition:transform .22s ease,filter .22s ease!important;
-}
-#taskHistoryPanel .panel-head .task-refresh:active{transform:scale(.975)!important;filter:brightness(1.06)!important}
+#taskHistoryPanel:before{display:none!important}
+#taskHistoryPanel>*{position:relative;z-index:1}
+#taskHistoryPanel .panel-head h3{color:#092e61!important;text-shadow:none!important}
+#taskHistoryPanel .panel-head p,#taskHistoryPanel .panel-head small{color:#647891!important}
 #taskHistoryPanel #taskHistoryStats .panel{
-  min-height:105px!important;
-  border:1px solid rgba(127,219,255,.54)!important;
-  border-radius:18px!important;
-  background:linear-gradient(145deg,rgba(16,126,194,.96),rgba(7,69,132,.98) 60%,rgba(4,45,94,.99))!important;
-  box-shadow:inset 0 1px rgba(255,255,255,.24),0 8px 18px rgba(0,12,40,.20)!important;
-  transition:transform .24s ease,box-shadow .24s ease!important;
+  border:1px solid rgba(41,157,224,.42)!important;
+  border-radius:17px!important;
+  background:linear-gradient(145deg,#087bc1 0%,#07549c 58%,#06336e 100%)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.25),0 8px 19px rgba(4,55,112,.15)!important;
 }
-#taskHistoryPanel #taskHistoryStats .panel:nth-child(2){background:linear-gradient(145deg,#0b83b8,#075a91 58%,#063b70)!important}
-#taskHistoryPanel #taskHistoryStats .panel:nth-child(3){background:linear-gradient(145deg,#174f91,#103b72 60%,#082a56)!important}
-#taskHistoryPanel #taskHistoryStats .panel:nth-child(4){background:linear-gradient(145deg,#62502d,#423d39 60%,#26344a)!important;border-color:rgba(238,202,119,.48)!important}
-#taskHistoryPanel #taskHistoryStats .panel div{color:#ffe4a0!important;font-size:10px!important;letter-spacing:1.2px!important}
-#taskHistoryPanel #taskHistoryStats .panel strong{color:#fff!important;font-size:30px!important;text-shadow:0 2px 9px rgba(0,0,0,.2)!important}
-.bh-history-section-title{color:#fff!important;font-size:17px!important;letter-spacing:-.15px!important}
-.bh-history-section-title:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(255,219,133,.65),transparent)}
+#taskHistoryPanel #taskHistoryStats .panel div{color:#ffdf83!important}
+#taskHistoryPanel #taskHistoryStats .panel strong{color:#fff!important}
+.bh-history-section-title{
+  color:#0a3268!important;
+  font-size:16px!important;
+  font-weight:900!important;
+  letter-spacing:-.2px!important;
+  margin:23px 0 12px!important;
+}
 .bh-history-section-title span{
-  border:1px solid rgba(255,238,190,.8)!important;
-  background:linear-gradient(140deg,#fff0bd,#d9a83e)!important;
-  color:#17345a!important;box-shadow:0 4px 12px rgba(0,0,0,.18)!important;
+  background:linear-gradient(135deg,#ffebaa,#e2ad3e)!important;
+  border:1px solid #d9a536!important;
+  color:#07346b!important;
+  box-shadow:0 3px 9px rgba(117,82,17,.12)!important;
 }
 .bh-history-card{
-  border:1px solid rgba(112,211,255,.50)!important;
-  border-radius:18px!important;
-  background:
-    radial-gradient(ellipse at 100% 0%,rgba(39,158,218,.20),transparent 46%),
-    linear-gradient(125deg,#0a5794 0%,#073d78 56%,#062b59 100%)!important;
-  box-shadow:0 8px 20px rgba(0,12,39,.22),inset 0 1px rgba(255,255,255,.13)!important;
-  transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease!important;
+  background:linear-gradient(120deg,#07569c 0%,#06427f 58%,#052d63 100%)!important;
+  border:1px solid rgba(39,174,235,.62)!important;
+  border-radius:17px!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.16),0 8px 18px rgba(4,43,91,.16)!important;
+  padding:15px 15px 14px!important;
+  margin-bottom:12px!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important;
 }
 .bh-history-card:before{
-  width:3px!important;
-  background:linear-gradient(180deg,#6de5ff 0%,#f4d27b 52%,#c99a3d 100%)!important;
+  background:linear-gradient(180deg,#48d9ff 0%,#ffe18a 100%)!important;
+  width:4px!important;
 }
-.bh-history-kicker{color:#f7d98b!important;letter-spacing:1.45px!important}
-.bh-history-title{color:#fff!important;font-size:15px!important;font-weight:900!important}
-.bh-history-meta{color:#d2eaff!important;border-top-color:rgba(150,218,255,.22)!important}
+.bh-history-card:active{transform:scale(.992)!important}
+.bh-history-kicker{color:#ffdf83!important;letter-spacing:1.05px!important}
+.bh-history-title{color:#fff!important;font-size:15px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+.bh-history-meta{
+  color:#d5eaff!important;
+  border-top:1px solid rgba(125,211,255,.24)!important;
+  line-height:1.6!important;
+}
 .bh-history-credit{
-  border:1px solid rgba(242,208,129,.56)!important;
-  background:linear-gradient(100deg,rgba(235,193,91,.19),rgba(24,137,196,.17))!important;
-  color:#ffe5a4!important;
+  background:linear-gradient(105deg,rgba(255,222,133,.17),rgba(39,172,237,.14))!important;
+  border:1px solid rgba(255,221,132,.48)!important;
+  color:#ffe5a1!important;
 }
-.bh-history-credit strong{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.2)!important}
+.bh-history-credit strong{color:#fff!important}
 .bh-history-feedback{
-  border:1px solid rgba(119,209,245,.27)!important;
-  background:rgba(3,27,60,.36)!important;color:#d9efff!important;
+  background:rgba(255,221,132,.10)!important;
+  border:1px solid rgba(255,221,132,.24)!important;
+  color:#ffedc2!important;
+}
+#taskHistoryPanel .task-status{
+  border-radius:30px!important;
+  padding:7px 11px!important;
+  font-size:9px!important;
+  font-weight:900!important;
+  letter-spacing:.55px!important;
+  box-shadow:0 3px 9px rgba(0,0,0,.12)!important;
+}
+#taskHistoryPanel .task-status.approved{
+  background:linear-gradient(120deg,#e4fff3,#c8f2df)!important;
+  color:#087653!important;
+  border:1px solid #a9e5c9!important;
+}
+#taskHistoryPanel .task-status.pending{
+  background:linear-gradient(120deg,#fff5d8,#ffe7a7)!important;
+  color:#805800!important;
+  border:1px solid #f2d58a!important;
+}
+#taskHistoryPanel .task-status.rejected{
+  background:linear-gradient(120deg,#fff0f0,#fbdada)!important;
+  color:#a13232!important;
+  border:1px solid #efc0c0!important;
+}
+.bh-history-extra{
+  display:block!important;
+  max-height:0!important;
+  opacity:0!important;
+  overflow:hidden!important;
+  transform:translateY(-5px)!important;
+  margin-bottom:0!important;
+  pointer-events:none!important;
+  transition:max-height .38s ease,opacity .28s ease,transform .28s ease,margin .28s ease!important;
+}
+.bh-history-expanded .bh-history-extra{
+  display:block!important;
+  max-height:520px!important;
+  opacity:1!important;
+  transform:translateY(0)!important;
+  margin-bottom:12px!important;
+  pointer-events:auto!important;
 }
 .bh-see-more{
-  border:1px solid rgba(255,232,174,.84)!important;
-  background:linear-gradient(105deg,#fff0bd 0%,#e6bc60 48%,#f7dda0 100%)!important;
-  color:#092d5a!important;
-  box-shadow:0 8px 18px rgba(0,10,35,.2),inset 0 1px rgba(255,255,255,.65)!important;
+  background:linear-gradient(105deg,#07549a 0%,#087fc0 55%,#06417e 100%)!important;
+  border:1px solid #e7bd5c!important;
+  border-radius:14px!important;
+  color:#fff!important;
+  padding:13px!important;
+  font-size:11px!important;
+  letter-spacing:1px!important;
+  box-shadow:0 7px 17px rgba(5,57,112,.18),inset 0 1px rgba(255,255,255,.2)!important;
+  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important;
 }
-#taskHistoryPanel .task-empty{background:rgba(4,32,69,.42)!important;border-color:rgba(111,211,255,.35)!important;color:#e4f3ff!important}
-@media(hover:hover){
- .bh-history-card:hover{transform:translateY(-2px)!important;border-color:rgba(255,218,132,.7)!important;box-shadow:0 13px 24px rgba(0,10,34,.28)!important}
- #taskHistoryPanel #taskHistoryStats .panel:hover{transform:translateY(-2px)!important;box-shadow:0 12px 22px rgba(0,10,34,.25)!important}
+.bh-see-more span{color:#ffe18a!important}
+.bh-see-more:active{transform:scale(.985)!important;filter:brightness(1.08)!important}
+#taskHistoryPanel .task-empty{
+  background:linear-gradient(145deg,#f2f8ff,#fff)!important;
+  border:1px solid #d8e8f6!important;
+  color:#5d7089!important;
 }
+#taskHistoryPanel .task-empty h3{color:#103b70!important}
 @media(max-width:520px){
- #taskHistoryPanel{padding:15px!important;border-radius:22px!important}
- #taskHistoryPanel #taskHistoryStats .panel{min-height:94px!important}
- #taskHistoryPanel #taskHistoryStats .panel strong{font-size:28px!important}
- .bh-history-card{padding:14px 12px!important}
+  #taskHistoryPanel{padding:15px!important}
+  .bh-history-card{padding:14px 12px 13px!important}
+  .bh-history-title{font-size:14px!important}
+  .bh-history-meta{font-size:10.5px!important}
 }
 @media(prefers-reduced-motion:reduce){
- .bh-history-card,#taskHistoryPanel #taskHistoryStats .panel,#taskHistoryPanel .panel-head .task-refresh{transition:none!important}
+  .bh-history-card,.bh-history-extra,.bh-see-more{transition:none!important}
 }
 </style>
 
@@ -4279,9 +4314,9 @@ async function loadTasks(){
         if(upcomingBox)upcomingBox.innerHTML=upcomingTasks.length?'<h3 style="margin:16px 0 9px">Upcoming Scheduled Tasks</h3>'+upcomingTasks.map(t=>'<div class="panel" style="padding:13px;margin-bottom:8px"><strong>'+escapeHTML(t.title||"Task")+'</strong><div class="task-file-hint">Available from: '+escapeHTML(formatTaskDeadline(t.published_at))+'</div></div>').join(""):'';
         const historyBox=document.getElementById("taskHistoryList");
         if(historyBox){
-          const shortTaskName=(id,index)=>{const raw=String(taskNameById.get(String(id))||"").trim();const hasUuid=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(raw);return raw&&!hasUuid&&!/^task\s*#?\s*$/i.test(raw)?raw:("TASK "+String(index+1).padStart(2,"0"));};
+          const shortTaskName=(id,index)=>{const raw=String(taskNameById.get(String(id))||"").trim();const hasUuid=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(raw);return raw&&!hasUuid&&!/^task\s*#?\s*$/i.test(raw)?raw:("Submission "+String(index+1).padStart(2,"0"));};
           const assignmentCards=assignments.map((row,index)=>{const task=tasks.find(t=>String(t.id)===String(row.task_id));const submitted=allSubRows.find(x=>String(x.task_id)===String(row.task_id));const st=submitted?String(submitted.status||"PENDING").toUpperCase():String(row.status||"ASSIGNED").toUpperCase();return '<article class="bh-history-card"><div class="bh-history-top"><div><span class="bh-history-kicker">ASSIGNED TASK · '+String(index+1).padStart(2,"0")+'</span><strong class="bh-history-title">'+escapeHTML(shortTaskName(row.task_id,index))+'</strong></div><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="bh-history-meta"><span>Assigned: '+escapeHTML(formatTaskDeadline(row.assigned_at))+'</span><span>Deadline: '+escapeHTML(task&&task.deadline?formatTaskDeadline(task.deadline):"No deadline")+'</span></div></article>';}).join("");
-          const submissionCards=allSubRows.map((x,index)=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<article class="bh-history-card"><div class="bh-history-top"><div><span class="bh-history-kicker">SUBMISSION · '+String(index+1).padStart(2,"0")+'</span><strong class="bh-history-title">'+escapeHTML(shortTaskName(x.task_id,index))+'</strong></div><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="bh-history-meta"><span>Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+'</span>'+(x.reviewed_at?'<span>Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at))+'</span>':'')+'</div>'+(amount>0?'<div class="bh-history-credit">Approved credit <strong>'+escapeHTML(formatETB(amount))+'</strong></div>':'')+(x.reviewer_note?'<div class="bh-history-feedback">'+escapeHTML(x.reviewer_note)+'</div>':'')+'</article>';}).join("");
+          const submissionCards=allSubRows.map((x,index)=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<article class="bh-history-card"><div class="bh-history-top"><div><span class="bh-history-kicker">TASK SUBMISSION · '+String(index+1).padStart(2,"0")+'</span><strong class="bh-history-title">'+escapeHTML(shortTaskName(x.task_id,index))+'</strong></div><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="bh-history-meta"><span>Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+'</span>'+(x.reviewed_at?'<span>Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at))+'</span>':'')+'</div>'+(amount>0?'<div class="bh-history-credit">Approved credit <strong>'+escapeHTML(formatETB(amount))+'</strong></div>':'')+(x.reviewer_note?'<div class="bh-history-feedback">'+escapeHTML(x.reviewer_note)+'</div>':'')+'</article>';}).join("");
           const makeHistoryList=(id,cards,total)=>cards?'<div class="bh-history-list" id="'+id+'">'+cards.split('</article>').filter(Boolean).map((card,i)=>card+'</article>').map((card,i)=>i>=3?card.replace('bh-history-card','bh-history-card bh-history-extra'):card).join("")+'</div>'+(total>3?'<button type="button" class="bh-see-more" onclick="toggleTaskHistoryList(&quot;'+id+'&quot;,this)">SEE MORE <span>↓</span></button>':''):'';
           historyBox.innerHTML=(assignments.length?'<h3 class="bh-history-section-title">Assigned Task History <span>'+assignments.length+'</span></h3>'+makeHistoryList('assignedTaskHistoryList',assignmentCards,assignments.length):'')+(allSubRows.length?'<h3 class="bh-history-section-title">Full Submission History <span>'+allSubRows.length+'</span></h3>'+makeHistoryList('fullSubmissionHistoryList',submissionCards,allSubRows.length):'<div class="task-empty">No assigned tasks or submissions yet.</div>');
         }
