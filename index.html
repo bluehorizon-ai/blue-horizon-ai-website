@@ -2216,6 +2216,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .premium-welcome::before{animation:none}
 }
 </style>
+
+<style id="bh-premium-task-history">
+#taskHistoryPanel{border:1px solid rgba(58,166,255,.32)!important;border-radius:22px!important;background:linear-gradient(155deg,#f9fcff 0%,#eef5ff 58%,#fffaf0 100%)!important;box-shadow:0 16px 42px rgba(3,34,78,.16)!important;padding:18px!important}
+#taskHistoryPanel .panel-head h3{color:#082d60!important;font-weight:900!important;letter-spacing:-.4px}
+#taskHistoryPanel #taskHistoryStats .panel{border:1px solid rgba(20,129,220,.28)!important;border-radius:16px!important;background:linear-gradient(145deg,#063b7d,#087dc0 58%,#07518f)!important;box-shadow:inset 0 1px rgba(255,255,255,.28),0 8px 18px rgba(4,55,112,.16)!important}
+#taskHistoryPanel #taskHistoryStats .panel div{color:#ffdf82!important;letter-spacing:1px!important}
+#taskHistoryPanel #taskHistoryStats .panel strong{color:#fff!important;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+.bh-history-section-title{display:flex;align-items:center;gap:9px;margin:22px 0 11px;color:#092f63;font-size:16px;font-weight:900}
+.bh-history-section-title span{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:25px;padding:0 8px;border-radius:20px;background:linear-gradient(120deg,#f9d878,#e9ad35);color:#12345b;font-size:11px}
+.bh-history-card{position:relative;overflow:hidden;margin:0 0 11px;padding:15px 15px 13px;border:1px solid rgba(22,129,216,.25);border-radius:17px;background:linear-gradient(125deg,#fff 0%,#f1f7ff 65%,#fffaf0 100%);box-shadow:0 7px 18px rgba(9,54,105,.08)}
+.bh-history-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#13b8ed,#e9b943)}
+.bh-history-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.bh-history-kicker{display:block;margin-bottom:4px;color:#9a772e;font-size:9px;font-weight:900;letter-spacing:1.1px}
+.bh-history-title{display:block;color:#092f63;font-size:15px;font-weight:900;overflow-wrap:anywhere}
+.bh-history-meta{display:flex;gap:5px 15px;flex-wrap:wrap;margin-top:10px;color:#62748d;font-size:11px;font-weight:650}
+.bh-history-credit{display:flex;justify-content:space-between;gap:10px;margin-top:11px;padding:9px 11px;border:1px solid rgba(20,150,119,.2);border-radius:11px;background:linear-gradient(100deg,#e8fff5,#e8f5ff);color:#176e62;font-size:12px;font-weight:800}
+.bh-history-credit strong{color:#075b9b;font-size:14px}
+.bh-history-feedback{margin-top:9px;padding:9px 11px;border-radius:10px;background:#fff8e8;color:#785d28;font-size:11px}
+.bh-history-extra{display:none}
+.bh-history-expanded .bh-history-extra{display:block}
+.bh-see-more{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:5px 0 14px;padding:12px;border:1px solid rgba(19,133,213,.35);border-radius:13px;background:linear-gradient(110deg,#073d7e,#087db6);color:#fff;font-size:11px;font-weight:900;letter-spacing:1px;box-shadow:0 7px 16px rgba(4,65,128,.16)}
+.bh-see-more span{color:#ffdc78;font-size:15px}
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -2313,8 +2337,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="earnings-ledger-section" id="earningsLedgerSection">
         <div class="earnings-ledger-head">
             <div>
-                <h2>Premium Activity Center</h2>
-                <p>Your daily check-ins, redeemed reward codes, task rewards, invitation earnings, and payment activity — beautifully organized.</p>
+                <h2>Activity &amp; Earnings</h2>
+                <p>Your account activity, in one place.</p>
             </div>
             <button type="button" class="overview-refresh-btn" id="ledgerRefreshBtn" onclick="loadEarningsLedger()">
                 <span class="sync-spin">&#8635;</span>
@@ -2339,14 +2363,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             </div>
         </div>
         <div class="earnings-ledger-panel">
-            <div class="earnings-filter-bar">
-                <div class="earnings-filter-pills" role="tablist" aria-label="Filter earnings ledger">
-                    <button type="button" class="earnings-filter-btn active" data-filter="ALL" onclick="setEarningsFilter('ALL',this)">All Activity</button>
-                    <button type="button" class="earnings-filter-btn" data-filter="EARNINGS" onclick="setEarningsFilter('EARNINGS',this)">Earnings (+)</button>
-                    <button type="button" class="earnings-filter-btn" data-filter="WITHDRAWAL" onclick="setEarningsFilter('WITHDRAWAL',this)">Withdrawals (-)</button>
-                    <button type="button" class="earnings-filter-btn" data-filter="DEPOSIT" onclick="setEarningsFilter('DEPOSIT',this)">Deposits</button>
-                </div>
+            <div class="ledger-filter-compact">
+                <button type="button" class="ledger-filter-toggle" id="ledgerFilterToggle" aria-expanded="false" aria-controls="ledgerFilterOptions" onclick="toggleLedgerFilters()">
+                    <span class="ledger-filter-toggle-icon">☷</span>
+                    <span><strong id="ledgerCurrentFilter">All Activity</strong><small>Choose activity type</small></span>
+                    <span class="ledger-filter-chevron" id="ledgerFilterChevron">＋</span>
+                </button>
                 <span class="task-file-hint" id="ledgerCountLabel" style="margin:0">Syncing ledger...</span>
+            </div>
+            <div class="earnings-filter-pills ledger-filter-options" id="ledgerFilterOptions" hidden role="tablist" aria-label="Filter earnings ledger">
+                <button type="button" class="earnings-filter-btn active" data-filter="ALL" onclick="setEarningsFilter('ALL',this)">All Activity</button>
+                <button type="button" class="earnings-filter-btn" data-filter="EARNINGS" onclick="setEarningsFilter('EARNINGS',this)">Earnings (+)</button>
+                <button type="button" class="earnings-filter-btn" data-filter="WITHDRAWAL" onclick="setEarningsFilter('WITHDRAWAL',this)">Withdrawals (-)</button>
+                <button type="button" class="earnings-filter-btn" data-filter="DEPOSIT" onclick="setEarningsFilter('DEPOSIT',this)">Deposits</button>
             </div>
             <div class="earnings-ledger-list" id="earningsLedgerList">
                 <div class="earnings-empty-state">Loading your earnings and transaction history...</div>
@@ -4017,6 +4046,12 @@ function isWithinMemberTaskSchedule(now,schedule){
     return allowedDays.includes(adminDay)&&now.minutes>=start&&now.minutes<end;
 }
 
+function toggleTaskHistoryList(id,button){
+  const box=document.getElementById(id);if(!box)return;
+  const expanded=box.classList.toggle("bh-history-expanded");
+  button.innerHTML=expanded?'SEE LESS <span>↑</span>':'SEE MORE <span>↓</span>';
+}
+
 async function loadTasks(){
     const list=document.getElementById("taskList");
     const count=document.getElementById("taskCount");
@@ -4094,7 +4129,13 @@ async function loadTasks(){
         const upcomingBox=document.getElementById("upcomingTaskList");
         if(upcomingBox)upcomingBox.innerHTML=upcomingTasks.length?'<h3 style="margin:16px 0 9px">Upcoming Scheduled Tasks</h3>'+upcomingTasks.map(t=>'<div class="panel" style="padding:13px;margin-bottom:8px"><strong>'+escapeHTML(t.title||"Task")+'</strong><div class="task-file-hint">Available from: '+escapeHTML(formatTaskDeadline(t.published_at))+'</div></div>').join(""):'';
         const historyBox=document.getElementById("taskHistoryList");
-        if(historyBox)historyBox.innerHTML=(assignments.length?'<h3 style="margin:16px 0 9px">Assigned Task History ('+assignments.length+')</h3>'+assignments.map(row=>{const task=tasks.find(t=>String(t.id)===String(row.task_id));const submitted=allSubRows.find(x=>String(x.task_id)===String(row.task_id));const st=submitted?String(submitted.status||"PENDING").toUpperCase():String(row.status||"ASSIGNED").toUpperCase();return '<div class="panel" style="padding:13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+escapeHTML(taskNameById.get(String(row.task_id))||("Task #"+row.task_id))+'</strong><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="task-file-hint">Assigned: '+escapeHTML(formatTaskDeadline(row.assigned_at))+' · Deadline: '+escapeHTML(task&&task.deadline?formatTaskDeadline(task.deadline):"No deadline")+'</div></div>'}).join(""):'')+(allSubRows.length?'<h3 style="margin:16px 0 9px">Full Submission History</h3>'+allSubRows.map(x=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<div class="panel" style="padding:13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+escapeHTML(taskNameById.get(String(x.task_id))||("Task #"+x.task_id))+'</strong><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="task-file-hint">Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+(x.reviewed_at?' · Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at)):'')+'</div>'+(amount>0?'<div style="margin-top:7px;font-weight:850;color:#98742d">Approved task credit: '+escapeHTML(formatETB(amount))+'</div>':'')+(x.reviewer_note?'<div class="task-file-hint">Feedback: '+escapeHTML(x.reviewer_note)+'</div>':'')+'</div>'}).join(""):'<div class="task-empty">No assigned tasks or submissions yet.</div>');
+        if(historyBox){
+          const shortTaskName=(id,index)=>{const raw=String(taskNameById.get(String(id))||"").trim();return raw&&!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(raw)?raw:("Task Record "+String(index+1).padStart(2,"0"));};
+          const assignmentCards=assignments.map((row,index)=>{const task=tasks.find(t=>String(t.id)===String(row.task_id));const submitted=allSubRows.find(x=>String(x.task_id)===String(row.task_id));const st=submitted?String(submitted.status||"PENDING").toUpperCase():String(row.status||"ASSIGNED").toUpperCase();return '<article class="bh-history-card"><div class="bh-history-top"><div><span class="bh-history-kicker">ASSIGNED TASK · '+String(index+1).padStart(2,"0")+'</span><strong class="bh-history-title">'+escapeHTML(shortTaskName(row.task_id,index))+'</strong></div><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="bh-history-meta"><span>Assigned: '+escapeHTML(formatTaskDeadline(row.assigned_at))+'</span><span>Deadline: '+escapeHTML(task&&task.deadline?formatTaskDeadline(task.deadline):"No deadline")+'</span></div></article>';}).join("");
+          const submissionCards=allSubRows.map((x,index)=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<article class="bh-history-card"><div class="bh-history-top"><div><span class="bh-history-kicker">SUBMISSION · '+String(index+1).padStart(2,"0")+'</span><strong class="bh-history-title">'+escapeHTML(shortTaskName(x.task_id,index))+'</strong></div><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="bh-history-meta"><span>Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+'</span>'+(x.reviewed_at?'<span>Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at))+'</span>':'')+'</div>'+(amount>0?'<div class="bh-history-credit">Approved credit <strong>'+escapeHTML(formatETB(amount))+'</strong></div>':'')+(x.reviewer_note?'<div class="bh-history-feedback">'+escapeHTML(x.reviewer_note)+'</div>':'')+'</article>';}).join("");
+          const makeHistoryList=(id,cards,total)=>cards?'<div class="bh-history-list" id="'+id+'">'+cards.split('</article>').filter(Boolean).map((card,i)=>card+'</article>').map((card,i)=>i>=3?card.replace('bh-history-card','bh-history-card bh-history-extra'):card).join("")+'</div>'+(total>3?'<button type="button" class="bh-see-more" onclick="toggleTaskHistoryList(&quot;'+id+'&quot;,this)">SEE MORE <span>↓</span></button>':''):'';
+          historyBox.innerHTML=(assignments.length?'<h3 class="bh-history-section-title">Assigned Task History <span>'+assignments.length+'</span></h3>'+makeHistoryList('assignedTaskHistoryList',assignmentCards,assignments.length):'')+(allSubRows.length?'<h3 class="bh-history-section-title">Full Submission History <span>'+allSubRows.length+'</span></h3>'+makeHistoryList('fullSubmissionHistoryList',submissionCards,allSubRows.length):'<div class="task-empty">No assigned tasks or submissions yet.</div>');
+        }
 
         if(!taskAccessOpen){
             count.textContent="Task access is currently closed";
@@ -5205,8 +5246,27 @@ function formatLedgerSignedNumber(amount, sign){
     return formatted;
 }
 
+function toggleLedgerFilters(){
+    const panel=document.getElementById("ledgerFilterOptions");
+    const trigger=document.getElementById("ledgerFilterToggle");
+    const chevron=document.getElementById("ledgerFilterChevron");
+    if(!panel||!trigger)return;
+    const opening=panel.hidden;
+    panel.hidden=!opening;
+    trigger.setAttribute("aria-expanded",String(opening));
+    if(chevron)chevron.textContent=opening?"−":"＋";
+}
 function setEarningsFilter(filter, btn){
     earningsLedgerFilter=filter||"ALL";
+    const labels={ALL:"All Activity",EARNINGS:"Earnings",WITHDRAWAL:"Withdrawals",DEPOSIT:"Deposits"};
+    const currentLabel=document.getElementById("ledgerCurrentFilter");
+    if(currentLabel)currentLabel.textContent=labels[earningsLedgerFilter]||"All Activity";
+    const panel=document.getElementById("ledgerFilterOptions");
+    const trigger=document.getElementById("ledgerFilterToggle");
+    const chevron=document.getElementById("ledgerFilterChevron");
+    if(panel)panel.hidden=true;
+    if(trigger)trigger.setAttribute("aria-expanded","false");
+    if(chevron)chevron.textContent="＋";
     earningsLedgerExpanded=false;
     document.querySelectorAll(".earnings-filter-btn").forEach(b=>b.classList.remove("active"));
     if(btn){
@@ -5341,11 +5401,14 @@ function renderEarningsLedger(){
                 '<div class="earnings-row-amount '+amtClass+'">'+escapeHTML(displayAmount)+'</div>'+
                 '<div class="earnings-row-caption">'+escapeHTML(item.badgeLabel||cat)+'</div>'+
             '</div>'+
-            withdrawalBreakdown+
-            receiptAction+
+            ((withdrawalBreakdown||receiptAction||(item.category==="WITHDRAWAL"&&item.managementMessage))
+                ?'<button type="button" class="ledger-row-details-toggle" aria-expanded="false">View details <span>＋</span></button>'
+                :"")+
+            '<div class="ledger-row-extra">'+withdrawalBreakdown+receiptAction+
             (item.category==="WITHDRAWAL"&&item.managementMessage
                 ?'<div class="ledger-management-message"><div class="ledger-management-message-heading"><span aria-hidden="true">✦</span> MESSAGE FROM MANAGEMENT</div><div class="ledger-management-message-text">'+escapeHTML(item.managementMessage)+'</div></div>'
-                :"")+ 
+                :"")+'</div>'+
+            
         '</div>';
     }).join("");
     if(filtered.length>visibleLimit){
@@ -5356,6 +5419,14 @@ function renderEarningsLedger(){
             renderEarningsLedger();
         });
     }
+    listEl.querySelectorAll(".ledger-row-details-toggle").forEach(btn=>btn.addEventListener("click",()=>{
+        const row=btn.closest(".earnings-ledger-row");
+        if(!row)return;
+        const opening=!row.classList.contains("details-open");
+        row.classList.toggle("details-open",opening);
+        btn.setAttribute("aria-expanded",String(opening));
+        btn.innerHTML=opening?'Hide details <span>−</span>':'View details <span>＋</span>';
+    }));
     listEl.querySelectorAll("[data-ledger-receipt]").forEach(btn=>btn.addEventListener("click",()=>{
         const requestId=btn.dataset.ledgerReceipt;
         const entry=earningsLedgerEntries.find(row=>String(row.paymentRequestId||"")===String(requestId));
@@ -9165,4 +9236,46 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
   font-weight:900;letter-spacing:.13em}
 @keyframes bhTypingPulse{0%,60%,100%{opacity:.45;transform:translateY(0) scale(.82)}30%{opacity:1;transform:translateY(-3px) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){#bhSupportPanel #bhSupportTyping{transition:none}#bhSupportPanel .bh-typing-orbit i{animation:none;opacity:1}}
+
+/* Blue Horizon compact luxury ledger refresh */
+#earningsLedgerSection .earnings-ledger-head{padding:15px 16px!important;gap:10px!important;align-items:center!important}
+#earningsLedgerSection .earnings-ledger-head h2{font-size:19px!important;line-height:1.2!important;margin:0!important;letter-spacing:-.35px!important}
+#earningsLedgerSection .earnings-ledger-head p{font-size:11px!important;line-height:1.35!important;margin:4px 0 0!important;opacity:.78}
+#earningsLedgerSection #ledgerRefreshBtn{padding:9px 12px!important;border-radius:13px!important;font-size:11px!important;white-space:nowrap!important}
+#earningsLedgerSection .earnings-summary-strip{gap:9px!important;margin:10px 0 13px!important}
+#earningsLedgerSection .earnings-mini-card{min-height:0!important;padding:13px 14px!important;border-radius:17px!important}
+#earningsLedgerSection .earnings-mini-label{font-size:10px!important;letter-spacing:.55px!important}
+#earningsLedgerSection .earnings-mini-value{font-size:clamp(19px,5.3vw,27px)!important;line-height:1.12!important;letter-spacing:-.8px!important;margin:6px 0 4px!important;overflow-wrap:anywhere}
+#earningsLedgerSection .earnings-mini-sub{font-size:10px!important;line-height:1.25!important}
+#earningsLedgerSection .earnings-filter-bar{display:none!important}
+#earningsLedgerSection .ledger-filter-compact{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 0 8px;padding:0 1px}
+#earningsLedgerSection .ledger-filter-toggle{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-align:left;border:1px solid rgba(190,158,91,.45);border-radius:15px;padding:10px 12px;background:linear-gradient(115deg,#102b50,#174b78);color:#fff;box-shadow:0 5px 14px rgba(13,39,72,.13);cursor:pointer}
+#earningsLedgerSection .ledger-filter-toggle-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#f7e8bd,#d7b66e);color:#183656;font-size:18px}
+#earningsLedgerSection .ledger-filter-toggle strong{display:block;font-size:12px;line-height:1.2}
+#earningsLedgerSection .ledger-filter-toggle small{display:block;font-size:9px;opacity:.72;margin-top:3px}
+#earningsLedgerSection .ledger-filter-chevron{margin-left:auto;color:#f2d89d;font-size:19px;font-weight:800}
+#earningsLedgerSection .ledger-filter-options{display:flex;flex-wrap:wrap;gap:7px;padding:9px;margin:0 0 10px;border:1px solid #e8dfc8;border-radius:15px;background:linear-gradient(135deg,#fffdf7,#f3f7fc);animation:ledgerFilterIn .18s ease}
+#earningsLedgerSection .ledger-filter-options[hidden]{display:none!important}
+#earningsLedgerSection .ledger-filter-options .earnings-filter-btn{flex:1 1 calc(50% - 7px);min-height:38px;padding:8px 10px!important;border-radius:11px!important;font-size:10px!important}
+#earningsLedgerSection #ledgerCountLabel{font-size:10px!important;white-space:nowrap}
+#earningsLedgerSection .earnings-ledger-list{gap:9px!important;padding-top:9px!important}
+#earningsLedgerSection .earnings-ledger-row{padding:12px!important;border-radius:17px!important;gap:8px!important}
+#earningsLedgerSection .earnings-type-badge{width:39px!important;height:39px!important;min-width:39px!important;border-radius:13px!important}
+#earningsLedgerSection .earnings-row-title{font-size:13px!important;line-height:1.25!important}
+#earningsLedgerSection .earnings-row-meta{font-size:10px!important;gap:5px!important}
+#earningsLedgerSection .earnings-row-amount{font-size:15px!important;line-height:1.15!important}
+#earningsLedgerSection .earnings-row-caption{font-size:8px!important}
+#earningsLedgerSection .ledger-row-details-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-top:1px solid #e9edf4;background:transparent;color:#9a7938;padding:9px 2px 0;margin-top:3px;font-size:10px;font-weight:900;letter-spacing:.35px;cursor:pointer}
+#earningsLedgerSection .ledger-row-details-toggle span{font-size:16px}
+#earningsLedgerSection .ledger-row-extra{display:none;width:100%;grid-column:1/-1}
+#earningsLedgerSection .earnings-ledger-row.details-open .ledger-row-extra{display:block;animation:ledgerFilterIn .18s ease}
+#earningsLedgerSection .ledger-withdrawal-breakdown{margin-top:5px!important;padding:10px!important;border-radius:12px!important;font-size:10px!important;display:flex;flex-wrap:wrap;gap:8px 14px}
+@keyframes ledgerFilterIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:430px){
+ #earningsLedgerSection .earnings-ledger-head{padding:12px!important}
+ #earningsLedgerSection .earnings-ledger-head h2{font-size:17px!important}
+ #earningsLedgerSection .earnings-summary-strip{gap:7px!important}
+ #earningsLedgerSection .earnings-mini-card{padding:11px!important}
+ #earningsLedgerSection .earnings-mini-value{font-size:clamp(17px,5vw,23px)!important}
+}
 </style>
