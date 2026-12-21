@@ -4059,27 +4059,42 @@ async function loadTasks(){
         const schedule=await loadMemberTaskSchedule();
         const scheduleNow=getEthiopiaScheduleNow();
         const taskAccessOpen=isWithinMemberTaskSchedule(scheduleNow,schedule);
-        let taskQuery=supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,required_level,created_at,published_at").eq("status","PUBLISHED");
-        if(!isTaskStaff)taskQuery=taskQuery.lte("required_level",purchasedLevel);
-        const {data:tasks,error:taskError}=await taskQuery.order("published_at",{ascending:false});
-        if(taskError)throw taskError;
+        // Members can see only tasks explicitly assigned to their account.
+        const {data:assignmentRows,error:assignmentError}=await supabaseClient
+            .from("task_assignments")
+            .select("task_id,assigned_at,assigned_date,status")
+            .eq("user_id",currentUser.id)
+            .order("assigned_at",{ascending:false});
+        if(assignmentError)throw assignmentError;
+        const assignments=assignmentRows||[];
+        const assignedTaskIds=[...new Set(assignments.map(row=>row.task_id).filter(Boolean))];
+        let tasks=[];
+        if(assignedTaskIds.length){
+            const {data:taskData,error:taskError}=await supabaseClient
+                .from("tasks")
+                .select("id,title,video_url,instructions,deadline,status,required_level,created_at,published_at")
+                .in("id",assignedTaskIds);
+            if(taskError)throw taskError;
+            tasks=taskData||[];
+        }
+        const assignmentByTask=new Map(assignments.map(row=>[String(row.task_id),row]));
         const nowMs=Date.now();
-        const eligibleTasks=(tasks||[]).filter(task=>!task.published_at||new Date(task.published_at).getTime()<=nowMs);
-        const upcomingTasks=(tasks||[]).filter(task=>task.published_at&&new Date(task.published_at).getTime()>nowMs).sort((a,b)=>new Date(a.published_at)-new Date(b.published_at));
-        const activeTasks=eligibleTasks.filter(task=>!isTaskExpired(task));
+        const eligibleTasks=tasks.filter(task=>!task.published_at||new Date(task.published_at).getTime()<=nowMs);
+        const upcomingTasks=tasks.filter(task=>task.published_at&&new Date(task.published_at).getTime()>nowMs).sort((a,b)=>new Date(a.published_at)-new Date(b.published_at));
+        const activeTasks=eligibleTasks.filter(task=>!isTaskExpired(task)&&String(task.status||"").toUpperCase()==="PUBLISHED");
         taskListCache=activeTasks;
-        const allTaskIds=(tasks||[]).map(task=>task.id);
+        const allTaskIds=tasks.map(task=>task.id);
         const {data:allSubs,error:allSubsError}=await supabaseClient.from("task_submissions").select("id,task_id,user_id,status,reviewer_note,submitted_at,reviewed_at,credited,credited_amount").eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(300);
         if(allSubsError)throw allSubsError;
         const allSubRows=allSubs||[];
-        const statCounts={assigned:(tasks||[]).filter(t=>!t.published_at||new Date(t.published_at).getTime()<=nowMs).length,completed:allSubRows.filter(x=>String(x.status).toUpperCase()==="APPROVED").length,pending:allSubRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length,rejected:allSubRows.filter(x=>["REJECTED","DECLINED"].includes(String(x.status).toUpperCase())).length};
+        const statCounts={assigned:assignments.length,completed:allSubRows.filter(x=>String(x.status).toUpperCase()==="APPROVED").length,pending:allSubRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length,rejected:allSubRows.filter(x=>["REJECTED","DECLINED"].includes(String(x.status).toUpperCase())).length};
         const statsBox=document.getElementById("taskHistoryStats");
         if(statsBox)statsBox.innerHTML=[ ["ASSIGNED",statCounts.assigned],["COMPLETED",statCounts.completed],["PENDING",statCounts.pending],["REJECTED",statCounts.rejected] ].map(([label,value])=>'<div class="panel" style="padding:13px;text-align:center"><div style="font-size:10px;font-weight:850;letter-spacing:.7px;color:#9b7a36">'+label+'</div><strong style="display:block;font-size:24px;color:#102447;margin-top:5px">'+value+'</strong></div>').join("");
         const taskNameById=new Map((tasks||[]).map(t=>[String(t.id),t.title||"Task"]));
         const upcomingBox=document.getElementById("upcomingTaskList");
         if(upcomingBox)upcomingBox.innerHTML=upcomingTasks.length?'<h3 style="margin:16px 0 9px">Upcoming Scheduled Tasks</h3>'+upcomingTasks.map(t=>'<div class="panel" style="padding:13px;margin-bottom:8px"><strong>'+escapeHTML(t.title||"Task")+'</strong><div class="task-file-hint">Available from: '+escapeHTML(formatTaskDeadline(t.published_at))+'</div></div>').join(""):'';
         const historyBox=document.getElementById("taskHistoryList");
-        if(historyBox)historyBox.innerHTML=allSubRows.length?'<h3 style="margin:16px 0 9px">Full Task History</h3>'+allSubRows.map(x=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<div class="panel" style="padding:13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+escapeHTML(taskNameById.get(String(x.task_id))||("Task #"+x.task_id))+'</strong><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="task-file-hint">Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+(x.reviewed_at?' · Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at)):'')+'</div>'+(amount>0?'<div style="margin-top:7px;font-weight:850;color:#98742d">Approved task credit: '+escapeHTML(formatETB(amount))+'</div>':'')+(x.reviewer_note?'<div class="task-file-hint">Feedback: '+escapeHTML(x.reviewer_note)+'</div>':'')+'</div>'}).join(""):'<div class="task-empty">No task submissions yet. Your submitted tasks will appear here.</div>';
+        if(historyBox)historyBox.innerHTML=(assignments.length?'<h3 style="margin:16px 0 9px">Assigned Task History ('+assignments.length+')</h3>'+assignments.map(row=>{const task=tasks.find(t=>String(t.id)===String(row.task_id));const submitted=allSubRows.find(x=>String(x.task_id)===String(row.task_id));const st=submitted?String(submitted.status||"PENDING").toUpperCase():String(row.status||"ASSIGNED").toUpperCase();return '<div class="panel" style="padding:13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+escapeHTML(taskNameById.get(String(row.task_id))||("Task #"+row.task_id))+'</strong><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="task-file-hint">Assigned: '+escapeHTML(formatTaskDeadline(row.assigned_at))+' · Deadline: '+escapeHTML(task&&task.deadline?formatTaskDeadline(task.deadline):"No deadline")+'</div></div>'}).join(""):'')+(allSubRows.length?'<h3 style="margin:16px 0 9px">Full Submission History</h3>'+allSubRows.map(x=>{const st=String(x.status||"PENDING").toUpperCase();const amount=Number(x.credited_amount||0);return '<div class="panel" style="padding:13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+escapeHTML(taskNameById.get(String(x.task_id))||("Task #"+x.task_id))+'</strong><span class="task-status '+st.toLowerCase()+'">'+escapeHTML(st)+'</span></div><div class="task-file-hint">Submitted: '+escapeHTML(formatTaskDeadline(x.submitted_at))+(x.reviewed_at?' · Reviewed: '+escapeHTML(formatTaskDeadline(x.reviewed_at)):'')+'</div>'+(amount>0?'<div style="margin-top:7px;font-weight:850;color:#98742d">Approved task credit: '+escapeHTML(formatETB(amount))+'</div>':'')+(x.reviewer_note?'<div class="task-file-hint">Feedback: '+escapeHTML(x.reviewer_note)+'</div>':'')+'</div>'}).join(""):'<div class="task-empty">No assigned tasks or submissions yet.</div>');
 
         if(!taskAccessOpen){
             count.textContent="Task access is currently closed";
