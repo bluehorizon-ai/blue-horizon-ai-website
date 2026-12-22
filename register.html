@@ -57,7 +57,7 @@ body.privacy-blur{
 }
 .page-shell{
   position:relative;z-index:5;
-  width:100%;max-width:790px;
+  width:100%;max-width:1280px;
   display:flex;flex-direction:column;
   background:rgba(255,255,255,.98);
   border:1px solid rgba(255,255,255,.5);
@@ -125,7 +125,8 @@ body.privacy-blur{
 .brand-bottom{font-size:10px;line-height:1.7;color:#b2cee4;border-top:1px solid rgba(255,255,255,.16);padding-top:12px;margin-top:16px;}
 
 .form-panel{
-  padding:26px 34px 34px;
+  display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:start;gap:22px;
+  padding:28px 30px 34px;
   background:
     radial-gradient(circle at 100% 0%,rgba(124,58,237,.06),transparent 42%),
     linear-gradient(180deg,#ffffff 0%,#f5faff 100%);
@@ -418,7 +419,7 @@ a:hover{text-decoration:underline}
   .brand-bottom{margin-top:14px;padding-top:10px}
   .logo-mark{width:51px;height:51px;border-radius:15px;font-size:20px}
   .brand-name{font-size:18px;margin-top:12px}
-  .form-panel{padding:22px 20px 25px}
+  .form-panel{display:flex;flex-direction:column;gap:0;padding:22px 20px 25px}
   .form-top{margin-bottom:23px}
   h1{font-size:27px}
 }
@@ -454,7 +455,7 @@ a:hover{text-decoration:underline}
 
 
 /* Two always-visible member access cards */
-.access-card{position:relative;background:linear-gradient(145deg,#ffffff 0%,#f5faff 100%);border:1px solid #dce9f6;border-radius:21px;padding:24px 25px;margin-bottom:20px;box-shadow:0 12px 30px rgba(8,43,78,.075);overflow:hidden}
+.access-card{position:relative;background:linear-gradient(145deg,#ffffff 0%,#f5faff 100%);border:1px solid #dce9f6;border-radius:21px;padding:24px 25px;margin-bottom:0;box-shadow:0 12px 30px rgba(8,43,78,.075);overflow:hidden}
 .access-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#06b6d4,#2563eb,#7c3aed)}
 .access-card-head{display:flex;align-items:center;gap:12px;margin-bottom:17px}
 .access-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;color:#fff;font-size:20px;font-weight:900;background:linear-gradient(135deg,#0891b2,#2563eb 60%,#7c3aed);box-shadow:0 8px 18px rgba(37,99,235,.2);flex-shrink:0}
@@ -470,6 +471,7 @@ a:hover{text-decoration:underline}
 .registration-heading .access-icon{background:linear-gradient(135deg,#0f766e,#0891b2,#2563eb)}
 #loginMessage{display:block;min-height:18px;margin-top:10px;font-size:11px;line-height:1.5;font-weight:700}
 #loginLine{display:none!important}
+@media(max-width:760px){.access-card+.access-card{margin-top:18px}}
 @media(max-width:520px){.access-card{padding:20px 17px;border-radius:17px}.access-card h2{font-size:19px}.access-card .phone-row{grid-template-columns:1fr}.brand-points{grid-template-columns:1fr}.form-top{margin-bottom:18px}}
 
 </style>
