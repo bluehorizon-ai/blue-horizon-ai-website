@@ -3601,7 +3601,9 @@ function renderDashboardVipLevels(){
   if(stored.length) dashVipOwnedSet = new Set(stored);
 
   let html = "";
-  for(const lvl of Object.keys(VIP_MEMBERSHIP_PLANS).map(Number).filter(n=>Number.isInteger(n)&&n>=1).sort((a,b)=>a-b)){
+  const vipLevels = Object.keys(VIP_MEMBERSHIP_PLANS).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&VIP_MEMBERSHIP_PLANS[n]?.active!==false).sort((a,b)=>a-b);
+  for(let index=0; index<vipLevels.length; index++){
+    const lvl = vipLevels[index];
     const plan = VIP_MEMBERSHIP_PLANS[lvl];
     if(!plan || plan.active===false) continue;
     const isOwned = dashVipOwnedSet.has(lvl);
@@ -3625,7 +3627,7 @@ function renderDashboardVipLevels(){
       noteHtml = '<div class="dash-vip-note ok">✓ Covered by your available balance</div>';
     }
 
-    html += '<article class="dash-vip-card ' + (isOwned ? "active-tier" : "") + '">' +
+    html += '<article class="dash-vip-card ' + (isOwned ? "active-tier" : "") + (index>=3 ? " bh-vip-tier-hidden" : "") + '">' +
       '<div class="dash-vip-top">' +
         '<span class="dash-vip-tag">Membership Tier</span>' +
         '<span class="dash-vip-roi">' + roiPct + '% est. cycle</span>' +
@@ -3641,8 +3643,25 @@ function renderDashboardVipLevels(){
       '<button type="button" class="' + btnClass + '" ' + disabledAttr + ' onclick="activateDashboardVipLevel(' + lvl + ', this)">' + escapeHTML(btnLabel) + '</button>' +
     '</article>';
   }
+  if(vipLevels.length>3){
+    html += '<button type="button" class="bh-vip-see-toggle" aria-expanded="false" onclick="toggleDashboardVipTiers(this)"><span class="bh-vip-toggle-icon">＋</span><span class="bh-vip-toggle-label">SEE MORE LEVELS</span><span class="bh-vip-toggle-count">'+(vipLevels.length-3)+' MORE</span></button>';
+  }
   grid.innerHTML = html;
 }
+
+window.toggleDashboardVipTiers=function(button){
+  const grid=document.getElementById("dashVipLevelsGrid");
+  if(!grid||!button)return;
+  const expanded=button.getAttribute("aria-expanded")!=="true";
+  grid.classList.toggle("bh-vip-expanded",expanded);
+  button.setAttribute("aria-expanded",String(expanded));
+  const label=button.querySelector(".bh-vip-toggle-label");
+  const icon=button.querySelector(".bh-vip-toggle-icon");
+  const count=button.querySelector(".bh-vip-toggle-count");
+  if(label)label.textContent=expanded?"SEE LESS LEVELS":"SEE MORE LEVELS";
+  if(icon)icon.textContent=expanded?"−":"＋";
+  if(count)count.textContent=expanded?"COLLAPSE":"EXPLORE ALL";
+};
 
 async function syncVipSectionState(memberObj=null){
   try{await runDashboardSectionLoad("vip-plans",loadLiveVipPlans,60000);}catch(e){console.warn("Could not refresh CEO VIP plan settings:",e);}
@@ -3820,7 +3839,7 @@ async function loadMyVipPurchaseProgress(){
         dashVipOwnedSet=new Set(purchasedLevels);
         writeUnifiedOwnedLevels(currentUser.id,dashVipOwnedSet);
         renderDashboardVipLevels();
-        box.innerHTML=purchases.map(p=>{
+        const purchaseCards=purchases.map(p=>{
             const purchasedLevel=getPurchasedLevel(p);
             const purchasePlan=planById[p.plan_id];
             const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(purchasePlan?.name||"VIP Membership");
@@ -3831,13 +3850,14 @@ async function loadMyVipPurchaseProgress(){
             const status=String(p.status||"ACTIVE").toUpperCase();
             const statusColor=status==="COMPLETED"?"#16834a":status==="ACTIVE"?"#1769d2":"#64748b";
             const started=p.starts_at?new Date(p.starts_at).toLocaleDateString():"—";
-            return '<article style="border:1px solid #e2eaf5;border-radius:14px;padding:14px;margin-top:10px;background:#fbfdff">'+
+            return '<article class="bh-vip-purchase-card" style="border:1px solid #e2eaf5;border-radius:14px;padding:14px;margin-top:10px;background:#fbfdff">'+
               '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:#64748b">LEVEL PURCHASED</span><strong style="color:#1769d2">'+escapeHTML(purchasedLevel?"Level "+purchasedLevel:"Level unavailable")+'</strong></div>'+
               '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.6px;color:'+statusColor+'">'+escapeHTML(status)+'</span></div>'+
               '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;color:#607086;font-size:12px"><span><b style="color:#16345b">Day '+completed+' of '+duration+'</b></span><span>'+remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
               '<div style="height:9px;background:#e8eef7;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1769d2,#36a3ff);border-radius:20px"></div></div>'+
               '</article>';
-        }).join("");
+        });
+        box.innerHTML=renderSeeMoreList(purchaseCards,"vip-purchases","PURCHASES",3);
     }catch(err){
         console.error("VIP purchase progress load error:",err);
         box.innerHTML='<div class="payment-history-empty">Could not load membership progress: '+escapeHTML(err.message||"Please try again.")+'</div>';
@@ -10155,4 +10175,60 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 #dashboardContent > .topbar .member-chip .avatar#topMemberAvatar{width:54px!important;height:54px!important;flex:0 0 54px!important;border-radius:50%!important;overflow:hidden!important;padding:0!important;display:grid!important;place-items:center!important;border:2px solid #e5c77d!important;box-shadow:0 0 0 4px rgba(229,199,125,.16),0 7px 18px rgba(0,0,0,.24)!important;font-size:15px!important;line-height:1!important}
 #dashboardContent > .topbar .member-chip .avatar#topMemberAvatar img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;display:block!important}
 @media(max-width:560px){#dashboardContent > .topbar .member-chip .avatar#topMemberAvatar{width:58px!important;height:58px!important;flex-basis:58px!important}}
+</style>
+
+
+<style id="bh-gold-vip-redesign-20261222">
+/* Member notification bell: warm executive gold, matching the management bell. */
+.member-top-notification{
+  background:linear-gradient(145deg,#fff0b8 0%,#d6a83e 32%,#93651b 68%,#f2d47e 100%)!important;
+  border:1px solid rgba(255,235,174,.98)!important;color:#fff8df!important;
+  box-shadow:0 9px 23px rgba(2,15,35,.34),inset 0 1px 1px rgba(255,255,255,.68),inset 0 -5px 12px rgba(91,57,7,.22),0 0 0 3px rgba(224,185,91,.16),0 0 22px rgba(226,190,103,.28)!important;
+}
+.member-top-notification:before{border-color:rgba(255,249,220,.52)!important}
+.member-top-notification:after{border-color:rgba(244,210,128,.38)!important;box-shadow:0 0 16px rgba(226,190,103,.22)!important}
+.member-top-notification:hover,.member-top-notification:focus-visible{box-shadow:0 12px 28px rgba(0,8,35,.4),inset 0 1px 1px rgba(255,255,255,.7),0 0 0 4px rgba(255,222,145,.24),0 0 27px rgba(226,190,103,.38)!important}
+.member-bell-icon{filter:drop-shadow(0 2px 5px rgba(91,57,7,.45))!important}
+.member-bell-icon path{stroke:#fff8dc!important}
+/* Premium gold tier heading and compact single-column level catalogue. */
+#membership .dash-vip-header{position:relative;align-items:flex-start!important;margin-top:22px!important;margin-bottom:12px!important;padding:17px 16px 15px!important;border:1px solid rgba(218,180,91,.62)!important;border-radius:17px!important;background:linear-gradient(115deg,#071a34 0%,#123b65 48%,#72501b 100%)!important;box-shadow:0 11px 25px rgba(7,25,49,.17),inset 0 1px 0 rgba(255,255,255,.15)!important}
+#membership .dash-vip-header:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 5px 5px 0;background:linear-gradient(180deg,#fff0b7,#d7aa4b,#fff0b7);box-shadow:0 0 12px rgba(255,218,133,.5)}
+#membership .dash-vip-header h3{color:#ffdf91!important;font-size:clamp(17px,4.4vw,21px)!important;font-weight:950!important;letter-spacing:.15px!important;text-shadow:0 2px 10px rgba(0,0,0,.24)!important}
+#membership .dash-vip-header p{color:#e7effb!important;font-size:11px!important;line-height:1.55!important;margin-top:5px!important}
+#membership .dash-vip-balance-pill{flex:0 0 auto;color:#66450c!important;background:linear-gradient(135deg,#fff4c8,#e9c66e 55%,#fff1bd)!important;border:1px solid #f5dc9a!important;box-shadow:0 5px 15px rgba(0,0,0,.18),inset 0 1px 0 #fff!important;font-size:11px!important;font-weight:950!important}
+#membership .dash-vip-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;align-items:stretch!important}
+#membership .dash-vip-card{position:relative!important;display:block!important;min-width:0!important;padding:13px 14px 12px!important;border:1px solid rgba(199,164,87,.46)!important;border-radius:15px!important;background:linear-gradient(112deg,#fff 0%,#fffdf7 58%,#f6f8fc 100%)!important;box-shadow:0 6px 17px rgba(11,31,57,.075),inset 0 1px 0 #fff!important;animation:bhVipCardEnter .42s cubic-bezier(.2,.8,.2,1) both!important}
+#membership .dash-vip-card:nth-child(2){animation-delay:.035s!important}#membership .dash-vip-card:nth-child(3){animation-delay:.07s!important}#membership .dash-vip-card:nth-child(4){animation-delay:.1s!important}
+#membership .dash-vip-card:before{height:100%!important;width:4px!important;left:0!important;top:0!important;background:linear-gradient(180deg,#f8e8ad,#c29435 48%,#fff0bc)!important}
+#membership .dash-vip-card:hover{transform:translateY(-2px)!important;border-color:#c99d42!important;box-shadow:0 11px 24px rgba(141,102,25,.14)!important}
+#membership .dash-vip-card.active-tier{border-color:#c9a44e!important;background:linear-gradient(112deg,#fffdf4 0%,#fff8df 55%,#f2fbf6 100%)!important;box-shadow:0 7px 19px rgba(164,124,40,.13)!important}
+#membership .dash-vip-top{gap:7px!important}
+#membership .dash-vip-tag{color:#8b6a25!important;font-size:9px!important;letter-spacing:1px!important;font-weight:950!important}
+#membership .dash-vip-roi{padding:4px 8px!important;font-size:9px!important;color:#76520e!important;background:linear-gradient(120deg,#fff2bd,#fffdf5)!important;border:1px solid #e6c875!important}
+#membership .dash-vip-card h4{display:inline-block;margin:6px 0 7px!important;color:#17375a!important;font-size:18px!important;font-weight:950!important;letter-spacing:-.25px!important}
+#membership .dash-vip-row{padding:6px 0!important;gap:8px!important;border-bottom:1px solid rgba(191,157,85,.16)!important;font-size:11px!important;line-height:1.35!important}
+#membership .dash-vip-row span:first-child{color:#6e7888!important;font-weight:650!important}
+#membership .dash-vip-row strong{color:#172e4b!important;font-size:11px!important;font-weight:900!important;text-align:right!important}
+#membership .dash-vip-note{margin-top:8px!important;padding:7px 9px!important;border-radius:9px!important;font-size:10px!important}
+#membership .dash-vip-spacer{display:none!important}
+#membership .dash-vip-btn{margin-top:9px!important;padding:9px 12px!important;border-radius:10px!important;background:linear-gradient(105deg,#102b4b 0%,#1b5d8d 48%,#b58a32 100%)!important;box-shadow:0 5px 13px rgba(18,54,83,.17)!important;font-size:10px!important;letter-spacing:.25px!important}
+#membership .dash-vip-btn.owned{background:linear-gradient(105deg,#075b42,#15966b)!important}
+#membership .bh-vip-tier-hidden{display:none!important}
+#membership .dash-vip-grid.bh-vip-expanded .bh-vip-tier-hidden{display:block!important}
+#membership .bh-vip-see-toggle{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:43px;margin-top:2px;padding:10px 14px;border:1px solid rgba(211,174,88,.76);border-radius:13px;background:linear-gradient(105deg,#092442 0%,#174c70 48%,#9b7026 100%);color:#fff0c1;font-size:10px;font-weight:950;letter-spacing:1px;box-shadow:0 7px 17px rgba(12,39,65,.18),inset 0 1px 0 rgba(255,255,255,.2);cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+#membership .bh-vip-see-toggle:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 10px 22px rgba(12,39,65,.24)}
+#membership .bh-vip-toggle-icon{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,#fff0b9,#c99a3c);color:#183451;font-size:15px;line-height:1}
+#membership .bh-vip-toggle-count{margin-left:2px;color:#ffe5a1;font-size:8px;letter-spacing:.7px}
+@keyframes bhVipCardEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){#membership .dash-vip-header{padding:14px 12px!important;gap:9px!important}#membership .dash-vip-balance-pill{font-size:9px!important;padding:6px 9px!important}#membership .dash-vip-card{padding:12px 12px 11px!important}#membership .dash-vip-card h4{font-size:17px!important}#membership .dash-vip-row{font-size:10px!important}#membership .dash-vip-row strong{font-size:10px!important}}
+#myActivatedMembershipsPanel{border:1px solid rgba(202,164,77,.48)!important;border-radius:18px!important;background:linear-gradient(145deg,#fff 0%,#fffdf7 65%,#f7f9fc 100%)!important;box-shadow:0 10px 25px rgba(12,32,58,.08)!important;padding:15px!important}
+#myActivatedMembershipsPanel>div:first-child h3{color:#183653!important;font-weight:950!important}
+#myActivatedMembershipsPanel .bh-vip-purchase-card{position:relative!important;margin-top:9px!important;padding:11px 12px 10px 15px!important;border:1px solid rgba(201,164,83,.42)!important;border-radius:13px!important;background:linear-gradient(110deg,#fff 0%,#fffdf6 100%)!important;box-shadow:0 5px 14px rgba(18,43,69,.055)!important}
+#myActivatedMembershipsPanel .bh-vip-purchase-card:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#f5df9d,#b98a2c,#f5df9d)}
+#myActivatedMembershipsPanel .bh-vip-purchase-card strong{font-weight:900!important}
+#myActivatedMembershipsPanel .bh-vip-purchase-card>div:nth-child(3){font-size:10px!important;margin:7px 0!important;line-height:1.45!important}
+#myActivatedMembershipsPanel .bh-vip-purchase-card>div:last-child{height:7px!important;background:#edf0f5!important}
+#myActivatedMembershipsPanel .bh-see-more-wrap{display:grid;gap:2px}
+#myActivatedMembershipsPanel .bh-see-more-toggle{justify-self:center;margin-top:12px;padding:9px 17px;border:1px solid rgba(204,166,82,.68);border-radius:999px;background:linear-gradient(110deg,#102b4b,#926b25);color:#fff0c2;font-size:9px;font-weight:950;letter-spacing:.9px;box-shadow:0 6px 15px rgba(16,43,75,.16);cursor:pointer}
+@media(prefers-reduced-motion:reduce){#membership .dash-vip-card,#membership .bh-vip-see-toggle{animation:none!important;transition:none!important}}
 </style>
