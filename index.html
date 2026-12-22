@@ -3466,7 +3466,7 @@ const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const TASK_BUCKET="task-screenshots";
 const DEPOSIT_RECEIPT_BUCKET="deposit-receipts";
 const PROFILE_PHOTO_BUCKET="member-profile-photos";
-const ANNOUNCEMENT_BUCKET="member-announcements";
+const ANNOUNCEMENT_BUCKET="member-announcement";
 const COMMUNITY_RECEIPT_BUCKET="community-withdrawal-receipts";
 const MAX_PROFILE_PHOTO_SIZE=10*1024*1024;
 const MAX_DEPOSIT_RECEIPT_SIZE=8*1024*1024;
@@ -7252,8 +7252,15 @@ async function renderMemberAttachmentGallery(attachments,legacyPath="",legacyNam
         let url="";
         if(/^https?:\/\//i.test(path))url=path;
         else{
+            // Announcement photos are stored in the public member-announcement bucket.
+            // Use stable public URLs so an image does not disappear when a signed URL expires.
             const buckets=[obj.bucket,obj.storage_bucket,obj.bucket_name,ANNOUNCEMENT_BUCKET,"member-notifications","announcements","notification-attachments"].filter(Boolean);
             for(const bucket of [...new Set(buckets)]){
+                try{
+                    const publicResult=supabaseClient.storage.from(bucket).getPublicUrl(path);
+                    const publicUrl=publicResult?.data?.publicUrl||"";
+                    if(publicUrl && /^https?:\/\//i.test(publicUrl)){url=publicUrl;break;}
+                }catch(_e){}
                 url=await createSafeSignedUrl(bucket,path,3600);
                 if(url)break;
             }
@@ -7301,7 +7308,8 @@ async function renderAnnouncementCard(announcement){
     const isUnread=!memberAnnouncementReadIds.has(String(announcement.id));
     const attachmentPath=announcement.attachment_url||announcement.attachment_path||announcement.image_path||announcement.file_path||"";
     const attachmentHTML=await renderMemberAttachmentGallery(announcement.attachments,attachmentPath,announcement.attachment_name,announcement.attachment_type,"official-announcement-photo");
-    return '<article class="announcement-feed-card"><div class="announcement-feed-meta">'+created+(isUnread?' &middot; NEW':"")+"</div><h3>"+title+"</h3>"+(body?"<p>"+body+"</p>":"")+attachmentHTML+"</article>";
+    // Keep announcement photos at the top of the member card, matching the requested reference layout.
+    return '<article class="announcement-feed-card">'+attachmentHTML+'<div class="announcement-feed-meta">'+created+(isUnread?' &middot; NEW':"")+"</div><h3>"+title+"</h3>"+(body?"<p>"+body+"</p>":"")+"</article>";
 }
 
 async function sendMemberAnnouncement(){
@@ -9827,10 +9835,10 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 
 
 <style id="bh-member-announcement-photo-gallery-v1">
-.member-attachment-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:12px 0 2px;align-items:start}
+.member-attachment-gallery{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0 2px;align-items:start}
 .member-attachment-gallery-item{display:block;min-width:0;border-radius:13px;overflow:hidden;background:#f3f7fc;border:1px solid #dce7f4}
 .member-attachment-gallery .announcement-feed-attachment{display:block;width:100%;max-width:100%;height:auto;max-height:420px;object-fit:contain;margin:0;border:0;border-radius:0;background:#f7f9fc}
-@media(max-width:520px){.member-attachment-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.member-attachment-gallery .announcement-feed-attachment{max-height:260px}}
+@media(min-width:620px){.member-attachment-gallery:has(.member-attachment-gallery-item:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.member-attachment-gallery{grid-template-columns:1fr;gap:7px}.member-attachment-gallery .announcement-feed-attachment{max-height:320px}}
 </style>
 
 
