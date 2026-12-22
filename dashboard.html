@@ -863,16 +863,20 @@ body{
 .payment-hero h2{font-size:24px;margin:13px 0 9px;font-weight:900}
 .payment-hero p{font-size:13px;color:#dbeaff;line-height:1.7}
 .payment-panel{background:white;border:1px solid #e5ecf6;border-radius:18px;padding:23px;margin-bottom:20px;box-shadow:0 7px 24px rgba(16,36,71,.05)}
-#withdrawalPasswordPanel{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,rgba(212,175,55,.22),transparent 34%),linear-gradient(145deg,#07172f 0%,#102b50 58%,#182b4a 100%);border:1px solid rgba(218,185,92,.62);box-shadow:0 16px 38px rgba(4,16,37,.28),inset 0 1px 0 rgba(255,255,255,.12)}
-#withdrawalPasswordPanel:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#9c792d,#f6e6a6,#b28a35)}
-#withdrawalPasswordPanel h3{color:#f7e7b2;font-size:21px;letter-spacing:.2px}
-#withdrawalPasswordPanel .payment-description{color:#d3dced;font-size:13px}
-#withdrawalPasswordPanel .payment-field label{color:#e9d9a8;letter-spacing:1px}
-#withdrawalPasswordPanel .payment-field input{background:rgba(255,255,255,.96);border:1px solid rgba(226,199,125,.65);color:#12233e;border-radius:13px}
-#withdrawalPasswordPanel .payment-submit{background:linear-gradient(110deg,#9a762b,#f1d98d 48%,#b18a3d);color:#10213b;box-shadow:0 9px 22px rgba(0,0,0,.24);font-weight:900}
-#withdrawalPasswordPanel #bhRequestWithdrawalReset{background:linear-gradient(110deg,#263d5e,#526b8c)!important;color:#fff;border:1px solid rgba(255,255,255,.22)}
-#withdrawalPasswordPanel .payment-message.success{background:#eaf8ef;color:#14532d;border-color:#a7dfb7}
-#withdrawalPasswordPanel .payment-message.error{background:#fff0f0;color:#991b1b;border-color:#efb2b2}
+#withdrawalPasswordPanel{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,rgba(40,151,255,.20),transparent 38%),linear-gradient(140deg,#071a36 0%,#0b2d58 58%,#104477 100%);border:1px solid rgba(76,170,255,.42);border-radius:16px;padding:15px 16px;margin-bottom:14px;box-shadow:0 10px 26px rgba(3,18,42,.20),inset 0 1px 0 rgba(255,255,255,.10)}
+#withdrawalPasswordPanel:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#1d74d4,#39c4f2,#8bdcff)}
+#withdrawalPasswordPanel h3{color:#f2f8ff;font-size:16px;letter-spacing:.1px;margin:0 0 5px}
+#withdrawalPasswordPanel .payment-description{color:#c5d9ee;font-size:11px;line-height:1.45;margin:0 0 11px}
+#withdrawalPasswordPanel .payment-field{margin-bottom:9px}
+#withdrawalPasswordPanel .payment-field label{color:#b9ddff;font-size:9px;letter-spacing:.8px;margin-bottom:5px}
+#withdrawalPasswordPanel .payment-field input{background:rgba(255,255,255,.97);border:1px solid rgba(120,190,255,.48);color:#102447;border-radius:9px;min-height:39px;padding:9px 11px;font-size:13px}
+#withdrawalPasswordPanel .payment-submit{background:linear-gradient(110deg,#1266c3,#168bdc 55%,#26b5e8);color:#fff;border:1px solid rgba(160,220,255,.3);border-radius:10px;min-height:39px;padding:9px 12px;font-size:10px;letter-spacing:.35px;box-shadow:0 5px 13px rgba(0,0,0,.18);font-weight:850}
+#withdrawalPasswordPanel #bhRequestWithdrawalReset{background:linear-gradient(110deg,#163b68,#205b91)!important;color:#eaf6ff;border:1px solid rgba(130,195,255,.35)}
+#withdrawalPasswordPanel .payment-message{font-size:11px;line-height:1.45;padding:8px 10px;border-radius:9px;margin-top:9px}
+#withdrawalPasswordPanel .payment-message.success{background:rgba(19,160,112,.16);color:#d5ffed;border:1px solid rgba(91,224,177,.35)}
+#withdrawalPasswordPanel .payment-message.error{background:rgba(239,68,68,.13);color:#ffe1e1;border:1px solid rgba(255,130,130,.35)}
+#withdrawalPasswordPanel .payment-field input:focus{outline:2px solid #35a9f4;outline-offset:1px}
+@media(max-width:600px){#withdrawalPasswordPanel{padding:13px 13px;border-radius:13px}#withdrawalPasswordPanel .payment-submit{font-size:9px;min-height:36px}}
 
 .payment-panel h3{color:#102447;font-size:17px;margin-bottom:8px;font-weight:800}
 .payment-description{color:#8793a5;font-size:12px;line-height:1.6;margin-bottom:20px}
@@ -5162,8 +5166,7 @@ async function requestWithdrawalPasswordReset(){
     const message=document.getElementById("bhWithdrawalPasswordMessage");
     const button=document.getElementById("bhRequestWithdrawalReset");
     if(!message||!button)return;
-    if(!confirm("Send a withdrawal-password reset request to management? An administrator must complete the reset."))return;
-    button.disabled=true;button.textContent="SENDING REQUEST…";
+    button.disabled=true;button.textContent="SENDING…";
     message.className="payment-message show";message.textContent="Submitting your request to management…";
     try{
         const {error}=await supabaseClient.rpc("request_withdrawal_password_reset");
