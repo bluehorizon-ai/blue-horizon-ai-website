@@ -3466,7 +3466,7 @@ const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const TASK_BUCKET="task-screenshots";
 const DEPOSIT_RECEIPT_BUCKET="deposit-receipts";
 const PROFILE_PHOTO_BUCKET="member-profile-photos";
-const ANNOUNCEMENT_BUCKET="member-announcement";
+const ANNOUNCEMENT_BUCKET="member-announcements";
 const COMMUNITY_RECEIPT_BUCKET="community-withdrawal-receipts";
 const MAX_PROFILE_PHOTO_SIZE=10*1024*1024;
 const MAX_DEPOSIT_RECEIPT_SIZE=8*1024*1024;
@@ -7254,7 +7254,7 @@ async function renderMemberAttachmentGallery(attachments,legacyPath="",legacyNam
         else{
             // Announcement photos are stored in the public member-announcement bucket.
             // Use stable public URLs so an image does not disappear when a signed URL expires.
-            const buckets=[obj.bucket,obj.storage_bucket,obj.bucket_name,ANNOUNCEMENT_BUCKET,"member-notifications","announcements","notification-attachments"].filter(Boolean);
+            const buckets=[obj.bucket,obj.storage_bucket,obj.bucket_name,ANNOUNCEMENT_BUCKET,"member-announcement","member-notifications","announcements","notification-attachments"].filter(Boolean);
             for(const bucket of [...new Set(buckets)]){
                 try{
                     const publicResult=supabaseClient.storage.from(bucket).getPublicUrl(path);
