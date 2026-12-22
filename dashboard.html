@@ -2801,6 +2801,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:600px){.program-overlay{align-items:center!important;padding:8px!important}.program-modal{max-height:84dvh!important;padding:12px!important;border-radius:21px!important}.program-header{padding:18px 15px!important;border-radius:17px!important;margin-bottom:12px!important}.program-item{gap:11px!important;padding:13px 11px!important;margin:8px 0!important;border-radius:15px!important}.program-item .emoji{flex-basis:41px!important;width:41px!important;height:41px!important;border-radius:13px!important;font-size:21px!important}.program-item p{line-height:1.58!important}.program-disclaimer{padding:12px!important}}
 @media(prefers-reduced-motion:reduce){.program-item,.continue-button{transition:none!important}}
 </style>
+
+<style id="bh-dashboard-refresh-performance">
+/* Let the browser synchronize animation with the device's native refresh rate (60–144Hz+). */
+.member-notification-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:opacity .16s linear!important;contain:layout paint;}
+.member-notification-modal{transform:translate3d(0,12px,0) scale(.99);transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .16s linear!important;backface-visibility:hidden;}
+.member-notification-overlay.is-open .member-notification-modal{transform:translate3d(0,0,0) scale(1);}
+.member-notification-modal-feed{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;touch-action:pan-y;}
+.member-notification-card,.announcement-feed-card,.member-top-notification{backface-visibility:hidden;}
+.member-notification-photo{height:auto;max-width:100%;object-fit:contain;content-visibility:auto;}
+@media(prefers-reduced-motion:reduce){.member-notification-overlay,.member-notification-modal,.member-notification-card,.member-top-notification{transition:none!important;animation:none!important;}}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -7108,13 +7119,19 @@ async function refreshMemberNotificationBadge(){
     }
 }
 
+let memberNotificationsCacheHTML="";
+let memberNotificationsLoadPromise=null;
 function openMemberNotifications(){
     const overlay=document.getElementById("memberNotificationOverlay");
     if(!overlay)return;
+    // Open synchronously; never wait for Supabase before showing the panel.
     overlay.classList.add("is-open");
     overlay.setAttribute("aria-hidden","false");
     document.body.style.overflow="hidden";
-    loadMemberNotifications();
+    const box=document.getElementById("memberNotificationsFeed");
+    if(box&&memberNotificationsCacheHTML&&!box.innerHTML.trim())box.innerHTML=memberNotificationsCacheHTML;
+    // Load or refresh after the panel is already visible.
+    requestAnimationFrame(()=>{void loadMemberNotifications();});
 }
 function closeMemberNotifications(){
     const overlay=document.getElementById("memberNotificationOverlay");
@@ -7130,8 +7147,10 @@ document.addEventListener("keydown",function(event){
 async function loadMemberNotifications(){
     const box=document.getElementById("memberNotificationsFeed");
     if(!box||!currentUser)return;
-    box.innerHTML='<div class="announcement-feed-empty">Loading your notifications...</div>';
-    try{
+    if(memberNotificationsLoadPromise)return memberNotificationsLoadPromise;
+    const hasContent=!!box.querySelector(".announcement-feed-card,.announcement-feed-empty");
+    if(!hasContent)box.innerHTML='<div class="announcement-feed-empty">Loading your notifications...</div>';
+    memberNotificationsLoadPromise=(async()=>{try{
         // Read the complete notification history in pages. This avoids the old
         // 100-row cutoff and keeps older admin notifications in the feed.
         const pageSize=500;
@@ -7187,6 +7206,7 @@ async function loadMemberNotifications(){
             return '<article class="announcement-feed-card member-notification-card '+(unread?'is-unread':'')+'">'+attachmentHTML+'<div class="announcement-feed-meta"><span class="member-notification-type">'+escapeHTML(String(n.type||"OFFICIAL").replace(/[_-]+/g," ").toUpperCase())+'</span><span>'+escapeHTML(formatPaymentDate(n.created_at))+(unread?' · NEW':' · READ')+'</span></div><h3>'+escapeHTML(n.title||"Notification")+'</h3>'+(text?'<p>'+escapeHTML(text)+'</p>':'')+'</article>';
         }));
         box.innerHTML=renderSeeMoreList(cards,'member-notifications','NOTIFICATIONS',cards.length);
+        memberNotificationsCacheHTML=box.innerHTML;
         if(markReadError){
             const note=document.createElement("p");
             note.className="announcement-feed-empty";
@@ -7195,8 +7215,9 @@ async function loadMemberNotifications(){
         }
     }catch(error){
         console.warn("Member notifications load:",error);
-        box.innerHTML='<div class="announcement-feed-empty">Unable to load notifications: '+escapeHTML(error.message||"Please try again.")+'</div>';
-    }
+        if(!box.querySelector(".announcement-feed-card"))box.innerHTML='<div class="announcement-feed-empty">Unable to load notifications: '+escapeHTML(error.message||"Please try again.")+'</div>';
+    }finally{memberNotificationsLoadPromise=null;}})();
+    return memberNotificationsLoadPromise;
 }
 
 if(!window.memberNotificationBadgeTimer){
@@ -7214,18 +7235,33 @@ if(!window.memberNotificationBadgeTimer){
 }
 
 async function renderMemberAttachmentGallery(attachments,legacyPath="",legacyName="",legacyType="",extraClass=""){
-    const list=Array.isArray(attachments)&&attachments.length?attachments:(legacyPath?[{url:legacyPath,name:legacyName,type:legacyType}]:[]);
+    let parsed=attachments;
+    if(typeof parsed==="string"){
+        try{parsed=JSON.parse(parsed)}catch(_){parsed=parsed.trim()?[parsed.trim()]:[]}
+    }
+    if(parsed&&!Array.isArray(parsed))parsed=[parsed];
+    const list=Array.isArray(parsed)&&parsed.length?parsed:(legacyPath?[{url:legacyPath,name:legacyName,type:legacyType}]:[]);
     if(!list.length)return "";
     const items=await Promise.all(list.map(async item=>{
-        const path=typeof item==="string"?item:(item?.url||item?.path||item?.attachment_url||"");
+        const obj=typeof item==="string"?{url:item}:item||{};
+        const path=String(obj.url||obj.path||obj.attachment_url||obj.file_url||obj.publicUrl||obj.signedUrl||obj.src||"").trim();
         if(!path)return "";
-        const name=escapeHTML((typeof item==="object"&&item?.name)||path.split("/").pop()||"Attachment");
-        const type=String((typeof item==="object"&&item?.type)||"").toLowerCase();
-        const url=/^https?:\/\//i.test(path)?path:await createSafeSignedUrl(ANNOUNCEMENT_BUCKET,path,900);
+        const rawName=obj.name||obj.file_name||obj.filename||path.split("/").pop()||"Attachment";
+        const name=escapeHTML(rawName);
+        const type=String(obj.type||obj.mime_type||obj.content_type||obj.file_type||legacyType||"").toLowerCase();
+        let url="";
+        if(/^https?:\/\//i.test(path))url=path;
+        else{
+            const buckets=[obj.bucket,obj.storage_bucket,obj.bucket_name,ANNOUNCEMENT_BUCKET,"member-notifications","announcements","notification-attachments"].filter(Boolean);
+            for(const bucket of [...new Set(buckets)]){
+                url=await createSafeSignedUrl(bucket,path,3600);
+                if(url)break;
+            }
+        }
         if(!url)return "";
-        const isImage=type.startsWith("image/")||/\.(png|jpe?g|gif|webp|bmp|svg)(\?|$)/i.test(path);
+        const isImage=type.startsWith("image/")||/\.(png|jpe?g|gif|webp|bmp|avif)(\?|$)/i.test(path)||/^data:image\//i.test(path);
         return isImage
-            ?'<a class="member-attachment-gallery-item" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer"><img class="announcement-feed-attachment '+escapeHTML(extraClass)+'" src="'+escapeHTML(url)+'" alt="'+name+'" loading="lazy"></a>'
+            ?'<a class="member-attachment-gallery-item" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer"><img class="announcement-feed-attachment '+escapeHTML(extraClass)+'" src="'+escapeHTML(url)+'" alt="'+name+'" loading="lazy" decoding="async" fetchpriority="low"></a>'
             :'<a class="announcement-feed-file" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">&#128206; '+name+'</a>';
     }));
     const visible=items.filter(Boolean);
