@@ -2739,12 +2739,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="nav-title">MEMBER WORKSPACE</div>
     <div class="nav-list workspace-tile-grid">
         <button class="nav-button workspace-tile premium-balance-nav active" onclick="showPage('home',this)"><span class="workspace-icon">◇</span><span class="workspace-label">Balance</span></button>
-        <button class="nav-button workspace-tile" onclick="showPage('account',this)"><span class="workspace-icon">▣</span><span class="workspace-label">My Account</span></button>
+        <button class="nav-button workspace-tile" onclick="showPage('account',this)"><span class="workspace-icon">▣</span><span class="workspace-label">My Account &amp; Profile</span></button>
         <button class="nav-button workspace-tile" onclick="showPage('membership',this)"><span class="workspace-icon">♛</span><span class="workspace-label">Membership</span></button>
         <button class="nav-button workspace-tile" onclick="showPage('tasks',this)"><span class="workspace-icon">✓</span><span class="workspace-label">Daily Tasks</span></button>
         <button class="nav-button workspace-tile" onclick="showPage('payments',this)"><span class="workspace-icon">◇</span><span class="workspace-label">Payments</span></button>
         <button class="nav-button workspace-tile" onclick="showPage('invitation',this)"><span class="workspace-icon">✧</span><span class="workspace-label">Invitation &amp; Team</span></button>
-        <button class="nav-button workspace-tile" onclick="showPage('profile',this)"><span class="workspace-icon">♙</span><span class="workspace-label">My Profile</span></button>
+        
         <button class="nav-button workspace-tile" onclick="showPage('bank',this)"><span class="workspace-icon">▤</span><span class="workspace-label">Bank Account</span></button>
         <button class="nav-button workspace-tile" onclick="showPage('complaints',this)"><span class="workspace-icon">✉</span><span class="workspace-label">Complaint Box</span></button>
         <button class="nav-button workspace-tile" id="officialAnnouncementsNav" onclick="showPage('notifications',this)"><span class="workspace-icon">◇</span><span class="workspace-label">Official Announcements</span></button>
@@ -2882,7 +2882,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </section>
 
 <section class="page" id="account">
-    <h2 class="page-title">My Account</h2><p class="page-description">Your registered account information.</p>
+    <h2 class="page-title">My Account &amp; Profile</h2><p class="page-description">Your account details, personal profile, and identity settings in one secure place.</p>
     <div class="panel bh-luxury-info-panel bh-account-details-panel"><h3>Account Details</h3>
         <div class="info-row"><span>Full Name</span><span id="accountFullName">Loading...</span></div>
         <div class="info-row"><span>Phone Number</span><span id="accountPhone">Loading...</span></div>
@@ -2893,6 +2893,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="info-row"><span>Bank Account Holder</span><span id="accountBankHolder">Not registered</span></div>
         <div class="info-row"><span>Saved Account Number</span><span id="accountBankNumber">Not registered</span></div>
     </div>
+
+    <div class="bh-account-profile-divider"><span>PERSONAL PROFILE &amp; SECURITY</span></div>
+    <div class="profile-photo-panel"><div class="profile-photo-frame" id="profilePhotoFrame"><span id="profilePhotoInitial">BH</span></div><div class="profile-photo-copy"><h3>Profile Picture</h3><p>Upload a clear photo for your member profile. The owner and authorized supervisors can review it.</p><input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" style="display:none"><button type="button" class="profile-photo-button" onclick="document.getElementById('profilePhotoInput').click()">UPLOAD PROFILE PHOTO</button><div id="profilePhotoStatus" class="profile-photo-status" role="status">JPG, PNG or WEBP &middot; Maximum 10 MB</div></div></div>
+    <div class="panel bh-luxury-info-panel bh-profile-information-panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div><div class="info-row"><span>Gender</span><span id="profileGenderDisplay">Not specified</span></div></div>
+    <div class="panel bh-name-change-panel">
+        <div class="bh-name-change-heading"><div><span class="bh-name-change-kicker">ACCOUNT IDENTITY</span><h3>Change Registered Name</h3></div><span class="bh-name-change-icon" aria-hidden="true">&#9998;</span></div>
+        <p class="bh-name-change-intro">If your registered name needs correction, submit a request to management. Your registered name will change only after an authorized admin approves it.</p>
+        <div class="bh-name-current"><span>Current registered name</span><strong id="nameChangeCurrentName">Loading...</strong></div>
+        <div class="form-group"><label for="nameChangeRequestedName">New full name</label><input id="nameChangeRequestedName" type="text" maxlength="120" autocomplete="name" placeholder="Enter your correct full name"></div>
+        <button type="button" class="primary-button bh-name-submit" id="nameChangeSubmitBtn" onclick="submitMemberNameChangeRequest()">SUBMIT NAME CHANGE REQUEST</button>
+        <div id="nameChangeMessage" class="bh-name-message" role="status" aria-live="polite"></div>
+        <div class="bh-name-history-heading"><h4>Request history</h4><button type="button" onclick="loadMemberNameChangeRequests()">&#8635; Refresh</button></div>
+        <div id="nameChangeHistory"><div class="payment-history-empty">Your name-change requests will appear here.</div></div>
+    </div>
+    <div class="panel bh-name-change-panel" id="phoneChangePanel">
+        <div class="bh-name-change-heading"><div><span class="bh-name-change-kicker">ACCOUNT SECURITY</span><h3>Change Registered Phone Number</h3></div><span class="bh-name-change-icon" aria-hidden="true">☎</span></div>
+        <p class="bh-name-change-intro">If you need to change the phone number used to register your account, submit your new number below. It will become your registered login phone only after management approves it.</p>
+        <div class="bh-name-current"><span>Current registered phone number</span><strong id="phoneChangeCurrentPhone">Loading...</strong></div>
+        <div class="form-group"><label for="phoneChangeRequestedPhone">New phone number</label><input id="phoneChangeRequestedPhone" type="tel" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="Enter your new phone number"></div>
+        <button type="button" class="primary-button bh-name-submit" id="phoneChangeSubmitBtn" onclick="submitMemberPhoneChangeRequest()">SUBMIT PHONE NUMBER CHANGE</button>
+        <div id="phoneChangeMessage" class="bh-name-message" role="status" aria-live="polite"></div>
+        <div class="bh-name-history-heading"><h4>Phone change request history</h4><button type="button" onclick="loadMemberPhoneChangeRequests()">&#8635; Refresh</button></div>
+        <div id="phoneChangeHistory"><div class="payment-history-empty">Your phone-number change requests will appear here.</div></div>
+    </div>
+
 </section>
 
 <section class="page" id="bank">
@@ -3033,7 +3058,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="page" id="tasks">
     <h2 class="page-title">Daily Tasks</h2><p class="page-description">View published tasks, tick that you have seen the video, and submit your screenshot proof for owner review.</p>
     <div class="bank-hero"><h3>BLUE HORIZON AI TASK CENTER</h3><p>Watch the task video, tick "I have seen the video", and upload a screenshot as proof to submit to the owner.</p></div>
-    <div class="task-toolbar"><div><strong style="color:#102447;font-size:14px">Available Tasks</strong><div class="task-count" id="taskCount">Loading tasks...</div></div><button class="task-refresh" id="taskRefreshButton" onclick="loadTasks()">&#8635; REFRESH TASKS</button></div>
+    <div class="task-toolbar"><div><strong class="bh-available-tasks-title">AVAILABLE TASKS</strong><div class="task-count" id="taskCount">Loading tasks...</div></div><button class="task-refresh" id="taskRefreshButton" onclick="loadTasks()">&#8635; REFRESH TASKS</button></div>
     <div class="task-file-hint" id="memberTaskScheduleHint" style="margin:0 0 12px">Loading member task schedule...</div>
     <div id="taskList"><div class="task-loading">Loading published tasks...</div></div>
     <section class="panel" id="taskHistoryPanel" style="margin-top:18px">
@@ -3140,33 +3165,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <div class="payment-history-empty">Loading your invitation reward history...</div>
         </div>
     </div>
+
+    <div class="bh-bonus-panel" id="bhInvitationBonusPanel">
+      <div class="bh-bonus-heading"><span class="bh-bonus-kicker">BLUE HORIZON AI · EXCLUSIVE REWARDS</span><h3>Invitation Investment Bonuses</h3><p>Earn additional milestone bonuses when your directly invited members make approved deposits.</p></div>
+      <div class="bh-bonus-summary"><div><small>INVITED MEMBERS’ TOTAL DEPOSITS</small><strong id="bhBonusDepositTotal">Checking…</strong></div><div><small>TOTAL MILESTONE BONUSES</small><strong id="bhBonusEarnedTotal">—</strong></div></div>
+      <div id="bhBonusMilestones" class="bh-bonus-milestones"><div class="payment-history-empty">Loading your invitation bonus progress…</div></div>
+      <div class="bh-bonus-history-title">Your Bonus History</div><div id="bhBonusHistory" class="bh-bonus-history"><div class="payment-history-empty">Loading bonus history…</div></div>
+      <p class="bh-bonus-note">Only approved deposits are counted. Each configured milestone can be rewarded once per referrer.</p>
+    </div>
 </section>
 
-<section class="page" id="profile">
-    <h2 class="page-title">My Profile</h2><p class="page-description">Your personal information and profile photo.</p>
-    <div class="profile-photo-panel"><div class="profile-photo-frame" id="profilePhotoFrame"><span id="profilePhotoInitial">BH</span></div><div class="profile-photo-copy"><h3>Profile Picture</h3><p>Upload a clear photo for your member profile. The owner and authorized supervisors can review it.</p><input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" style="display:none"><button type="button" class="profile-photo-button" onclick="document.getElementById('profilePhotoInput').click()">UPLOAD PROFILE PHOTO</button><div id="profilePhotoStatus" class="profile-photo-status" role="status">JPG, PNG or WEBP &middot; Maximum 10 MB</div></div></div>
-    <div class="panel bh-luxury-info-panel bh-profile-information-panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div><div class="info-row"><span>Gender</span><span id="profileGenderDisplay">Not specified</span></div></div>
-    <div class="panel bh-name-change-panel">
-        <div class="bh-name-change-heading"><div><span class="bh-name-change-kicker">ACCOUNT IDENTITY</span><h3>Change Registered Name</h3></div><span class="bh-name-change-icon" aria-hidden="true">&#9998;</span></div>
-        <p class="bh-name-change-intro">If your registered name needs correction, submit a request to management. Your registered name will change only after an authorized admin approves it.</p>
-        <div class="bh-name-current"><span>Current registered name</span><strong id="nameChangeCurrentName">Loading...</strong></div>
-        <div class="form-group"><label for="nameChangeRequestedName">New full name</label><input id="nameChangeRequestedName" type="text" maxlength="120" autocomplete="name" placeholder="Enter your correct full name"></div>
-        <button type="button" class="primary-button bh-name-submit" id="nameChangeSubmitBtn" onclick="submitMemberNameChangeRequest()">SUBMIT NAME CHANGE REQUEST</button>
-        <div id="nameChangeMessage" class="bh-name-message" role="status" aria-live="polite"></div>
-        <div class="bh-name-history-heading"><h4>Request history</h4><button type="button" onclick="loadMemberNameChangeRequests()">&#8635; Refresh</button></div>
-        <div id="nameChangeHistory"><div class="payment-history-empty">Your name-change requests will appear here.</div></div>
-    </div>
-    <div class="panel bh-name-change-panel" id="phoneChangePanel">
-        <div class="bh-name-change-heading"><div><span class="bh-name-change-kicker">ACCOUNT SECURITY</span><h3>Change Registered Phone Number</h3></div><span class="bh-name-change-icon" aria-hidden="true">☎</span></div>
-        <p class="bh-name-change-intro">If you need to change the phone number used to register your account, submit your new number below. It will become your registered login phone only after management approves it.</p>
-        <div class="bh-name-current"><span>Current registered phone number</span><strong id="phoneChangeCurrentPhone">Loading...</strong></div>
-        <div class="form-group"><label for="phoneChangeRequestedPhone">New phone number</label><input id="phoneChangeRequestedPhone" type="tel" maxlength="25" inputmode="tel" autocomplete="tel" placeholder="Enter your new phone number"></div>
-        <button type="button" class="primary-button bh-name-submit" id="phoneChangeSubmitBtn" onclick="submitMemberPhoneChangeRequest()">SUBMIT PHONE NUMBER CHANGE</button>
-        <div id="phoneChangeMessage" class="bh-name-message" role="status" aria-live="polite"></div>
-        <div class="bh-name-history-heading"><h4>Phone change request history</h4><button type="button" onclick="loadMemberPhoneChangeRequests()">&#8635; Refresh</button></div>
-        <div id="phoneChangeHistory"><div class="payment-history-empty">Your phone-number change requests will appear here.</div></div>
-    </div>
-</section>
+<section class="page" id="profile" aria-hidden="true" style="display:none!important"></section>
 
 <section class="page" id="support">
     <h2 class="page-title">Customer Support</h2><p class="page-description">Professional assistance whenever you need it.</p>
@@ -9900,6 +9909,42 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 @media(max-width:520px){#taskHistoryPanel .task-history-premium-head{padding:14px 13px!important;gap:9px!important}#taskHistoryPanel .task-history-premium-head h3{font-size:15px!important}#taskHistoryPanel .task-history-premium-head .task-refresh{padding:9px 11px!important}}
 </style>
 
+
+<script id="bh-invitation-bonus-member">
+(function(){
+ const $=id=>document.getElementById(id); const fmt=n=>Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB';
+ async function loadInvitationBonus(){
+  const panel=$('bhInvitationBonusPanel'); if(!panel||!window.supabaseClient||!window.currentUser)return;
+  const cards=$('bhBonusMilestones'),hist=$('bhBonusHistory');
+  try{
+   const {data,error}=await supabaseClient.rpc('get_my_invitation_bonus_status'); if(error)throw error;
+   const result=data||{}; const milestones=Array.isArray(result.milestones)?result.milestones:[]; const history=Array.isArray(result.history)?result.history:[];
+   $('bhBonusDepositTotal').textContent=fmt(result.total_invited_deposits||0); $('bhBonusEarnedTotal').textContent=fmt(result.total_bonus_earned||0);
+   cards.innerHTML=milestones.length?milestones.map(m=>{const target=Number(m.deposit_threshold||0),progress=Number(m.progress_amount||0),pct=target>0?Math.min(100,progress/target*100):0;return '<article class="bh-bonus-milestone '+(m.earned?'earned':'')+'"><div class="bh-bonus-milestone-top"><span>'+String(m.title||'INVITATION MILESTONE').replace(/[<>]/g,'')+'</span><b>'+(m.earned?'BONUS EARNED':'IN PROGRESS')+'</b></div><strong>'+fmt(m.bonus_amount)+'</strong><div class="bh-bonus-target">Target: '+fmt(target)+'</div><div class="bh-bonus-track"><i style="width:'+pct.toFixed(2)+'%"></i></div><div class="bh-bonus-progress"><span>'+fmt(progress)+' completed</span><span>'+(m.earned?'Completed':fmt(Math.max(0,target-progress))+' remaining')+'</span></div></article>';}).join(''):'<div class="payment-history-empty">No active invitation bonus milestones are available yet.</div>';
+   hist.innerHTML=history.length?history.map(h=>'<div class="bh-bonus-history-row"><div><strong>'+String(h.milestone_title||'Invitation milestone').replace(/[<>]/g,'')+'</strong><small>'+new Date(h.created_at).toLocaleString()+'</small></div><b>+'+fmt(h.bonus_amount)+'</b></div>').join(''):'<div class="payment-history-empty">No invitation bonuses earned yet.</div>';
+  }catch(e){console.warn('Invitation bonus status unavailable:',e);cards.innerHTML='<div class="payment-history-empty">Invitation bonus progress will appear after the bonus system is configured in Supabase.</div>';}
+ }
+ window.loadInvitationBonus=loadInvitationBonus;
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(loadInvitationBonus,900));
+ const oldShow=window.showPage; if(typeof oldShow==='function'){window.showPage=function(id,btn){const out=oldShow.apply(this,arguments);if(id==='invitation')setTimeout(loadInvitationBonus,250);return out;};}
+})();
+</script>
+
+<style id="bh-member-bonus-and-account-premium">
+#tasks .task-toolbar{background:linear-gradient(120deg,#071a36,#103c70 65%,#0b274d)!important;border:1px solid rgba(218,181,91,.42)!important;border-radius:18px!important;padding:16px 18px!important;box-shadow:0 12px 30px rgba(2,12,30,.24)!important}
+#tasks .bh-available-tasks-title{display:block;color:#fff!important;font-size:15px!important;font-weight:1000!important;letter-spacing:1.1px!important;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+#tasks .task-count{color:#f1cf7a!important;font-size:21px!important;font-weight:950!important;line-height:1.25!important;margin-top:5px!important;text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.bh-account-profile-divider{margin:22px 0 14px;padding:12px 15px;border-radius:13px;background:linear-gradient(110deg,#0a1d3b,#173d6b);border:1px solid rgba(207,166,75,.6);color:#f4d58b;font-size:11px;font-weight:950;letter-spacing:1.3px}
+#account .panel,#account .profile-photo-panel{border:1px solid rgba(195,154,65,.28)!important;border-radius:18px!important;box-shadow:0 12px 30px rgba(8,31,64,.08)!important}
+#account .panel h3{font-weight:950!important;color:#10284c!important}
+#account .info-row{padding:12px 2px!important;border-bottom:1px solid rgba(180,145,75,.18)!important}
+#account .info-row span:last-child{font-weight:800!important;color:#142d52!important;text-align:right;overflow-wrap:anywhere}
+.bh-bonus-panel{margin:20px 0;padding:20px;border-radius:22px;background:radial-gradient(circle at 100% 0,rgba(210,168,79,.2),transparent 38%),linear-gradient(145deg,#07162e,#102f59 65%,#0a1c38);border:1px solid rgba(218,180,99,.65);box-shadow:0 18px 42px rgba(3,15,35,.24);color:#fff}
+.bh-bonus-heading{text-align:left}.bh-bonus-kicker{font-size:10px;font-weight:950;letter-spacing:1.5px;color:#e8c778}.bh-bonus-heading h3{margin:7px 0;color:#fff;font-size:21px;font-weight:950}.bh-bonus-heading p{margin:0;color:#d7e2f2;font-size:13px;line-height:1.6}
+.bh-bonus-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0}.bh-bonus-summary>div{padding:13px;border:1px solid rgba(229,195,119,.28);border-radius:14px;background:rgba(255,255,255,.07)}.bh-bonus-summary small{display:block;color:#d9c38e;font-size:9px;font-weight:900;letter-spacing:.7px}.bh-bonus-summary strong{display:block;margin-top:7px;color:#fff;font-size:17px;font-weight:950;overflow-wrap:anywhere}
+.bh-bonus-milestones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:11px}.bh-bonus-milestone{padding:15px;border-radius:16px;background:linear-gradient(145deg,#fff,#f2f6fc);color:#10294d;border:1px solid #dfc17b;box-shadow:0 8px 20px rgba(0,0,0,.12)}.bh-bonus-milestone.earned{background:linear-gradient(145deg,#fff9e8,#f4e2b4);border-color:#c89b3d}.bh-bonus-milestone-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:9px;font-weight:950;letter-spacing:.5px}.bh-bonus-milestone-top b{color:#0b9463;font-size:9px}.bh-bonus-milestone>strong{display:block;margin:10px 0 3px;color:#9b6c13;font-size:25px;font-weight:1000}.bh-bonus-target,.bh-bonus-progress{font-size:11px;color:#52647c;font-weight:750}.bh-bonus-track{height:8px;margin:10px 0 7px;background:#dce5f0;border-radius:99px;overflow:hidden}.bh-bonus-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b98728,#f3d98e,#b98728)}.bh-bonus-progress{display:flex;justify-content:space-between;gap:8px}.bh-bonus-history-title{margin:20px 0 9px;color:#f2d58e;font-weight:950;font-size:14px}.bh-bonus-history{display:grid;gap:8px}.bh-bonus-history-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(226,190,111,.2)}.bh-bonus-history-row strong{display:block;color:#fff;font-size:12px}.bh-bonus-history-row small{display:block;margin-top:4px;color:#cbd8e8;font-size:10px}.bh-bonus-history-row b{color:#f1cf7a;white-space:nowrap}.bh-bonus-note{margin:13px 0 0;color:#b9c9dc;font-size:10px;line-height:1.5}
+@media(max-width:520px){.bh-bonus-panel{padding:15px}.bh-bonus-summary{grid-template-columns:1fr}.bh-bonus-summary strong{font-size:16px}}
+</style>
 </body>
                                                     </html>
 <style id="bh-support-brand-refresh">
