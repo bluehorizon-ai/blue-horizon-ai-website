@@ -2827,6 +2827,77 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .member-notification-photo{height:auto;max-width:100%;object-fit:contain;content-visibility:auto;}
 @media(prefers-reduced-motion:reduce){.member-notification-overlay,.member-notification-modal,.member-notification-card,.member-top-notification{transition:none!important;animation:none!important;}}
 </style>
+<style id="bh-withdrawal-security-contrast-fix">
+
+/* Blue Horizon AI — compact, high-contrast withdrawal security card */
+#withdrawalPasswordPanel{
+  background:linear-gradient(145deg,#071b36 0%,#0b2e58 58%,#084a78 100%) !important;
+  border:1px solid rgba(93,177,239,.42) !important;
+  border-radius:14px !important;
+  padding:14px !important;
+  box-shadow:0 9px 24px rgba(5,31,61,.18),inset 0 1px 0 rgba(255,255,255,.07) !important;
+  filter:none !important; opacity:1 !important; backdrop-filter:none !important;
+}
+#withdrawalPasswordPanel h3{
+  color:#f4f9ff !important; font-size:14px !important; font-weight:600 !important;
+  letter-spacing:.05px !important; line-height:1.35 !important; margin:0 0 5px !important;
+  text-shadow:none !important; filter:none !important; opacity:1 !important;
+}
+#withdrawalPasswordPanel .payment-description{
+  color:#c2d8ee !important; font-size:10.5px !important; font-weight:400 !important;
+  line-height:1.45 !important; margin:0 0 10px !important; opacity:1 !important;
+  text-shadow:none !important; filter:none !important;
+}
+#withdrawalPasswordPanel .payment-field{margin:0 0 8px !important;}
+#withdrawalPasswordPanel .payment-field label{
+  display:block !important; color:#9fd5ff !important; font-size:9px !important;
+  font-weight:600 !important; letter-spacing:.55px !important; margin:0 0 4px !important;
+  opacity:1 !important; filter:none !important;
+}
+#withdrawalPasswordPanel .payment-field input{
+  display:block !important; width:100% !important; min-height:36px !important;
+  padding:8px 10px !important; border:1px solid #a9c9e8 !important;
+  border-radius:8px !important; background:#f8fbff !important; color:#102b49 !important;
+  font-size:12px !important; font-weight:400 !important; line-height:1.3 !important;
+  box-shadow:none !important; opacity:1 !important; filter:none !important;
+}
+#withdrawalPasswordPanel .payment-field input::placeholder{color:#758ba3 !important;opacity:1 !important;}
+#withdrawalPasswordPanel .payment-field input:focus{
+  outline:2px solid #48b8f1 !important; outline-offset:1px !important;
+  border-color:#48b8f1 !important; box-shadow:0 0 0 2px rgba(72,184,241,.15) !important;
+}
+#withdrawalPasswordPanel .payment-submit{
+  display:block !important; width:100% !important; min-height:35px !important;
+  padding:8px 10px !important; margin:6px 0 0 !important;
+  border:1px solid rgba(170,222,255,.32) !important; border-radius:8px !important;
+  background:linear-gradient(110deg,#1265bd,#168bd4 58%,#20a8d5) !important;
+  color:#fff !important; font-size:9px !important; font-weight:600 !important;
+  letter-spacing:.25px !important; line-height:1.25 !important;
+  box-shadow:0 4px 10px rgba(0,0,0,.14) !important; text-shadow:none !important;
+  filter:none !important; opacity:1 !important; transform:none !important;
+}
+#withdrawalPasswordPanel .payment-submit:hover{filter:brightness(1.06) !important;transform:none !important;}
+#withdrawalPasswordPanel .payment-submit:disabled{opacity:.65 !important;}
+#withdrawalPasswordPanel .payment-message{
+  color:#eaf5ff !important; font-size:10px !important; line-height:1.4 !important;
+  padding:7px 9px !important; margin:8px 0 0 !important; border-radius:8px !important;
+  opacity:1 !important; filter:none !important; text-shadow:none !important;
+}
+#withdrawalPasswordPanel .payment-message.success{
+  background:rgba(13,145,105,.20) !important; color:#d8ffef !important;
+  border:1px solid rgba(91,224,177,.38) !important;
+}
+#withdrawalPasswordPanel .payment-message.error{
+  background:rgba(220,55,65,.18) !important; color:#ffe3e5 !important;
+  border:1px solid rgba(255,140,150,.4) !important;
+}
+@media(max-width:600px){
+  #withdrawalPasswordPanel{padding:12px !important;border-radius:12px !important;}
+  #withdrawalPasswordPanel h3{font-size:13px !important;}
+  #withdrawalPasswordPanel .payment-submit{min-height:34px !important;font-size:8.5px !important;}
+}
+
+</style>
 </head>
 <body>
 <div class="layout">
