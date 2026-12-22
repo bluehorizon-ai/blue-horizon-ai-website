@@ -2883,7 +2883,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <section class="page" id="account">
     <h2 class="page-title">My Account</h2><p class="page-description">Your registered account information.</p>
-    <div class="panel"><h3>Account Details</h3>
+    <div class="panel bh-luxury-info-panel bh-account-details-panel"><h3>Account Details</h3>
         <div class="info-row"><span>Full Name</span><span id="accountFullName">Loading...</span></div>
         <div class="info-row"><span>Phone Number</span><span id="accountPhone">Loading...</span></div>
         <div class="info-row"><span>Member ID</span><span id="accountID">Loading...</span></div>
@@ -3140,13 +3140,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <div class="payment-history-empty">Loading your invitation reward history...</div>
         </div>
     </div>
-    <div class="invite-card"><button class="invite-refresh" onclick="loadInvitationCenter()">&#8635; REFRESH</button><h3>Invitation Information</h3><div style="clear:both"></div><div class="info-row"><span>Your Member ID</span><span id="referralMemberID">Loading...</span></div><div class="info-row"><span>Invitation Code</span><span id="referralCodeDetail">Loading...</span></div><div class="info-row"><span>Registered Referrals</span><span id="referralCountDetail">Loading...</span></div><div id="referralError" class="invite-error" role="status"></div></div>
 </section>
 
 <section class="page" id="profile">
     <h2 class="page-title">My Profile</h2><p class="page-description">Your personal information and profile photo.</p>
     <div class="profile-photo-panel"><div class="profile-photo-frame" id="profilePhotoFrame"><span id="profilePhotoInitial">BH</span></div><div class="profile-photo-copy"><h3>Profile Picture</h3><p>Upload a clear photo for your member profile. The owner and authorized supervisors can review it.</p><input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" style="display:none"><button type="button" class="profile-photo-button" onclick="document.getElementById('profilePhotoInput').click()">UPLOAD PROFILE PHOTO</button><div id="profilePhotoStatus" class="profile-photo-status" role="status">JPG, PNG or WEBP &middot; Maximum 10 MB</div></div></div>
-    <div class="panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div><div class="info-row"><span>Gender</span><span id="profileGenderDisplay">Not specified</span></div></div>
+    <div class="panel bh-luxury-info-panel bh-profile-information-panel"><h3>Profile Information</h3><div class="info-row"><span>Full Name</span><span id="profileFullName">Loading...</span></div><div class="info-row"><span>Phone Number</span><span id="profilePhone">Loading...</span></div><div class="info-row"><span>Member ID</span><span id="profileID">Loading...</span></div><div class="info-row"><span>Membership Level</span><span id="profileLevel">Level 0</span></div><div class="info-row"><span>Gender</span><span id="profileGenderDisplay">Not specified</span></div></div>
     <div class="panel bh-name-change-panel">
         <div class="bh-name-change-heading"><div><span class="bh-name-change-kicker">ACCOUNT IDENTITY</span><h3>Change Registered Name</h3></div><span class="bh-name-change-icon" aria-hidden="true">&#9998;</span></div>
         <p class="bh-name-change-intro">If your registered name needs correction, submit a request to management. Your registered name will change only after an authorized admin approves it.</p>
@@ -6923,12 +6922,13 @@ async function loadMyComplaints(){
     const {data,error}=await supabaseClient.from("member_complaints").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
     if(error){box.textContent="Unable to load your complaints.";return}
     if(!data||!data.length){box.textContent="No complaints submitted yet.";return}
-    box.innerHTML=data.map(row=>{
+    const complaintCards=data.map(row=>{
         const status=String(row.status||"SUBMITTED");
         const replyText=String(row.management_note??row.admin_reply??row.reply??row.response??row.management_reply??row.reviewer_note??"").trim();
         const repliedAt=row.replied_at??row.responded_at??row.reviewed_at??row.updated_at??null;
         return '<article class="management-card member-complaint-card"><p><strong>'+escapeHTML(row.subject)+'</strong> <span class="status-pill '+escapeHTML(status.toLowerCase())+'">'+escapeHTML(status)+'</span></p><p><small>'+escapeHTML(row.category)+' &middot; '+escapeHTML(formatPaymentDate(row.created_at))+'</small></p><div class="member-complaint-message"><strong>Your message</strong><p>'+escapeHTML(row.message)+'</p></div>'+(replyText?'<div class="member-admin-reply"><div class="member-admin-reply-heading">&#9993; MANAGEMENT REPLY</div><p>'+escapeHTML(replyText)+'</p>'+(repliedAt?'<small>Updated: '+escapeHTML(formatPaymentDate(repliedAt))+'</small>':"")+"</div>":'<div class="member-admin-no-reply">No management reply yet. Your complaint is being reviewed.</div>')+"</article>";
-    }).join("");
+    });
+    box.innerHTML=renderSeeMoreList(complaintCards,"member-complaints","COMPLAINTS",3);
 }
 
 
@@ -9121,6 +9121,8 @@ async function claimDailyCheckin(){
 #bhSupportLauncher{position:fixed;right:18px;bottom:22px;z-index:9000;border:1px solid #8ef0b3;border-radius:999px;padding:13px 17px;background:linear-gradient(120deg,#39e889,#12a957);color:#052b19;font-size:13px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.22);display:none;align-items:center;gap:9px}
 #bhSupportLauncher .bh-support-dot{width:9px;height:9px;border-radius:50%;background:#07552f;box-shadow:0 0 0 4px #ffffff55}
 #bhSupportBadge{display:none;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#0b2547;color:#fff;font-size:10px;align-items:center;justify-content:center}
+#bhSupportBadge:not(:empty){background:linear-gradient(135deg,#fff0bd,#d5a64d)!important;color:#102b4c!important;border:1px solid rgba(255,255,255,.85)!important;font-weight:1000!important;box-shadow:0 0 0 3px rgba(218,178,93,.2),0 3px 10px rgba(16,43,76,.2)!important}
+#bhSupportLauncher:has(#bhSupportBadge:not(:empty)){box-shadow:0 0 0 3px rgba(224,185,101,.22),0 14px 34px rgba(0,0,0,.24),0 0 22px rgba(224,185,101,.28)}
 #bhSupportPanel{position:fixed;right:16px;bottom:82px;z-index:9001;width:min(390px,calc(100vw - 24px));height:min(590px,calc(100dvh - 112px));display:none;flex-direction:column;overflow:hidden;border:1px solid #55d98e;border-radius:23px;background:#0b1424;box-shadow:0 25px 70px rgba(0,0,0,.38)}
 #bhSupportPanel.open{display:flex;animation:bhSupportIn .24s cubic-bezier(.22,1,.36,1)}
 @keyframes bhSupportIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
@@ -9144,7 +9146,7 @@ async function claimDailyCheckin(){
 .bh-support-hint{font-size:9px;color:#8497a9;margin-top:6px}
 @media(max-width:520px){#bhSupportLauncher{right:12px;bottom:15px;padding:12px 14px}#bhSupportPanel{right:0;bottom:0;width:100vw;height:min(82dvh,680px);border-radius:20px 20px 0 0}}
 </style>
-<button type="button" id="bhSupportLauncher" aria-label="Open live customer support"><span class="bh-support-dot"></span> Online Support <span id="bhSupportBadge"></span></button>
+<button type="button" id="bhSupportLauncher" aria-label="Open live customer support"><span class="bh-support-dot"></span> Online Support <span id="bhSupportBadge" aria-label="Unread support messages"></span><span id="bhSupportLauncherTyping" aria-live="polite" hidden></span></button>
 <section id="bhSupportPanel" role="dialog" aria-modal="false" aria-label="Blue Horizon AI customer support">
  <header class="bh-support-head"><div class="bh-support-avatar" id="bhSupportAvatar"><span id="bhSupportAvatarFallback">✦</span></div><div class="bh-support-identity"><strong id="bhSupportDisplayName">Blue Horizon Customer Care</strong><small><span class="bh-support-online-dot" id="bhSupportOnlineDot"></span><span id="bhSupportOnlineText">Online · We are here to help</span></small></div><button type="button" class="bh-support-close" id="bhSupportClose" aria-label="Close support chat">×</button></header>
  <div id="bhSupportMessages" class="bh-support-messages"><div class="bh-support-msg">Hello! How can we help you today?</div></div>
@@ -9394,7 +9396,7 @@ async function claimDailyCheckin(){
    $c("bhSupportLauncher").style.display="inline-flex";
    await loadMessages();
    channel=supabaseClient.channel("bh-admin-support-"+conversation.id)
-    .on("broadcast",{event:"typing"},({payload})=>{const el=$c("bhSupportTyping");if(!el)return;const name=String(payload?.display_name||"").trim()||"Customer Support";el.classList.toggle("is-typing",payload?.role==="admin"&&!!payload?.active);el.innerHTML=payload?.role==="admin"&&payload?.active?'<span class="bh-typing-orbit" aria-hidden="true"><i></i><i></i><i></i></span><span class="bh-typing-copy"><strong>'+esc(name)+'</strong><span>is typing</span></span><span class="bh-typing-live">LIVE</span>':"";})
+    .on("broadcast",{event:"typing"},({payload})=>{const active=payload?.role==="admin"&&!!payload?.active;const name=String(payload?.display_name||"").trim()||"Customer Support";const el=$c("bhSupportTyping"),launcherTyping=$c("bhSupportLauncherTyping"),launcher=$c("bhSupportLauncher");if(el){el.classList.toggle("is-typing",active);el.innerHTML=active?'<span class="bh-typing-orbit" aria-hidden="true"><i></i><i></i><i></i></span><span class="bh-typing-copy"><strong>'+esc(name)+'</strong><span>is typing</span></span><span class="bh-typing-live">LIVE</span>':"";}if(launcherTyping&&launcher){launcherTyping.hidden=!active;launcherTyping.innerHTML=active?'<strong>'+esc(name)+'</strong><span> is typing</span><i class="bh-launcher-dots" aria-hidden="true"><b></b><b></b><b></b></i>':"";launcher.classList.toggle("is-admin-typing",active);}})
      .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversation.id},payload=>{
      if(payload.new?.sender_role==="admin"&&payload.new?.is_read===false&&!$c("bhSupportPanel")?.classList.contains("open")){
       const badge=$c("bhSupportBadge");
@@ -10009,4 +10011,40 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
  #earningsLedgerSection .earnings-mini-card{padding:11px!important}
  #earningsLedgerSection .earnings-mini-value{font-size:clamp(17px,5vw,23px)!important}
 }
+</style>
+
+
+<style id="bh-approved-dashboard-refinements-20261222">
+/* Compact Activity & Earnings summary cards without changing any values or calculations. */
+.earnings-ledger-section{margin-top:18px!important}
+.earnings-ledger-head{margin-bottom:10px!important}
+.earnings-summary-strip{gap:9px!important;margin-bottom:12px!important}
+.earnings-mini-card{min-height:0!important;padding:11px 12px!important;border-radius:14px!important;box-shadow:0 5px 15px rgba(16,36,71,.055)!important}
+.earnings-mini-label{font-size:9px!important;letter-spacing:.7px!important}
+.earnings-mini-value{font-size:clamp(13px,3.1vw,17px)!important;margin-top:5px!important;line-height:1.25!important}
+.earnings-mini-sub{font-size:9px!important;margin-top:3px!important;line-height:1.35!important}
+@media(max-width:520px){.earnings-summary-strip{gap:7px!important}.earnings-mini-card{padding:9px 8px!important;border-radius:12px!important}.earnings-mini-label{font-size:8px!important}.earnings-mini-value{font-size:12px!important}.earnings-mini-sub{font-size:8px!important}}
+/* Matching luxury treatment for the Account Details and Profile Information cards. */
+.bh-luxury-info-panel{position:relative;overflow:hidden;border:1px solid rgba(190,151,72,.35)!important;border-radius:19px!important;background:linear-gradient(145deg,#fff 0%,#fbfcff 58%,#fffaf0 100%)!important;box-shadow:0 12px 30px rgba(15,35,66,.075),inset 0 1px 0 #fff!important;padding:20px!important}
+.bh-luxury-info-panel:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#102b4c,#c49a45,#f0d99b,#173e63)}
+.bh-luxury-info-panel>h3{color:#102b4c!important;font-weight:900!important;letter-spacing:.15px!important;margin:0 0 13px!important}
+.bh-luxury-info-panel .info-row{padding:12px 0!important;border-bottom:1px solid rgba(185,151,87,.18)!important;gap:12px!important}
+.bh-luxury-info-panel .info-row:last-child{border-bottom:0!important;padding-bottom:2px!important}
+.bh-luxury-info-panel .info-row>span:first-child{color:#718096!important;font-size:11px!important;font-weight:800!important;letter-spacing:.35px!important;text-transform:uppercase!important}
+.bh-luxury-info-panel .info-row>span:last-child{color:#142c4b!important;font-size:13px!important;font-weight:850!important;text-align:right!important;overflow-wrap:anywhere!important}
+/* Compact complaint history with a polished, working See More / See Less control. */
+#myComplaintHistory .bh-see-more-wrap{display:grid;gap:11px}
+#myComplaintHistory .bh-see-more-toggle{justify-self:center;margin-top:5px;padding:10px 18px;border:1px solid rgba(193,153,72,.65);border-radius:999px;background:linear-gradient(115deg,#102b4c,#1b4d75);color:#f7dfaa;font-size:10px;font-weight:950;letter-spacing:1px;box-shadow:0 7px 18px rgba(16,43,76,.18);cursor:pointer}
+#myComplaintHistory .member-complaint-card{border-radius:15px!important}
+/* Closed-chat typing cue on the floating support launcher. */
+#bhSupportLauncher{max-width:min(92vw,390px);flex-wrap:wrap;justify-content:center;transition:box-shadow .2s ease,transform .2s ease,border-color .2s ease}
+#bhSupportLauncherTyping{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:3px;margin:1px 0 0;padding:5px 9px 0;border-top:1px solid rgba(5,43,25,.16);font-size:10px;line-height:1.2;color:#063c25;white-space:nowrap}
+#bhSupportLauncherTyping[hidden]{display:none!important}
+#bhSupportLauncherTyping strong{font-weight:950}
+.bh-launcher-dots{display:inline-flex;gap:2px;margin-left:3px;align-items:center}
+.bh-launcher-dots b{width:4px;height:4px;border-radius:50%;background:#064a2b;animation:bhLauncherDot 1s infinite ease-in-out}
+.bh-launcher-dots b:nth-child(2){animation-delay:.15s}.bh-launcher-dots b:nth-child(3){animation-delay:.3s}
+@keyframes bhLauncherDot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+#bhSupportLauncher.is-admin-typing{border-color:#f3d58e;box-shadow:0 0 0 3px rgba(226,187,102,.2),0 14px 34px rgba(0,0,0,.24),0 0 20px rgba(226,187,102,.25);transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.bh-launcher-dots b{animation:none!important}}
 </style>
