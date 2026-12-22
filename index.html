@@ -863,6 +863,17 @@ body{
 .payment-hero h2{font-size:24px;margin:13px 0 9px;font-weight:900}
 .payment-hero p{font-size:13px;color:#dbeaff;line-height:1.7}
 .payment-panel{background:white;border:1px solid #e5ecf6;border-radius:18px;padding:23px;margin-bottom:20px;box-shadow:0 7px 24px rgba(16,36,71,.05)}
+#withdrawalPasswordPanel{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,rgba(212,175,55,.22),transparent 34%),linear-gradient(145deg,#07172f 0%,#102b50 58%,#182b4a 100%);border:1px solid rgba(218,185,92,.62);box-shadow:0 16px 38px rgba(4,16,37,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+#withdrawalPasswordPanel:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#9c792d,#f6e6a6,#b28a35)}
+#withdrawalPasswordPanel h3{color:#f7e7b2;font-size:21px;letter-spacing:.2px}
+#withdrawalPasswordPanel .payment-description{color:#d3dced;font-size:13px}
+#withdrawalPasswordPanel .payment-field label{color:#e9d9a8;letter-spacing:1px}
+#withdrawalPasswordPanel .payment-field input{background:rgba(255,255,255,.96);border:1px solid rgba(226,199,125,.65);color:#12233e;border-radius:13px}
+#withdrawalPasswordPanel .payment-submit{background:linear-gradient(110deg,#9a762b,#f1d98d 48%,#b18a3d);color:#10213b;box-shadow:0 9px 22px rgba(0,0,0,.24);font-weight:900}
+#withdrawalPasswordPanel #bhRequestWithdrawalReset{background:linear-gradient(110deg,#263d5e,#526b8c)!important;color:#fff;border:1px solid rgba(255,255,255,.22)}
+#withdrawalPasswordPanel .payment-message.success{background:#eaf8ef;color:#14532d;border-color:#a7dfb7}
+#withdrawalPasswordPanel .payment-message.error{background:#fff0f0;color:#991b1b;border-color:#efb2b2}
+
 .payment-panel h3{color:#102447;font-size:17px;margin-bottom:8px;font-weight:800}
 .payment-description{color:#8793a5;font-size:12px;line-height:1.6;margin-bottom:20px}
 .payment-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
@@ -3177,11 +3188,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <div class="payment-panel" id="withdrawalPasswordPanel">
     <h3>Withdrawal Security</h3>
-    <p class="payment-description">Create a private withdrawal password. You will need it each time you submit a withdrawal. If you forget it, request an administrator reset.</p>
+    <p class="payment-description">Create a private withdrawal password. You will need it each time you submit a withdrawal. If you forget it, submit a request. Only an authorized administrator can complete the reset and issue a temporary password.</p>
     <div class="payment-field"><label for="bhWithdrawalNewPassword">NEW WITHDRAWAL PASSWORD</label><input type="password" id="bhWithdrawalNewPassword" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
     <div class="payment-field"><label for="bhWithdrawalCurrentPassword">CURRENT PASSWORD (ONLY WHEN CHANGING)</label><input type="password" id="bhWithdrawalCurrentPassword" autocomplete="current-password" placeholder="Leave empty for first-time setup"></div>
     <button type="button" class="payment-submit" id="bhSaveWithdrawalPassword" onclick="saveWithdrawalPassword()">SAVE / CHANGE WITHDRAWAL PASSWORD</button>
-    <button type="button" class="payment-submit" style="margin-top:8px;background:#52647b" id="bhRequestWithdrawalReset" onclick="requestWithdrawalPasswordReset()">REQUEST PASSWORD RESET</button>
+    <button type="button" class="payment-submit" style="margin-top:8px" id="bhRequestWithdrawalReset" onclick="requestWithdrawalPasswordReset()">REQUEST ADMINISTRATOR RESET</button>
     <div class="payment-message" id="bhWithdrawalPasswordMessage" role="status" aria-live="polite"></div>
 </div>
 
@@ -5133,30 +5144,34 @@ async function saveWithdrawalPassword(){
     const button=document.getElementById("bhSaveWithdrawalPassword");
     const newPassword=document.getElementById("bhWithdrawalNewPassword")?.value||"";
     const currentPassword=document.getElementById("bhWithdrawalCurrentPassword")?.value||"";
-    if(newPassword.length<8){message.className="payment-message error";message.textContent="Use at least 8 characters for your withdrawal password.";return;}
-    button.disabled=true;
+    if(!message||!button)return;
+    if(newPassword.length<8){message.className="payment-message show error";message.textContent="Please use at least 8 characters for your withdrawal password.";return;}
+    button.disabled=true;button.textContent="SAVING SECURELY…";
+    message.className="payment-message show";message.textContent="Saving your withdrawal password securely…";
     try{
-        const {data,error}=await supabaseClient.rpc("set_withdrawal_password",{p_new_password:newPassword,p_current_password:currentPassword||null});
+        const {error}=await supabaseClient.rpc("set_withdrawal_password",{p_new_password:newPassword,p_current_password:currentPassword||null});
         if(error)throw error;
         document.getElementById("bhWithdrawalNewPassword").value="";
         document.getElementById("bhWithdrawalCurrentPassword").value="";
-        message.className="payment-message success";
-        message.textContent="Withdrawal password saved successfully. Keep it private.";
-    }catch(e){message.className="payment-message error";message.textContent=e.message||"Could not save withdrawal password.";}
-    finally{button.disabled=false;}
+        message.className="payment-message show success";
+        message.textContent="✓ Your withdrawal password has been saved successfully. Keep it private.";
+    }catch(e){message.className="payment-message show error";message.textContent=e.message||"Could not save withdrawal password. Please try again.";}
+    finally{button.disabled=false;button.textContent="SAVE / CHANGE WITHDRAWAL PASSWORD";}
 }
 async function requestWithdrawalPasswordReset(){
     const message=document.getElementById("bhWithdrawalPasswordMessage");
     const button=document.getElementById("bhRequestWithdrawalReset");
-    if(!confirm("Send a withdrawal-password reset request to management?"))return;
-    button.disabled=true;
+    if(!message||!button)return;
+    if(!confirm("Send a withdrawal-password reset request to management? An administrator must complete the reset."))return;
+    button.disabled=true;button.textContent="SENDING REQUEST…";
+    message.className="payment-message show";message.textContent="Submitting your request to management…";
     try{
-        const {data,error}=await supabaseClient.rpc("request_withdrawal_password_reset");
+        const {error}=await supabaseClient.rpc("request_withdrawal_password_reset");
         if(error)throw error;
-        message.className="payment-message success";
-        message.textContent="Your reset request has been sent to management. You can set a new password after it is approved.";
-    }catch(e){message.className="payment-message error";message.textContent=e.message||"Could not submit reset request.";}
-    finally{button.disabled=false;}
+        message.className="payment-message show success";
+        message.textContent="✓ Your request has been submitted. An authorized administrator must review it and set a temporary password. You cannot reset it yourself.";
+    }catch(e){message.className="payment-message show error";message.textContent=e.message||"Could not submit reset request. Please try again.";}
+    finally{button.disabled=false;button.textContent="REQUEST ADMINISTRATOR RESET";}
 }
 
 async function submitPaymentRequestInternal(){
