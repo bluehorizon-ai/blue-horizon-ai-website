@@ -2710,6 +2710,64 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 </style>
 
+
+<style id="bh-requested-dashboard-polish">
+/* Workspace navigation: match the white, colorful Quick Actions tiles */
+.nav-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.nav-list .nav-button{
+  min-height:86px;padding:10px 7px!important;margin:0!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:7px;text-align:center!important;border:1px solid #dce6f4!important;
+  border-radius:17px!important;background:linear-gradient(155deg,#fff 0%,#f7faff 100%)!important;
+  color:#172b49!important;font-size:12px!important;font-weight:800!important;line-height:1.25;
+  box-shadow:0 6px 18px rgba(16,36,71,.07)!important;white-space:normal;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+}
+.nav-list .nav-button:hover{transform:translateY(-3px);border-color:#62b9df!important;box-shadow:0 12px 24px rgba(23,105,224,.13)!important;color:#102447!important}
+.nav-list .nav-button.active,.nav-list .nav-button.premium-balance-nav,
+.nav-list .nav-button.premium-balance-nav.active{
+  background:linear-gradient(155deg,#fff 0%,#f7faff 100%)!important;color:#172b49!important;
+  border-color:#b9d5ef!important;font-weight:900!important
+}
+.workspace-nav-icon{
+  width:36px;height:36px;min-width:36px;border-radius:12px;display:grid;place-items:center;
+  color:#fff;font-size:19px;line-height:1;
+  background:linear-gradient(135deg,#1675df,#16a6c5);box-shadow:0 5px 13px rgba(0,0,0,.13)
+}
+.nav-list > :nth-child(4n+2) .workspace-nav-icon{background:linear-gradient(135deg,#059669,#10b981)}
+.nav-list > :nth-child(4n+3) .workspace-nav-icon{background:linear-gradient(135deg,#d97706,#f5bd52)}
+.nav-list > :nth-child(4n+4) .workspace-nav-icon{background:linear-gradient(135deg,#1e4e83,#258db3)}
+.workspace-nav-label{display:block;max-width:100%;overflow-wrap:anywhere}
+.nav-list .logout,.nav-list .switch-account{min-height:74px;text-align:center!important}
+
+/* Keep the overview status cards compact and aligned */
+.premium-stats{gap:11px}
+.premium-stat-card{padding:15px;border-radius:17px}
+.premium-stat-card h2{font-size:21px;margin:11px 0 5px}
+.premium-stat-card p{font-size:10.5px}
+
+/* Compact earnings summary cards without hiding or truncating the figures */
+.earnings-summary-strip{gap:10px}
+.earnings-mini-card{padding:13px 14px!important;border-radius:17px!important;min-height:0!important}
+.earnings-mini-label{font-size:10px!important;letter-spacing:.65px}
+.earnings-mini-value{font-size:clamp(18px,4.2vw,25px)!important;line-height:1.15!important;margin:7px 0 5px!important;overflow-wrap:anywhere}
+.earnings-mini-sub{font-size:10px!important;line-height:1.35!important}
+@media(max-width:600px){
+  .nav-list{gap:8px}
+  .nav-list .nav-button{min-height:78px;padding:8px 6px!important;font-size:11.5px!important}
+  .workspace-nav-icon{width:33px;height:33px;min-width:33px;font-size:18px}
+  .premium-stats{gap:8px}
+  .premium-stat-card{padding:11px;border-radius:15px}
+  .premium-stat-card h2{font-size:17px;margin:9px 0 4px}
+  .premium-stat-top{font-size:9px;letter-spacing:.45px}
+  .premium-stat-card p{font-size:9.5px}
+  .earnings-summary-strip{gap:8px}
+  .earnings-mini-card{padding:11px 10px!important}
+  .earnings-mini-value{font-size:clamp(16px,4vw,21px)!important}
+  .earnings-mini-sub{font-size:9px!important}
+}
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -2738,26 +2796,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <div class="nav-title">MEMBER WORKSPACE</div>
     <div class="nav-list">
-        <button class="nav-button premium-balance-nav active" onclick="showPage('home',this)">&#9671; Balance</button>
-        <button class="nav-button" onclick="showPage('account',this)">&#9635; Account</button>
-        <button class="nav-button" onclick="showPage('membership',this)">&#9819; Membership</button>
-        <button class="nav-button" onclick="showPage('tasks',this)">&#10003; Tasks</button>
-        <button class="nav-button" onclick="showPage('payments',this)">&#9671; Payments</button>
-        <button class="nav-button" onclick="showPage('invitation',this)">&#10023; Invitation &amp; Team</button>
-        <button class="nav-button" onclick="showPage('profile',this)">&#9817; Profile</button>
-        <button class="nav-button" onclick="showPage('bank',this)">&#9636; Bank Account</button>
-        <button class="nav-button" onclick="showPage('complaints',this)">&#9993; Complaint Box</button>
-        <button class="nav-button" id="officialAnnouncementsNav" onclick="showPage('notifications',this)">&#9671; Official Announcements</button>
-        <button class="nav-button" onclick="showPage('community',this)">&#9636; Blog &amp; Receipt Board</button>
-        <button class="nav-button" onclick="showPage('rules',this)">&#9636; Blue Horizon AI Rules</button>
-        <button class="nav-button management-nav" id="managementNav" style="display:none" onclick="showPage('management',this)">&#9881; Management</button>
-        <button class="nav-button" onclick="showPage('support',this)">&#9993; Customer Service</button>
-        <a class="nav-button" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer">&#9992; Telegram Channel</a>
-        <a class="nav-button member-discussion-link" data-community-link="discussion" href="#" target="_blank" rel="noopener noreferrer">&#9673; Discussion Group</a>
-        <a class="nav-button ceo-telegram-link" href="https://t.me/AlexanderBHCEO" target="_blank" rel="noopener noreferrer">&#9819; CEO Telegram</a>
+        <button class="nav-button premium-balance-nav active" onclick="showPage('home',this)"><span class="workspace-nav-icon">&#9671;</span><span class="workspace-nav-label">Balance</span></button>
+        <button class="nav-button" onclick="showPage('account',this)"><span class="workspace-nav-icon">&#9635;</span><span class="workspace-nav-label">Account</span></button>
+        <button class="nav-button" onclick="showPage('membership',this)"><span class="workspace-nav-icon">&#9819;</span><span class="workspace-nav-label">Membership</span></button>
+        <button class="nav-button" onclick="showPage('tasks',this)"><span class="workspace-nav-icon">&#10003;</span><span class="workspace-nav-label">Tasks</span></button>
+        <button class="nav-button" onclick="showPage('payments',this)"><span class="workspace-nav-icon">&#9671;</span><span class="workspace-nav-label">Payments</span></button>
+        <button class="nav-button" onclick="showPage('invitation',this)"><span class="workspace-nav-icon">&#10023;</span><span class="workspace-nav-label">Invitation &amp; Team</span></button>
+        <button class="nav-button" onclick="showPage('profile',this)"><span class="workspace-nav-icon">&#9817;</span><span class="workspace-nav-label">Profile</span></button>
+        <button class="nav-button" onclick="showPage('bank',this)"><span class="workspace-nav-icon">&#9636;</span><span class="workspace-nav-label">Bank Account</span></button>
+        <button class="nav-button" onclick="showPage('complaints',this)"><span class="workspace-nav-icon">&#9993;</span><span class="workspace-nav-label">Complaint Box</span></button>
+        <button class="nav-button" id="officialAnnouncementsNav" onclick="showPage('notifications',this)"><span class="workspace-nav-icon">&#9671;</span><span class="workspace-nav-label">Official Announcements</span></button>
+        <button class="nav-button" onclick="showPage('community',this)"><span class="workspace-nav-icon">&#9636;</span><span class="workspace-nav-label">Blog &amp; Receipt Board</span></button>
+        <button class="nav-button" onclick="showPage('rules',this)"><span class="workspace-nav-icon">&#9636;</span><span class="workspace-nav-label">Blue Horizon AI Rules</span></button>
+        <button class="nav-button management-nav" id="managementNav" style="display:none" onclick="showPage('management',this)"><span class="workspace-nav-icon">&#9881;</span><span class="workspace-nav-label">Management</span></button>
+        <button class="nav-button" onclick="showPage('support',this)"><span class="workspace-nav-icon">&#9993;</span><span class="workspace-nav-label">Customer Service</span></button>
+        <a class="nav-button" href="https://t.me/BLUEHORIZONAI" target="_blank" rel="noopener noreferrer"><span class="workspace-nav-icon">&#9992;</span><span class="workspace-nav-label">Telegram Channel</span></a>
+        <a class="nav-button member-discussion-link" data-community-link="discussion" href="#" target="_blank" rel="noopener noreferrer"><span class="workspace-nav-icon">&#9673;</span><span class="workspace-nav-label">Discussion Group</span></a>
+        <a class="nav-button ceo-telegram-link" href="https://t.me/AlexanderBHCEO" target="_blank" rel="noopener noreferrer"><span class="workspace-nav-icon">&#9819;</span><span class="workspace-nav-label">CEO Telegram</span></a>
+        <button class="nav-button logout" onclick="logout()"><span class="workspace-nav-icon">&#8618;</span><span class="workspace-nav-label">Logout</span></button>
+        <button class="nav-button switch-account" onclick="switchAccount()"><span class="workspace-nav-icon">&#8644;</span><span class="workspace-nav-label">Switch Account</span></button>
     </div>
-    <button class="nav-button logout" onclick="logout()">&#8618; Logout</button>
-    <button class="nav-button switch-account" onclick="switchAccount()">&#8644; Switch Account</button>
 </aside>
 
 <main class="main" id="dashboardContent" style="display:none">
@@ -2787,15 +2845,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <span class="overview-live">&#10022; PREMIUM VAULT</span>
         </div>
     </div>
-    <section id="dailyCheckinCard" class="daily-checkin-card" aria-labelledby="dailyCheckinTitle">
-      <div class="daily-checkin-top"><div><span class="daily-checkin-eyebrow">BLUE HORIZON AI REWARDS</span><h2 id="dailyCheckinTitle">Daily Check-in</h2><p>Enter the six-digit code provided by management to claim your daily reward.</p></div><div class="daily-checkin-reward"><strong>+10</strong><span>ETB</span></div></div>
-      <div class="daily-checkin-form"><label for="dailyCheckinCode">Six-digit check-in code</label><div class="daily-checkin-controls"><input id="dailyCheckinCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" aria-describedby="dailyCheckinStatus"><button type="button" id="dailyCheckinButton" onclick="claimDailyCheckin()">CLAIM 10 ETB</button></div><div id="dailyCheckinStatus" class="daily-checkin-status" role="status" aria-live="polite">Available to eligible members, Levels 1–10. Daily claim limit is set by management.</div></div>
-    </section>
     <div class="premium-stats">
         <div class="premium-stat-card"><div class="premium-stat-top"><span>MEMBERSHIP LEVEL</span><span class="premium-stat-icon">&#9819;</span></div><h2 id="homeLevel">Level 0</h2><p>Your current membership</p></div>
         <div class="premium-stat-card"><div class="premium-stat-top"><span>ACCOUNT STATUS</span><span class="premium-stat-icon">&#10003;</span></div><h2 id="homeStatus">Pending</h2><p>Your account verification status</p></div>
         <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div><div id="homeBalanceLockStatus" role="status" aria-live="polite">&#128274; YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT</div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Math.max(0,Number(c.balance||0));var r=Math.min(b,Math.max(0,Number(c.restrictedBalance)||0));var a=Math.max(0,b-r);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}var av=document.getElementById("homeAvailableBalance");var re=document.getElementById("homeRestrictedBalance");if(av)av.textContent=a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(re)re.textContent=r.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";var lock=document.getElementById("homeBalanceLockStatus");if(lock&&c.balanceLocked){lock.classList.add("is-locked");lock.textContent="🔒 YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT. CONTACT SUPPORT FOR ASSISTANCE.";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
-    </div>
+    </div>    <section id="dailyCheckinCard" class="daily-checkin-card" aria-labelledby="dailyCheckinTitle">
+      <div class="daily-checkin-top"><div><span class="daily-checkin-eyebrow">BLUE HORIZON AI REWARDS</span><h2 id="dailyCheckinTitle">Daily Check-in</h2><p>Enter the six-digit code provided by management to claim your daily reward.</p></div><div class="daily-checkin-reward"><strong>+10</strong><span>ETB</span></div></div>
+      <div class="daily-checkin-form"><label for="dailyCheckinCode">Six-digit check-in code</label><div class="daily-checkin-controls"><input id="dailyCheckinCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit code" aria-describedby="dailyCheckinStatus"><button type="button" id="dailyCheckinButton" onclick="claimDailyCheckin()">CLAIM 10 ETB</button></div><div id="dailyCheckinStatus" class="daily-checkin-status" role="status" aria-live="polite">Available to eligible members, Levels 1–10. Daily claim limit is set by management.</div></div>
+    </section>
+
     </section>
     <div class="overview-heading"><div><h2>Quick Actions</h2><p>Access your member services</p></div></div>
     <div class="quick-actions">
@@ -2853,13 +2911,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
                 <div class="earnings-empty-state">Loading your earnings and transaction history...</div>
             </div>
         </div>
-    </div>
-        <div class="panel premium-information" style="margin-top:25px">
-        <h3>Personal Account Information</h3>
-        <div class="info-row"><span>Full Name</span><span id="homeFullName">Loading...</span></div>
-        <div class="info-row"><span>Phone Number</span><span id="homePhone">Loading...</span></div>
-        <div class="info-row"><span>Member ID</span><span id="homeID">Loading...</span></div>
-        <div class="info-row"><span>Membership</span><span id="homeMembership">Level 0</span></div>
     </div>
     <div class="panel">
         <h3>Official Community</h3>
