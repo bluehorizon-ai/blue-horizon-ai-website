@@ -3370,7 +3370,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <label for="announcementBodyInput">MESSAGE</label>
       <textarea id="announcementBodyInput" maxlength="5000" placeholder="Write the announcement for members..."></textarea>
       <label for="announcementAttachmentInput">ATTACH IMAGE OR FILE (OPTIONAL)</label>
-      <input id="announcementAttachmentInput" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">
+      <input id="announcementAttachmentInput" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" multiple><div id="announcementAttachmentPreview" class="receipt-multi-preview" aria-live="polite"></div><p class="community-subtitle">Select multiple photos or files in one batch. Each photo may be up to 10 MB.</p>
       <button type="button" class="management-action" id="sendAnnouncementButton" onclick="sendMemberAnnouncement()">SEND TO ALL MEMBERS &rarr;</button>
       <div class="premium-feedback" id="announcementComposeFeedback" role="status"></div>
     </div>
@@ -7308,41 +7308,70 @@ async function sendMemberAnnouncement(){
     const titleInput=document.getElementById("announcementTitleInput");
     const bodyInput=document.getElementById("announcementBodyInput");
     const fileInput=document.getElementById("announcementAttachmentInput");
+    const preview=document.getElementById("announcementAttachmentPreview");
     const button=document.getElementById("sendAnnouncementButton");
     const feedback=document.getElementById("announcementComposeFeedback");
     if(!currentUser)return;
     const title=(titleInput?.value||"").trim();
     const message=(bodyInput?.value||"").trim();
-    const file=fileInput?.files?.[0]||null;
-    if(!title&&!message&&!file){feedback.textContent="Enter a title or message, or choose a file to send.";return}
-    if(file&&file.size>MAX_ANNOUNCEMENT_ATTACHMENT_SIZE){feedback.textContent="Attachment must be 10 MB or smaller.";return}
-    button.disabled=true;button.textContent="SENDING...";feedback.textContent="Publishing announcement to all members...";
-    let uploadedPath="";
+    const files=Array.from(fileInput?.files||[]);
+    if(!title&&!message&&!files.length){feedback.textContent="Enter a title or message, or choose a file to send.";return}
+    const tooLarge=files.find(file=>file.size>MAX_ANNOUNCEMENT_ATTACHMENT_SIZE);
+    if(tooLarge){feedback.textContent=tooLarge.name+" is over 10 MB.";return}
+    button.disabled=true;button.textContent="UPLOADING...";feedback.textContent="Publishing announcement and uploading "+files.length+" attachment(s)...";
+    const uploaded=[];
     try{
-        if(file){
+        for(let i=0;i<files.length;i++){
+            const file=files[i];
             const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-            uploadedPath=currentUser.id+"/"+Date.now()+"_"+safeName;
+            const uploadedPath=currentUser.id+"/management-announcements/"+Date.now()+"_"+i+"_"+safeName;
             const {error:upErr}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});
             if(upErr)throw upErr;
+            uploaded.push({url:uploadedPath,name:file.name,type:file.type||""});
+            button.textContent="UPLOADING "+(i+1)+" / "+files.length;
         }
         const payload={title:title||"Official Announcement",body:message,type:"info",is_pinned:false,created_by:currentUser.id};
-        if(uploadedPath){payload.attachment_url=uploadedPath;payload.attachment_name=file.name;payload.attachment_type=file.type||""}
-        let {error:insErr}=await supabaseClient.from("member_announcements").insert(payload);
-        if(insErr&&uploadedPath){delete payload.attachment_url;delete payload.attachment_name;delete payload.attachment_type;const retry=await supabaseClient.from("member_announcements").insert(payload);insErr=retry.error}
+        if(uploaded.length){
+            payload.attachments=uploaded;
+            payload.attachment_url=uploaded[0].url;
+            payload.attachment_name=uploaded[0].name;
+            payload.attachment_type=uploaded[0].type;
+        }
+        const {error:insErr}=await supabaseClient.from("member_announcements").insert(payload);
         if(insErr)throw insErr;
-        titleInput.value="";bodyInput.value="";if(fileInput)fileInput.value="";
-        feedback.textContent="✓ Announcement sent to all members.";
+        titleInput.value="";bodyInput.value="";
+        if(fileInput)fileInput.value="";
+        if(preview)preview.innerHTML="";
+        feedback.textContent="✓ Announcement with "+uploaded.length+" attachment(s) sent to all members.";
         await Promise.allSettled([loadAdminAnnouncements(),loadMemberAnnouncements()]);
     }catch(error){
-        if(uploadedPath){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove([uploadedPath])}catch(_e){}}
+        if(uploaded.length){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove(uploaded.map(item=>item.url))}catch(_e){}}
         feedback.textContent=error.message||"Could not send announcement.";
     }finally{button.disabled=false;button.innerHTML="SEND TO ALL MEMBERS &rarr;"}
 }
 
+function previewManagementAnnouncementFiles(){
+    const input=document.getElementById("announcementAttachmentInput");
+    const box=document.getElementById("announcementAttachmentPreview");
+    if(!input||!box)return;
+    const files=Array.from(input.files||[]);
+    const invalid=files.find(file=>file.size>MAX_ANNOUNCEMENT_ATTACHMENT_SIZE);
+    if(invalid){box.textContent=invalid.name+" is over 10 MB.";input.value="";return}
+    box.innerHTML=files.map(file=>{
+        const isImage=(file.type||"").startsWith("image/");
+        const url=isImage?URL.createObjectURL(file):"";
+        return isImage
+          ?'<span class="receipt-preview-item"><img src="'+url+'" alt="'+escapeHTML(file.name)+'" title="'+escapeHTML(file.name)+'"></span>'
+          :'<span class="announcement-feed-file">📎 '+escapeHTML(file.name)+'</span>';
+    }).join("");
+    if(files.length)box.insertAdjacentHTML("afterbegin",'<p class="community-subtitle">'+files.length+' attachment(s) selected</p>');
+}
+document.getElementById("announcementAttachmentInput")?.addEventListener("change",previewManagementAnnouncementFiles);
+
 async function loadAdminAnnouncements(){
     const box=document.getElementById("adminAnnouncementHistory");
     if(!box)return;
-    const {data,error}=await supabaseClient.from("member_announcements").select("id,title,body,type,is_pinned,created_at,attachment_url,attachment_name,attachment_type").order("created_at",{ascending:false}).limit(20);
+    const {data,error}=await supabaseClient.from("member_announcements").select("id,title,body,type,is_pinned,created_at,attachment_url,attachment_name,attachment_type,attachments").order("created_at",{ascending:false}).limit(20);
     if(error){box.innerHTML='<div class="announcement-feed-empty">Unable to load announcement history.</div>';return}
     if(!data||!data.length){box.innerHTML='<div class="announcement-feed-empty">No announcements sent yet.</div>';return}
     const cards=await Promise.all(data.map(a=>renderAnnouncementCard(a)));
