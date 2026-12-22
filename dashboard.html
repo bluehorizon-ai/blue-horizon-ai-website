@@ -2710,6 +2710,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 </style>
 
+
+<style id="bh-earnings-ultra-compact-v3">
+/* Three refined, compact earnings figures: keep every total visible without dominating the dashboard. */
+#earningsLedgerSection .earnings-summary-strip{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:6px 0 9px!important}
+#earningsLedgerSection .earnings-mini-card{min-width:0!important;min-height:0!important;padding:9px 7px 10px!important;border-radius:12px!important;border:1px solid rgba(190,158,91,.38)!important;background:linear-gradient(150deg,#fff 0%,#f5f8fc 75%,#fffaf0 100%)!important;box-shadow:0 4px 12px rgba(13,35,68,.055)!important}
+#earningsLedgerSection .earnings-mini-card::after{height:2px!important;opacity:1!important}
+#earningsLedgerSection .earnings-mini-label{font-size:clamp(7px,2vw,9px)!important;line-height:1.15!important;letter-spacing:.25px!important;font-weight:950!important;color:#8b7140!important;min-height:19px!important;display:flex!important;align-items:center!important}
+#earningsLedgerSection .earnings-mini-value{font-size:clamp(10px,2.9vw,14px)!important;line-height:1.15!important;letter-spacing:-.3px!important;font-weight:1000!important;margin:4px 0 0!important;overflow-wrap:anywhere!important;word-break:normal!important;white-space:normal!important;text-shadow:0 1px 0 rgba(255,255,255,.7)!important}
+#earningsLedgerSection .earnings-mini-sub{display:none!important}
+#earningsLedgerSection .earnings-mini-card.credit .earnings-mini-value{color:#087b5a!important}
+#earningsLedgerSection .earnings-mini-card.debit .earnings-mini-value{color:#b8324a!important}
+#earningsLedgerSection .earnings-mini-card.net .earnings-mini-value{color:#173e69!important}
+#earningsLedgerSection .earnings-mini-card.net{grid-column:auto!important;padding:9px 7px 10px!important}
+#earningsLedgerSection .earnings-mini-card.net .earnings-mini-value{font-size:clamp(10px,2.9vw,14px)!important}
+@media(max-width:340px){#earningsLedgerSection .earnings-summary-strip{gap:4px!important}#earningsLedgerSection .earnings-mini-card{padding:8px 5px!important}#earningsLedgerSection .earnings-mini-value{font-size:10px!important}}
+</style>
 </head>
 <body>
 <div class="layout">
