@@ -257,6 +257,13 @@ input::placeholder{color:#9fb0c2}
 }
 .primary-btn:active{transform:translateY(0)}
 .primary-btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.auth-action-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:10px;align-items:stretch;margin-top:6px}
+.auth-action-row .primary-btn{margin-top:0;min-width:0;padding:0 10px;font-size:11px;letter-spacing:.55px}
+.mode-switch-btn{height:52px;min-width:0;padding:0 10px;border:1px solid rgba(196,160,78,.72);border-radius:13px;background:linear-gradient(125deg,#fff8df 0%,#e7c875 48%,#b98932 100%);color:#172b43;font-size:11px;font-weight:950;letter-spacing:.65px;cursor:pointer;box-shadow:0 10px 23px rgba(160,119,36,.2),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .24s var(--ease-smooth),box-shadow .24s ease,filter .24s ease}
+.mode-switch-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(160,119,36,.28);filter:saturate(1.08)}
+.mode-switch-btn:active{transform:scale(.98)}
+.mode-switch-btn:focus-visible,.primary-btn:focus-visible{outline:3px solid rgba(6,182,212,.35);outline-offset:3px}
+@media(max-width:370px){.auth-action-row{grid-template-columns:1.1fr .9fr;gap:7px}.auth-action-row .primary-btn,.mode-switch-btn{font-size:10px;padding:0 6px;letter-spacing:.2px}}
 
 .loader{
   display:inline-block;width:16px;height:16px;
@@ -509,7 +516,7 @@ a:hover{text-decoration:underline}
     <h1 id="formTitle">Create Account</h1>
     <p class="subtitle" id="formSubtitle">Join Blue Horizon AI today. Complete your details and enter a valid invitation code to get started.</p>
 
-    <form id="authForm">
+    <form id="authForm" autocomplete="on">
       <div class="field" id="fullNameField">
         <label for="fullName">FULL NAME</label>
         <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" maxlength="100" required>
@@ -543,7 +550,7 @@ a:hover{text-decoration:underline}
             <span id="selectedCountryLabel">🇪🇹 Ethiopia (+251)</span>
             <span class="country-arrow">⌄</span>
           </button>
-          <input type="tel" id="phone" placeholder="Enter phone number" inputmode="tel" autocomplete="tel-national" maxlength="18" required>
+          <input type="tel" id="phone" name="username" placeholder="Enter phone number" inputmode="tel" autocomplete="tel-national" maxlength="18" required>
         </div>
         <p class="phone-note" id="phoneNote">Ethiopia (+251) is selected by default. Choose your country to use another calling code.</p>
       </div>
@@ -571,7 +578,7 @@ a:hover{text-decoration:underline}
       <div class="field" id="passwordField">
         <label for="password" id="passwordLabel">PASSWORD</label>
         <div class="password-wrap">
-          <input type="password" id="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required>
+          <input type="password" id="password" name="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required>
           <button type="button" class="show-password" onclick="togglePassword('password',this)">SHOW</button>
         </div>
       </div>
@@ -587,18 +594,21 @@ a:hover{text-decoration:underline}
       <div class="row-actions" id="loginExtras" style="display:none">
         <label class="remember-password" for="rememberPassword">
           <input type="checkbox" id="rememberPassword" checked>
-          <span>Save password on this device</span>
+          <span>Remember my phone &amp; save password</span>
         </label>
         <button type="button" class="link-btn" onclick="showForgotPassword(event)">Forgot Password?</button>
       </div>
 
-      <button class="primary-btn" id="submitBtn" type="submit">
-        <span class="btn-text">CREATE MY ACCOUNT&nbsp; →</span>
-        <span class="loader" hidden></span>
-      </button>
+      <div class="auth-action-row" id="authActionRow">
+        <button class="primary-btn" id="submitBtn" type="submit">
+          <span class="btn-text">CREATE MY ACCOUNT&nbsp; →</span>
+          <span class="loader" hidden></span>
+        </button>
+        <button class="mode-switch-btn" id="modeSwitchBtn" type="button" onclick="showLogin(event)">LOG IN&nbsp; →</button>
+      </div>
 
       <p id="message" class="message" role="status"></p>
-      <p class="login-line" id="loginLine">Already have an account? <a href="#" onclick="showLogin(event)">Log In</a></p>
+      <p class="login-line" id="loginLine" hidden></p>
 
       <!-- Icon-only Telegram Button: opens Blue Horizon AI official customer service directly -->
       <div class="tg-only-wrap">
@@ -707,6 +717,22 @@ uniqueCountries.forEach(([iso,name,dial,flag])=>{
   countrySelect.appendChild(option);
 });
 countrySelect.value="+251";
+
+// Remember only the member's phone number locally. Passwords are never written to localStorage.
+const SAVED_LOGIN_PHONE_KEY="blue_horizon_saved_login_phone_v1";
+function restoreRememberedPhone(){
+  try{
+    const saved=localStorage.getItem(SAVED_LOGIN_PHONE_KEY);
+    if(!saved||!/^\+\d{7,15}$/.test(saved))return;
+    const match=uniqueCountries.find(([iso,name,dial])=>saved.startsWith(dial.replace(/\D/g,"")));
+    if(!match)return;
+    const [iso,name,dial,flag]=match;
+    countrySelect.value=dial;
+    document.getElementById("selectedCountryLabel").textContent=`${flag} ${name} (${dial})`;
+    document.getElementById("phone").value=saved.slice(dial.length);
+  }catch(error){console.info("Saved phone could not be restored on this browser.",error)}
+}
+restoreRememberedPhone();
 
 const countryTrigger=document.getElementById("countryTrigger");
 const selectedCountryLabel=document.getElementById("selectedCountryLabel");
@@ -890,8 +916,12 @@ function showRegister(event){
   document.getElementById("confirmPassword").placeholder="Enter your password again";
   document.getElementById("confirmPassword").autocomplete="new-password";
 
-  submitBtn.querySelector(".btn-text").innerHTML="CREATE MY ACCOUNT&nbsp; →";
-  document.getElementById("loginLine").innerHTML='Already have an account? <a href="#" onclick="showLogin(event)">Log In</a>';
+  submitBtn.querySelector(".btn-text").innerHTML="CREATE ACCOUNT&nbsp; →";
+  const modeSwitch=document.getElementById("modeSwitchBtn");
+  modeSwitch.textContent="LOG IN →";
+  modeSwitch.onclick=showLogin;
+  document.getElementById("phone").autocomplete="tel-national";
+  document.getElementById("loginLine").hidden=true;
   animateFormSwap();
 }
 
@@ -922,7 +952,11 @@ function showLogin(event){
   document.getElementById("password").autocomplete="current-password";
 
   submitBtn.querySelector(".btn-text").innerHTML="LOG IN&nbsp; →";
-  document.getElementById("loginLine").innerHTML='New member? <a href="#" onclick="showRegister(event)">Create Account</a>';
+  const modeSwitch=document.getElementById("modeSwitchBtn");
+  modeSwitch.textContent="CREATE ACCOUNT →";
+  modeSwitch.onclick=showRegister;
+  document.getElementById("phone").autocomplete="username";
+  document.getElementById("loginLine").hidden=true;
   animateFormSwap();
 }
 
@@ -956,9 +990,19 @@ function showForgotPassword(event){
   document.getElementById("confirmPassword").autocomplete="new-password";
 
   submitBtn.querySelector(".btn-text").innerHTML="UPDATE PASSWORD&nbsp; →";
-  document.getElementById("loginLine").innerHTML='Remembered your password? <a href="#" onclick="showLogin(event)">Back to Log In</a>';
+  const modeSwitch=document.getElementById("modeSwitchBtn");
+  modeSwitch.textContent="BACK TO LOG IN";
+  modeSwitch.onclick=showLogin;
+  document.getElementById("phone").autocomplete="username";
+  document.getElementById("loginLine").hidden=true;
   animateFormSwap();
 }
+
+document.getElementById("rememberPassword").addEventListener("change",event=>{
+  if(!event.target.checked){
+    try{localStorage.removeItem(SAVED_LOGIN_PHONE_KEY)}catch(error){console.info("Saved phone could not be cleared.",error)}
+  }
+});
 
 form.onsubmit=async function(event){
   event.preventDefault();
@@ -1040,6 +1084,8 @@ form.onsubmit=async function(event){
 
       const savePasswordChoice=document.getElementById("rememberPassword");
       if(savePasswordChoice && savePasswordChoice.checked){
+        // Save the phone number only; let the browser's password manager handle the password securely.
+        try{localStorage.setItem(SAVED_LOGIN_PHONE_KEY,phone)}catch(storageError){console.info("Phone remembering is unavailable in this browser.",storageError)}
         // Uses the device/browser credential manager when supported; never writes passwords to localStorage.
         try{
           if(window.PasswordCredential && navigator.credentials && navigator.credentials.store){
@@ -1131,7 +1177,8 @@ form.onsubmit=async function(event){
       nativeSelect.value=value;
       selectedText.textContent=value;
       menu.querySelectorAll("[data-gender]").forEach(item=>item.setAttribute("aria-selected",String(item===option)));
-b      closeMenu();
+      trigger.querySelector(".gender-trigger-icon").textContent=value==="Male"?"♂":"♀";
+      closeMenu();
     });
   });
   document.addEventListener("click",event=>{if(!picker.contains(event.target))closeMenu()});
