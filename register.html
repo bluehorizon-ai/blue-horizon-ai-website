@@ -29,8 +29,7 @@ body{
     radial-gradient(circle at 86% 18%,rgba(124,58,237,.30),transparent 34%),
     radial-gradient(circle at 88% 86%,rgba(229,190,106,.24),transparent 32%),
     linear-gradient(135deg,#051226 0%,#082a52 46%,#075d8a 100%);
-  background-size:140% 140%;
-  animation:ambientShift 16s ease-in-out infinite alternate;
+  background-size:cover;
   display:flex;justify-content:center;align-items:center;
   padding:34px 16px;color:var(--ink);
   position:relative;
@@ -51,9 +50,20 @@ body.privacy-blur{
   font-size:12px;font-weight:800;letter-spacing:1.4px;
   color:#ffffff;transform:rotate(-24deg);white-space:nowrap;margin:24px;
 }
-@keyframes ambientShift{
-  0%{background-position:0% 0%}
-  100%{background-position:100% 100%}
+/* Keep the page backdrop calm; animate only a lightweight transform layer. */
+body::before{
+  content:"";position:fixed;inset:-22%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 22%,rgba(6,182,212,.16),transparent 38%),
+    radial-gradient(ellipse at 82% 30%,rgba(124,58,237,.14),transparent 40%),
+    radial-gradient(ellipse at 74% 82%,rgba(229,190,106,.12),transparent 38%);
+  transform:translate3d(-1.5%,0,0);
+  animation:ambientDrift 22s ease-in-out infinite alternate;
+  will-change:transform;
+}
+@keyframes ambientDrift{
+  from{transform:translate3d(-1.5%,0,0)}
+  to{transform:translate3d(1.5%,1%,0)}
 }
 .page-shell{
   position:relative;z-index:5;
@@ -461,6 +471,29 @@ a:hover{text-decoration:underline}
 .gender-option[aria-selected="true"]{background:#effaf8;border-color:#b8eee1}
 .gender-option[aria-selected="true"] .gender-option-check{opacity:1;transform:scale(1)}
 @media(max-width:520px){.gender-options{border-radius:15px}.gender-select-trigger{height:52px}}
+
+/* Smooth touch response and refresh-rate-friendly motion. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+body,button,input,select{ -webkit-tap-highlight-color:transparent; }
+button,a,select{touch-action:manipulation;}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
+  outline-offset:3px;
+}
+/* Restrict hover movement to devices that genuinely support hover. */
+@media(hover:none){
+  .logo-mark:hover,.brand-point:hover,.tg-launch-btn:hover,.primary-btn:hover,.mode-switch-btn:hover{
+    transform:none;filter:none;
+  }
+}
+/* Respect device accessibility settings and avoid unnecessary animation work. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+}
 
 </style>
 </head>
