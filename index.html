@@ -2726,6 +2726,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #earningsLedgerSection .earnings-mini-card.net .earnings-mini-value{font-size:clamp(10px,2.9vw,14px)!important}
 @media(max-width:340px){#earningsLedgerSection .earnings-summary-strip{gap:4px!important}#earningsLedgerSection .earnings-mini-card{padding:8px 5px!important}#earningsLedgerSection .earnings-mini-value{font-size:10px!important}}
 </style>
+
+<style id="bh-balance-golden-shimmer">
+/* Subtle premium gold light passing slowly across the live balance */
+.balance-card #homeBalance {
+  display:inline-block; position:relative;
+  color:#f4d98a;
+  background:linear-gradient(105deg,#c99b3b 0%,#f3dfa0 22%,#fff4cf 35%,#d5ad52 49%,#f7e7b2 62%,#c99b3b 78%,#f0d78e 100%);
+  background-size:240% 100%; background-position:100% 50%;
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:bhBalanceGoldSweep 9s ease-in-out infinite;
+  filter:drop-shadow(0 0 5px rgba(219,177,82,.12));
+}
+@keyframes bhBalanceGoldSweep {
+  0%,12% {background-position:100% 50%; filter:drop-shadow(0 0 2px rgba(219,177,82,.08));}
+  58%,72% {background-position:0% 50%; filter:drop-shadow(0 0 7px rgba(219,177,82,.2));}
+  100% {background-position:100% 50%; filter:drop-shadow(0 0 2px rgba(219,177,82,.08));}
+}
+@media (prefers-reduced-motion:reduce) { .balance-card #homeBalance {animation:none;background-position:50% 50%;} }
+</style>
 </head>
 <body>
 <div class="layout">
