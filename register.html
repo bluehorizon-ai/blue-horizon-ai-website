@@ -419,7 +419,7 @@ a:hover{text-decoration:underline}
   .brand-bottom{margin-top:14px;padding-top:10px}
   .logo-mark{width:51px;height:51px;border-radius:15px;font-size:20px}
   .brand-name{font-size:18px;margin-top:12px}
-  .form-panel{display:flex;flex-direction:column;gap:0;padding:22px 20px 25px}
+  .form-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px;padding:14px 12px 18px}
   .form-top{margin-bottom:23px}
   h1{font-size:27px}
 }
@@ -471,8 +471,8 @@ a:hover{text-decoration:underline}
 .registration-heading .access-icon{background:linear-gradient(135deg,#0f766e,#0891b2,#2563eb)}
 #loginMessage{display:block;min-height:18px;margin-top:10px;font-size:11px;line-height:1.5;font-weight:700}
 #loginLine{display:none!important}
-@media(max-width:760px){.access-card+.access-card{margin-top:18px}}
-@media(max-width:520px){.access-card{padding:20px 17px;border-radius:17px}.access-card h2{font-size:19px}.access-card .phone-row{grid-template-columns:1fr}.brand-points{grid-template-columns:1fr}.form-top{margin-bottom:18px}}
+@media(max-width:760px){.access-card+.access-card{margin-top:0}}
+@media(max-width:520px){.access-card{padding:14px 10px;border-radius:15px}.access-card-head{align-items:flex-start;gap:7px;flex-direction:column;margin-bottom:12px}.access-card .access-icon{width:32px;height:32px;min-width:32px}.access-card h2{font-size:15px;line-height:1.25}.access-card .access-subtitle{font-size:9px;line-height:1.4}.access-card .field{margin-bottom:10px}.access-card .field label{font-size:8px;letter-spacing:.45px}.access-card input,.access-card select{font-size:11px;min-width:0}.access-card .phone-row{grid-template-columns:1fr;gap:6px}.access-card .primary-btn{font-size:10px;padding:12px 6px}.access-card .row-actions{align-items:flex-start;flex-direction:column;gap:8px}.access-foot{font-size:9px;gap:6px}.brand-points{grid-template-columns:1fr}.form-top{margin-bottom:18px}}
 
 </style>
 </head>
