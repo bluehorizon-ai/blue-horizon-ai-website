@@ -2913,12 +2913,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </style>
 
 <style id="bh-withdrawal-font-match">
-/* Keep Withdrawal Security typography consistent with the rest of Blue Horizon AI. */
+/* Use the formal Blue Horizon AI interface font consistently in this panel. */
 #withdrawalPasswordPanel,
 #withdrawalPasswordPanel *,
 #withdrawalPasswordPanel *::before,
 #withdrawalPasswordPanel *::after {
-  font-family: 'Inter', Arial, sans-serif !important;
+  font-family: 'Manrope','Inter',system-ui,-apple-system,'Segoe UI',sans-serif !important;
 }
 </style>
 
@@ -5281,7 +5281,7 @@ async function saveWithdrawalPassword(){
     if(!message||!button)return;
     if(!/^[0-9]{8}$/.test(newPassword)){message.className="payment-message show error";message.textContent="Please enter your 8-digit PIN.";document.getElementById("bhWithdrawalNewPassword")?.focus();return;}
     if(!/^[0-9]{8}$/.test(confirmPassword)){message.className="payment-message show error";message.textContent="Please confirm your 8-digit PIN.";document.getElementById("bhWithdrawalConfirmPassword")?.focus();return;}
-    if(newPassword!==confirmPassword){message.className="payment-message show error";message.textContent="PINs do not match. Please enter the same PIN in both fields.";document.getElementById("bhWithdrawalConfirmPassword")?.focus();return;}
+    if(newPassword!==confirmPassword){message.className="payment-message show error";message.textContent="Passwords do not match. Please make sure both entries are identical.";document.getElementById("bhWithdrawalConfirmPassword")?.focus();return;}
     button.disabled=true;button.textContent="SAVING SECURELY…";
     message.className="payment-message show";message.textContent="Saving your withdrawal password securely…";
     try{
