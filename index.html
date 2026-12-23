@@ -5409,9 +5409,9 @@ async function saveLoginPassword(){
     if(!message||!button)return;
     const show=(kind,text)=>{message.className="bh-security-message show "+kind;message.textContent=text;};
     if(!currentUser){show("error","Your login session has expired. Please sign in again.");return;}
-    if(!currentPassword){show("error","Enter your current login password to verify your identity.");document.getElementById("bhLoginCurrentPassword")?.focus();return;}
+    if(!currentPassword||!newPassword||!confirmPassword){show("error","Please fill in all required password fields.");document.getElementById(!currentPassword?"bhLoginCurrentPassword":(!newPassword?"bhLoginNewPassword":"bhLoginConfirmPassword"))?.focus();return;}
     if(newPassword.length<8){show("error","Your new login password must contain at least 8 characters.");document.getElementById("bhLoginNewPassword")?.focus();return;}
-    if(newPassword!==confirmPassword){show("error","The new passwords do not match.");document.getElementById("bhLoginConfirmPassword")?.focus();return;}
+    if(newPassword!==confirmPassword){show("error","Your password doesn't match. Please check and try again.");document.getElementById("bhLoginConfirmPassword")?.focus();return;}
     const identity=currentUser.phone?{phone:currentUser.phone,password:currentPassword}:currentUser.email?{email:currentUser.email,password:currentPassword}:null;
     if(!identity){show("error","Your sign-in identity could not be verified. Please contact Customer Service.");return;}
     button.disabled=true;button.textContent="UPDATING SECURELY…";show("","Verifying your current password…");
@@ -5433,20 +5433,21 @@ async function saveWithdrawalPassword(){
     const confirmPassword=document.getElementById("bhWithdrawalConfirmPassword")?.value||"";
     const currentPassword=document.getElementById("bhWithdrawalCurrentPassword")?.value||"";
     if(!message||!button)return;
-    if(!/^[0-9]{8}$/.test(newPassword)){message.className="payment-message show error";message.textContent="Please enter your 8-digit PIN.";document.getElementById("bhWithdrawalNewPassword")?.focus();return;}
-    if(!/^[0-9]{8}$/.test(confirmPassword)){message.className="payment-message show error";message.textContent="Please confirm your 8-digit PIN.";document.getElementById("bhWithdrawalConfirmPassword")?.focus();return;}
-    if(newPassword!==confirmPassword){message.className="payment-message show error";message.textContent="Passwords do not match. Please make sure both entries are identical.";document.getElementById("bhWithdrawalConfirmPassword")?.focus();return;}
+    if(!newPassword||!confirmPassword){message.className="bh-security-message show error";message.textContent="Please fill in all required password fields.";document.getElementById(!newPassword?"bhWithdrawalNewPassword":"bhWithdrawalConfirmPassword")?.focus();return;}
+    if(!/^[0-9]{8}$/.test(newPassword)){message.className="bh-security-message show error";message.textContent="Please enter a correct 8-digit PIN.";document.getElementById("bhWithdrawalNewPassword")?.focus();return;}
+    if(!/^[0-9]{8}$/.test(confirmPassword)){message.className="bh-security-message show error";message.textContent="Please enter a correct 8-digit PIN confirmation.";document.getElementById("bhWithdrawalConfirmPassword")?.focus();return;}
+    if(newPassword!==confirmPassword){message.className="bh-security-message show error";message.textContent="Your password doesn't match. Please check and try again.";document.getElementById("bhWithdrawalConfirmPassword")?.focus();return;}
     button.disabled=true;button.textContent="SAVING SECURELY…";
-    message.className="payment-message show";message.textContent="Saving your withdrawal password securely…";
+    message.className="bh-security-message show";message.textContent="Saving your withdrawal password securely…";
     try{
         const {error}=await supabaseClient.rpc("set_withdrawal_password",{p_new_password:newPassword,p_current_password:currentPassword||null});
         if(error)throw error;
         document.getElementById("bhWithdrawalNewPassword").value="";
         document.getElementById("bhWithdrawalConfirmPassword").value="";
         document.getElementById("bhWithdrawalCurrentPassword").value="";
-        message.className="payment-message show success";
+        message.className="bh-security-message show success";
         message.textContent="✓ PIN saved securely. Keep it private.";
-    }catch(e){message.className="payment-message show error";message.textContent=e.message||"Could not save withdrawal password. Please try again.";}
+    }catch(e){message.className="bh-security-message show error";message.textContent=e.message||"Could not save withdrawal password. Please try again.";}
     finally{button.disabled=false;button.textContent="SAVE / CHANGE WITHDRAWAL PASSWORD";}
 }
 async function requestWithdrawalPasswordReset(){
@@ -5454,13 +5455,13 @@ async function requestWithdrawalPasswordReset(){
     const button=document.getElementById("bhRequestWithdrawalReset");
     if(!message||!button)return;
     button.disabled=true;button.textContent="SENDING…";
-    message.className="payment-message show";message.textContent="Submitting your request to management…";
+    message.className="bh-security-message show";message.textContent="Submitting your request to management…";
     try{
         const {error}=await supabaseClient.rpc("request_withdrawal_password_reset");
         if(error)throw error;
-        message.className="payment-message show success";
-        message.textContent="✓ Reset request sent. An administrator must verify you and issue a temporary PIN.";
-    }catch(e){message.className="payment-message show error";message.textContent=e.message||"Could not submit reset request. Please try again.";}
+        message.className="bh-security-message show success";
+        message.textContent="✓ Your withdrawal-password reset request was successfully submitted to management. An administrator will review it and issue a temporary PIN after verification.";
+    }catch(e){message.className="bh-security-message show error";message.textContent=e.message||"Could not submit reset request. Please try again.";}
     finally{button.disabled=false;button.textContent="REQUEST ADMINISTRATOR RESET";}
 }
 
