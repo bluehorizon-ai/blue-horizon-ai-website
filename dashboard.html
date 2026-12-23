@@ -4535,8 +4535,10 @@ function openProgramModal(){
     clearTimeout(programModalTimer);
     overlay.classList.remove("closing");
     overlay.style.display="flex";
-    void overlay.offsetWidth;
-    overlay.classList.add("open");
+    // Let the browser paint the visible overlay before starting the lightweight entrance.
+    requestAnimationFrame(()=>{
+        if(overlay.isConnected) overlay.classList.add("open");
+    });
 }
 function closeProgramModal(){
     const overlay=document.getElementById("programModal");
@@ -10582,8 +10584,8 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 <style id="bh-program-modal-midnight">
 #programModal.program-overlay{
   background:rgba(1,5,13,.88)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(125%)!important;
-  backdrop-filter:blur(18px) saturate(125%)!important;
+  -webkit-backdrop-filter:blur(4px)!important;
+  backdrop-filter:blur(4px)!important;
   padding:clamp(8px,2.5vw,18px)!important;
 }
 #programModal .program-modal{
@@ -10594,9 +10596,12 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
   box-shadow:0 34px 100px rgba(0,0,0,.72),0 0 0 1px rgba(255,226,164,.08),0 0 38px rgba(191,147,58,.14)!important;
   scrollbar-color:#a9823d #111722!important;
   transform-origin:50% 58%!important;
+  will-change:transform,opacity;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
 }
-#programModal.open .program-modal{animation:bhProgramModalEnter .62s cubic-bezier(.16,1,.3,1) both!important}
-#programModal.closing .program-modal{animation:bhProgramModalExit .22s ease-in both!important}
+#programModal.open .program-modal{animation:bhProgramModalEnter .28s cubic-bezier(.2,.75,.25,1) both!important}
+#programModal.closing .program-modal{animation:bhProgramModalExit .18s ease-in both!important}
 #programModal .program-header{
   position:relative!important;isolation:isolate!important;overflow:hidden!important;
   background:radial-gradient(circle at 88% 14%,rgba(231,194,112,.22),transparent 36%),linear-gradient(132deg,#050a12 0%,#111d2b 56%,#302613 120%)!important;
@@ -10634,8 +10639,8 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 #programModal .continue-button{background:linear-gradient(110deg,#f2dfb2,#c59a4d 55%,#8d6729)!important;color:#111722!important;border:1px solid rgba(255,235,190,.7)!important;box-shadow:0 9px 22px rgba(0,0,0,.32)!important;font-weight:900!important;letter-spacing:.07em!important}
 #programModal .program-modal::-webkit-scrollbar-track{background:#111722!important}
 #programModal .program-modal::-webkit-scrollbar-thumb{background:linear-gradient(#f0d99f,#9b742f)!important;border-radius:9px!important}
-@keyframes bhProgramModalEnter{0%{opacity:0;transform:translateY(34px) scale(.94);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@keyframes bhProgramModalExit{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(15px) scale(.975)}}
+@keyframes bhProgramModalEnter{0%{opacity:0;transform:translate3d(0,14px,0) scale(.985)}100%{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes bhProgramModalExit{0%{opacity:1;transform:translate3d(0,0,0) scale(1)}100%{opacity:0;transform:translate3d(0,8px,0) scale(.99)}}
 @media(max-width:600px){#programModal.program-overlay{align-items:center!important;padding:8px!important}#programModal .program-modal{max-height:84dvh!important;padding:12px!important;border-radius:22px!important}#programModal .program-header{padding:18px 15px!important}#programModal .program-item{padding:13px 11px!important}}
 @media(prefers-reduced-motion:reduce){#programModal.open .program-modal,#programModal.closing .program-modal{animation:none!important}}
 </style>
