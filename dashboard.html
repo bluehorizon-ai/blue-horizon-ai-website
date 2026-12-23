@@ -2898,6 +2898,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 
 </style>
+
+<style id="bh-withdrawal-pin-compact-final">
+#withdrawalPasswordPanel{padding:10px 11px!important;border-radius:11px!important;margin-bottom:10px!important;box-shadow:0 6px 16px rgba(3,22,48,.18),inset 0 1px 0 rgba(255,255,255,.08)!important}
+#withdrawalPasswordPanel h3{font-size:12px!important;line-height:1.25!important;margin:0 0 3px!important;font-weight:650!important}
+#withdrawalPasswordPanel .payment-description{font-size:9px!important;line-height:1.35!important;margin:0 0 7px!important}
+#withdrawalPasswordPanel .payment-field{margin:0 0 6px!important}
+#withdrawalPasswordPanel .payment-field label{font-size:8px!important;letter-spacing:.45px!important;margin:0 0 3px!important}
+#withdrawalPasswordPanel .payment-field input{min-height:31px!important;padding:6px 8px!important;border-radius:7px!important;font-size:11px!important}
+#withdrawalPasswordPanel .payment-submit{min-height:30px!important;padding:6px 9px!important;margin-top:5px!important;border-radius:7px!important;font-size:8px!important;font-weight:650!important;letter-spacing:.2px!important}
+#withdrawalPasswordPanel #bhRequestWithdrawalReset{background:linear-gradient(110deg,#16416d,#2374a8)!important;border-color:rgba(150,210,255,.4)!important}
+#withdrawalPasswordPanel .payment-message{font-size:9px!important;line-height:1.3!important;padding:6px 8px!important;margin-top:6px!important}
+@media(max-width:600px){#withdrawalPasswordPanel{padding:9px!important}#withdrawalPasswordPanel h3{font-size:11.5px!important}#withdrawalPasswordPanel .payment-field input{min-height:30px!important}}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -3262,12 +3275,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="payment-hero"><small>BLUE HORIZON AI &middot; PAYMENT CENTER</small><h2>Payment Services</h2><p>Submit your payment request and follow its status in your payment history.</p></div>
 
 <div class="payment-panel" id="withdrawalPasswordPanel">
-    <h3>Withdrawal Security</h3>
-    <p class="payment-description">Create a private withdrawal password. You will need it each time you submit a withdrawal. If you forget it, submit a request. Only an authorized administrator can complete the reset and issue a temporary password.</p>
-    <div class="payment-field"><label for="bhWithdrawalNewPassword">NEW WITHDRAWAL PASSWORD</label><input type="password" id="bhWithdrawalNewPassword" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
-    <div class="payment-field"><label for="bhWithdrawalCurrentPassword">CURRENT PASSWORD (ONLY WHEN CHANGING)</label><input type="password" id="bhWithdrawalCurrentPassword" autocomplete="current-password" placeholder="Leave empty for first-time setup"></div>
-    <button type="button" class="payment-submit" id="bhSaveWithdrawalPassword" onclick="saveWithdrawalPassword()">SAVE / CHANGE WITHDRAWAL PASSWORD</button>
-    <button type="button" class="payment-submit" style="margin-top:8px" id="bhRequestWithdrawalReset" onclick="requestWithdrawalPasswordReset()">REQUEST ADMINISTRATOR RESET</button>
+    <h3>Withdrawal PIN</h3>
+    <p class="payment-description">Set an 8-digit PIN for withdrawals. Forgot it? Request an admin reset.</p>
+    <div class="payment-field"><label for="bhWithdrawalNewPassword">NEW 8-DIGIT PIN</label><input type="password" id="bhWithdrawalNewPassword" minlength="8" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="new-password" placeholder="Enter 8 digits" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
+    <div class="payment-field"><label for="bhWithdrawalCurrentPassword">CURRENT PIN (WHEN CHANGING)</label><input type="password" id="bhWithdrawalCurrentPassword" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="current-password" placeholder="Current 8-digit PIN" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
+    <button type="button" class="payment-submit" id="bhSaveWithdrawalPassword" onclick="saveWithdrawalPassword()">SAVE PIN</button>
+    <button type="button" class="payment-submit" style="margin-top:6px" id="bhRequestWithdrawalReset" onclick="requestWithdrawalPasswordReset()">REQUEST RESET</button>
     <div class="payment-message" id="bhWithdrawalPasswordMessage" role="status" aria-live="polite"></div>
 </div>
 
@@ -3317,7 +3330,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div id="receiptPreview" class="task-file-hint" aria-live="polite"></div>
     </div>
     <div class="payment-field"><label for="paymentAmount">AMOUNT (ETB)</label><input type="number" id="paymentAmount" min="500" step="0.01" placeholder="Minimum 500 ETB" oninput="updatePaymentSummary()"></div>
-    <div class="payment-field" id="withdrawalPasswordEntryField" style="display:none"><label for="bhWithdrawalSubmitPassword">WITHDRAWAL PASSWORD</label><input type="password" id="bhWithdrawalSubmitPassword" autocomplete="current-password" placeholder="Enter your withdrawal password"></div>
+    <div class="payment-field" id="withdrawalPasswordEntryField" style="display:none"><label for="bhWithdrawalSubmitPassword">8-DIGIT WITHDRAWAL PIN</label><input type="password" id="bhWithdrawalSubmitPassword" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="current-password" placeholder="Enter 8-digit PIN" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
     <div class="payment-summary">
         <div class="payment-summary-top">REQUEST SUMMARY</div>
         <div class="payment-summary-amount" id="paymentSummaryAmount">0.00 ETB</div>
@@ -5220,7 +5233,7 @@ async function saveWithdrawalPassword(){
     const newPassword=document.getElementById("bhWithdrawalNewPassword")?.value||"";
     const currentPassword=document.getElementById("bhWithdrawalCurrentPassword")?.value||"";
     if(!message||!button)return;
-    if(newPassword.length<8){message.className="payment-message show error";message.textContent="Please use at least 8 characters for your withdrawal password.";return;}
+    if(!/^[0-9]{8}$/.test(newPassword)){message.className="payment-message show error";message.textContent="Please enter your 8-digit PIN.";document.getElementById("bhWithdrawalNewPassword")?.focus();return;}
     button.disabled=true;button.textContent="SAVING SECURELY…";
     message.className="payment-message show";message.textContent="Saving your withdrawal password securely…";
     try{
@@ -5229,7 +5242,7 @@ async function saveWithdrawalPassword(){
         document.getElementById("bhWithdrawalNewPassword").value="";
         document.getElementById("bhWithdrawalCurrentPassword").value="";
         message.className="payment-message show success";
-        message.textContent="✓ Your withdrawal password has been saved successfully. Keep it private.";
+        message.textContent="✓ PIN saved securely. Keep it private.";
     }catch(e){message.className="payment-message show error";message.textContent=e.message||"Could not save withdrawal password. Please try again.";}
     finally{button.disabled=false;button.textContent="SAVE / CHANGE WITHDRAWAL PASSWORD";}
 }
@@ -5243,7 +5256,7 @@ async function requestWithdrawalPasswordReset(){
         const {error}=await supabaseClient.rpc("request_withdrawal_password_reset");
         if(error)throw error;
         message.className="payment-message show success";
-        message.textContent="✓ Your request has been submitted. An authorized administrator must review it and set a temporary password. You cannot reset it yourself.";
+        message.textContent="✓ Reset request sent. An administrator must verify you and issue a temporary PIN.";
     }catch(e){message.className="payment-message show error";message.textContent=e.message||"Could not submit reset request. Please try again.";}
     finally{button.disabled=false;button.textContent="REQUEST ADMINISTRATOR RESET";}
 }
@@ -5269,7 +5282,7 @@ async function submitPaymentRequestInternal(){
     }
     if(!Number.isFinite(amount)||amount<=0){showPaymentMessage("error","Please enter a valid amount.");return}
     if(type==="Deposit"&&amount<MIN_DEPOSIT){showPaymentMessage("error","The minimum deposit request is "+MIN_DEPOSIT+" ETB.");return}
-    if(type==="Withdrawal"&&withdrawalPassword.length<8){showPaymentMessage("error","Enter your withdrawal password (at least 8 characters).");document.getElementById("bhWithdrawalSubmitPassword")?.focus();return}
+    if(type==="Withdrawal"&&!/^[0-9]{8}$/.test(withdrawalPassword)){showPaymentMessage("error","Please enter your 8-digit withdrawal PIN.");document.getElementById("bhWithdrawalSubmitPassword")?.focus();return}
     if(type==="Withdrawal"&&amount<MIN_WITHDRAWAL){showPaymentMessage("error","The minimum withdrawal request is "+MIN_WITHDRAWAL+" ETB.");return}
     if(type==="Withdrawal"&&amount>MAX_DAILY_WITHDRAWAL){showPaymentMessage("error","The maximum daily withdrawal request is "+MAX_DAILY_WITHDRAWAL.toLocaleString("en-US")+" ETB.");return}
     if(type==="Deposit"&&!method){showPaymentMessage("error","Please select a deposit payment method.");return}
