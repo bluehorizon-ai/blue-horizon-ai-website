@@ -3434,7 +3434,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="page" id="tasks">
     <h2 class="page-title">Daily Tasks</h2><p class="page-description">View published tasks, tick that you have seen the video, and submit your screenshot proof for owner review.</p>
     <div class="bank-hero"><h3>BLUE HORIZON AI TASK CENTER</h3><p>Watch the task video, tick "I have seen the video", and upload a screenshot as proof to submit to the owner.</p></div>
-    <section class="panel bh-daily-task-counter" aria-live="polite" style="margin:0 0 16px;padding:16px;border:1px solid rgba(212,182,107,.38);background:linear-gradient(135deg,rgba(9,24,47,.98),rgba(16,36,71,.96));color:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(7,19,43,.12)">
+    <section class="panel bh-daily-task-counter" aria-live="polite" style="margin:0 0 16px;padding:16px;border:1px solid rgba(212,182,107,.55)!important;background:linear-gradient(135deg,#09182f,#102447 68%,#123d60)!important;color:#fff!important;border-radius:18px;box-shadow:0 12px 30px rgba(7,19,43,.22)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
         <div><div style="font-size:10px;font-weight:900;letter-spacing:1.5px;color:#d4b66b">DAILY PERFORMANCE</div><h3 style="margin:4px 0 0;color:#fff;font-size:17px">Today's Task Overview</h3></div>
         <span id="dailyTaskCounterDate" style="font-size:11px;color:#d9e2f1">Ethiopia time · Today</span>
@@ -5005,12 +5005,18 @@ async function loadTasks(){
 
         // Daily counter: count only assignments whose assigned_date (or assigned_at
         // fallback) falls on today's Ethiopia calendar date.
-        const todayEthiopia=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Addis_Ababa",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        const ethiopiaDateKey=value=>{
+            const date=value instanceof Date?value:new Date(value);
+            if(!Number.isFinite(date.getTime()))return "";
+            const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Africa/Addis_Ababa",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);
+            const part=name=>parts.find(item=>item.type===name)?.value||"";
+            return part("year")+"-"+part("month")+"-"+part("day");
+        };
+        const todayEthiopia=ethiopiaDateKey(new Date());
         const assignedOnDate=row=>{
             const explicitDate=String(row.assigned_date||"").slice(0,10);
             if(/^\\d{4}-\\d{2}-\\d{2}$/.test(explicitDate))return explicitDate===todayEthiopia;
-            if(!row.assigned_at)return false;
-            return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Addis_Ababa",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(row.assigned_at))===todayEthiopia;
+            return !!row.assigned_at&&ethiopiaDateKey(row.assigned_at)===todayEthiopia;
         };
         const todaysAssignments=assignments.filter(assignedOnDate);
         const todaysTaskIds=new Set(todaysAssignments.map(row=>String(row.task_id)));
