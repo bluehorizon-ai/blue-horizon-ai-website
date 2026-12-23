@@ -2991,6 +2991,73 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:600px){.bh-password-toggle-title{font-size:20px}.bh-password-toggle-subtitle{font-size:11px}.bh-password-chevron{flex-basis:30px;width:30px;height:30px}}
 </style>
 
+
+
+<style id="bh-password-panels-identical-theme">
+/* Match the Withdrawal Password panel to Registration / Login Password. */
+#withdrawalPasswordPanel{
+  position:relative!important;
+  margin:12px 0 0!important;
+  padding:15px!important;
+  border:1px solid rgba(160,219,244,.3)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(7,25,49,.88),rgba(8,57,83,.88))!important;
+  box-shadow:0 8px 22px rgba(0,13,35,.2),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  color:#f4fbff!important;
+}
+#withdrawalPasswordPanel:before{
+  content:none!important;
+}
+#withdrawalPasswordPanel .bh-password-card-title{
+  display:flex!important;align-items:flex-start!important;gap:10px!important;margin-bottom:13px!important;
+}
+#withdrawalPasswordPanel .bh-password-card-title h3{
+  margin:0 0 4px!important;color:#fff!important;font-size:16px!important;
+  line-height:1.3!important;font-weight:850!important;letter-spacing:-.2px!important;
+}
+#withdrawalPasswordPanel .bh-password-card-title p{
+  margin:0!important;color:#c9e2f0!important;font-size:11px!important;line-height:1.5!important;
+}
+#withdrawalPasswordPanel .payment-field{margin:0 0 10px!important;}
+#withdrawalPasswordPanel .payment-field label{
+  display:block!important;color:#aee5fa!important;font-size:9px!important;font-weight:800!important;
+  letter-spacing:.8px!important;margin:0 0 5px!important;
+}
+#withdrawalPasswordPanel .payment-field input{
+  box-sizing:border-box!important;width:100%!important;min-height:42px!important;padding:10px 12px!important;
+  border:1px solid #9acde2!important;border-radius:10px!important;background:#f7fcff!important;
+  color:#102b49!important;font-size:13px!important;font-weight:600!important;
+}
+#withdrawalPasswordPanel .payment-field input:focus{outline:2px solid #64d9ed!important;outline-offset:2px!important;}
+#withdrawalPasswordPanel .bh-security-action{
+  display:block!important;width:100%!important;min-height:41px!important;margin:8px 0 0!important;
+  padding:10px 12px!important;border:1px solid rgba(207,245,255,.5)!important;border-radius:10px!important;
+  background:linear-gradient(105deg,#bca064,#e9d9ad 55%,#f4e8c9)!important;color:#102b49!important;
+  font-size:10px!important;font-weight:900!important;letter-spacing:.45px!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.16)!important;cursor:pointer!important;
+}
+#withdrawalPasswordPanel #bhRequestWithdrawalReset{
+  background:linear-gradient(110deg,#124c70,#167d98)!important;color:#effbff!important;
+  border-color:rgba(141,224,245,.45)!important;
+}
+#withdrawalPasswordPanel .bh-security-message{
+  color:#eaf5ff!important;font-size:11px!important;line-height:1.45!important;
+  padding:8px 10px!important;margin:9px 0 0!important;border-radius:9px!important;
+}
+#withdrawalPasswordPanel .bh-security-message.success{
+  background:rgba(19,160,112,.16)!important;color:#d5ffed!important;border:1px solid rgba(91,224,177,.35)!important;
+}
+#withdrawalPasswordPanel .bh-security-message.error{
+  background:rgba(239,68,68,.13)!important;color:#ffe1e1!important;border:1px solid rgba(255,130,130,.35)!important;
+}
+@media(max-width:600px){
+  #withdrawalPasswordPanel{padding:15px!important;border-radius:15px!important;}
+  #withdrawalPasswordPanel .bh-password-card-title h3{font-size:16px!important;line-height:1.3!important;}
+  #withdrawalPasswordPanel .payment-field input{min-height:42px!important;font-size:13px!important;}
+  #withdrawalPasswordPanel .bh-security-action{min-height:41px!important;font-size:10px!important;}
+}
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -3093,7 +3160,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="bh-security-message" id="bhLoginPasswordMessage" role="status" aria-live="polite"></div>
         <p class="bh-security-note">For security, your existing password cannot be displayed or recovered. You can change it after confirming your current password.</p>
       </div>
-      <div class="payment-panel bh-password-card" id="withdrawalPasswordPanel">
+      <div class="bh-password-card bh-login-password-card" id="withdrawalPasswordPanel">
         <div class="bh-password-card-title"><span class="bh-password-symbol">⌑</span><div><h3>Withdrawal Password · 8-Digit PIN</h3><p>Set or change the separate PIN required to submit withdrawals. Forgot it? Request an administrator reset.</p></div></div>
         <div class="payment-field"><label for="bhWithdrawalNewPassword">NEW 8-DIGIT PIN</label><input type="password" id="bhWithdrawalNewPassword" minlength="8" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="new-password" placeholder="Enter 8 digits" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
         <div class="payment-field"><label for="bhWithdrawalConfirmPassword">CONFIRM NEW PIN</label><input type="password" id="bhWithdrawalConfirmPassword" minlength="8" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="new-password" placeholder="Re-enter the same 8 digits" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
