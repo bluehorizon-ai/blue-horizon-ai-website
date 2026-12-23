@@ -10576,6 +10576,70 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
   text-shadow: none !important;
 }
 </style>
+
+
+/* Blue Horizon AI — premium midnight Program Highlights modal */
+<style id="bh-program-modal-midnight">
+#programModal.program-overlay{
+  background:rgba(1,5,13,.88)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(125%)!important;
+  backdrop-filter:blur(18px) saturate(125%)!important;
+  padding:clamp(8px,2.5vw,18px)!important;
+}
+#programModal .program-modal{
+  color:#edf2fb!important;
+  background:radial-gradient(ellipse at 50% -18%,rgba(205,164,77,.16),transparent 44%),linear-gradient(155deg,#101722 0%,#080d16 52%,#111722 100%)!important;
+  border:1px solid rgba(219,183,105,.62)!important;
+  border-radius:25px!important;
+  box-shadow:0 34px 100px rgba(0,0,0,.72),0 0 0 1px rgba(255,226,164,.08),0 0 38px rgba(191,147,58,.14)!important;
+  scrollbar-color:#a9823d #111722!important;
+  transform-origin:50% 58%!important;
+}
+#programModal.open .program-modal{animation:bhProgramModalEnter .62s cubic-bezier(.16,1,.3,1) both!important}
+#programModal.closing .program-modal{animation:bhProgramModalExit .22s ease-in both!important}
+#programModal .program-header{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  background:radial-gradient(circle at 88% 14%,rgba(231,194,112,.22),transparent 36%),linear-gradient(132deg,#050a12 0%,#111d2b 56%,#302613 120%)!important;
+  border:1px solid rgba(224,190,118,.42)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 13px 32px rgba(0,0,0,.25)!important;
+}
+#programModal .program-header:before{content:"";position:absolute;z-index:-1;inset:auto -28% -72% 34%;height:190px;border:1px solid rgba(236,205,137,.18);border-radius:50%;box-shadow:0 0 0 18px rgba(236,205,137,.035),0 0 0 38px rgba(236,205,137,.025);pointer-events:none}
+#programModal .program-header h2{font-family:Inter,"Segoe UI",system-ui,sans-serif!important;letter-spacing:.045em!important;font-weight:950!important;text-shadow:0 3px 18px rgba(0,0,0,.5)!important}
+#programModal .program-header p:first-of-type{background:linear-gradient(110deg,rgba(215,177,98,.2),rgba(255,255,255,.045))!important;border-color:rgba(232,202,143,.58)!important;color:#f5d99e!important;letter-spacing:.19em!important}
+#programModal .program-header p:last-of-type{color:#d4deea!important;font-weight:520!important;letter-spacing:.005em!important}
+#programModal .program-item,
+#programModal .program-item.highlight-withdrawal,
+#programModal .program-item.highlight-timing{
+  background:linear-gradient(125deg,rgba(25,34,47,.98),rgba(13,20,30,.98))!important;
+  border:1px solid rgba(198,164,96,.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 9px 22px rgba(0,0,0,.22)!important;
+}
+#programModal .program-item:before{background:linear-gradient(180deg,#f4dfaa,#b88935,#f4dfaa)!important}
+#programModal .program-item:after{background:radial-gradient(circle,rgba(219,180,99,.12),transparent 70%)!important}
+#programModal .program-item h3,
+#programModal .program-item.highlight-withdrawal h3,
+#programModal .program-item.highlight-timing h3{color:#f4dfb0!important;font-family:Inter,"Segoe UI",system-ui,sans-serif!important;font-weight:850!important;letter-spacing:.005em!important}
+#programModal .program-item p,
+#programModal .program-item.highlight-withdrawal p,
+#programModal .program-item.highlight-timing p{color:#c0cad8!important;font-weight:450!important;line-height:1.7!important}
+#programModal .program-item .emoji,
+#programModal .program-item.highlight-withdrawal .emoji,
+#programModal .program-item.highlight-timing .emoji{
+  background:linear-gradient(145deg,#f8e9bf 0%,#d9b56b 52%,#8c682b 100%)!important;
+  color:#17202b!important;box-shadow:0 7px 18px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+#programModal .program-disclaimer{background:rgba(191,148,64,.09)!important;border:1px solid rgba(214,177,101,.3)!important;color:#d4dbe5!important;border-radius:14px!important}
+#programModal .program-disclaimer strong{color:#f0d49a!important}
+#programModal .modal-close{background:linear-gradient(145deg,#f7e7bd,#c49a4c)!important;color:#101722!important;border:1px solid rgba(255,231,180,.72)!important;box-shadow:0 7px 20px rgba(0,0,0,.45),0 0 16px rgba(210,171,88,.14)!important}
+#programModal .continue-button{background:linear-gradient(110deg,#f2dfb2,#c59a4d 55%,#8d6729)!important;color:#111722!important;border:1px solid rgba(255,235,190,.7)!important;box-shadow:0 9px 22px rgba(0,0,0,.32)!important;font-weight:900!important;letter-spacing:.07em!important}
+#programModal .program-modal::-webkit-scrollbar-track{background:#111722!important}
+#programModal .program-modal::-webkit-scrollbar-thumb{background:linear-gradient(#f0d99f,#9b742f)!important;border-radius:9px!important}
+@keyframes bhProgramModalEnter{0%{opacity:0;transform:translateY(34px) scale(.94);filter:blur(7px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes bhProgramModalExit{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(15px) scale(.975)}}
+@media(max-width:600px){#programModal.program-overlay{align-items:center!important;padding:8px!important}#programModal .program-modal{max-height:84dvh!important;padding:12px!important;border-radius:22px!important}#programModal .program-header{padding:18px 15px!important}#programModal .program-item{padding:13px 11px!important}}
+@media(prefers-reduced-motion:reduce){#programModal.open .program-modal,#programModal.closing .program-modal{animation:none!important}}
+</style>
+
 </body>
                                                     </html>
 <style id="bh-support-brand-refresh">
