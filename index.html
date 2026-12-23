@@ -3434,6 +3434,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="page" id="tasks">
     <h2 class="page-title">Daily Tasks</h2><p class="page-description">View published tasks, tick that you have seen the video, and submit your screenshot proof for owner review.</p>
     <div class="bank-hero"><h3>BLUE HORIZON AI TASK CENTER</h3><p>Watch the task video, tick "I have seen the video", and upload a screenshot as proof to submit to the owner.</p></div>
+    <section class="panel bh-daily-task-counter" aria-live="polite" style="margin:0 0 16px;padding:16px;border:1px solid rgba(212,182,107,.38);background:linear-gradient(135deg,rgba(9,24,47,.98),rgba(16,36,71,.96));color:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(7,19,43,.12)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div><div style="font-size:10px;font-weight:900;letter-spacing:1.5px;color:#d4b66b">DAILY PERFORMANCE</div><h3 style="margin:4px 0 0;color:#fff;font-size:17px">Today's Task Overview</h3></div>
+        <span id="dailyTaskCounterDate" style="font-size:11px;color:#d9e2f1">Ethiopia time · Today</span>
+      </div>
+      <div id="dailyTaskCounter" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+        <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.08)"> <div style="font-size:10px;color:#c9d5e7;font-weight:800">TASKS ASSIGNED</div><strong style="display:block;font-size:25px;color:#fff;margin-top:3px">—</strong></div>
+        <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.08)"><div style="font-size:10px;color:#c9d5e7;font-weight:800">COMPLETED</div><strong style="display:block;font-size:25px;color:#76e0a0;margin-top:3px">—</strong></div>
+        <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.08)"><div style="font-size:10px;color:#c9d5e7;font-weight:800">PENDING APPROVAL</div><strong style="display:block;font-size:25px;color:#f4d477;margin-top:3px">—</strong></div>
+        <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.08)"><div style="font-size:10px;color:#c9d5e7;font-weight:800">REJECTED</div><strong style="display:block;font-size:25px;color:#ff9292;margin-top:3px">—</strong></div>
+      </div>
+      <div style="font-size:11px;color:#c9d5e7;margin-top:10px">Only tasks assigned today are counted. Submitted tasks remain pending until management approves or rejects them.</div>
+    </section>
     <div class="task-toolbar"><div><strong class="bh-available-tasks-title">AVAILABLE TASKS</strong><div class="task-count" id="taskCount">Loading tasks...</div></div><button class="task-refresh" id="taskRefreshButton" onclick="loadTasks()">&#8635; REFRESH TASKS</button></div>
     <div class="task-file-hint" id="memberTaskScheduleHint" style="margin:0 0 12px">Loading member task schedule...</div>
     <div id="taskList"><div class="task-loading">Loading published tasks...</div></div>
@@ -4989,6 +5002,41 @@ async function loadTasks(){
         if(allSubsError)throw allSubsError;
         const allSubRows=allSubs||[];
         const statCounts={assigned:assignments.length,completed:allSubRows.filter(x=>String(x.status).toUpperCase()==="APPROVED").length,pending:allSubRows.filter(x=>String(x.status).toUpperCase()==="PENDING").length,rejected:allSubRows.filter(x=>["REJECTED","DECLINED"].includes(String(x.status).toUpperCase())).length};
+
+        // Daily counter: count only assignments whose assigned_date (or assigned_at
+        // fallback) falls on today's Ethiopia calendar date.
+        const todayEthiopia=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Addis_Ababa",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+        const assignedOnDate=row=>{
+            const explicitDate=String(row.assigned_date||"").slice(0,10);
+            if(/^\\d{4}-\\d{2}-\\d{2}$/.test(explicitDate))return explicitDate===todayEthiopia;
+            if(!row.assigned_at)return false;
+            return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Addis_Ababa",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(row.assigned_at))===todayEthiopia;
+        };
+        const todaysAssignments=assignments.filter(assignedOnDate);
+        const todaysTaskIds=new Set(todaysAssignments.map(row=>String(row.task_id)));
+        const latestSubmissionByTask=new Map();
+        allSubRows.forEach(row=>{
+            const key=String(row.task_id);
+            if(!todaysTaskIds.has(key))return;
+            const existing=latestSubmissionByTask.get(key);
+            if(!existing||new Date(row.submitted_at||0).getTime()>new Date(existing.submitted_at||0).getTime())latestSubmissionByTask.set(key,row);
+        });
+        const dailyCounts={assigned:todaysAssignments.length,completed:0,pending:0,rejected:0};
+        latestSubmissionByTask.forEach(row=>{
+            const status=String(row.status||"").toUpperCase();
+            if(status==="APPROVED")dailyCounts.completed++;
+            else if(status==="PENDING")dailyCounts.pending++;
+            else if(["REJECTED","DECLINED"].includes(status))dailyCounts.rejected++;
+        });
+        const dailyStatsBox=document.getElementById("dailyTaskCounter");
+        if(dailyStatsBox)dailyStatsBox.innerHTML=[
+            ["TASKS ASSIGNED",dailyCounts.assigned,"#ffffff"],
+            ["COMPLETED",dailyCounts.completed,"#76e0a0"],
+            ["PENDING APPROVAL",dailyCounts.pending,"#f4d477"],
+            ["REJECTED",dailyCounts.rejected,"#ff9292"]
+        ].map(([label,value,color])=>'<div style="padding:12px;border-radius:12px;background:rgba(255,255,255,.08)"><div style="font-size:10px;color:#c9d5e7;font-weight:800">'+label+'</div><strong style="display:block;font-size:25px;color:'+color+';margin-top:3px">'+value+'</strong></div>').join("");
+        const dailyDateLabel=document.getElementById("dailyTaskCounterDate");
+        if(dailyDateLabel)dailyDateLabel.textContent="Ethiopia time · "+todayEthiopia;
         const statsBox=document.getElementById("taskHistoryStats");
         if(statsBox)statsBox.innerHTML=[ ["ASSIGNED",statCounts.assigned],["COMPLETED",statCounts.completed],["PENDING",statCounts.pending],["REJECTED",statCounts.rejected] ].map(([label,value])=>'<div class="panel" style="padding:13px;text-align:center"><div style="font-size:10px;font-weight:850;letter-spacing:.7px;color:#9b7a36">'+label+'</div><strong style="display:block;font-size:24px;color:#102447;margin-top:5px">'+value+'</strong></div>').join("");
         const taskNameById=new Map((tasks||[]).map(t=>[String(t.id),t.title||"Task"]));
@@ -5457,10 +5505,11 @@ async function requestWithdrawalPasswordReset(){
     button.disabled=true;button.textContent="SENDING…";
     message.className="bh-security-message show";message.textContent="Submitting your request to management…";
     try{
-        const {error}=await supabaseClient.rpc("request_withdrawal_password_reset");
+        const {data,error}=await supabaseClient.rpc("request_withdrawal_password_reset");
         if(error)throw error;
+        if(data && data.success===false)throw new Error(data.message||"Your reset request could not be submitted.");
         message.className="bh-security-message show success";
-        message.textContent="✓ Your withdrawal-password reset request was successfully submitted to management. An administrator will review it and issue a temporary PIN after verification.";
+        message.textContent="✓ Your withdrawal-password reset request was successfully submitted to management."+(data?.request_id?" Request #"+data.request_id+".":"")+" An administrator will review it and issue a temporary PIN after verification.";
     }catch(e){message.className="bh-security-message show error";message.textContent=e.message||"Could not submit reset request. Please try again.";}
     finally{button.disabled=false;button.textContent="REQUEST ADMINISTRATOR RESET";}
 }
