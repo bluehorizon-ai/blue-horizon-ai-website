@@ -2966,6 +2966,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .bh-security-message,.bh-password-card .payment-message{display:none;margin:10px 0 0;padding:9px 11px;border-radius:9px;font-size:11px;line-height:1.5;color:#effbff}.bh-security-message.show,.bh-password-card .payment-message.show{display:block}.bh-security-message.success,.bh-password-card .payment-message.success{background:rgba(20,145,105,.2);border:1px solid rgba(114,231,190,.4);color:#d9ffed}.bh-security-message.error,.bh-password-card .payment-message.error{background:rgba(190,55,65,.2);border:1px solid rgba(255,157,157,.4);color:#ffe7e7}.bh-security-note{margin:10px 0 0;color:#b8d5e5;font-size:10px;line-height:1.5}
 #withdrawalPasswordPanel:before{background:linear-gradient(90deg,#8edfff,#e6d39c,#6ee7e7)!important}#withdrawalPasswordPanel h3{color:#fff!important}#withdrawalPasswordPanel .payment-description{color:#c9e2f0!important}#withdrawalPasswordPanel .payment-field label{color:#aee5fa!important}#withdrawalPasswordPanel .payment-field input{background:#f7fcff!important;color:#102b49!important;border-color:#9acde2!important}#withdrawalPasswordPanel .payment-submit:not(#bhRequestWithdrawalReset){background:linear-gradient(105deg,#bca064,#e9d9ad 55%,#f4e8c9)!important;color:#102b49!important;border-color:rgba(207,245,255,.5)!important}#withdrawalPasswordPanel .payment-message{display:none}#withdrawalPasswordPanel .payment-message.show{display:block}
 @media(max-width:600px){.bh-password-center{padding:13px;margin-top:13px;border-radius:16px}.bh-password-card{padding:12px!important;border-radius:12px!important}.bh-password-card-title h3{font-size:14px!important}.bh-password-card .payment-field input{min-height:40px;font-size:12px}.bh-security-action,.bh-password-card .payment-submit{min-height:39px;font-size:9px}}
+.bh-password-toggle{position:relative;z-index:1;display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.bh-password-toggle:focus-visible{outline:2px solid #a9e4ff;outline-offset:5px;border-radius:10px}
+.bh-password-center-head{display:block;margin:0!important}
+.bh-password-toggle-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bh-password-toggle-title{display:block;color:#fff;font-size:clamp(20px,4vw,27px);font-weight:900;letter-spacing:-.7px;line-height:1.2}
+.bh-password-toggle-subtitle{display:block;margin-top:6px;color:#d0e8f6;font-size:12px;font-weight:500;line-height:1.55}
+.bh-password-chevron{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(184,231,250,.4);border-radius:50%;background:rgba(4,35,62,.35);color:#e9faff;font-size:23px;line-height:1;transition:transform .22s ease,background .22s ease}
+.bh-password-toggle[aria-expanded="true"] .bh-password-chevron{transform:rotate(180deg);background:rgba(93,207,225,.2)}
+.bh-password-content{position:relative;margin-top:14px;animation:bhPasswordReveal .22s ease-out}
+.bh-password-content[hidden]{display:none!important}
+@keyframes bhPasswordReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.bh-password-card .bh-security-action{font-family:inherit;font-size:10px;font-weight:900;letter-spacing:.45px}
+.bh-password-card .bh-security-secondary{background:linear-gradient(110deg,#124c70,#167d98)!important;color:#effbff!important;border-color:rgba(141,224,245,.45)!important}
+.bh-password-card .bh-security-message{display:none}
+.bh-password-card .bh-security-message.show{display:block}
+@media(max-width:600px){.bh-password-toggle-title{font-size:20px}.bh-password-toggle-subtitle{font-size:11px}.bh-password-chevron{flex-basis:30px;width:30px;height:30px}}
 </style>
 
 </head>
@@ -3054,11 +3070,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="premium-stat-card balance-card"><div class="premium-stat-top"><span>ACCOUNT BALANCE</span><div class="balance-card-actions"><button type="button" class="balance-sync-pill" id="cardSyncBtn" onclick="syncBalanceNow()" title="Sync live balance" aria-label="Sync live balance"><span>&#8635;</span></button><button type="button" class="balance-toggle-btn" id="balanceToggleBtn" onclick="toggleBalanceVisibility()" aria-label="Hide or show account balance" aria-pressed="false"><span id="balanceToggleIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span><span id="balanceToggleLabel">Hide</span></button><span class="premium-stat-icon">&#9671;</span></div></div><h2 id="homeBalance" data-raw-balance="">0.00 ETB</h2><p id="homeBalanceCaption">Total account balance</p><div id="homeBalanceBreakdown" style="position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22);font-size:11px;line-height:1.5"><div><span style="display:block;color:#c8dcff;font-weight:700">AVAILABLE TO USE</span><strong id="homeAvailableBalance" style="display:block;color:#86efac;font-size:14px">0.00 ETB</strong></div><div><span style="display:block;color:#c8dcff;font-weight:700">RESTRICTED</span><strong id="homeRestrictedBalance" style="display:block;color:#ffe49e;font-size:14px">0.00 ETB</strong></div><div id="homeBalanceLockStatus" role="status" aria-live="polite">&#128274; YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT</div></div></div><script>(function(){try{var raw=localStorage.getItem("bh_instant_profile_cache");if(!raw)return;var c=JSON.parse(raw);if(!c||typeof c!=="object")return;var b=Math.max(0,Number(c.balance||0));var r=Math.min(b,Math.max(0,Number(c.restrictedBalance)||0));var a=Math.max(0,b-r);var h=c.userId&&localStorage.getItem("bh_hide_balance_"+c.userId)==="1";var el=document.getElementById("homeBalance");if(el){el.dataset.rawBalance=String(b);el.textContent=h?"******":a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";}var av=document.getElementById("homeAvailableBalance");var re=document.getElementById("homeRestrictedBalance");if(av)av.textContent=a.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";if(re)re.textContent=r.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ETB";var lock=document.getElementById("homeBalanceLockStatus");if(lock&&c.balanceLocked){lock.classList.add("is-locked");lock.textContent="🔒 YOUR ENTIRE BALANCE IS LOCKED BY MANAGEMENT. CONTACT SUPPORT FOR ASSISTANCE.";}if(c.caption){var cap=document.getElementById("homeBalanceCaption");if(cap)cap.textContent=c.caption;}if(c.levelsLabel){var lvlEl=document.getElementById("homeLevel");if(lvlEl)lvlEl.textContent=c.levelsLabel;}if(c.status){var stEl=document.getElementById("homeStatus");if(stEl)stEl.textContent=c.status;}if(c.fullName){var wn=document.getElementById("welcomeName");if(wn)wn.textContent=c.fullName;}}catch(_e){}})();</script>
     </div>
     <section class="bh-password-center" id="passwordSecurityCenter" aria-labelledby="passwordSecurityTitle">
-      <div class="bh-password-center-head">
-        <span class="bh-password-kicker">BLUE HORIZON AI · ACCOUNT PROTECTION</span>
-        <h2 id="passwordSecurityTitle">Password Security Center</h2>
-        <p>Manage your login password and your separate withdrawal PIN securely.</p>
-      </div>
+      <button type="button" class="bh-password-toggle" id="passwordSecurityToggle" aria-expanded="false" aria-controls="passwordSecurityContent" onclick="togglePasswordSecurityCenter(this)">
+        <span class="bh-password-center-head">
+          <span class="bh-password-kicker">BLUE HORIZON AI · ACCOUNT PROTECTION</span>
+          <span class="bh-password-toggle-title-row"><span><span class="bh-password-toggle-title" id="passwordSecurityTitle">Password Security Center</span><span class="bh-password-toggle-subtitle">Manage your login password and withdrawal PIN securely.</span></span><span class="bh-password-chevron" aria-hidden="true">⌄</span></span>
+        </span>
+      </button>
+      <div class="bh-password-content" id="passwordSecurityContent" hidden>
       <div class="bh-password-card bh-login-password-card" id="loginPasswordPanel">
         <div class="bh-password-card-title"><span class="bh-password-symbol">⌑</span><div><h3>Registration / Login Password</h3><p>Change the password you use to sign in to your member account.</p></div></div>
         <div class="payment-field"><label for="bhLoginCurrentPassword">CURRENT LOGIN PASSWORD</label><input type="password" id="bhLoginCurrentPassword" autocomplete="current-password" placeholder="Enter your current password"></div>
@@ -3073,9 +3091,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="payment-field"><label for="bhWithdrawalNewPassword">NEW 8-DIGIT PIN</label><input type="password" id="bhWithdrawalNewPassword" minlength="8" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="new-password" placeholder="Enter 8 digits" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
         <div class="payment-field"><label for="bhWithdrawalConfirmPassword">CONFIRM NEW PIN</label><input type="password" id="bhWithdrawalConfirmPassword" minlength="8" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="new-password" placeholder="Re-enter the same 8 digits" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
         <div class="payment-field"><label for="bhWithdrawalCurrentPassword">CURRENT PIN (WHEN CHANGING)</label><input type="password" id="bhWithdrawalCurrentPassword" maxlength="8" inputmode="numeric" pattern="[0-9]{8}" autocomplete="current-password" placeholder="Current 8-digit PIN" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,8)"></div>
-        <button type="button" class="payment-submit" id="bhSaveWithdrawalPassword" onclick="saveWithdrawalPassword()">SAVE / CHANGE WITHDRAWAL PIN</button>
-        <button type="button" class="payment-submit" id="bhRequestWithdrawalReset" onclick="requestWithdrawalPasswordReset()">REQUEST ADMINISTRATOR RESET</button>
-        <div class="payment-message" id="bhWithdrawalPasswordMessage" role="status" aria-live="polite"></div>
+        <button type="button" class="bh-security-action" id="bhSaveWithdrawalPassword" onclick="saveWithdrawalPassword()">SAVE / CHANGE WITHDRAWAL PIN</button>
+        <button type="button" class="bh-security-action bh-security-secondary" id="bhRequestWithdrawalReset" onclick="requestWithdrawalPasswordReset()">REQUEST ADMINISTRATOR RESET</button>
+        <div class="bh-security-message" id="bhWithdrawalPasswordMessage" role="status" aria-live="polite"></div>
+      </div>
       </div>
     </section>
     <section id="dailyCheckinCard" class="daily-checkin-card" aria-labelledby="dailyCheckinTitle">
@@ -5299,6 +5318,14 @@ async function submitPaymentRequest(){
     try{return await paymentRequestInFlight;}
     finally{paymentRequestInFlight=null;}
 }
+function togglePasswordSecurityCenter(button){
+    const content=document.getElementById("passwordSecurityContent");
+    if(!button||!content)return;
+    const willOpen=button.getAttribute("aria-expanded")!=="true";
+    button.setAttribute("aria-expanded",willOpen?"true":"false");
+    content.hidden=!willOpen;
+}
+
 async function saveLoginPassword(){
     const message=document.getElementById("bhLoginPasswordMessage");
     const button=document.getElementById("bhSaveLoginPassword");
