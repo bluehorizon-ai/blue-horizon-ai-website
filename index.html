@@ -8210,6 +8210,25 @@ async function loadBHTickerSettings(){
     const {data,error}=await supabaseClient.from("member_ticker_settings").select("duration_seconds,background_color,border_color,text_color,badge_background_color,badge_text_color,live_text_color,border_width").eq("id",1).maybeSingle();
     if(error)throw error;applyBHTickerAppearance(data);return data;
 }
+function getBHTickerReadingDuration(runner, configuredSeconds){
+    const base=Math.max(6,Math.min(90,Number(configuredSeconds)||26));
+    if(!runner)return base;
+    // The runner contains two identical copies. The animation travels one copy
+    // per loop, so calculate time from the real rendered message width instead
+    // of forcing short and long messages to use the same duration.
+    const oneMessageWidth=Math.max(0,runner.scrollWidth/2);
+    const comfortablePixelsPerSecond=32;
+    const readingSeconds=oneMessageWidth/comfortablePixelsPerSecond;
+    return Math.max(base,readingSeconds,20);
+}
+function applyBHTickerFlowSpeed(runner, configuredSeconds){
+    if(!runner)return;
+    const duration=getBHTickerReadingDuration(runner,configuredSeconds);
+    // !important also prevents the site's reduced-motion CSS from collapsing
+    // the ticker animation to a fraction of a second on some mobile devices.
+    runner.style.setProperty("animation",`bhTickerFlow ${duration}s linear infinite`,"important");
+    runner.dataset.durationSeconds=String(Math.ceil(duration));
+}
 function renderBHTickerMessage(row){
     const message=bhTickerEscape(row.message||"");
     const type=String(row.type||"general").toLowerCase();
@@ -8253,11 +8272,10 @@ async function loadMemberTicker(){
         let duration=26;
         const speedResult=await loadBHTickerSettings();
         if(Number.isFinite(Number(speedResult?.duration_seconds))){duration=Math.max(6,Math.min(90,Number(speedResult.duration_seconds)));}
-        runner.style.animationDuration=duration+"s";
-        runner.dataset.durationSeconds=String(duration);
-        // Keep the marquee continuously smooth; duration changes are applied live.
+        // Measure after rendering and showing the ticker. Long messages receive
+        // proportionally more time so members can read the complete announcement.
         void runner.offsetWidth;
-        runner.style.animation="bhTickerFlow "+duration+"s linear infinite";
+        applyBHTickerFlowSpeed(runner,duration);
     }catch(error){
         console.warn("Ticker could not load:",error);
         runner.innerHTML='<span class="bh-ticker-copy">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span><span class="bh-ticker-copy" aria-hidden="true">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span>';
@@ -8311,7 +8329,7 @@ function startBHTickerRealtime(){
             const settings=payload.new||{};applyBHTickerAppearance(settings);
             const seconds=Math.max(6,Math.min(90,Number(settings.duration_seconds)||26));
             const runner=document.getElementById("bhTickerRunner");
-            if(runner&&runner.querySelector(".bh-ticker-copy")){runner.style.animationDuration=seconds+"s";runner.dataset.durationSeconds=String(seconds);}
+            if(runner&&runner.querySelector(".bh-ticker-copy"))applyBHTickerFlowSpeed(runner,seconds);
         })
         .subscribe(status=>{
             window.bhTickerRealtimeStatus=status;
