@@ -7010,6 +7010,11 @@ async function loadDashboard(){
         document.getElementById("loading").style.display="none";
         document.getElementById("dashboardContent").style.display="block";
 
+        // Start/retry the ticker only after the authenticated dashboard is visible.
+        // The earlier session-level call can run before account validation and the
+        // dashboard's first paint; this second idempotent call ensures it loads.
+        setTimeout(initBHTicker,0);
+
         openProgramModal();
 
         loadAccountBalance(mergedMember, fallbackBalRow, true);
