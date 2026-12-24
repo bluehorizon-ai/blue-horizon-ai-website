@@ -11488,3 +11488,49 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{bottom:calc(10px
 #bhMemberTicker.bh-ticker{width:calc(100% - 32px)!important;max-width:720px!important;left:50%!important;right:auto!important;transform:translateX(-50%);}
 @media(max-width:520px){#bhMemberTicker.bh-ticker{width:calc(100% - 34px)!important;max-width:620px!important;left:50%!important;right:auto!important;transform:translateX(-50%);}}
 </style>
+
+
+<style id="bh-ticker-layout-repair-20261224">
+/* Keep the ticker anchored to the actual viewport, never to a dashboard section/container. */
+#bhMemberTicker.bh-ticker{
+  position:fixed !important;
+  left:14px !important; right:14px !important;
+  width:auto !important; max-width:720px !important;
+  margin-left:auto !important; margin-right:auto !important;
+  transform:none !important;
+  box-sizing:border-box !important;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
+  z-index:8998 !important;
+}
+body.bh-live-ticker-active #bhMemberTicker.bh-ticker{
+  left:14px !important;right:14px !important;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;
+}
+body.bh-live-ticker-active #bhSupportLauncher{
+  position:fixed !important;
+  right:18px !important;
+  bottom:calc(82px + env(safe-area-inset-bottom,0px)) !important;
+  z-index:9000 !important;
+}
+body.bh-live-ticker-active #bhSupportPanel{
+  z-index:9001 !important;
+}
+@media(max-width:520px){
+ #bhMemberTicker.bh-ticker{left:12px !important;right:12px !important;max-width:none !important;}
+ body.bh-live-ticker-active #bhSupportLauncher{right:12px !important;bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important;}
+}
+</style>
+<script id="bh-ticker-viewport-anchor-repair-20261224">
+(function(){
+ function anchorTicker(){
+   var ticker=document.getElementById('bhMemberTicker');
+   if(ticker && ticker.parentElement!==document.body){ document.body.appendChild(ticker); }
+   if(ticker){
+     document.body.classList.toggle('bh-live-ticker-active',ticker.classList.contains('is-visible'));
+   }
+ }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',anchorTicker,{once:true}); else anchorTicker();
+ var observer=new MutationObserver(function(){anchorTicker();});
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
