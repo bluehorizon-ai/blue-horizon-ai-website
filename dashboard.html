@@ -3235,6 +3235,9 @@ img{max-width:100%;height:auto}
   <span class="bh-ticker-label">✦ LIVE UPDATE</span>
   <div class="bh-ticker-track"><div class="bh-ticker-runner" id="bhTickerRunner"></div></div>
 </div>
+<div id="bhTickerDiagnostic" style="display:block;margin:8px 0 12px;padding:10px 12px;border:1px solid rgba(80,190,220,.35);border-radius:12px;background:rgba(7,22,48,.96);color:#d9e9f7;font:12px/1.5 Arial,sans-serif;word-break:break-word">
+ <strong style="color:#55d8ef">TICKER CONNECTION CHECK</strong><div id="bhTickerDiagnosticText" style="margin-top:5px">Checking member session and announcements…</div>
+</div>
 
 <section class="page active" id="home">
     <section class="member-overview-combined" aria-label="Member welcome and account overview">
@@ -8055,6 +8058,10 @@ function renderBHTickerMessage(row){
     const one='<span class="bh-ticker-type">'+bhTickerEscape(label)+'</span>'+message;
     return '<span class="bh-ticker-copy">'+one+'</span><span class="bh-ticker-copy" aria-hidden="true">'+one+'</span>';
 }
+function setBHTickerDiagnostic(lines){
+    const box=document.getElementById("bhTickerDiagnosticText");
+    if(box)box.innerHTML=(lines||[]).map(line=>'<div>'+bhTickerEscape(String(line))+'</div>').join("");
+}
 async function loadMemberTicker(){
     const ticker=document.getElementById("bhMemberTicker");
     const runner=document.getElementById("bhTickerRunner");
@@ -8068,9 +8075,11 @@ async function loadMemberTicker(){
             currentUser=authResult.data?.user||currentUser;
         }
         if(!currentUser?.id){
+            setBHTickerDiagnostic(["SESSION: No authenticated user returned.","Ticker cannot request member announcements."]);
             ticker.classList.remove("is-visible");
             return;
         }
+        setBHTickerDiagnostic(["SESSION USER: "+currentUser.id,"QUERY: Requesting active announcements…"]);
         const {data,error}=await supabaseClient.from("member_ticker_announcements")
             .select("id,message,type,target_user_id,created_at")
             .eq("is_active",true)
@@ -8079,6 +8088,7 @@ async function loadMemberTicker(){
         if(error)throw error;
         const rows=(data||[]).filter(row=>!row.target_user_id||String(row.target_user_id)===String(currentUser.id));
         const row=rows[0];
+        setBHTickerDiagnostic(["SESSION USER: "+currentUser.id,"QUERY: Success","ACTIVE ROWS RETURNED: "+(data||[]).length,"VISIBLE TO THIS MEMBER: "+rows.length,"SELECTED MESSAGE: "+(row?String(row.message||"").slice(0,140):"None")]);
         if(!row){
             ticker.classList.remove("is-visible");
             runner.innerHTML="";
@@ -8092,8 +8102,10 @@ async function loadMemberTicker(){
         // Restart the marquee after its content and visible layout are ready.
         void runner.offsetWidth;
         runner.style.animation="bhTickerFlow "+duration+"s linear infinite";
+        setBHTickerDiagnostic(["SESSION USER: "+currentUser.id,"QUERY: Success","VISIBLE MESSAGE: Yes","TICKER DISPLAY: "+getComputedStyle(ticker).display,"ANIMATION: "+getComputedStyle(runner).animationName,"MESSAGE: "+String(row.message||"").slice(0,140)]);
     }catch(error){
         console.warn("Ticker could not load:",error);
+        setBHTickerDiagnostic(["ERROR: "+(error.message||String(error)),"CODE: "+(error.code||"not provided"),"DETAIL: "+(error.details||"none")]);
         runner.innerHTML='<span class="bh-ticker-copy">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span><span class="bh-ticker-copy" aria-hidden="true">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span>';
         ticker.classList.add("is-visible");
         runner.style.animation="bhTickerFlow 26s linear infinite";
@@ -8141,10 +8153,13 @@ function startBHTickerRealtime(){
         .on("postgres_changes",{event:"*",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
         .subscribe();
 }
-function initBHTicker(){
-    if(!currentUser?.id)return;
+async function initBHTicker(){
+    if(!currentUser?.id){
+        try{const authResult=await supabaseClient.auth.getUser();if(!authResult.error)currentUser=authResult.data?.user||currentUser;}catch(e){setBHTickerDiagnostic(["SESSION ERROR: "+(e.message||String(e))]);}
+    }
+    if(!currentUser?.id){setBHTickerDiagnostic(["SESSION: No authenticated user found during ticker initialization."]);return;}
     initBHTickerMemberSearch();
-    void loadMemberTicker();
+    await loadMemberTicker();
     startBHTickerRealtime();
     if(!window.bhTickerRefreshTimer){
         window.bhTickerRefreshTimer=setInterval(()=>{if(!document.hidden&&currentUser)loadMemberTicker();},60000);
