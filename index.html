@@ -11743,3 +11743,36 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{
   }
 }
 </style>
+
+
+<style id="bh-yellow-label-edge-slim-track-only">
+@media (max-width: 520px) {
+  /* Move the existing yellow label right to the ticker's left inner edge. */
+  #bhMemberTicker.bh-ticker {
+    padding-left: 3px !important;
+    padding-right: 5px !important;
+    gap: 5px !important;
+    height: 54px !important;
+    min-height: 54px !important;
+  }
+  #bhMemberTicker .bh-ticker-label {
+    margin-left: 0 !important;
+    align-self: stretch !important;
+    min-height: 0 !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  /* Slim the blue scrolling-message strip without changing its text size. */
+  #bhMemberTicker .bh-ticker-track {
+    height: 100% !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+  }
+}
+@media (max-width: 360px) {
+  #bhMemberTicker.bh-ticker {
+    height: 52px !important;
+    min-height: 52px !important;
+  }
+}
+</style>
