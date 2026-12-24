@@ -1292,7 +1292,7 @@ body{
 .sidebar .nav-button.active,.sidebar .nav-button[aria-current="page"]{
   background:rgba(89,178,190,.17) !important;
   border-color:rgba(119,205,211,.28) !important;
-  color:#fff !important;
+  color:var(--bh-ticker-text,#ffffff) !important;
 }
 .sidebar .nav-button:hover{background:rgba(255,255,255,.075) !important}
 .main,.content,.page{color:#20334d}
@@ -1317,7 +1317,7 @@ body{
 .quick-actions button,.btn,.task-submit,.task-refresh{box-shadow:0 5px 14px rgba(20,61,96,.09) !important}
 .btn-primary,.task-submit,.task-refresh{
   background:linear-gradient(135deg,#245f9e,#16858e) !important;
-  border-color:transparent !important;color:#fff !important;
+  border-color:transparent !important;color:var(--bh-ticker-text,#ffffff) !important;
 }
 .task-toolbar{align-items:center;gap:12px;margin-bottom:18px}
 .task-refresh{border-radius:11px;padding:11px 16px;font-weight:750;letter-spacing:.02em}
@@ -2988,7 +2988,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   padding:8px 10px !important; margin:6px 0 0 !important;
   border:1px solid rgba(170,222,255,.32) !important; border-radius:8px !important;
   background:linear-gradient(110deg,#1265bd,#168bd4 58%,#20a8d5) !important;
-  color:#fff !important; font-size:9px !important; font-weight:600 !important;
+  color:var(--bh-ticker-text,#ffffff) !important; font-size:9px !important; font-weight:600 !important;
   letter-spacing:.25px !important; line-height:1.25 !important;
   box-shadow:0 4px 10px rgba(0,0,0,.14) !important; text-shadow:none !important;
   filter:none !important; opacity:1 !important; transform:none !important;
@@ -8307,7 +8307,7 @@ function startBHTickerRealtime(){
         .on("postgres_changes",{event:"INSERT",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
         .on("postgres_changes",{event:"UPDATE",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
         .on("postgres_changes",{event:"DELETE",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
-        .on("postgres_changes",{event:"UPDATE",schema:"public",table:"member_ticker_settings",filter:"id=eq.1"},payload=>{
+        .on("postgres_changes",{event:"*",schema:"public",table:"member_ticker_settings",filter:"id=eq.1"},payload=>{
             const settings=payload.new||{};applyBHTickerAppearance(settings);
             const seconds=Math.max(6,Math.min(90,Number(settings.duration_seconds)||26));
             const runner=document.getElementById("bhTickerRunner");
@@ -9126,7 +9126,7 @@ html body #tasks .bank-hero{
   background:
     radial-gradient(circle at 90% 8%,rgba(80,155,255,.28),transparent 38%),
     linear-gradient(128deg,#071a35 0%,#123e70 58%,#087b83 100%) !important;
-  color:#fff !important;
+  color:var(--bh-ticker-text,#ffffff) !important;
   border:1px solid rgba(216,189,121,.62) !important;
   box-shadow:0 14px 32px rgba(8,30,60,.17) !important;
   opacity:1 !important;
@@ -9136,11 +9136,11 @@ html body section#tasks.page .bank-hero h3,
 html body section#tasks.page .bank-hero p,
 html body #tasks .bank-hero h3,
 html body #tasks .bank-hero p{
-  color:#fff !important;
+  color:var(--bh-ticker-text,#ffffff) !important;
   opacity:1 !important;
   visibility:visible !important;
   filter:none !important;
-  -webkit-text-fill-color:#fff !important;
+  -webkit-text-fill-color:var(--bh-ticker-text,#ffffff) !important;
   text-shadow:0 1px 2px rgba(0,0,0,.22) !important;
 }
 html body section#tasks.page .bank-hero p,
@@ -11344,14 +11344,14 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{bottom:calc(10px
   gap:5px !important;
   text-align:center !important;
   white-space:normal !important;
-  background:linear-gradient(145deg,#fff0bd 0%,#e8c46f 100%) !important;
-  border:2px solid #e5c779 !important;
+  background:var(--bh-ticker-badge-bg,#ffe8a3) !important;
+  border:var(--bh-ticker-border-width,1.5px) solid var(--bh-ticker-border,#dcb869) !important;
   border-radius:9px !important;
   box-shadow:0 7px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.7) !important;
 }
 #bhMemberTicker .bh-ticker-category{
   display:block !important;
-  color:#102746 !important;
+  color:var(--bh-ticker-badge-text,#102544) !important;
   font-family:Inter,"Segoe UI",sans-serif !important;
   font-size:15px !important;
   font-weight:900 !important;
@@ -11360,7 +11360,7 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{bottom:calc(10px
 }
 #bhMemberTicker .bh-ticker-live-label{
   display:block !important;
-  color:#102746 !important;
+  color:var(--bh-ticker-live-text,#102544) !important;
   font-family:Inter,"Segoe UI",sans-serif !important;
   font-size:17px !important;
   font-weight:950 !important;
@@ -11381,8 +11381,8 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{bottom:calc(10px
   overflow:hidden !important;
   box-sizing:border-box !important;
   padding:0 18px 0 42px !important;
-  background:linear-gradient(105deg,#0b3159 0%,#0b4779 58%,#09294d 100%) !important;
-  border:2px solid #d8b96d !important;
+  background:var(--bh-ticker-bg,#0b2b50) !important;
+  border:var(--bh-ticker-border-width,1.5px) solid var(--bh-ticker-border,#dcb869) !important;
   border-radius:9px !important;
   box-shadow:0 7px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12) !important;
 }
@@ -11396,7 +11396,7 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{bottom:calc(10px
 #bhMemberTicker .bh-ticker-copy{
   font-size:clamp(14px,1.8vw,19px) !important;
   font-weight:850 !important;
-  color:#fff !important;
+  color:var(--bh-ticker-text,#ffffff) !important;
   text-shadow:0 2px 5px rgba(0,0,0,.55) !important;
   padding-right:85px !important;
 }
