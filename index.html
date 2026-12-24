@@ -3188,6 +3188,46 @@ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe
 }
 </style>
 
+
+<style id="bh-ticker-preferred-design-restore">
+/* Restore the original preferred floating ticker card and keep Online Support in its original position. */
+#bhMemberTicker.bh-ticker{
+  display:none; position:fixed; left:16px; right:16px;
+  bottom:calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index:8998; width:auto; max-width:980px; margin:0 auto;
+  padding:10px 13px; min-height:58px; box-sizing:border-box;
+  align-items:center; gap:10px; overflow:hidden;
+  border:1px solid rgba(220,184,105,.72); border-radius:19px;
+  background:linear-gradient(108deg,rgba(5,22,49,.98),rgba(13,48,82,.97) 55%,rgba(5,23,48,.98));
+  box-shadow:0 10px 30px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.13),0 0 18px rgba(219,179,94,.12);
+  color:#fff; pointer-events:none; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+}
+#bhMemberTicker.bh-ticker.is-visible{display:flex}
+#bhMemberTicker .bh-ticker-label{
+  display:inline-flex!important; flex:0 0 auto; align-items:center; justify-content:center;
+  gap:6px; padding:9px 12px; border-radius:11px;
+  background:linear-gradient(135deg,#ffe8a3 0%,#d6a84e 58%,#f5d17b 100%);
+  color:#102544; font-family:Inter,"Segoe UI",system-ui,sans-serif;
+  font-size:10px; line-height:1; font-weight:950; letter-spacing:.075em; white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 10px rgba(0,0,0,.2);
+}
+#bhMemberTicker .bh-ticker-label:before{content:"";width:8px;height:8px;border-radius:50%;background:#38d6b0;box-shadow:0 0 0 3px rgba(56,214,176,.2)}
+#bhMemberTicker .bh-ticker-track{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+#bhMemberTicker .bh-ticker-runner{display:flex;width:max-content;align-items:center;white-space:nowrap;animation:bhTickerFlow 26s linear infinite;will-change:transform}
+#bhMemberTicker .bh-ticker-copy{
+  display:inline-block;flex:0 0 auto;padding-right:82px;white-space:nowrap;
+  font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.35;
+  font-weight:850;letter-spacing:.012em;color:#fff;
+  text-shadow:0 2px 5px rgba(0,0,0,.8),0 0 12px rgba(56,190,235,.22)
+}
+#bhMemberTicker .bh-ticker-type{color:#f2d58d;font-size:10px;font-weight:950;letter-spacing:.1em;margin-right:10px}
+@media(max-width:520px){
+ #bhMemberTicker.bh-ticker{left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom, 0px));padding:9px 10px;min-height:55px;gap:8px;border-radius:17px}
+ #bhMemberTicker .bh-ticker-label{padding:9px 10px;font-size:9px;letter-spacing:.055em}
+ #bhMemberTicker .bh-ticker-copy{font-size:14px;padding-right:65px}
+}
+@media(prefers-reduced-motion:reduce){#bhMemberTicker .bh-ticker-runner{animation-duration:40s!important}}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -11099,6 +11139,47 @@ body,button,input,select,textarea{font-family:Manrope,Inter,system-ui,-apple-sys
 @media(max-width:600px){#programModal.program-overlay{align-items:center!important;padding:8px!important}#programModal .program-modal{max-height:84dvh!important;padding:12px!important;border-radius:22px!important}#programModal .program-header{padding:18px 15px!important}#programModal .program-item{padding:13px 11px!important}}
 @media(prefers-reduced-motion:reduce){#programModal.open .program-modal,#programModal.closing .program-modal{animation:none!important}}
 </style>
+
+
+<style id="bh-ticker-auto-exchange-final">
+/* Automatic exchange: ticker occupies the support launcher lane; support moves above it. */
+#bhMemberTicker.bh-ticker{bottom:calc(22px + env(safe-area-inset-bottom,0px)) !important;}
+body.bh-live-ticker-active #bhMemberTicker.bh-ticker{bottom:calc(14px + env(safe-area-inset-bottom,0px)) !important;left:12px !important;right:12px !important;z-index:8998 !important;}
+body.bh-live-ticker-active #bhSupportLauncher{bottom:calc(86px + env(safe-area-inset-bottom,0px)) !important;z-index:9000 !important;}
+body.bh-live-ticker-active #bhSupportPanel{bottom:calc(86px + env(safe-area-inset-bottom,0px)) !important;max-height:calc(100dvh - 108px - env(safe-area-inset-bottom,0px)) !important;}
+@media(max-width:520px){
+ #bhMemberTicker.bh-ticker{left:12px !important;right:12px !important;}
+ body.bh-live-ticker-active #bhMemberTicker.bh-ticker{bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;}
+ body.bh-live-ticker-active #bhSupportLauncher{right:12px !important;bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important;}
+ body.bh-live-ticker-active #bhSupportPanel{right:0 !important;bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important;max-height:calc(100dvh - 96px - env(safe-area-inset-bottom,0px)) !important;}
+}
+/* While chat is open, keep the chat composer clear; ticker remains in its lane. */
+body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;max-height:calc(100dvh - 20px - env(safe-area-inset-bottom,0px)) !important;}
+</style>
+<script id="bh-ticker-auto-exchange-final-js">
+(function(){
+ function sync(){
+  var ticker=document.getElementById('bhMemberTicker');
+  var launcher=document.getElementById('bhSupportLauncher');
+  var panel=document.getElementById('bhSupportPanel');
+  if(!ticker||!launcher)return;
+  document.body.classList.toggle('bh-live-ticker-active',ticker.classList.contains('is-visible'));
+  document.body.classList.toggle('bh-support-chat-open',!!(panel&&panel.classList.contains('open')));
+ }
+ function start(){
+  sync();
+  var ticker=document.getElementById('bhMemberTicker');
+  var panel=document.getElementById('bhSupportPanel');
+  if(ticker)new MutationObserver(sync).observe(ticker,{attributes:true,attributeFilter:['class','style'],subtree:true,childList:true});
+  if(panel)new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['class','style']});
+  var launcher=document.getElementById('bhSupportLauncher');
+  if(launcher)launcher.addEventListener('click',function(){setTimeout(sync,0);});
+  document.addEventListener('click',function(e){if(e.target.closest('#bhSupportClose'))setTimeout(sync,0);});
+  setInterval(sync,700);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
 
 </body>
                                                     </html>
