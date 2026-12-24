@@ -1784,16 +1784,15 @@ html body #profile #profileGenderDisplay{
 @keyframes bhCompletedReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:480px){.bh-completed-memberships-toggle{padding:15px 13px;gap:9px}.bh-completed-toggle-copy strong{font-size:12px}.bh-completed-toggle-count{font-size:8px}.bh-completed-memberships-list{padding:4px 10px 12px}}
 
-/* Blue Horizon live announcement ticker */
-.bh-ticker{display:none;align-items:center;gap:13px;position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom, 0px));z-index:9998;width:auto;max-width:980px;margin:0 auto;padding:11px 16px;min-height:54px;box-sizing:border-box;overflow:hidden;border:1px solid rgba(235,202,126,.58);border-radius:18px;background:linear-gradient(110deg,rgba(5,19,43,.97),rgba(12,49,83,.97) 54%,rgba(7,25,51,.98));box-shadow:0 14px 38px rgba(1,10,27,.42),0 0 22px rgba(77,184,220,.12),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f7f4ec;pointer-events:auto}
-.bh-ticker.is-visible{display:flex}
-.bh-ticker-label{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:10px;background:linear-gradient(135deg,#ffe6a2,#c99a42);color:#10233e;font-size:10px;font-weight:950;letter-spacing:.11em;white-space:nowrap;box-shadow:0 5px 15px rgba(201,154,66,.24)}
-.bh-ticker-track{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+/* Blue Horizon floating text-only live ticker */
+.bh-ticker{display:none;position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom, 0px));z-index:9998;width:auto;max-width:980px;margin:0 auto;padding:8px 0;min-height:34px;box-sizing:border-box;overflow:hidden;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff;pointer-events:none}
+.bh-ticker.is-visible{display:block}
+.bh-ticker-label{display:none!important}
+.bh-ticker-track{width:100%;min-width:0;overflow:hidden;white-space:nowrap}
 .bh-ticker-runner{display:flex;width:max-content;align-items:center;white-space:nowrap;animation:bhTickerFlow 26s linear infinite;will-change:transform}
-.bh-ticker-copy{display:inline-block;flex:0 0 auto;padding-right:90px;white-space:nowrap;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;font-weight:750;letter-spacing:.025em;color:#fff;text-shadow:0 1px 10px rgba(91,190,230,.18)}
-.bh-ticker:hover .bh-ticker-runner{animation-play-state:paused}
-.bh-ticker-label:before{content:"";width:7px;height:7px;border-radius:50%;background:#123c64;box-shadow:0 0 0 3px rgba(16,35,62,.12);animation:bhTickerPulse 1.8s ease-in-out infinite}@keyframes bhTickerPulse{50%{opacity:.35;transform:scale(.78)}}
-@media(max-width:520px){.bh-ticker{left:10px;right:10px;bottom:calc(82px + env(safe-area-inset-bottom, 0px));gap:9px;padding:9px 10px;min-height:50px;border-radius:15px}.bh-ticker-label{font-size:9px;padding:8px 9px;letter-spacing:.08em}.bh-ticker-copy{font-size:13px;padding-right:68px}}
+.bh-ticker-copy{display:inline-block;flex:0 0 auto;padding-right:100px;white-space:nowrap;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:17px;font-weight:850;letter-spacing:.015em;color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.95),0 0 14px rgba(55,190,235,.55)}
+.bh-ticker:hover .bh-ticker-runner{animation-play-state:running}
+@media(max-width:520px){.bh-ticker{left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom, 0px));padding:7px 0;min-height:32px}.bh-ticker-copy{font-size:16px;padding-right:82px}}
 @keyframes bhTickerFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .bh-ticker-type{color:#f2d58d;font-size:9px;font-weight:900;letter-spacing:.1em;margin-right:9px}
 .bh-ticker-compose{display:grid;gap:10px;margin:14px 0 20px;padding:16px;border:1px solid rgba(202,164,86,.25);border-radius:15px;background:linear-gradient(145deg,rgba(8,25,53,.72),rgba(13,47,76,.48))}
@@ -3176,6 +3175,19 @@ img{max-width:100%;height:auto}
 .page{content-visibility:auto;contain-intrinsic-size:1px 900px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
+
+<style id="bh-ticker-support-stack-fix">
+/* When a live announcement exists, the ticker takes the former support-button lane. */
+body:has(#bhMemberTicker.is-visible) .bh-ticker{bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important;left:12px !important;right:12px !important;z-index:8998 !important;min-height:38px !important;padding:7px 0 !important;}
+body:has(#bhMemberTicker.is-visible) #bhSupportLauncher{bottom:calc(62px + env(safe-area-inset-bottom, 0px)) !important;z-index:9000 !important;}
+body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe-area-inset-bottom, 0px)) !important;max-height:calc(100dvh - 82px - env(safe-area-inset-bottom, 0px)) !important;}
+@media(max-width:520px){
+ body:has(#bhMemberTicker.is-visible) .bh-ticker{bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important;left:10px !important;right:10px !important;}
+ body:has(#bhMemberTicker.is-visible) #bhSupportLauncher{right:12px !important;bottom:calc(60px + env(safe-area-inset-bottom, 0px)) !important;}
+ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{right:0 !important;bottom:calc(58px + env(safe-area-inset-bottom, 0px)) !important;height:min(76dvh,600px) !important;max-height:calc(100dvh - 78px - env(safe-area-inset-bottom, 0px)) !important;border-radius:20px 20px 0 0 !important;}
+}
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -8052,10 +8064,8 @@ async function sendBHTickerMessage(){
     finally{if(button){button.disabled=false;button.textContent="PUBLISH TICKER MESSAGE →";}}
 }
 function renderBHTickerMessage(row){
-    const label=String(row.type||"general").replace(/[_-]+/g," ").toUpperCase();
     const message=bhTickerEscape(row.message||"");
-    const one='<span class="bh-ticker-type">'+bhTickerEscape(label)+'</span>'+message;
-    return '<span class="bh-ticker-copy">'+one+'</span><span class="bh-ticker-copy" aria-hidden="true">'+one+'</span>';
+    return '<span class="bh-ticker-copy">'+message+'</span><span class="bh-ticker-copy" aria-hidden="true">'+message+'</span>';
 }
 async function loadMemberTicker(){
     const ticker=document.getElementById("bhMemberTicker");
@@ -8089,7 +8099,11 @@ async function loadMemberTicker(){
         runner.style.animation="none";
         runner.innerHTML=renderBHTickerMessage(row);
         ticker.classList.add("is-visible");
-        const duration=Math.max(18,Math.min(55,(String(row.message||"").length/7)*2.2));
+        let duration=26;
+        const speedResult=await supabaseClient.from("member_ticker_settings").select("duration_seconds").eq("id",1).maybeSingle();
+        if(!speedResult.error&&Number.isFinite(Number(speedResult.data?.duration_seconds))){
+            duration=Math.max(6,Math.min(90,Number(speedResult.data.duration_seconds)));
+        }
         runner.style.animationDuration=duration+"s";
         // Restart the marquee after its content and visible layout are ready.
         void runner.offsetWidth;
@@ -8140,8 +8154,19 @@ async function loadBHTickerAdminHistory(){
 function startBHTickerRealtime(){
     if(!supabaseClient||bhTickerRealtimeChannel)return;
     bhTickerRealtimeChannel=supabaseClient.channel("bh-member-ticker-live")
-        .on("postgres_changes",{event:"*",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
-        .subscribe();
+        .on("postgres_changes",{event:"INSERT",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
+        .on("postgres_changes",{event:"UPDATE",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
+        .on("postgres_changes",{event:"DELETE",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
+        .subscribe(status=>{
+            window.bhTickerRealtimeStatus=status;
+            if(status==="SUBSCRIBED"){
+                // Re-check once the live channel is ready so messages published
+                // during page startup are not missed.
+                void loadMemberTicker();
+            }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){
+                console.warn("Ticker realtime status:",status);
+            }
+        });
 }
 function initBHTicker(){
     if(!currentUser?.id)return;
@@ -8149,7 +8174,7 @@ function initBHTicker(){
     void loadMemberTicker();
     startBHTickerRealtime();
     if(!window.bhTickerRefreshTimer){
-        window.bhTickerRefreshTimer=setInterval(()=>{if(!document.hidden&&currentUser)loadMemberTicker();},60000);
+        window.bhTickerRefreshTimer=setInterval(()=>{if(!document.hidden&&currentUser)loadMemberTicker();},5000);
     }
     void loadBHTickerAdminHistory();
 }
