@@ -11621,3 +11621,102 @@ body.bh-live-ticker-active #bhSupportPanel{
  observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+
+
+<!-- Compact live-update/support spacing refinement.
+     The GENERAL / LIVE UPDATE badge content and styling are intentionally untouched. -->
+<style id="bh-compact-live-update-support-refinement">
+/* Keep the ticker card compact and leave a clear gap before Online Support. */
+#bhMemberTicker.bh-ticker{
+  left:16px !important;
+  right:16px !important;
+  width:auto !important;
+  max-width:680px !important;
+  height:48px !important;
+  min-height:48px !important;
+  padding:5px 7px !important;
+  gap:7px !important;
+  box-sizing:border-box !important;
+  border-width:1.5px !important;
+  border-radius:13px !important;
+  overflow:hidden !important;
+}
+#bhMemberTicker .bh-ticker-track{
+  min-width:0 !important;
+  height:100% !important;
+  display:flex !important;
+  align-items:center !important;
+  overflow:hidden !important;
+}
+#bhMemberTicker .bh-ticker-copy{
+  font-size:12px !important;
+  line-height:1.2 !important;
+  padding-right:42px !important;
+}
+@media(max-width:520px){
+  body.bh-live-ticker-active #bhMemberTicker.bh-ticker{
+    left:12px !important;
+    right:12px !important;
+    width:auto !important;
+    max-width:none !important;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
+    height:46px !important;
+    min-height:46px !important;
+    padding:4px 6px !important;
+    gap:6px !important;
+    border-radius:12px !important;
+  }
+  #bhMemberTicker .bh-ticker-copy{
+    font-size:11px !important;
+    padding-right:34px !important;
+  }
+}
+
+/* Preserve the existing GENERAL / LIVE UPDATE label exactly; only compact its
+   surrounding card dimensions. Keep Online Support clearly separated above it. */
+body.bh-live-ticker-active #bhSupportLauncher{
+  right:14px !important;
+  bottom:calc(66px + env(safe-area-inset-bottom,0px)) !important;
+  min-height:34px !important;
+  height:34px !important;
+  padding:7px 11px !important;
+  gap:7px !important;
+  border-radius:999px !important;
+  font-size:10px !important;
+  line-height:1 !important;
+  box-shadow:0 7px 18px rgba(4,16,38,.32),
+             inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+body.bh-live-ticker-active #bhSupportLauncher .bh-support-dot{
+  width:6px !important;
+  height:6px !important;
+  flex:0 0 6px !important;
+  box-shadow:0 0 0 3px rgba(101,242,166,.15),
+             0 0 9px #65f2a6 !important;
+}
+@media(max-width:520px){
+  body.bh-live-ticker-active #bhSupportLauncher{
+    right:12px !important;
+    bottom:calc(64px + env(safe-area-inset-bottom,0px)) !important;
+    min-height:32px !important;
+    height:32px !important;
+    padding:6px 10px !important;
+    gap:6px !important;
+    font-size:9px !important;
+  }
+  body.bh-live-ticker-active #bhSupportLauncher .bh-support-dot{
+    width:6px !important;
+    height:6px !important;
+    flex-basis:6px !important;
+  }
+  body.bh-live-ticker-active #bhSupportPanel{
+    bottom:calc(58px + env(safe-area-inset-bottom,0px)) !important;
+    max-height:calc(100dvh - 76px - env(safe-area-inset-bottom,0px)) !important;
+  }
+}
+/* If chat is open, retain its existing full-height behavior. */
+body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{
+  bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
+  max-height:calc(100dvh - 20px - env(safe-area-inset-bottom,0px)) !important;
+}
+</style>
