@@ -8229,13 +8229,18 @@ function applyBHTickerFlowSpeed(runner, configuredSeconds){
     runner.style.setProperty("animation",`bhTickerFlow ${duration}s linear infinite`,"important");
     runner.dataset.durationSeconds=String(Math.ceil(duration));
 }
-function renderBHTickerMessage(row){
-    const message=bhTickerEscape(row.message||"");
-    const type=String(row.type||"general").toLowerCase();
+function renderBHTickerMessage(rows){
+    const messages=Array.isArray(rows)?rows:[rows];
+    const first=messages[0]||{};
+    const type=String(first.type||"general").toLowerCase();
     const labels={general:"◇ GENERAL",important:"❖ IMPORTANT",urgent:"🚨 URGENT",warning:"⚠ WARNING",success:"✓ SUCCESS"};
     const category=document.getElementById("bhTickerCategory");
     if(category){category.textContent=labels[type]||labels.general;category.dataset.type=type;}
-    return '<span class="bh-ticker-copy">'+message+'</span><span class="bh-ticker-copy" aria-hidden="true">'+message+'</span>';
+    // Put every active message for this member into one continuous sequence.
+    // Duplicate the complete sequence so the -50% marquee loop is seamless.
+    const sequence=messages.map(row=>bhTickerEscape(row.message||"")).filter(Boolean).join("     •     ");
+    const safeSequence=sequence||"No active ticker messages.";
+    return '<span class="bh-ticker-copy">'+safeSequence+'</span><span class="bh-ticker-copy" aria-hidden="true">'+safeSequence+'</span>';
 }
 async function loadMemberTicker(){
     const ticker=document.getElementById("bhMemberTicker");
@@ -8253,34 +8258,51 @@ async function loadMemberTicker(){
             ticker.classList.remove("is-visible");
             return;
         }
+        // Load the active ticker queue, not only the newest announcement.
+        // The default Supabase row cap applies; all returned active messages
+        // addressed to everyone or this member are shown in publish order.
         const {data,error}=await supabaseClient.from("member_ticker_announcements")
             .select("id,message,type,target_user_id,created_at")
             .eq("is_active",true)
-            .order("created_at",{ascending:false})
-            .limit(50);
+            .order("created_at",{ascending:true});
         if(error)throw error;
         const rows=(data||[]).filter(row=>!row.target_user_id||String(row.target_user_id)===String(currentUser.id));
-        const row=rows[0];
-        if(!row){
+        if(!rows.length){
             ticker.classList.remove("is-visible");
             runner.innerHTML="";
+            delete ticker.dataset.messageSignature;
+            delete runner.dataset.configuredDuration;
             return;
         }
-        runner.style.animation="none";
-        runner.innerHTML=renderBHTickerMessage(row);
-        ticker.classList.add("is-visible");
-        let duration=26;
+        const signature=JSON.stringify(rows.map(row=>[row.id,row.message,row.type,row.created_at]));
+        const messageChanged=ticker.dataset.messageSignature!==signature;
+        if(messageChanged){
+            runner.style.animation="none";
+            runner.innerHTML=renderBHTickerMessage(rows);
+            ticker.classList.add("is-visible");
+            ticker.dataset.messageSignature=signature;
+            // Force layout once, after the complete queue has been rendered.
+            void runner.offsetWidth;
+        }else if(!ticker.classList.contains("is-visible")){
+            ticker.classList.add("is-visible");
+        }
         const speedResult=await loadBHTickerSettings();
-        if(Number.isFinite(Number(speedResult?.duration_seconds))){duration=Math.max(6,Math.min(90,Number(speedResult.duration_seconds)));}
-        // Measure after rendering and showing the ticker. Long messages receive
-        // proportionally more time so members can read the complete announcement.
-        void runner.offsetWidth;
-        applyBHTickerFlowSpeed(runner,duration);
+        const duration=Math.max(6,Math.min(90,Number(speedResult?.duration_seconds)||26));
+        // Crucial: the 5-second background refresh must NOT restart an
+        // unchanged long message. Restart only when content or saved speed changes.
+        if(messageChanged||runner.dataset.configuredDuration!==String(duration)){
+            void runner.offsetWidth;
+            applyBHTickerFlowSpeed(runner,duration);
+            runner.dataset.configuredDuration=String(duration);
+        }
     }catch(error){
         console.warn("Ticker could not load:",error);
-        runner.innerHTML='<span class="bh-ticker-copy">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span><span class="bh-ticker-copy" aria-hidden="true">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span>';
-        ticker.classList.add("is-visible");
-        runner.style.animation="bhTickerFlow 26s linear infinite";
+        if(!runner.querySelector(".bh-ticker-copy")){
+            const message="LIVE UPDATE · Could not load: "+bhTickerEscape(error.message||"Please refresh the page.");
+            runner.innerHTML='<span class="bh-ticker-copy">'+message+'</span><span class="bh-ticker-copy" aria-hidden="true">'+message+'</span>';
+            ticker.classList.add("is-visible");
+            runner.style.animation="bhTickerFlow 26s linear infinite";
+        }
     }
 }
 async function loadBHTickerAdminHistory(){
