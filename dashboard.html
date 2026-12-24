@@ -3320,6 +3320,54 @@ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe
 }
 </style>
 
+<style>
+
+/* ===== PREMIUM GOLD BANK ACCOUNT EXPERIENCE ===== */
+#bank.bh-bank-page{padding-top:4px}
+#bank .bh-bank-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+#bank .bh-bank-eyebrow{display:block;color:#b38b3e;font-size:9px;font-weight:900;letter-spacing:1.65px;margin-bottom:6px}
+#bank .page-title{margin:0 0 4px!important;color:#f4e4b8!important;font-weight:900!important;letter-spacing:-.7px}
+#bank .page-description{margin:0!important;color:#c4d0df!important;font-size:13px!important}
+#bank .bh-bank-heading-mark{width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(222,190,119,.5);border-radius:15px;display:grid;place-items:center;color:#f2d58e;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(205,164,83,.12));box-shadow:0 8px 22px rgba(0,0,0,.15)}
+#bank .bh-bank-gold-hero{position:relative;display:flex;align-items:center;gap:13px;overflow:hidden;margin:16px 0 18px!important;padding:17px 16px!important;border:1px solid rgba(220,187,116,.62)!important;border-radius:21px!important;background:linear-gradient(115deg,#fffaf0 0%,#f8f0dc 46%,#fff 100%)!important;color:#14233d!important;box-shadow:0 13px 30px rgba(2,13,31,.2),inset 0 1px 0 #fff!important}
+#bank .bh-bank-gold-hero:after{content:"";position:absolute;width:145px;height:145px;right:-65px;top:-85px;border:1px solid rgba(190,148,63,.28);border-radius:50%;box-shadow:0 0 0 14px rgba(190,148,63,.05),0 0 0 30px rgba(190,148,63,.035);pointer-events:none}
+#bank .bh-bank-hero-emblem{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#10284b,#1b4774 65%,#b58b43);color:#ffedc1;font-size:21px;border:1px solid rgba(213,180,112,.75);box-shadow:0 7px 16px rgba(16,40,75,.2)}
+#bank .bh-bank-hero-copy{min-width:0;position:relative;z-index:1}
+#bank .bh-bank-hero-kicker{display:block;color:#a47a2e;font-size:8px;font-weight:900;letter-spacing:1.45px;margin-bottom:4px}
+#bank .bh-bank-hero-copy h3{margin:0 0 4px!important;color:#14233d!important;-webkit-text-fill-color:#14233d!important;font-size:15px!important;line-height:1.25!important;font-weight:900!important;letter-spacing:-.35px}
+#bank .bh-bank-hero-copy p{margin:0!important;color:#5e6878!important;font-size:11px!important;line-height:1.5!important;font-weight:600!important;max-width:440px}
+#bank .bh-bank-hero-seal{margin-left:auto;flex:0 0 25px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#c49a4d,#94702e);font-size:13px;font-weight:900;box-shadow:0 3px 9px rgba(150,111,42,.25)}
+#bank #bankLoading,#bank #bankFormArea,#bank #bankSavedArea{border-radius:22px!important}
+#bank #bankLoading{background:linear-gradient(145deg,#fffdf8,#f5f7fb)!important;border:1px solid rgba(202,166,91,.4)!important;color:#26354b!important;padding:18px!important;box-shadow:0 10px 26px rgba(0,0,0,.12)}
+#bank #bankFormArea{padding:19px 17px!important;background:linear-gradient(155deg,#fffefa 0%,#fff 58%,#f8f5ed 100%)!important;border:1px solid rgba(205,171,103,.58)!important;box-shadow:0 15px 36px rgba(0,0,0,.18),inset 0 1px 0 #fff!important}
+#bank #bankFormArea h3{margin:0 0 5px!important;color:#172b49!important;font-size:18px!important;font-weight:900!important;letter-spacing:-.45px}
+#bank #bankFormArea .subtext{margin:0 0 18px!important;color:#687487!important;font-size:12px!important;line-height:1.55!important;font-weight:600}
+#bank .form-group{margin-bottom:14px}
+#bank .form-group label{display:block;margin-bottom:7px!important;color:#27364d!important;font-size:12px!important;font-weight:850!important;letter-spacing:.05px}
+#bank .form-group input,#bank .form-group select{width:100%;min-height:51px;padding:13px 14px!important;border:1px solid #d9dce2!important;border-radius:14px!important;background:linear-gradient(180deg,#fff,#fbfaf6)!important;color:#172b49!important;font-size:14px!important;font-weight:650!important;box-shadow:inset 0 1px 2px rgba(18,35,60,.035)!important;outline:none!important}
+#bank .form-group input:focus,#bank .form-group select:focus{border-color:#c29a4e!important;box-shadow:0 0 0 3px rgba(194,154,78,.15)!important}
+#bank .bank-select-hint{margin:7px 2px 0!important;color:#7b8492!important;font-size:10px!important;line-height:1.4!important}
+#bank #bankForm .notice{padding:12px 13px!important;border:1px solid rgba(197,157,79,.32)!important;border-left:3px solid #bd9447!important;border-radius:12px!important;background:#fbf7ed!important;color:#596477!important;font-size:11px!important;line-height:1.55!important}
+#bank #bankForm .notice strong{color:#9a742f!important}
+#bank .bank-submit,#bank .bank-change-button{width:100%;min-height:49px;border:1px solid #e5c77e!important;border-radius:14px!important;background:linear-gradient(110deg,#9b742e 0%,#d5b46d 48%,#a47c35 100%)!important;color:#101e35!important;font-size:12px!important;font-weight:950!important;letter-spacing:.65px!important;box-shadow:0 8px 18px rgba(145,105,36,.23),inset 0 1px 0 rgba(255,255,255,.55)!important}
+#bank .bank-submit:active,#bank .bank-change-button:active{transform:translateY(1px)}
+#bank .bank-message{margin-top:10px}
+#bank .bank-saved{padding:19px 17px!important;border:1px solid rgba(216,183,112,.65)!important;border-radius:21px!important;background:linear-gradient(145deg,#fffaf0,#fff 55%,#f7f1e4)!important;color:#172b49!important;box-shadow:0 14px 32px rgba(0,0,0,.16)!important}
+#bank .bank-saved h3{margin:0 0 5px!important;color:#9b742f!important;font-size:11px!important;font-weight:950!important;letter-spacing:1.15px}
+#bank .bank-saved>p{margin:0 0 14px!important;color:#657186!important;font-size:12px!important}
+#bank .bank-saved .info-row{padding:11px 0!important;border-bottom:1px solid rgba(172,145,94,.18)!important}
+#bank .bank-saved .info-row span:first-child{color:#788294!important;font-size:11px!important;font-weight:700!important}
+#bank .bank-saved .info-row span:last-child{color:#182b47!important;font-size:12px!important;font-weight:850!important;overflow-wrap:anywhere}
+#bank .bank-status{display:inline-flex!important;margin-top:13px;padding:7px 11px!important;border:1px solid rgba(46,133,91,.25)!important;border-radius:30px!important;background:#edf8f0!important;color:#267247!important;font-size:9px!important;font-weight:950!important;letter-spacing:1px}
+#bank .bank-change-panel{margin-top:14px!important;padding:17px!important;border:1px solid rgba(212,181,115,.4)!important;border-radius:19px!important;background:linear-gradient(145deg,rgba(255,250,239,.98),rgba(255,255,255,.98))!important;box-shadow:0 10px 25px rgba(0,0,0,.12)!important}
+#bank .bank-change-panel h4{margin:0 0 5px!important;color:#1a2d49!important;font-size:14px!important;font-weight:900!important}
+#bank .bank-change-panel p{margin:0 0 13px!important;color:#687487!important;font-size:11px!important;line-height:1.55!important}
+#bank #bankChangeForm{padding-top:14px;border-top:1px solid rgba(190,157,93,.25)}
+#bank #bankChangeHistory{border-radius:13px!important;overflow:hidden}
+@media(max-width:480px){#bank .bh-bank-gold-hero{padding:15px 13px!important;gap:10px}#bank .bh-bank-hero-emblem{width:42px;height:42px;flex-basis:42px}#bank .bh-bank-hero-copy h3{font-size:14px!important}#bank #bankFormArea{padding:17px 14px!important}}
+
+</style>
+
 </head>
 <body>
 <div class="layout">
@@ -3562,9 +3610,9 @@ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe
 
 </section>
 
-<section class="page" id="bank">
-    <h2 class="page-title">Bank Account Registration</h2><p class="page-description">Register your personal bank account details.</p>
-    <div class="bank-hero bh-bank-hero-compact" style="background:linear-gradient(120deg,#fffdf5 0%,#f5f9ff 58%,#fff 100%)!important;color:#102447!important;padding:18px 20px!important;border:1px solid rgba(205,174,91,.38)!important;box-shadow:0 14px 34px rgba(3,18,42,.12)!important;border-radius:24px!important;margin:14px 0 22px!important"><div style="display:flex;align-items:center;gap:13px"><span style="width:44px;height:44px;flex:0 0 44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#0d4d91,#2379d5);color:#fff;font-size:22px;box-shadow:0 7px 16px rgba(13,77,145,.2)">▤</span><div><h3 style="margin:0 0 4px!important;color:#102447!important;-webkit-text-fill-color:#102447!important;font-size:17px!important;font-weight:900!important;letter-spacing:-.35px">Your bank, securely connected.</h3><p style="margin:0!important;color:#64748b!important;font-size:13px!important;line-height:1.45!important;font-weight:600!important">Choose your bank and register an account in your name.</p></div></div></div>
+<section class="page bh-bank-page" id="bank">
+    <div class="bh-bank-page-heading"><div><span class="bh-bank-eyebrow">BLUE HORIZON AI · SECURE PAYOUT PROFILE</span><h2 class="page-title">Bank Account</h2><p class="page-description">Register one personal account for verified payments.</p></div><span class="bh-bank-heading-mark" aria-hidden="true">✦</span></div>
+    <div class="bank-hero bh-bank-hero-compact bh-bank-gold-hero"><div class="bh-bank-hero-emblem" aria-hidden="true">▤</div><div class="bh-bank-hero-copy"><span class="bh-bank-hero-kicker">YOUR PERSONAL BANKING</span><h3>One account. Securely connected.</h3><p>Select your bank, enter the exact account details, and submit for secure registration.</p></div><span class="bh-bank-hero-seal" aria-hidden="true">✓</span></div>
     <div id="bankLoading" class="panel">Checking your bank account...</div>
     <div id="bankFormArea" class="bank-form" style="display:none">
         <h3>Register Your Preferred Bank</h3><p class="subtext">Enter the account holder’s name exactly as shown by your bank. Carefully confirm the account number before saving.</p>
