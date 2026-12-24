@@ -8058,20 +8058,37 @@ function renderBHTickerMessage(row){
 async function loadMemberTicker(){
     const ticker=document.getElementById("bhMemberTicker");
     const runner=document.getElementById("bhTickerRunner");
-    if(!ticker||!runner||!currentUser?.id||!supabaseClient)return;
+    if(!ticker||!runner||!supabaseClient)return;
+    if(!currentUser?.id){
+        ticker.classList.remove("is-visible");
+        return;
+    }
     try{
+        // Let Supabase RLS return only broadcasts and messages addressed to this
+        // authenticated user. Filtering the recipient client-side avoids fragile
+        // PostgREST OR filters and still respects the table's access policies.
         const {data,error}=await supabaseClient.from("member_ticker_announcements")
             .select("id,message,type,target_user_id,created_at")
             .eq("is_active",true)
-            .or("target_user_id.is.null,target_user_id.eq."+currentUser.id)
-            .order("created_at",{ascending:false}).limit(1);
+            .order("created_at",{ascending:false})
+            .limit(50);
         if(error)throw error;
-        const row=data?.[0];
-        if(!row){ticker.classList.remove("is-visible");runner.innerHTML="";return;}
+        const rows=(data||[]).filter(row=>!row.target_user_id||String(row.target_user_id)===String(currentUser.id));
+        const row=rows[0];
+        if(!row){
+            ticker.classList.remove("is-visible");
+            runner.innerHTML="";
+            return;
+        }
         runner.innerHTML=renderBHTickerMessage(row);
         ticker.classList.add("is-visible");
         runner.style.animationDuration=Math.max(18,Math.min(55,(String(row.message||"").length/7)*2.2))+"s";
-    }catch(error){console.warn("Ticker could not load:",error.message);}
+    }catch(error){
+        console.warn("Ticker could not load:",error);
+        // Keep a visible diagnostic state instead of silently hiding the ticker.
+        runner.innerHTML='<span class="bh-ticker-copy">LIVE UPDATE · Temporarily unavailable. Please refresh the page.</span>';
+        ticker.classList.add("is-visible");
+    }
 }
 async function loadBHTickerAdminHistory(){
     const box=document.getElementById("bhTickerAdminHistory");
