@@ -1802,7 +1802,7 @@ html body #profile #profileGenderDisplay{
 .bh-ticker-member-option.is-selected{border-color:#d7b15e;background:rgba(215,177,94,.13)}
 .bh-ticker-member-option small{opacity:.7;white-space:nowrap}
 .bh-ticker-selected{font-size:12px;color:#d8bd7c}
-@media(prefers-reduced-motion:reduce){.bh-ticker-runner{animation:none;transform:none}}
+/* Keep the requested ticker movement active even when reduced-motion is enabled. */
 
 </style>
 
@@ -8059,14 +8059,18 @@ async function loadMemberTicker(){
     const ticker=document.getElementById("bhMemberTicker");
     const runner=document.getElementById("bhTickerRunner");
     if(!ticker||!runner||!supabaseClient)return;
-    if(!currentUser?.id){
-        ticker.classList.remove("is-visible");
-        return;
-    }
     try{
-        // Let Supabase RLS return only broadcasts and messages addressed to this
-        // authenticated user. Filtering the recipient client-side avoids fragile
-        // PostgREST OR filters and still respects the table's access policies.
+        // Resolve the authenticated user directly if the dashboard's login
+        // initialization has not populated currentUser yet.
+        if(!currentUser?.id){
+            const authResult=await supabaseClient.auth.getUser();
+            if(authResult.error)throw authResult.error;
+            currentUser=authResult.data?.user||currentUser;
+        }
+        if(!currentUser?.id){
+            ticker.classList.remove("is-visible");
+            return;
+        }
         const {data,error}=await supabaseClient.from("member_ticker_announcements")
             .select("id,message,type,target_user_id,created_at")
             .eq("is_active",true)
@@ -8080,14 +8084,19 @@ async function loadMemberTicker(){
             runner.innerHTML="";
             return;
         }
+        runner.style.animation="none";
         runner.innerHTML=renderBHTickerMessage(row);
         ticker.classList.add("is-visible");
-        runner.style.animationDuration=Math.max(18,Math.min(55,(String(row.message||"").length/7)*2.2))+"s";
+        const duration=Math.max(18,Math.min(55,(String(row.message||"").length/7)*2.2));
+        runner.style.animationDuration=duration+"s";
+        // Restart the marquee after its content and visible layout are ready.
+        void runner.offsetWidth;
+        runner.style.animation="bhTickerFlow "+duration+"s linear infinite";
     }catch(error){
         console.warn("Ticker could not load:",error);
-        // Keep a visible diagnostic state instead of silently hiding the ticker.
-        runner.innerHTML='<span class="bh-ticker-copy">LIVE UPDATE · Temporarily unavailable. Please refresh the page.</span>';
+        runner.innerHTML='<span class="bh-ticker-copy">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span><span class="bh-ticker-copy" aria-hidden="true">LIVE UPDATE · Could not load: '+bhTickerEscape(error.message||"Please refresh the page.")+'</span>';
         ticker.classList.add("is-visible");
+        runner.style.animation="bhTickerFlow 26s linear infinite";
     }
 }
 async function loadBHTickerAdminHistory(){
