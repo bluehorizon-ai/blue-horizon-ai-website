@@ -1695,6 +1695,77 @@ html body #profile #profileGenderDisplay{
 .daily-checkin-card{margin:18px 0 22px;padding:20px;border:1px solid rgba(205,174,111,.42);border-radius:22px;background:linear-gradient(135deg,#071a38 0%,#102d55 58%,#172b4c 100%);color:#fff;box-shadow:0 14px 32px rgba(5,20,45,.16)}
 .daily-checkin-top{display:flex;justify-content:space-between;align-items:center;gap:14px}.daily-checkin-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#e7c77f}.daily-checkin-top h2{font-size:21px;margin:6px 0;color:#fff}.daily-checkin-top p{font-size:12px;line-height:1.6;color:#d2def0;margin:0;max-width:540px}.daily-checkin-reward{flex:0 0 76px;width:76px;height:76px;border-radius:20px;background:linear-gradient(145deg,#f5dfaa,#c69b4d);color:#142746;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.18)}.daily-checkin-reward strong{font-size:27px;line-height:1;font-weight:950}.daily-checkin-reward span{font-size:11px;font-weight:900;margin-top:4px}.daily-checkin-form{margin-top:17px}.daily-checkin-form label{display:block;font-size:11px;font-weight:850;color:#e5edf8;margin-bottom:7px}.daily-checkin-controls{display:flex;gap:9px}.daily-checkin-controls input{min-width:0;flex:1;height:46px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.1);padding:0 13px;color:#fff;font-size:16px;font-weight:800;letter-spacing:4px;outline:none}.daily-checkin-controls input::placeholder{color:#b9c8dd;letter-spacing:1px;font-size:12px;font-weight:500}.daily-checkin-controls input:focus{border-color:#e6c477;box-shadow:0 0 0 3px rgba(230,196,119,.15)}.daily-checkin-controls button{border:0;border-radius:12px;padding:0 17px;min-height:46px;background:linear-gradient(135deg,#f5dfa8,#c99e50);color:#152b4b;font-size:11px;font-weight:950;white-space:nowrap;cursor:pointer}.daily-checkin-controls button:disabled{opacity:.6;cursor:wait}.daily-checkin-status{font-size:11px;line-height:1.5;color:#c7d5e8;margin-top:9px}.daily-checkin-status.success{color:#b9f2d1}.daily-checkin-status.error{color:#ffc1c1}@media(max-width:520px){.daily-checkin-card{padding:16px;border-radius:18px}.daily-checkin-controls{flex-direction:column}.daily-checkin-controls button{width:100%}.daily-checkin-reward{width:66px;height:66px;flex-basis:66px}}
 
+
+/* Premium member membership progress */
+#myActivatedMembershipsPanel{
+  position:relative!important;overflow:hidden!important;
+  padding:20px!important;border:1px solid rgba(212,182,107,.42)!important;
+  border-radius:22px!important;
+  background:linear-gradient(145deg,#fffefa 0%,#f8fbff 58%,#f2f8fc 100%)!important;
+  box-shadow:0 16px 42px rgba(7,25,54,.09),inset 0 1px 0 #fff!important;
+}
+#myActivatedMembershipsPanel:before{
+  content:"";position:absolute;left:0;top:0;right:0;height:4px;
+  background:linear-gradient(90deg,#d4b66b,#1769b8,#25b9c8,#d4b66b);
+}
+#myActivatedMembershipsPanel .bh-vip-progress-heading h3{
+  color:#102447!important;font-size:20px!important;font-weight:900!important;letter-spacing:-.4px;
+}
+#myActivatedMembershipsPanel .bh-vip-progress-heading p{font-size:12px!important;color:#718096!important;line-height:1.6}
+#myActivatedMembershipsPanel .bh-vip-summary{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 16px;
+}
+#myActivatedMembershipsPanel .bh-vip-stat{
+  min-width:0;padding:15px 12px;border-radius:17px;border:1px solid transparent;
+  box-shadow:0 7px 18px rgba(17,39,72,.045);
+}
+#myActivatedMembershipsPanel .bh-vip-stat span{
+  display:block;font-size:9px;line-height:1.4;font-weight:900;letter-spacing:1px;
+  text-transform:uppercase;min-height:26px;
+}
+#myActivatedMembershipsPanel .bh-vip-stat strong{
+  display:block;font-size:25px;line-height:1.15;margin-top:7px;font-weight:900;
+  font-variant-numeric:tabular-nums;
+}
+#myActivatedMembershipsPanel .bh-vip-stat.completed{background:linear-gradient(135deg,#fff8e8,#fffdf7);border-color:#f0dca7;color:#a77919}
+#myActivatedMembershipsPanel .bh-vip-stat.total{background:linear-gradient(135deg,#eaf5ff,#f8fcff);border-color:#b9d9f3;color:#1769b8}
+#myActivatedMembershipsPanel .bh-vip-stat.remaining{background:linear-gradient(135deg,#e8fbf8,#f7fffd);border-color:#b7e8dc;color:#168b80}
+#myActivatedMembershipsPanel .bh-vip-purchase-card{
+  position:relative;border:1px solid #e3e9ef!important;border-radius:17px!important;
+  padding:16px!important;margin-top:11px!important;
+  background:linear-gradient(145deg,#fff 0%,#fbfdff 100%)!important;
+  box-shadow:0 7px 20px rgba(13,36,68,.055);
+}
+#myActivatedMembershipsPanel .bh-vip-purchase-card .bh-vip-progress-track{
+  height:11px;background:#e9eef5;border:1px solid #e1e8f0;border-radius:30px;overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(12,35,66,.08);
+}
+#myActivatedMembershipsPanel .bh-vip-purchase-card .bh-vip-progress-fill{
+  position:relative;height:100%;width:var(--vip-progress);border-radius:30px;
+  background:linear-gradient(90deg,#145ca8 0%,#218bd5 55%,#39bfd0 100%);
+  transition:width 1.1s cubic-bezier(.22,.8,.25,1);
+}
+#myActivatedMembershipsPanel .bh-vip-purchase-card.is-active .bh-vip-progress-fill:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.48) 48%,transparent 76%);
+  transform:translateX(-100%);animation:bhVipProgressFlow 2.6s ease-in-out infinite;
+}
+#myActivatedMembershipsPanel .bh-vip-purchase-card.is-completed .bh-vip-progress-fill{
+  background:linear-gradient(90deg,#1769b8,#2b9bc7);
+}
+#myActivatedMembershipsPanel .bh-vip-purchase-card.is-completed .bh-vip-progress-fill:after{display:none!important;animation:none!important}
+@keyframes bhVipProgressFlow{0%{transform:translateX(-100%)}65%,100%{transform:translateX(110%)}}
+@media(max-width:480px){
+  #myActivatedMembershipsPanel{padding:16px!important;border-radius:19px!important}
+  #myActivatedMembershipsPanel .bh-vip-summary{gap:7px}
+  #myActivatedMembershipsPanel .bh-vip-stat{padding:12px 9px;border-radius:14px}
+  #myActivatedMembershipsPanel .bh-vip-stat span{font-size:8px;letter-spacing:.65px;min-height:30px}
+  #myActivatedMembershipsPanel .bh-vip-stat strong{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  #myActivatedMembershipsPanel .bh-vip-purchase-card .bh-vip-progress-fill{transition:none}
+  #myActivatedMembershipsPanel .bh-vip-purchase-card.is-active .bh-vip-progress-fill:after{animation:none}
+}
 </style>
 
 <style id="bh-see-more-styles">
@@ -3421,10 +3492,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <div id="dashVipFeedback" class="dash-vip-feedback" role="status" aria-live="polite"></div>
     <div class="dash-vip-grid" id="dashVipLevelsGrid"></div>
-    <section class="panel" id="myActivatedMembershipsPanel" style="margin-top:20px;padding:18px;border:1px solid #dbe7f5;border-radius:16px;background:#fff">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div><h3 style="margin:0;color:#12345b;font-size:18px">My Activated Levels</h3><p style="margin:5px 0 0;color:#64748b;font-size:12px">Every membership purchase is listed separately with its own working-day progress.</p></div>
+    <section class="panel" id="myActivatedMembershipsPanel" style="margin-top:20px">
+      <div class="bh-vip-progress-heading" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><h3 style="margin:0">My Activated Levels</h3><p style="margin:5px 0 0">Every membership purchase is listed separately with its own working-day progress.</p></div>
         <button type="button" class="task-refresh" onclick="loadMyVipPurchaseProgress()">↻ Refresh</button>
+      </div>
+      <div id="myVipPurchaseSummary" class="bh-vip-summary" aria-live="polite">
+        <div class="bh-vip-stat completed"><span>Days Completed</span><strong>—</strong></div>
+        <div class="bh-vip-stat total"><span>Total Working Days</span><strong>—</strong></div>
+        <div class="bh-vip-stat remaining"><span>Days Remaining</span><strong>—</strong></div>
       </div>
       <div id="myVipPurchaseProgress" aria-live="polite"><div class="task-loading">Loading your activated levels...</div></div>
     </section>
@@ -4146,8 +4222,13 @@ let programModalTimer=null;
 
 async function loadMyVipPurchaseProgress(){
     const box=document.getElementById("myVipPurchaseProgress");
+    const summary=document.getElementById("myVipPurchaseSummary");
     if(!box)return;
-    if(!currentUser?.id){box.innerHTML='<div class="payment-history-empty">Please sign in to view your purchases.</div>';return;}
+    if(!currentUser?.id){
+        box.innerHTML='<div class="payment-history-empty">Please sign in to view your purchases.</div>';
+        if(summary)summary.innerHTML='';
+        return;
+    }
     box.innerHTML='<div class="task-loading">Loading your membership purchases...</div>';
     try{
         const {data:rows,error}=await supabaseClient.from("vip_memberships")
@@ -4155,10 +4236,13 @@ async function loadMyVipPurchaseProgress(){
             .eq("user_id",currentUser.id).order("created_at",{ascending:false});
         if(error)throw error;
         const purchases=rows||[];
-        if(!purchases.length){dashVipOwnedSet=new Set();renderDashboardVipLevels();box.innerHTML='<div class="payment-history-empty">No purchased memberships were found yet.</div>';return;}
+        if(!purchases.length){
+            dashVipOwnedSet=new Set();renderDashboardVipLevels();
+            if(summary)summary.innerHTML='';
+            box.innerHTML='<div class="payment-history-empty">No purchased memberships were found yet.</div>';
+            return;
+        }
         const planIds=[...new Set(purchases.map(x=>x.plan_id).filter(Boolean))];
-        // Resolve each membership by plan_id, then by the plan price configured for its VIP level.
-        // The level does not depend on a display-name guess.
         let planById={};
         let levelByPayment={};
         if(planIds.length){
@@ -4186,29 +4270,47 @@ async function loadMyVipPurchaseProgress(){
             const price=Number(plan.price);
             return Number.isFinite(price)?(levelByPayment[price.toFixed(2)]||0):0;
         };
-        const purchasedLevels=purchases
-            .filter(p=>String(p.status||"").toUpperCase()==="ACTIVE")
-            .map(getPurchasedLevel)
-            .filter(n=>Number.isInteger(n)&&n>0);
-        dashVipOwnedSet=new Set(purchasedLevels);
-        writeUnifiedOwnedLevels(currentUser.id,dashVipOwnedSet);
-        renderDashboardVipLevels();
-        const purchaseCards=purchases.map(p=>{
-            const purchasedLevel=getPurchasedLevel(p);
-            const purchasePlan=planById[p.plan_id];
-            const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(purchasePlan?.name||"VIP Membership");
+        const progressData=purchases.map(p=>{
             const duration=Math.max(1,Number(p.duration_days||0));
             const completed=Math.min(duration,Math.max(0,Number(p.working_days_completed||0)));
             const remaining=Math.max(0,duration-completed);
             const pct=Math.round(completed/duration*100);
-            const status=String(p.status||"ACTIVE").toUpperCase();
-            const statusColor=status==="COMPLETED"?"#16834a":status==="ACTIVE"?"#1769d2":"#64748b";
+            const rawStatus=String(p.status||"ACTIVE").toUpperCase();
+            // A full working-day count is the definitive visual completion point.
+            const isCompleted=completed>=duration||rawStatus==="COMPLETED";
+            const status=isCompleted?"COMPLETED":rawStatus;
+            return {p,duration,completed,remaining,pct,status,isCompleted};
+        });
+        const purchasedLevels=progressData
+            .filter(x=>x.status==="ACTIVE")
+            .map(x=>getPurchasedLevel(x.p))
+            .filter(n=>Number.isInteger(n)&&n>0);
+        dashVipOwnedSet=new Set(purchasedLevels);
+        writeUnifiedOwnedLevels(currentUser.id,dashVipOwnedSet);
+        renderDashboardVipLevels();
+
+        const totalCompleted=progressData.reduce((n,x)=>n+x.completed,0);
+        const totalDays=progressData.reduce((n,x)=>n+x.duration,0);
+        const totalRemaining=progressData.reduce((n,x)=>n+x.remaining,0);
+        if(summary){
+            summary.innerHTML=
+              '<div class="bh-vip-stat completed"><span>Days Completed</span><strong>'+totalCompleted+'</strong></div>'+
+              '<div class="bh-vip-stat total"><span>Total Working Days</span><strong>'+totalDays+'</strong></div>'+
+              '<div class="bh-vip-stat remaining"><span>Days Remaining</span><strong>'+totalRemaining+'</strong></div>';
+        }
+        const purchaseCards=progressData.map(x=>{
+            const p=x.p;
+            const purchasedLevel=getPurchasedLevel(p);
+            const purchasePlan=planById[p.plan_id];
+            const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(purchasePlan?.name||"VIP Membership");
+            const statusColor=x.isCompleted?"#16834a":x.status==="ACTIVE"?"#1769b8":"#64748b";
             const started=p.starts_at?new Date(p.starts_at).toLocaleDateString():"—";
-            return '<article class="bh-vip-purchase-card" style="border:1px solid #e2eaf5;border-radius:14px;padding:14px;margin-top:10px;background:#fbfdff">'+
-              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:#64748b">LEVEL PURCHASED</span><strong style="color:#1769d2">'+escapeHTML(purchasedLevel?"Level "+purchasedLevel:"Level unavailable")+'</strong></div>'+
-              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.6px;color:'+statusColor+'">'+escapeHTML(status)+'</span></div>'+
-              '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0;color:#607086;font-size:12px"><span><b style="color:#16345b">Day '+completed+' of '+duration+'</b></span><span>'+remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
-              '<div style="height:9px;background:#e8eef7;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#1769d2,#36a3ff);border-radius:20px"></div></div>'+
+            const cardClass=x.isCompleted?"is-completed":(x.status==="ACTIVE"?"is-active":"is-static");
+            return '<article class="bh-vip-purchase-card '+cardClass+'">'+
+              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:9px"><span style="font-size:10px;font-weight:900;letter-spacing:.9px;color:#78869a">LEVEL PURCHASED</span><strong style="color:#1769b8;font-size:17px">'+escapeHTML(purchasedLevel?"Level "+purchasedLevel:"Level unavailable")+'</strong></div>'+
+              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447;font-size:15px">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:'+statusColor+'">'+escapeHTML(x.status)+'</span></div>'+
+              '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:11px 0;color:#68778b;font-size:12px"><span><b style="color:#16345b">Day '+x.completed+' of '+x.duration+'</b></span><span>'+x.remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
+              '<div class="bh-vip-progress-track" role="progressbar" aria-label="'+escapeHTML(purchaseTitle)+' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+x.pct+'"><div class="bh-vip-progress-fill" style="--vip-progress:'+x.pct+'%"></div></div>'+
               '</article>';
         });
         box.innerHTML=renderSeeMoreList(purchaseCards,"vip-purchases","PURCHASES",3);
