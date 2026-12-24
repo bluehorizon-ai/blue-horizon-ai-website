@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07132b">
 <title>Blue Horizon AI | Member Experience</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://rcgbrkiwjlgxtlejcjbm.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -3144,6 +3146,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 </style>
 
+
+<style id="bh-performance-optimizations">
+html{scroll-behavior:smooth;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+img{max-width:100%;height:auto}
+.page{content-visibility:auto;contain-intrinsic-size:1px 900px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body>
 <div class="layout">
@@ -3584,7 +3593,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div id="ownerPaymentDetails" class="owner-bank-card" style="display:none">
         <div class="owner-bank-card-kicker">VERIFIED PAYMENT DESTINATION</div>
         <div class="owner-bank-brand">
-            <img id="ownerBankLogo" class="owner-bank-logo" alt="Bank logo" style="display:none">
+            <img decoding="async" loading="lazy" id="ownerBankLogo" class="owner-bank-logo" alt="Bank logo" style="display:none">
             <h4>BLUE HORIZON AI &middot; OFFICIAL ACCOUNT</h4>
         </div>
         <div class="owner-bank-row"><span>Bank / Service</span><span id="ownerBankName">&mdash;</span></div>
@@ -4451,7 +4460,7 @@ function showPage(pageId,button){
     });
 
     /* Paint the selected section first; refresh its data after it is visible. */
-    if(pageId==="home"||pageId==="account"||pageId==="membership"||pageId==="profile"){
+    if(pageId==="account"||pageId==="membership"||pageId==="profile"){
         runDashboardSectionLoad("member-profile-balance",syncMemberProfileAndBalance,12000);
     }
     if(pageId==="home") runDashboardSectionLoad("earnings-ledger",loadEarningsLedger,12000);
@@ -4460,12 +4469,33 @@ function showPage(pageId,button){
         runDashboardSectionLoad("vip-plans",loadLiveVipPlans,60000);
         runDashboardSectionLoad("vip-progress",loadMyVipPurchaseProgress,15000);
     }
+    if(pageId==="rules") runDashboardSectionLoad("platform-rules",loadMemberPlatformRules,60000);
+    if(pageId==="payments"){
+        runDashboardSectionLoad("platform-limits",loadPlatformLimits,60000);
+        runDashboardSectionLoad("deposit-destinations",loadDepositDestinations,30000);
+        runDashboardSectionLoad("owner-payment-details",loadOwnerPaymentDetails,30000);
+        runDashboardSectionLoad("withdrawal-access",refreshWithdrawalAccessNotice,10000);
+    }
+    if(pageId==="invitation"){
+        runDashboardSectionLoad("team-a-rate",loadCurrentTeamAInvitationRate,60000);
+        runDashboardSectionLoad("invitation-reward-history",loadInvitationRewardHistory,15000);
+        runDashboardSectionLoad("team-join-notifications",loadTeamJoinNotifications,15000);
+        runDashboardSectionLoad("invitation-bonus",()=>window.loadInvitationBonus?.(),15000);
+        subscribeToTeamMembersRealtime();
+    }
+    if(pageId==="support"){
+        runDashboardSectionLoad("community-links",loadMemberCommunityLinks,60000);
+        runDashboardSectionLoad("ceo-telegram",loadCEOTelegramSetting,60000);
+    }
     if(pageId==="profile"){
         runDashboardSectionLoad("profile-photo",loadProfilePhoto,30000);
         runDashboardSectionLoad("profile-name-requests",loadMemberNameChangeRequests,15000);
         runDashboardSectionLoad("profile-phone-requests",loadMemberPhoneChangeRequests,15000);
     }
-    if(pageId==="bank"||pageId==="account") runDashboardSectionLoad("bank-account",loadBankAccount,12000);
+    if(pageId==="bank"||pageId==="account"){
+        runDashboardSectionLoad("bank-account",loadBankAccount,12000);
+        runDashboardSectionLoad("bank-change-history",loadBankChangeHistory,15000);
+    }
     if(pageId==="invitation") runDashboardSectionLoad("invitation-center",loadInvitationCenter,12000);
     if(pageId==="tasks") runDashboardSectionLoad("tasks",loadTasks,8000);
     if(pageId==="payments") runDashboardSectionLoad("payments",loadPaymentHistory,10000);
@@ -6827,7 +6857,7 @@ async function loadDashboard(){
         const {data:sessionData}=await supabaseClient.auth.getSession();
         const sessionUser=sessionData?.session?.user||null;
         if(sessionUser){
-            currentUser=sessionUser; if(window.loadInvitationBonus)setTimeout(()=>window.loadInvitationBonus(),180);
+            currentUser=sessionUser;
             const role=String(currentUser.app_metadata?.role||"").toLowerCase();
             if(["owner","supervisor","admin"].includes(role)){
                 const managementNav=document.getElementById("managementNav");
@@ -6869,7 +6899,7 @@ async function loadDashboard(){
             window.location.replace(REGISTRATION_URL);
             return;
         }
-        currentUser=authRes.data.user; if(window.loadInvitationBonus)setTimeout(()=>window.loadInvitationBonus(),180);
+        currentUser=authRes.data.user;
 
         // Do not block the first dashboard paint on optional settings lookups.
         const {data:accessRows,error:accountGateError}=await supabaseClient.rpc("check_my_member_access");
@@ -6924,32 +6954,20 @@ async function loadDashboard(){
 
         openProgramModal();
 
-        loadAccountBalance(mergedMember);
+        loadAccountBalance(mergedMember, fallbackBalRow, true);
         subscribeToBankAccountChanges();
         subscribeToDepositDestinationChanges();
-        loadDepositDestinations();
         subscribeToPaymentUpdates();
         subscribeToMemberProfileUpdates();
         subscribeToTeamMembersRealtime();
+        // Fast first view: only load the home dashboard's essential live data.
+        // Other sections are fetched when the member opens them, avoiding a burst
+        // of unrelated Supabase requests during initial startup.
         Promise.allSettled([
-            loadCurrentTeamAInvitationRate(),
-            loadPlatformLimits(),
-            loadDashboardDynamicRates(),
-            loadMemberPlatformRules(),
-            loadMemberCommunityLinks(),
-            loadCEOTelegramSetting(),
-            loadLiveVipPlans(),
-            loadMyVipPurchaseProgress(),
-            loadBankAccount(),
-            loadInvitationCenter(),
-            loadTasks(),
-            loadPaymentHistory(),
             loadEarningsLedger(),
-            loadProfilePhoto(),
-            refreshMemberNotificationBadge(),
-            loadMemberAnnouncements()
+            refreshMemberNotificationBadge()
         ]).then(results=>{
-            results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Background dashboard section failed",index,result.reason)});
+            results.forEach((result,index)=>{if(result.status==="rejected")console.warn("Home dashboard data failed",index,result.reason)});
         });
     }catch(error){
         console.error("Dashboard error:",error);
@@ -7291,7 +7309,7 @@ function extractBalanceValue(obj){
     return null;
 }
 
-async function loadAccountBalance(preloadedMember=null){
+async function loadAccountBalance(preloadedMember=null, preloadedBalanceRow=undefined, skipRefresh=false){
     const caption=document.getElementById("homeBalanceCaption");
     if(!currentUser){setDisplayedBalance(0);return}
     try{
@@ -7299,19 +7317,20 @@ async function loadAccountBalance(preloadedMember=null){
         // restricted_balance are reflected even when this function receives stale
         // preloaded profile data.
         let memberData=preloadedMember||{};
-        const {data:freshMember,error:memberErr}=await supabaseClient
-            .from("Members")
-            .select("id,balance,restricted_balance,balance_locked,membership_level,vip_level,account_status")
-            .eq("id",currentUser.id)
-            .maybeSingle();
-        if(memberErr)throw memberErr;
-        if(freshMember){
-            memberData={...(preloadedMember||{}),...freshMember};
-        }else if(!preloadedMember){
-            memberData=null;
+        let balRow=preloadedBalanceRow;
+        if(!skipRefresh){
+            const {data:freshMember,error:memberErr}=await supabaseClient
+                .from("Members")
+                .select("id,balance,restricted_balance,balance_locked,membership_level,vip_level,account_status")
+                .eq("id",currentUser.id)
+                .maybeSingle();
+            if(memberErr)throw memberErr;
+            if(freshMember) memberData={...(preloadedMember||{}),...freshMember};
+            else if(!preloadedMember) memberData=null;
+            const {data:latestBalance,error:balErr}=await supabaseClient.from("member_balances").select("balance").eq("user_id",currentUser.id).maybeSingle();
+            if(balErr&&balErr.code!=="PGRST116"&&balErr.code!=="42P01")throw balErr;
+            balRow=latestBalance;
         }
-        const {data:balRow,error:balErr}=await supabaseClient.from("member_balances").select("balance").eq("user_id",currentUser.id).maybeSingle();
-        if(balErr&&balErr.code!=="PGRST116"&&balErr.code!=="42P01")throw balErr;
 
         const memberBal=extractBalanceValue(memberData);
         const tableBal=extractBalanceValue(balRow);
@@ -10187,12 +10206,15 @@ async function claimDailyCheckin(){
    }
   }catch(err){initialized=false;console.warn("Customer support initialization:",err)}
  }
- $c("bhSupportLauncher")?.addEventListener("click",()=>{$c("bhSupportPanel").classList.add("open");void loadMessages();});
+ $c("bhSupportLauncher")?.addEventListener("click",()=>{
+  $c("bhSupportPanel").classList.add("open");
+  if(!initialized) void init(); else void loadMessages();
+ });
  $c("bhSupportClose")?.addEventListener("click",()=>$c("bhSupportPanel").classList.remove("open"));
  $c("bhSupportForm")?.addEventListener("submit",sendMessage);
  $c("bhSupportMessages")?.addEventListener("click",e=>{const b=e.target.closest("[data-bh-delete]");if(b)void deleteMemberSupportMessage(b.dataset.messageId,b.dataset.bhDelete)});
  $c("bhSupportAttachment")?.addEventListener("change",e=>{selectedFile=e.target.files?.[0]||null;$c("bhSupportFileName").textContent=selectedFile?selectedFile.name:""});
- const timer=setInterval(()=>{if(currentUser){clearInterval(timer);void init()}},350);
+ // Support connects on first open instead of delaying dashboard startup.
 })();
 </script>
 
@@ -10213,7 +10235,7 @@ async function claimDailyCheckin(){
 #bhSupportPanel .bh-support-online-dot.offline{background:#d5a85b;box-shadow:0 0 0 3px rgba(213,168,91,.14)}
 #bhSupportPanel .bh-support-typing{min-height:0;padding:0 15px;color:#d9bd7a;background:#0b1727;font-size:11px;font-weight:700}
 
-#bhSupportLauncher{right:22px;bottom:24px;padding:13px 19px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:linear-gradient(135deg,#d9bd7a 0%,#b8954f 48%,#8d6d32 100%);color:#171b20;box-shadow:0 12px 32px rgba(4,12,25,.28),inset 0 1px 0 rgba(255,255,255,.42);font-size:12px;font-weight:800;letter-spacing:.015em;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+#bhSupportLauncher{display:inline-flex;right:22px;bottom:24px;padding:13px 19px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:linear-gradient(135deg,#d9bd7a 0%,#b8954f 48%,#8d6d32 100%);color:#171b20;box-shadow:0 12px 32px rgba(4,12,25,.28),inset 0 1px 0 rgba(255,255,255,.42);font-size:12px;font-weight:800;letter-spacing:.015em;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
 #bhSupportLauncher:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 17px 38px rgba(4,12,25,.34)}
 #bhSupportLauncher .bh-support-dot{width:8px;height:8px;background:#0b7048;box-shadow:0 0 0 4px rgba(255,255,255,.34),0 0 12px #fff}
 #bhSupportBadge{background:#102541;border:1px solid rgba(255,255,255,.6);font-weight:800}
