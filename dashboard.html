@@ -3564,49 +3564,13 @@ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe
 
 <section class="page" id="bank">
     <h2 class="page-title">Bank Account Registration</h2><p class="page-description">Register your personal bank account details.</p>
-    <div class="bank-hero" style="background:#f7fbff!important;color:#102447!important"><h3 style="color:#102447!important;-webkit-text-fill-color:#102447!important;font-weight:900!important">YOUR BANKING DETAILS, SECURELY REGISTERED</h3><p class="bh-readable-hero-copy">Choose from Ethiopia’s commercial banks, view the bank identity, and register the account that belongs to you. Your details will be linked to your member profile for payment processing.</p></div>
+    <div class="bank-hero bh-bank-hero-compact" style="background:linear-gradient(120deg,#fffdf5 0%,#f5f9ff 58%,#fff 100%)!important;color:#102447!important;padding:18px 20px!important;border:1px solid rgba(205,174,91,.38)!important;box-shadow:0 14px 34px rgba(3,18,42,.12)!important;border-radius:24px!important;margin:14px 0 22px!important"><div style="display:flex;align-items:center;gap:13px"><span style="width:44px;height:44px;flex:0 0 44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#0d4d91,#2379d5);color:#fff;font-size:22px;box-shadow:0 7px 16px rgba(13,77,145,.2)">▤</span><div><h3 style="margin:0 0 4px!important;color:#102447!important;-webkit-text-fill-color:#102447!important;font-size:17px!important;font-weight:900!important;letter-spacing:-.35px">Your bank, securely connected.</h3><p style="margin:0!important;color:#64748b!important;font-size:13px!important;line-height:1.45!important;font-weight:600!important">Choose your bank and register an account in your name.</p></div></div></div>
     <div id="bankLoading" class="panel">Checking your bank account...</div>
     <div id="bankFormArea" class="bank-form" style="display:none">
         <h3>Register Your Preferred Bank</h3><p class="subtext">Enter the account holder’s name exactly as shown by your bank. Carefully confirm the account number before saving.</p>
         <form id="bankForm">
             <div class="form-group"><label for="bankName">Choose Your Bank</label>
-                <select id="bankName" required>
-                    <option value="">Choose your bank</option>
-                    <option>Commercial Bank of Ethiopia (CBE)</option>
-                    <option>Development Bank of Ethiopia</option>
-                    <option>Awash Bank</option>
-                    <option>Dashen Bank</option>
-                    <option>Wegagen Bank</option>
-                    <option>Hibret Bank</option>
-                    <option>Nib International Bank</option>
-                    <option>Bank of Abyssinia</option>
-                    <option>Lion International Bank (Anbesa Bank)</option>
-                    <option>Cooperative Bank of Oromia</option>
-                    <option>Oromia Bank</option>
-                    <option>Berhan Bank</option>
-                    <option>Bunna Bank</option>
-                    <option>Zemen Bank</option>
-                    <option>Enat Bank</option>
-                    <option>Debub Global Bank</option>
-                    <option>Global Bank Ethiopia</option>
-                    <option>Addis International Bank</option>
-                    <option>Abay Bank</option>
-                    <option>Shabelle Bank</option>
-                    <option>ZamZam Bank</option>
-                    <option>Hijra Bank</option>
-                    <option>Goh Betoch Bank</option>
-                    <option>Ahadu Bank</option>
-                    <option>Siinqee Bank</option>
-                    <option>Tsehay Bank</option>
-                    <option>Tsedey Bank</option>
-                    <option>Gadaa Bank</option>
-                    <option>Amhara Bank</option>
-                    <option>Rammis Bank</option>
-                    <option>Sidama Bank</option>
-                    <option>Omo Bank</option>
-                    <option>Siket Bank</option>
-                    <option value="Other Bank">Other Bank</option>
-                </select>
+                <select id="bankName" required><option value="">Choose your bank</option></select>
                 <p class="bank-select-hint">Choose your bank from the list. You can search by bank name.</p>
             </div>
             <div class="form-group"><label for="accountHolder">Account Holder's Full Name</label><input type="text" id="accountHolder" placeholder="Enter the name registered with your bank" maxlength="120" required></div>
@@ -3629,41 +3593,7 @@ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe
             <p>Submit a change request. Your current account remains active until the owner or supervisor approves the new details.</p>
             <button type="button" class="bank-change-button" id="showBankChangeButton" onclick="toggleBankChangeForm(true)">REQUEST ACCOUNT CHANGE</button>
             <form id="bankChangeForm" style="display:none;margin-top:16px">
-                <div class="form-group"><label for="changeBankName">New Bank</label><select id="changeBankName" required><option value="">Choose your bank</option>
-                    <option>Commercial Bank of Ethiopia (CBE)</option>
-                    <option>Development Bank of Ethiopia</option>
-                    <option>Awash Bank</option>
-                    <option>Dashen Bank</option>
-                    <option>Wegagen Bank</option>
-                    <option>Hibret Bank</option>
-                    <option>Nib International Bank</option>
-                    <option>Bank of Abyssinia</option>
-                    <option>Lion International Bank (Anbesa Bank)</option>
-                    <option>Cooperative Bank of Oromia</option>
-                    <option>Oromia Bank</option>
-                    <option>Berhan Bank</option>
-                    <option>Bunna Bank</option>
-                    <option>Zemen Bank</option>
-                    <option>Enat Bank</option>
-                    <option>Debub Global Bank</option>
-                    <option>Global Bank Ethiopia</option>
-                    <option>Addis International Bank</option>
-                    <option>Abay Bank</option>
-                    <option>Shabelle Bank</option>
-                    <option>ZamZam Bank</option>
-                    <option>Hijra Bank</option>
-                    <option>Goh Betoch Bank</option>
-                    <option>Ahadu Bank</option>
-                    <option>Siinqee Bank</option>
-                    <option>Tsehay Bank</option>
-                    <option>Tsedey Bank</option>
-                    <option>Gadaa Bank</option>
-                    <option>Amhara Bank</option>
-                    <option>Rammis Bank</option>
-                    <option>Sidama Bank</option>
-                    <option>Omo Bank</option>
-                    <option>Siket Bank</option>
-                    <option value="Other Bank">Other Bank</option></select></div>
+                <div class="form-group"><label for="changeBankName">New Bank</label><select id="changeBankName" required><option value="">Choose your bank</option></select></div>
                 <div class="form-group"><label for="changeAccountHolder">New Account Holder Name</label><input id="changeAccountHolder" maxlength="120" required></div>
                 <div class="form-group"><label for="changeAccountNumber">New Account Number</label><input id="changeAccountNumber" maxlength="50" autocomplete="off" required></div>
                 <div class="form-group"><label for="confirmChangeAccountNumber">Confirm New Account Number</label><input id="confirmChangeAccountNumber" maxlength="50" autocomplete="off" required></div>
@@ -4974,6 +4904,33 @@ const BANK_LOGOS={
 "Lion International Bank (Anbesa Bank)":"https://logo.et/logos/anbesa-bank/anbesa-bank-logo-1024.png"
 };
 
+let MEMBER_BANK_DIRECTORY=[];
+function memberBankByName(name){return MEMBER_BANK_DIRECTORY.find(bank=>bank.bank_name===name)||null}
+async function loadMemberBankDirectory(){
+    const ids=["bankName","changeBankName"];
+    try{
+        const {data,error}=await supabaseClient.from("member_bank_directory")
+            .select("id,bank_name,bank_type,logo_url,is_active,sort_order")
+            .eq("is_active",true).order("sort_order",{ascending:true}).order("bank_name",{ascending:true});
+        if(error)throw error;
+        MEMBER_BANK_DIRECTORY=Array.isArray(data)?data:[];
+        ids.forEach(id=>{
+            const select=document.getElementById(id);if(!select)return;
+            const previous=select.value;
+            select.replaceChildren(new Option("Choose your bank",""));
+            MEMBER_BANK_DIRECTORY.forEach(bank=>select.add(new Option(bank.bank_name,bank.bank_name)));
+            if(MEMBER_BANK_DIRECTORY.some(bank=>bank.bank_name===previous))select.value=previous;
+        });
+        document.querySelectorAll(".bank-directory-load-note").forEach(el=>el.remove());
+        if(!MEMBER_BANK_DIRECTORY.length){
+            ids.forEach(id=>{const select=document.getElementById(id);if(select){select.disabled=true;const note=document.createElement("small");note.className="bank-directory-load-note";note.textContent="No banks are currently available. Please contact management.";select.parentElement.appendChild(note);}});
+        }
+    }catch(error){
+        console.error("Member bank directory load failed:",error);
+        ids.forEach(id=>{const select=document.getElementById(id);if(select){select.disabled=true;const note=document.createElement("small");note.className="bank-directory-load-note";note.textContent="Bank list is temporarily unavailable. Please refresh later.";select.parentElement.appendChild(note);}});
+    }
+}
+
 function initializePremiumBankSelector(selectId="bankName"){
     const select=document.getElementById(selectId);
     if(!select||select.dataset.premiumReady)return;
@@ -5044,7 +5001,8 @@ function initializePremiumBankSelector(selectId="bankName"){
         fallback.className="bank-logo-fallback";
         fallback.textContent=fallbackText||initials(bankName);
         frame.appendChild(fallback);
-        const logoURL=BANK_LOGOS[bankName];
+        const directoryBank=memberBankByName(bankName);
+        const logoURL=directoryBank?.logo_url||"";
         if(logoURL){
             const image=document.createElement("img");
             image.src=logoURL;
@@ -5096,7 +5054,8 @@ function initializePremiumBankSelector(selectId="bankName"){
             const name=document.createElement("strong");
             name.textContent=option.textContent;
             const caption=document.createElement("small");
-            caption.textContent=BANK_LOGOS[option.textContent]?"Bank logo":"Bank name verified · logo not listed in the directory";
+            const bankRecord=memberBankByName(option.textContent);
+            caption.textContent=[bankRecord?.bank_type||"Bank",bankRecord?.logo_url?"Official logo":"Verified bank listing"].filter(Boolean).join(" · ");
             text.append(name,caption);
             item.append(logo,text);
             if(select.value===option.value){
@@ -7698,8 +7657,10 @@ document.addEventListener("keydown",event=>{
 });
 
 initializeComplaintCategoryPicker();
-initializePremiumBankSelector("bankName");
-initializePremiumBankSelector("changeBankName");
+loadMemberBankDirectory().finally(()=>{
+    initializePremiumBankSelector("bankName");
+    initializePremiumBankSelector("changeBankName");
+});
 loadDashboard();
 
 // Refresh the authoritative member record when the browser restores this page
@@ -8238,8 +8199,8 @@ function renderBHTickerMessage(rows){
     const tickerRoot=document.getElementById("bhMemberTicker");
     if(category){category.textContent=labels[type]||labels.general;category.dataset.type=type;}
     if(tickerRoot){
-        tickerRoot.classList.remove("bh-alert-general","bh-alert-danger","bh-alert-warning","bh-alert-urgent","bh-alert-important","bh-alert-success");
-        tickerRoot.classList.add("bh-alert-"+(["general","danger","warning","urgent","important","success"].includes(type)?type:"general"));
+        tickerRoot.classList.remove("bh-alert-danger","bh-alert-warning","bh-alert-urgent","bh-alert-important","bh-alert-success");
+        if(["danger","warning","urgent","important","success"].includes(type))tickerRoot.classList.add("bh-alert-"+type);
         tickerRoot.dataset.alertType=type;
     }
     // Put every active message for this member into one continuous sequence.
@@ -11972,66 +11933,45 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{
 </style>
 
 
-<style id="bh-ticker-all-category-motion">
-/* Each admin category gets its own matching premium member-side animation. */
-#bhMemberTicker.bh-alert-general .bh-ticker-label{
- background:linear-gradient(120deg,#d9ffff 0%,#77dce4 48%,#1594aa 100%) !important;
- border-color:#54d2df !important;
- box-shadow:0 0 12px rgba(49,199,215,.25),inset 0 1px 0 rgba(255,255,255,.9) !important;
- animation:bhGeneralShimmer 3s ease-in-out infinite !important;
-}
-#bhMemberTicker.bh-alert-general .bh-ticker-category{color:#073c50 !important}
-#bhMemberTicker.bh-alert-general .bh-ticker-track{border-color:#43c6d4 !important}
+<style id="bh-ticker-severity-motion">
+/* Severity is driven by the first active admin ticker message. */
 #bhMemberTicker.bh-alert-danger .bh-ticker-label{
- background:linear-gradient(145deg,#fff0f0 0%,#f8caca 52%,#eaa2a2 100%) !important;
- border-color:#d83c48 !important;
- box-shadow:0 0 0 1px rgba(216,60,72,.16),0 5px 16px rgba(104,12,24,.22),inset 0 1px 0 rgba(255,255,255,.9) !important;
+  background:linear-gradient(145deg,#fff0f0 0%,#f8caca 52%,#eaa2a2 100%) !important;
+  border-color:#d83c48 !important;
+  box-shadow:0 0 0 1px rgba(216,60,72,.16),0 5px 16px rgba(104,12,24,.22),inset 0 1px 0 rgba(255,255,255,.9) !important;
 }
-#bhMemberTicker.bh-alert-danger .bh-ticker-category{color:#9f1725 !important}
+#bhMemberTicker.bh-alert-danger .bh-ticker-label{flex-basis:164px !important;width:164px !important;min-width:164px !important;max-width:164px !important;margin-right:-19px !important;padding:8px 10px !important}
+#bhMemberTicker.bh-alert-danger .bh-ticker-category{color:#9f1725 !important;font-size:clamp(10px,1.1vw,13px) !important;letter-spacing:.075em !important}
 #bhMemberTicker.bh-alert-danger .bh-ticker-track{border-color:#d83c48 !important}
+
 #bhMemberTicker.bh-alert-warning .bh-ticker-label{
- background:linear-gradient(145deg,#fff4d8 0%,#f3cf78 55%,#dfa943 100%) !important;
- border-color:#f0ad35 !important;
- animation:bhWarningPulse 1.8s ease-in-out infinite !important;
+  background:linear-gradient(145deg,#fff4d8 0%,#f3cf78 55%,#dfa943 100%) !important;
+  border-color:#f0ad35 !important;
+  animation:bhWarningPulse 1.8s ease-in-out infinite !important;
 }
 #bhMemberTicker.bh-alert-warning .bh-ticker-category{color:#74420a !important}
 #bhMemberTicker.bh-alert-warning .bh-ticker-track{border-color:#e8b44e !important;box-shadow:0 0 12px rgba(245,177,54,.18),0 7px 18px rgba(0,0,0,.3) !important}
+
 #bhMemberTicker.bh-alert-urgent .bh-ticker-label{
- background:linear-gradient(135deg,#fff0f0 0%,#ff7777 38%,#c91f32 100%) !important;
- border:2px solid #ffb2b2 !important;
- box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 12px rgba(255,48,65,.72),0 0 27px rgba(220,25,45,.5),inset 0 1px 0 rgba(255,255,255,.85) !important;
- animation:bhUrgentPulse 1.05s ease-in-out infinite !important;
+  background:linear-gradient(135deg,#fff0f0 0%,#ff7777 38%,#c91f32 100%) !important;
+  border:2px solid #ffb2b2 !important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 12px rgba(255,48,65,.72),0 0 27px rgba(220,25,45,.5),inset 0 1px 0 rgba(255,255,255,.85) !important;
+  animation:bhUrgentPulse 1.05s ease-in-out infinite !important;
 }
 #bhMemberTicker.bh-alert-urgent .bh-ticker-category{color:#7e0715 !important;text-shadow:0 1px 0 rgba(255,255,255,.45) !important}
-#bhMemberTicker.bh-alert-urgent .bh-ticker-track{border-color:#ff737d !important;box-shadow:0 0 9px rgba(255,55,72,.48),0 0 22px rgba(205,20,40,.28),0 7px 18px rgba(0,0,0,.3) !important}
+#bhMemberTicker.bh-alert-urgent .bh-ticker-track{
+  border-color:#ff737d !important;
+  box-shadow:0 0 9px rgba(255,55,72,.48),0 0 22px rgba(205,20,40,.28),0 7px 18px rgba(0,0,0,.3) !important;
+}
 #bhMemberTicker.bh-alert-urgent .bh-ticker-category::before{content:"🚨 ";display:inline-block;animation:bhUrgentIcon 1.05s ease-in-out infinite}
-#bhMemberTicker.bh-alert-important .bh-ticker-label{
- background:linear-gradient(125deg,#fff0b9 0%,#e4c16f 45%,#c39a43 100%) !important;
- border-color:#d8b45e !important;
- box-shadow:0 0 13px rgba(224,184,92,.25),inset 0 1px 0 rgba(255,255,255,.9) !important;
- animation:bhImportantGlow 2.8s ease-in-out infinite !important;
-}
-#bhMemberTicker.bh-alert-important .bh-ticker-category{color:#18385f !important}
-#bhMemberTicker.bh-alert-important .bh-ticker-track{border-color:#d8b45e !important;box-shadow:0 0 12px rgba(78,145,220,.2) !important}
-#bhMemberTicker.bh-alert-success .bh-ticker-label{
- background:linear-gradient(135deg,#e4fff2 0%,#8be0bd 52%,#31a77d 100%) !important;
- border-color:#42c59a !important;
- box-shadow:0 0 13px rgba(50,190,140,.24),inset 0 1px 0 rgba(255,255,255,.9) !important;
- animation:bhSuccessGlow 2.4s ease-in-out infinite !important;
-}
-#bhMemberTicker.bh-alert-success .bh-ticker-category{color:#07533d !important}
-#bhMemberTicker.bh-alert-success .bh-ticker-track{border-color:#42c59a !important;box-shadow:0 0 12px rgba(50,190,140,.18) !important}
-@keyframes bhGeneralShimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
 @keyframes bhWarningPulse{0%,100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(240,173,53,.25),0 5px 16px rgba(104,65,12,.2)}50%{filter:brightness(1.08);box-shadow:0 0 0 5px rgba(240,173,53,.12),0 0 18px rgba(240,173,53,.42)}}
 @keyframes bhUrgentPulse{0%,100%{filter:brightness(1);transform:scale(1);box-shadow:0 0 0 0 rgba(255,50,65,.5),0 0 12px rgba(255,48,65,.65)}50%{filter:brightness(1.2);transform:scale(1.035);box-shadow:0 0 0 7px rgba(255,50,65,.12),0 0 28px rgba(255,35,55,.95)}}
 @keyframes bhUrgentIcon{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(-8deg)}}
-@keyframes bhImportantGlow{0%,100%{filter:brightness(1);box-shadow:0 0 8px rgba(220,180,90,.16)}50%{filter:brightness(1.13);box-shadow:0 0 20px rgba(220,180,90,.4)}}
-@keyframes bhSuccessGlow{0%,100%{filter:brightness(1);box-shadow:0 0 7px rgba(50,190,140,.14)}50%{filter:brightness(1.12);box-shadow:0 0 19px rgba(50,190,140,.38)}}
 @media(max-width:520px){
  #bhMemberTicker.bh-alert-danger .bh-ticker-label{flex-basis:104px !important;width:104px !important;min-width:104px !important;max-width:104px !important;margin-right:-12px !important;padding:6px 5px !important}
+ #bhMemberTicker.bh-alert-urgent .bh-ticker-label{animation:bhUrgentPulse 1.05s ease-in-out infinite !important}
 }
 @media(prefers-reduced-motion:reduce){
- #bhMemberTicker.bh-alert-general .bh-ticker-label,#bhMemberTicker.bh-alert-warning .bh-ticker-label,#bhMemberTicker.bh-alert-urgent .bh-ticker-label,#bhMemberTicker.bh-alert-important .bh-ticker-label,#bhMemberTicker.bh-alert-success .bh-ticker-label,#bhMemberTicker.bh-alert-urgent .bh-ticker-category::before{animation:none!important}
+ #bhMemberTicker.bh-alert-warning .bh-ticker-label,#bhMemberTicker.bh-alert-urgent .bh-ticker-label,#bhMemberTicker.bh-alert-urgent .bh-ticker-category::before{animation-duration:2.8s !important}
 }
 </style>
-
