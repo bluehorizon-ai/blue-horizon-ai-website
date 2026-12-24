@@ -1783,6 +1783,27 @@ html body #profile #profileGenderDisplay{
 .bh-completed-memberships-list .bh-vip-progress-fill{height:100%;width:var(--vip-progress);border-radius:20px;background:linear-gradient(90deg,#1769b8,#2b9bc7)!important;animation:none!important;transition:none!important}
 @keyframes bhCompletedReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:480px){.bh-completed-memberships-toggle{padding:15px 13px;gap:9px}.bh-completed-toggle-copy strong{font-size:12px}.bh-completed-toggle-count{font-size:8px}.bh-completed-memberships-list{padding:4px 10px 12px}}
+
+/* Blue Horizon live announcement ticker */
+.bh-ticker{display:none;align-items:center;gap:12px;margin:12px 0 16px;padding:10px 14px;min-height:46px;overflow:hidden;border:1px solid rgba(212,170,83,.32);border-radius:14px;background:linear-gradient(105deg,rgba(8,24,54,.98),rgba(10,43,76,.96) 58%,rgba(8,25,48,.98));box-shadow:0 8px 24px rgba(2,12,30,.12);color:#f7f4ec}
+.bh-ticker.is-visible{display:flex}
+.bh-ticker-label{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:linear-gradient(135deg,#f3d58a,#c89b43);color:#10233e;font-size:9px;font-weight:900;letter-spacing:.09em;white-space:nowrap}
+.bh-ticker-track{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+.bh-ticker-runner{display:flex;width:max-content;align-items:center;white-space:nowrap;animation:bhTickerFlow 26s linear infinite;will-change:transform}
+.bh-ticker-copy{display:inline-block;flex:0 0 auto;padding-right:72px;white-space:nowrap;font-size:12px;font-weight:650;letter-spacing:.015em;color:#fff}
+.bh-ticker:hover .bh-ticker-runner{animation-play-state:paused}
+@keyframes bhTickerFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bh-ticker-type{color:#f2d58d;font-size:9px;font-weight:900;letter-spacing:.1em;margin-right:9px}
+.bh-ticker-compose{display:grid;gap:10px;margin:14px 0 20px;padding:16px;border:1px solid rgba(202,164,86,.25);border-radius:15px;background:linear-gradient(145deg,rgba(8,25,53,.72),rgba(13,47,76,.48))}
+.bh-ticker-compose label{display:block;margin:4px 0 6px;color:var(--text-muted,#8292a8);font-size:10px;font-weight:800;letter-spacing:.08em}
+.bh-ticker-compose input,.bh-ticker-compose select,.bh-ticker-compose textarea{width:100%;box-sizing:border-box}
+.bh-ticker-member-results{display:grid;gap:6px;max-height:190px;overflow:auto}
+.bh-ticker-member-option{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;padding:10px 12px;border:1px solid rgba(180,190,205,.2);border-radius:10px;background:rgba(255,255,255,.04);color:inherit;text-align:left;cursor:pointer}
+.bh-ticker-member-option.is-selected{border-color:#d7b15e;background:rgba(215,177,94,.13)}
+.bh-ticker-member-option small{opacity:.7;white-space:nowrap}
+.bh-ticker-selected{font-size:12px;color:#d8bd7c}
+@media(prefers-reduced-motion:reduce){.bh-ticker-runner{animation:none;transform:none}}
+
 </style>
 
 <style id="bh-see-more-styles">
@@ -3210,6 +3231,10 @@ img{max-width:100%;height:auto}
     <div><h2>Member Dashboard</h2><p>Welcome to your Blue Horizon AI account.</p></div>
     <div class="bh-live-clock" id="memberLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div><div class="member-chip"><div class="avatar" id="topMemberAvatar" aria-label="Member profile photo">BH</div><span id="topPhone">Loading...</span></div>
 </div>
+<div class="bh-ticker" id="bhMemberTicker" role="status" aria-live="polite">
+  <span class="bh-ticker-label">✦ LIVE UPDATE</span>
+  <div class="bh-ticker-track"><div class="bh-ticker-runner" id="bhTickerRunner"></div></div>
+</div>
 
 <section class="page active" id="home">
     <section class="member-overview-combined" aria-label="Member welcome and account overview">
@@ -3758,6 +3783,38 @@ img{max-width:100%;height:auto}
 
 <section class="page" id="management">
   <h2 class="page-title">Management Review Center</h2><p class="page-description">Authorized owner and supervisor workspace for member requests and feedback.</p>
+
+  <div class="management-panel">
+    <h3>✦ Live Dashboard Ticker</h3>
+    <p>Send a short scrolling message to every member or to one selected member. This ticker is separate from official announcements and the notification bell.</p>
+    <div class="bh-ticker-compose">
+      <label for="bhTickerAudience">RECIPIENT</label>
+      <select id="bhTickerAudience" onchange="bhTickerAudienceChanged()">
+        <option value="all">All Members</option>
+        <option value="specific">Specific Member</option>
+      </select>
+      <div id="bhTickerMemberSearchWrap" style="display:none">
+        <label for="bhTickerMemberSearch">FIND MEMBER BY NAME OR PHONE</label>
+        <input id="bhTickerMemberSearch" type="search" maxlength="120" placeholder="Type member name or phone">
+        <div id="bhTickerMemberResults" class="bh-ticker-member-results"></div>
+        <div id="bhTickerSelectedMember" class="bh-ticker-selected">No member selected.</div>
+      </div>
+      <label for="bhTickerType">MESSAGE CATEGORY</label>
+      <select id="bhTickerType">
+        <option value="general">General</option>
+        <option value="important">Important</option>
+        <option value="urgent">Urgent</option>
+        <option value="warning">Warning</option>
+        <option value="success">Success</option>
+      </select>
+      <label for="bhTickerMessage">TICKER MESSAGE</label>
+      <textarea id="bhTickerMessage" rows="2" maxlength="500" placeholder="Write one short message to scroll across the member dashboard..."></textarea>
+      <button type="button" class="management-action" id="bhTickerSendButton" onclick="sendBHTickerMessage()">PUBLISH TICKER MESSAGE →</button>
+      <div class="premium-feedback" id="bhTickerFeedback" role="status"></div>
+    </div>
+    <h3>Active Ticker Messages</h3>
+    <div id="bhTickerAdminHistory"><div class="announcement-feed-empty">Loading ticker messages...</div></div>
+  </div>
 
   <div class="management-panel">
     <h3>&#128226; Send Announcement to Members</h3>
@@ -6858,6 +6915,7 @@ async function loadDashboard(){
         const sessionUser=sessionData?.session?.user||null;
         if(sessionUser){
             currentUser=sessionUser;
+            setTimeout(initBHTicker,0);
             const role=String(currentUser.app_metadata?.role||"").toLowerCase();
             if(["owner","supervisor","admin"].includes(role)){
                 const managementNav=document.getElementById("managementNav");
@@ -7903,6 +7961,164 @@ async function renderAnnouncementCard(announcement){
     const attachmentHTML=await renderMemberAttachmentGallery(announcement.attachments,attachmentPath,announcement.attachment_name,announcement.attachment_type,"official-announcement-photo");
     // Keep announcement photos at the top of the member card, matching the requested reference layout.
     return '<article class="announcement-feed-card">'+attachmentHTML+'<div class="announcement-feed-meta">'+created+(isUnread?' &middot; NEW':"")+"</div><h3>"+title+"</h3>"+(body?"<p>"+body+"</p>":"")+"</article>";
+}
+
+
+// Blue Horizon AI ticker: independent from official announcements and personal notifications.
+let bhTickerSelectedMember=null;
+let bhTickerSearchTimer=null;
+let bhTickerRealtimeChannel=null;
+
+function bhTickerAudienceChanged(){
+    const specific=document.getElementById("bhTickerAudience")?.value==="specific";
+    const wrap=document.getElementById("bhTickerMemberSearchWrap");
+    if(wrap)wrap.style.display=specific?"block":"none";
+    bhTickerSelectedMember=null;
+    const selected=document.getElementById("bhTickerSelectedMember");
+    if(selected)selected.textContent="No member selected.";
+    const results=document.getElementById("bhTickerMemberResults");
+    if(results)results.innerHTML="";
+}
+function bhTickerEscape(value){
+    return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+async function searchBHTickerMembers(){
+    const input=document.getElementById("bhTickerMemberSearch");
+    const box=document.getElementById("bhTickerMemberResults");
+    const term=String(input?.value||"").trim();
+    if(!box)return;
+    if(term.length<2){box.innerHTML='<div class="announcement-feed-empty">Type at least 2 characters to search.</div>';return;}
+    box.innerHTML='<div class="announcement-feed-empty">Searching members...</div>';
+    try{
+        const safe=term.replace(/[,%()]/g," ").trim();
+        const {data,error}=await supabaseClient.from("Members")
+            .select('id,"Full name",Phone,phone')
+            .or('"Full name".ilike.%'+safe+'%,Phone.ilike.%'+safe+'%,phone.ilike.%'+safe+'%')
+            .limit(12);
+        if(error)throw error;
+        if(!data?.length){box.innerHTML='<div class="announcement-feed-empty">No matching members found.</div>';return;}
+        box.innerHTML=data.map(m=>{
+            const name=bhTickerEscape(m["Full name"]||"Member");
+            const phone=bhTickerEscape(m.Phone||m.phone||"");
+            return '<button type="button" class="bh-ticker-member-option" data-member-id="'+bhTickerEscape(m.id)+'" data-member-name="'+name+'" data-member-phone="'+phone+'"><strong>'+name+'</strong><small>'+phone+'</small></button>';
+        }).join("");
+        box.querySelectorAll(".bh-ticker-member-option").forEach(btn=>btn.addEventListener("click",()=>{
+            bhTickerSelectedMember={id:btn.dataset.memberId,name:btn.dataset.memberName,phone:btn.dataset.memberPhone};
+            box.querySelectorAll(".bh-ticker-member-option").forEach(item=>item.classList.toggle("is-selected",item===btn));
+            const selected=document.getElementById("bhTickerSelectedMember");
+            if(selected)selected.textContent="Selected: "+bhTickerSelectedMember.name+(bhTickerSelectedMember.phone?" · "+bhTickerSelectedMember.phone:"");
+        }));
+    }catch(error){
+        box.innerHTML='<div class="announcement-feed-empty">Member search failed: '+bhTickerEscape(error.message||"Please try again.")+'</div>';
+    }
+}
+function initBHTickerMemberSearch(){
+    const input=document.getElementById("bhTickerMemberSearch");
+    if(!input||input.dataset.bound==="1")return;
+    input.dataset.bound="1";
+    input.addEventListener("input",()=>{
+        clearTimeout(bhTickerSearchTimer);
+        bhTickerSearchTimer=setTimeout(searchBHTickerMembers,300);
+    });
+}
+async function sendBHTickerMessage(){
+    const button=document.getElementById("bhTickerSendButton");
+    const feedback=document.getElementById("bhTickerFeedback");
+    const message=String(document.getElementById("bhTickerMessage")?.value||"").trim();
+    const type=document.getElementById("bhTickerType")?.value||"general";
+    const audience=document.getElementById("bhTickerAudience")?.value||"all";
+    const role=String(currentUser?.app_metadata?.role||"").toLowerCase();
+    if(!["owner","supervisor","admin"].includes(role)){if(feedback)feedback.textContent="You are not authorized to publish ticker messages.";return;}
+    if(!message){if(feedback)feedback.textContent="Please write a ticker message.";return;}
+    if(audience==="specific"&&!bhTickerSelectedMember){if(feedback)feedback.textContent="Please search and select a member first.";return;}
+    if(button){button.disabled=true;button.textContent="PUBLISHING...";}
+    if(feedback)feedback.textContent="Publishing your ticker message...";
+    try{
+        const payload={message,type,target_user_id:audience==="specific"?bhTickerSelectedMember.id:null,created_by:currentUser.id,is_active:true};
+        const {error}=await supabaseClient.from("member_ticker_announcements").insert(payload);
+        if(error)throw error;
+        const input=document.getElementById("bhTickerMessage");if(input)input.value="";
+        if(feedback)feedback.textContent=audience==="all"?"✓ Ticker message published to all members.":"✓ Ticker message sent to "+bhTickerSelectedMember.name+".";
+        await loadBHTickerAdminHistory();
+        await loadMemberTicker();
+    }catch(error){if(feedback)feedback.textContent=error.message||"Could not publish ticker message.";}
+    finally{if(button){button.disabled=false;button.textContent="PUBLISH TICKER MESSAGE →";}}
+}
+function renderBHTickerMessage(row){
+    const label=String(row.type||"general").replace(/[_-]+/g," ").toUpperCase();
+    const message=bhTickerEscape(row.message||"");
+    const one='<span class="bh-ticker-type">'+bhTickerEscape(label)+'</span>'+message;
+    return '<span class="bh-ticker-copy">'+one+'</span><span class="bh-ticker-copy" aria-hidden="true">'+one+'</span>';
+}
+async function loadMemberTicker(){
+    const ticker=document.getElementById("bhMemberTicker");
+    const runner=document.getElementById("bhTickerRunner");
+    if(!ticker||!runner||!currentUser?.id||!supabaseClient)return;
+    try{
+        const {data,error}=await supabaseClient.from("member_ticker_announcements")
+            .select("id,message,type,target_user_id,created_at")
+            .eq("is_active",true)
+            .or("target_user_id.is.null,target_user_id.eq."+currentUser.id)
+            .order("created_at",{ascending:false}).limit(1);
+        if(error)throw error;
+        const row=data?.[0];
+        if(!row){ticker.classList.remove("is-visible");runner.innerHTML="";return;}
+        runner.innerHTML=renderBHTickerMessage(row);
+        ticker.classList.add("is-visible");
+        runner.style.animationDuration=Math.max(18,Math.min(55,(String(row.message||"").length/7)*2.2))+"s";
+    }catch(error){console.warn("Ticker could not load:",error.message);}
+}
+async function loadBHTickerAdminHistory(){
+    const box=document.getElementById("bhTickerAdminHistory");
+    const role=String(currentUser?.app_metadata?.role||"").toLowerCase();
+    if(!box||!["owner","supervisor","admin"].includes(role))return;
+    try{
+        const {data,error}=await supabaseClient.from("member_ticker_announcements")
+            .select("id,message,type,target_user_id,is_active,created_at")
+            .order("created_at",{ascending:false}).limit(20);
+        if(error)throw error;
+        if(!data?.length){box.innerHTML='<div class="announcement-feed-empty">No ticker messages have been published.</div>';return;}
+        const ids=[...new Set(data.map(r=>r.target_user_id).filter(Boolean))];
+        let members={};
+        if(ids.length){
+            const {data:rows}=await supabaseClient.from("Members").select('id,"Full name",Phone,phone').in("id",ids);
+            (rows||[]).forEach(m=>members[m.id]=m);
+        }
+        box.innerHTML=data.map(row=>{
+            const member=members[row.target_user_id];
+            const recipient= row.target_user_id ? (member?.["Full name"]||"Specific member") : "All members";
+            const state=row.is_active?"ACTIVE":"HIDDEN";
+            return '<article class="announcement-feed-card"><div class="announcement-feed-meta">'+bhTickerEscape(String(row.type||"general").toUpperCase())+' · '+bhTickerEscape(state)+' · '+bhTickerEscape(formatPaymentDate(row.created_at))+'</div><p>'+bhTickerEscape(row.message)+'</p><div class="announcement-feed-meta">Recipient: '+bhTickerEscape(recipient)+'</div><button type="button" class="management-action secondary" data-ticker-toggle="'+bhTickerEscape(row.id)+'" data-active="'+String(!!row.is_active)+'">'+(row.is_active?"HIDE MESSAGE":"ACTIVATE MESSAGE")+'</button> <button type="button" class="management-action secondary" data-ticker-delete="'+bhTickerEscape(row.id)+'">DELETE</button></article>';
+        }).join("");
+        box.querySelectorAll("[data-ticker-toggle]").forEach(btn=>btn.addEventListener("click",async()=>{
+            const active=btn.dataset.active==="true";
+            const {error}=await supabaseClient.from("member_ticker_announcements").update({is_active:!active}).eq("id",btn.dataset.tickerToggle);
+            if(error){alert(error.message);return;}
+            await Promise.all([loadBHTickerAdminHistory(),loadMemberTicker()]);
+        }));
+        box.querySelectorAll("[data-ticker-delete]").forEach(btn=>btn.addEventListener("click",async()=>{
+            if(!confirm("Delete this ticker message permanently?"))return;
+            const {error}=await supabaseClient.from("member_ticker_announcements").delete().eq("id",btn.dataset.tickerDelete);
+            if(error){alert(error.message);return;}
+            await Promise.all([loadBHTickerAdminHistory(),loadMemberTicker()]);
+        }));
+    }catch(error){box.innerHTML='<div class="announcement-feed-empty">Could not load ticker history: '+bhTickerEscape(error.message||"Please try again.")+'</div>';}
+}
+function startBHTickerRealtime(){
+    if(!supabaseClient||bhTickerRealtimeChannel)return;
+    bhTickerRealtimeChannel=supabaseClient.channel("bh-member-ticker-live")
+        .on("postgres_changes",{event:"*",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
+        .subscribe();
+}
+function initBHTicker(){
+    if(!currentUser?.id)return;
+    initBHTickerMemberSearch();
+    void loadMemberTicker();
+    startBHTickerRealtime();
+    if(!window.bhTickerRefreshTimer){
+        window.bhTickerRefreshTimer=setInterval(()=>{if(!document.hidden&&currentUser)loadMemberTicker();},60000);
+    }
+    void loadBHTickerAdminHistory();
 }
 
 async function sendMemberAnnouncement(){
