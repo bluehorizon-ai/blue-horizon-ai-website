@@ -3204,14 +3204,19 @@ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe
 }
 #bhMemberTicker.bh-ticker.is-visible{display:flex}
 #bhMemberTicker .bh-ticker-label{
-  display:inline-flex!important; flex:0 0 auto; align-items:center; justify-content:center;
-  gap:6px; padding:9px 12px; border-radius:11px;
+  display:flex!important; flex:0 0 auto; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; padding:5px 10px 7px; border-radius:11px;
   background:linear-gradient(135deg,#ffe8a3 0%,#d6a84e 58%,#f5d17b 100%);
   color:#102544; font-family:Inter,"Segoe UI",system-ui,sans-serif;
-  font-size:10px; line-height:1; font-weight:950; letter-spacing:.075em; white-space:nowrap;
+  line-height:1; white-space:nowrap; text-align:center;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 3px 10px rgba(0,0,0,.2);
 }
-#bhMemberTicker .bh-ticker-label:before{content:"";width:8px;height:8px;border-radius:50%;background:#38d6b0;box-shadow:0 0 0 3px rgba(56,214,176,.2)}
+#bhMemberTicker .bh-ticker-category{display:block;font-size:9px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase;color:#17304e}
+#bhMemberTicker .bh-ticker-live-label{display:block;font-size:10px;font-weight:950;letter-spacing:.065em}
+#bhMemberTicker .bh-ticker-category[data-type="urgent"]{color:#8b1721}
+#bhMemberTicker .bh-ticker-category[data-type="warning"]{color:#70400b}
+#bhMemberTicker .bh-ticker-category[data-type="success"]{color:#075b48}
+#bhMemberTicker .bh-ticker-category[data-type="important"]{color:#194c91}
 #bhMemberTicker .bh-ticker-track{flex:1;min-width:0;overflow:hidden;white-space:nowrap}
 #bhMemberTicker .bh-ticker-runner{display:flex;width:max-content;align-items:center;white-space:nowrap;animation:bhTickerFlow 26s linear infinite;will-change:transform}
 #bhMemberTicker .bh-ticker-copy{
@@ -3286,7 +3291,7 @@ body:has(#bhMemberTicker.is-visible) #bhSupportPanel{bottom:calc(62px + env(safe
     <div class="bh-live-clock" id="memberLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div><div class="member-chip"><div class="avatar" id="topMemberAvatar" aria-label="Member profile photo">BH</div><span id="topPhone">Loading...</span></div>
 </div>
 <div class="bh-ticker" id="bhMemberTicker" role="status" aria-live="polite">
-  <span class="bh-ticker-label">✦ LIVE UPDATE</span>
+  <span class="bh-ticker-label" id="bhTickerLabel"><span class="bh-ticker-category" id="bhTickerCategory">GENERAL</span><span class="bh-ticker-live-label">✦ LIVE UPDATE</span></span>
   <div class="bh-ticker-track"><div class="bh-ticker-runner" id="bhTickerRunner"></div></div>
 </div>
 
@@ -8105,6 +8110,10 @@ async function sendBHTickerMessage(){
 }
 function renderBHTickerMessage(row){
     const message=bhTickerEscape(row.message||"");
+    const type=String(row.type||"general").toLowerCase();
+    const labels={general:"◇ GENERAL",important:"❖ IMPORTANT",urgent:"🚨 URGENT",warning:"⚠ WARNING",success:"✓ SUCCESS"};
+    const category=document.getElementById("bhTickerCategory");
+    if(category){category.textContent=labels[type]||labels.general;category.dataset.type=type;}
     return '<span class="bh-ticker-copy">'+message+'</span><span class="bh-ticker-copy" aria-hidden="true">'+message+'</span>';
 }
 async function loadMemberTicker(){
@@ -8145,7 +8154,8 @@ async function loadMemberTicker(){
             duration=Math.max(6,Math.min(90,Number(speedResult.data.duration_seconds)));
         }
         runner.style.animationDuration=duration+"s";
-        // Restart the marquee after its content and visible layout are ready.
+        runner.dataset.durationSeconds=String(duration);
+        // Keep the marquee continuously smooth; duration changes are applied live.
         void runner.offsetWidth;
         runner.style.animation="bhTickerFlow "+duration+"s linear infinite";
     }catch(error){
@@ -8197,6 +8207,14 @@ function startBHTickerRealtime(){
         .on("postgres_changes",{event:"INSERT",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
         .on("postgres_changes",{event:"UPDATE",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
         .on("postgres_changes",{event:"DELETE",schema:"public",table:"member_ticker_announcements"},()=>{void loadMemberTicker();void loadBHTickerAdminHistory();})
+        .on("postgres_changes",{event:"UPDATE",schema:"public",table:"member_ticker_settings",filter:"id=eq.1"},payload=>{
+            const seconds=Math.max(6,Math.min(90,Number(payload.new?.duration_seconds)||26));
+            const runner=document.getElementById("bhTickerRunner");
+            if(runner&&runner.querySelector(".bh-ticker-copy")){
+                runner.style.animationDuration=seconds+"s";
+                runner.dataset.durationSeconds=String(seconds);
+            }
+        })
         .subscribe(status=>{
             window.bhTickerRealtimeStatus=status;
             if(status==="SUBSCRIBED"){
