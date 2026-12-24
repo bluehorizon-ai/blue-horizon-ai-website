@@ -1766,6 +1766,21 @@ html body #profile #profileGenderDisplay{
   #myActivatedMembershipsPanel .bh-vip-purchase-card .bh-vip-progress-fill{transition:none}
   #myActivatedMembershipsPanel .bh-vip-purchase-card.is-active .bh-vip-progress-fill:after{animation:none}
 }
+.bh-completed-memberships{overflow:hidden!important;padding:0!important;border:1px solid rgba(212,182,107,.48)!important;border-radius:20px!important;background:linear-gradient(145deg,#fffefa,#f7faff)!important;box-shadow:0 12px 30px rgba(7,25,54,.07)!important}
+.bh-completed-memberships-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:17px 18px;border:0;background:linear-gradient(110deg,#071a35 0%,#123c70 58%,#9b7735 150%);color:#fff;text-align:left;cursor:pointer}
+.bh-completed-toggle-mark{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#f8e6b2,#c99e50);color:#142746;font-size:22px;font-weight:800;box-shadow:0 4px 12px #0003}
+.bh-completed-toggle-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.bh-completed-toggle-copy strong{font-size:14px;font-weight:900;letter-spacing:.1px}
+.bh-completed-toggle-copy small{font-size:10px;color:#d5e3f4;line-height:1.4}
+.bh-completed-toggle-count{font-size:9px;font-weight:900;letter-spacing:.7px;color:#f4dda5;white-space:nowrap}
+.bh-completed-memberships-list{padding:5px 14px 15px;animation:bhCompletedReveal .28s ease both}
+.bh-completed-memberships-list[hidden]{display:none!important}
+.bh-completed-memberships-list .bh-vip-purchase-card{position:relative;margin-top:10px;padding:14px 14px 13px 17px;border:1px solid #e4e9ef;border-radius:15px;background:linear-gradient(145deg,#fff,#fbfdff);box-shadow:0 6px 17px rgba(13,36,68,.05)}
+.bh-completed-memberships-list .bh-vip-purchase-card:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#f1d991,#b98a2c)}
+.bh-completed-memberships-list .bh-vip-progress-track{height:8px;overflow:hidden;border-radius:20px;background:#e9eef5}
+.bh-completed-memberships-list .bh-vip-progress-fill{height:100%;width:var(--vip-progress);border-radius:20px;background:linear-gradient(90deg,#1769b8,#2b9bc7)!important;animation:none!important;transition:none!important}
+@keyframes bhCompletedReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.bh-completed-memberships-toggle{padding:15px 13px;gap:9px}.bh-completed-toggle-copy strong{font-size:12px}.bh-completed-toggle-count{font-size:8px}.bh-completed-memberships-list{padding:4px 10px 12px}}
 </style>
 
 <style id="bh-see-more-styles">
@@ -3504,6 +3519,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <div id="myVipPurchaseProgress" aria-live="polite"><div class="task-loading">Loading your activated levels...</div></div>
     </section>
+    <section class="panel bh-completed-memberships" id="completedMembershipsPanel" style="margin-top:16px">
+      <button type="button" class="bh-completed-memberships-toggle" id="completedMembershipsToggle" aria-expanded="false" aria-controls="completedMembershipsList" onclick="toggleCompletedMemberships(this)">
+        <span class="bh-completed-toggle-mark">＋</span>
+        <span class="bh-completed-toggle-copy"><strong>Completed Membership Levels</strong><small>View your finished membership history</small></span>
+        <span class="bh-completed-toggle-count" id="completedMembershipsCount">0 COMPLETED</span>
+      </button>
+      <div id="completedMembershipsList" class="bh-completed-memberships-list" hidden aria-live="polite">
+        <div class="payment-history-empty">Your completed memberships will appear here.</div>
+      </div>
+    </section>
     <div class="panel" style="margin-top:18px"><p style="font-size:12px;color:#7b8798;line-height:1.7">Membership details are based on your account record. Review the official plan terms before making a deposit.</p></div>
 </section>
 
@@ -4220,6 +4245,16 @@ let currentCEOTelegramURL=DEFAULT_CEO_TELEGRAM_URL;
 let pageTransitionTimer=null;
 let programModalTimer=null;
 
+window.toggleCompletedMemberships=function(button){
+    const list=document.getElementById("completedMembershipsList");
+    if(!button||!list)return;
+    const open=button.getAttribute("aria-expanded")!=="true";
+    button.setAttribute("aria-expanded",String(open));
+    list.hidden=!open;
+    const mark=button.querySelector(".bh-completed-toggle-mark");
+    if(mark)mark.textContent=open?"−":"＋";
+};
+
 async function loadMyVipPurchaseProgress(){
     const box=document.getElementById("myVipPurchaseProgress");
     const summary=document.getElementById("myVipPurchaseSummary");
@@ -4239,7 +4274,11 @@ async function loadMyVipPurchaseProgress(){
         if(!purchases.length){
             dashVipOwnedSet=new Set();renderDashboardVipLevels();
             if(summary)summary.innerHTML='';
-            box.innerHTML='<div class="payment-history-empty">No purchased memberships were found yet.</div>';
+            box.innerHTML='<div class="payment-history-empty">No active memberships yet.</div>';
+            const completedList=document.getElementById("completedMembershipsList");
+            const completedCount=document.getElementById("completedMembershipsCount");
+            if(completedCount)completedCount.textContent="0 COMPLETED";
+            if(completedList)completedList.innerHTML='<div class="payment-history-empty">No completed membership levels yet. Your finished levels will be saved here.</div>';
             return;
         }
         const planIds=[...new Set(purchases.map(x=>x.plan_id).filter(Boolean))];
@@ -4277,7 +4316,7 @@ async function loadMyVipPurchaseProgress(){
             const pct=Math.round(completed/duration*100);
             const rawStatus=String(p.status||"ACTIVE").toUpperCase();
             // A full working-day count is the definitive visual completion point.
-            const isCompleted=completed>=duration||rawStatus==="COMPLETED";
+            const isCompleted=completed>=duration||["COMPLETED","EXPIRED","ENDED"].includes(rawStatus);
             const status=isCompleted?"COMPLETED":rawStatus;
             return {p,duration,completed,remaining,pct,status,isCompleted};
         });
@@ -4298,22 +4337,40 @@ async function loadMyVipPurchaseProgress(){
               '<div class="bh-vip-stat total"><span>Total Working Days</span><strong>'+totalDays+'</strong></div>'+
               '<div class="bh-vip-stat remaining"><span>Days Remaining</span><strong>'+totalRemaining+'</strong></div>';
         }
-        const purchaseCards=progressData.map(x=>{
+        const makePurchaseCard=x=>{
             const p=x.p;
             const purchasedLevel=getPurchasedLevel(p);
             const purchasePlan=planById[p.plan_id];
             const purchaseTitle=purchasedLevel?"Level "+purchasedLevel+" Membership":(purchasePlan?.name||"VIP Membership");
             const statusColor=x.isCompleted?"#16834a":x.status==="ACTIVE"?"#1769b8":"#64748b";
             const started=p.starts_at?new Date(p.starts_at).toLocaleDateString():"—";
+            const ended=p.ends_at?new Date(p.ends_at).toLocaleDateString():"—";
             const cardClass=x.isCompleted?"is-completed":(x.status==="ACTIVE"?"is-active":"is-static");
+            const dateLine=x.isCompleted
+              ? '<span>Started: '+escapeHTML(started)+'</span><span>Ended: '+escapeHTML(ended)+'</span>'
+              : '<span>Started: '+escapeHTML(started)+'</span>';
+            const remainingLine=x.isCompleted?'': '<span>'+x.remaining+' working days remaining</span>';
             return '<article class="bh-vip-purchase-card '+cardClass+'">'+
               '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:9px"><span style="font-size:10px;font-weight:900;letter-spacing:.9px;color:#78869a">LEVEL PURCHASED</span><strong style="color:#1769b8;font-size:17px">'+escapeHTML(purchasedLevel?"Level "+purchasedLevel:"Level unavailable")+'</strong></div>'+
-              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447;font-size:15px">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:'+statusColor+'">'+escapeHTML(x.status)+'</span></div>'+
-              '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:11px 0;color:#68778b;font-size:12px"><span><b style="color:#16345b">Day '+x.completed+' of '+x.duration+'</b></span><span>'+x.remaining+' working days remaining</span><span>Started: '+escapeHTML(started)+'</span></div>'+
+              '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><strong style="color:#102447;font-size:15px">'+escapeHTML(purchaseTitle)+'</strong><span style="font-size:10px;font-weight:900;letter-spacing:.7px;color:'+statusColor+'">'+(x.isCompleted?'COMPLETED':escapeHTML(x.status))+'</span></div>'+
+              '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:11px 0;color:#68778b;font-size:12px"><span><b style="color:#16345b">Day '+x.completed+' of '+x.duration+'</b></span>'+remainingLine+dateLine+'</div>'+
               '<div class="bh-vip-progress-track" role="progressbar" aria-label="'+escapeHTML(purchaseTitle)+' progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+x.pct+'"><div class="bh-vip-progress-fill" style="--vip-progress:'+x.pct+'%"></div></div>'+
               '</article>';
-        });
-        box.innerHTML=renderSeeMoreList(purchaseCards,"vip-purchases","PURCHASES",3);
+        };
+        const activePurchases=progressData.filter(x=>!x.isCompleted && x.status==="ACTIVE");
+        const completedPurchases=progressData.filter(x=>x.isCompleted);
+        const otherPurchases=progressData.filter(x=>!x.isCompleted && x.status!=="ACTIVE");
+        const activeCards=activePurchases.concat(otherPurchases).map(makePurchaseCard);
+        const completedCards=completedPurchases.map(makePurchaseCard);
+        box.innerHTML=activeCards.length
+          ? renderSeeMoreList(activeCards,"vip-purchases","PURCHASES",3)
+          : '<div class="payment-history-empty">No active memberships. Your completed levels are available in the history panel below.</div>';
+        const completedList=document.getElementById("completedMembershipsList");
+        const completedCount=document.getElementById("completedMembershipsCount");
+        if(completedCount)completedCount.textContent=completedCards.length+" COMPLETED";
+        if(completedList)completedList.innerHTML=completedCards.length
+          ? renderSeeMoreList(completedCards,"vip-completed","COMPLETED LEVELS",4)
+          : '<div class="payment-history-empty">No completed membership levels yet. Your finished levels will be saved here.</div>';
     }catch(err){
         console.error("VIP purchase progress load error:",err);
         box.innerHTML='<div class="payment-history-empty">Could not load membership progress: '+escapeHTML(err.message||"Please try again.")+'</div>';
