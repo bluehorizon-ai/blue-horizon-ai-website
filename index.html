@@ -8233,9 +8233,15 @@ function renderBHTickerMessage(rows){
     const messages=Array.isArray(rows)?rows:[rows];
     const first=messages[0]||{};
     const type=String(first.type||"general").toLowerCase();
-    const labels={general:"◇ GENERAL",important:"❖ IMPORTANT",urgent:"🚨 URGENT",warning:"⚠ WARNING",success:"✓ SUCCESS"};
+    const labels={general:"◇ GENERAL",danger:"⛔ DANGER",important:"❖ IMPORTANT",urgent:"🚨 URGENT",warning:"⚠ WARNING",success:"✓ SUCCESS"};
     const category=document.getElementById("bhTickerCategory");
+    const tickerRoot=document.getElementById("bhMemberTicker");
     if(category){category.textContent=labels[type]||labels.general;category.dataset.type=type;}
+    if(tickerRoot){
+        tickerRoot.classList.remove("bh-alert-danger","bh-alert-warning","bh-alert-urgent","bh-alert-important","bh-alert-success");
+        if(["danger","warning","urgent","important","success"].includes(type))tickerRoot.classList.add("bh-alert-"+type);
+        tickerRoot.dataset.alertType=type;
+    }
     // Put every active message for this member into one continuous sequence.
     // Duplicate the complete sequence so the -50% marquee loop is seamless.
     const sequence=messages.map(row=>bhTickerEscape(row.message||"")).filter(Boolean).join("     •     ");
@@ -11962,5 +11968,49 @@ body.bh-support-chat-open.bh-live-ticker-active #bhSupportPanel{
     height: 52px !important;
     min-height: 52px !important;
   }
+}
+</style>
+
+
+<style id="bh-ticker-severity-motion">
+/* Severity is driven by the first active admin ticker message. */
+#bhMemberTicker.bh-alert-danger .bh-ticker-label{
+  background:linear-gradient(145deg,#fff0f0 0%,#f8caca 52%,#eaa2a2 100%) !important;
+  border-color:#d83c48 !important;
+  box-shadow:0 0 0 1px rgba(216,60,72,.16),0 5px 16px rgba(104,12,24,.22),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+#bhMemberTicker.bh-alert-danger .bh-ticker-label{flex-basis:164px !important;width:164px !important;min-width:164px !important;max-width:164px !important;margin-right:-19px !important;padding:8px 10px !important}
+#bhMemberTicker.bh-alert-danger .bh-ticker-category{color:#9f1725 !important;font-size:clamp(10px,1.1vw,13px) !important;letter-spacing:.075em !important}
+#bhMemberTicker.bh-alert-danger .bh-ticker-track{border-color:#d83c48 !important}
+
+#bhMemberTicker.bh-alert-warning .bh-ticker-label{
+  background:linear-gradient(145deg,#fff4d8 0%,#f3cf78 55%,#dfa943 100%) !important;
+  border-color:#f0ad35 !important;
+  animation:bhWarningPulse 1.8s ease-in-out infinite !important;
+}
+#bhMemberTicker.bh-alert-warning .bh-ticker-category{color:#74420a !important}
+#bhMemberTicker.bh-alert-warning .bh-ticker-track{border-color:#e8b44e !important;box-shadow:0 0 12px rgba(245,177,54,.18),0 7px 18px rgba(0,0,0,.3) !important}
+
+#bhMemberTicker.bh-alert-urgent .bh-ticker-label{
+  background:linear-gradient(135deg,#fff0f0 0%,#ff7777 38%,#c91f32 100%) !important;
+  border:2px solid #ffb2b2 !important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 12px rgba(255,48,65,.72),0 0 27px rgba(220,25,45,.5),inset 0 1px 0 rgba(255,255,255,.85) !important;
+  animation:bhUrgentPulse 1.05s ease-in-out infinite !important;
+}
+#bhMemberTicker.bh-alert-urgent .bh-ticker-category{color:#7e0715 !important;text-shadow:0 1px 0 rgba(255,255,255,.45) !important}
+#bhMemberTicker.bh-alert-urgent .bh-ticker-track{
+  border-color:#ff737d !important;
+  box-shadow:0 0 9px rgba(255,55,72,.48),0 0 22px rgba(205,20,40,.28),0 7px 18px rgba(0,0,0,.3) !important;
+}
+#bhMemberTicker.bh-alert-urgent .bh-ticker-category::before{content:"🚨 ";display:inline-block;animation:bhUrgentIcon 1.05s ease-in-out infinite}
+@keyframes bhWarningPulse{0%,100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(240,173,53,.25),0 5px 16px rgba(104,65,12,.2)}50%{filter:brightness(1.08);box-shadow:0 0 0 5px rgba(240,173,53,.12),0 0 18px rgba(240,173,53,.42)}}
+@keyframes bhUrgentPulse{0%,100%{filter:brightness(1);transform:scale(1);box-shadow:0 0 0 0 rgba(255,50,65,.5),0 0 12px rgba(255,48,65,.65)}50%{filter:brightness(1.2);transform:scale(1.035);box-shadow:0 0 0 7px rgba(255,50,65,.12),0 0 28px rgba(255,35,55,.95)}}
+@keyframes bhUrgentIcon{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(-8deg)}}
+@media(max-width:520px){
+ #bhMemberTicker.bh-alert-danger .bh-ticker-label{flex-basis:104px !important;width:104px !important;min-width:104px !important;max-width:104px !important;margin-right:-12px !important;padding:6px 5px !important}
+ #bhMemberTicker.bh-alert-urgent .bh-ticker-label{animation:bhUrgentPulse 1.05s ease-in-out infinite !important}
+}
+@media(prefers-reduced-motion:reduce){
+ #bhMemberTicker.bh-alert-warning .bh-ticker-label,#bhMemberTicker.bh-alert-urgent .bh-ticker-label,#bhMemberTicker.bh-alert-urgent .bh-ticker-category::before{animation-duration:2.8s !important}
 }
 </style>
