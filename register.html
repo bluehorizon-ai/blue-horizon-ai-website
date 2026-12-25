@@ -480,6 +480,48 @@ a:hover{text-decoration:underline}
 @media(max-width:760px){.access-card+.access-card{margin-top:0}}
 @media(max-width:520px){.access-card{padding:14px 10px;border-radius:15px}.access-card-head{align-items:flex-start;gap:7px;flex-direction:column;margin-bottom:12px}.access-card .access-icon{width:32px;height:32px;min-width:32px}.access-card h2{font-size:15px;line-height:1.25}.access-card .access-subtitle{font-size:9px;line-height:1.4}.access-card .field{margin-bottom:10px}.access-card .field label{font-size:8px;letter-spacing:.45px}.access-card input,.access-card select{font-size:11px;min-width:0}.access-card .phone-row{grid-template-columns:1fr;gap:6px}.access-card .primary-btn{font-size:10px;padding:12px 6px}.access-card .row-actions{align-items:flex-start;flex-direction:column;gap:8px}.access-foot{font-size:9px;gap:6px}.brand-points{grid-template-columns:1fr}.form-top{margin-bottom:18px}}
 
+/* Final mobile layout: show both access options clearly without narrow side-by-side cards. */
+@media(max-width:760px){
+  .form-panel{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:14px;
+    padding:14px 12px 20px;
+  }
+  .access-card{width:100%;min-width:0}
+  .registration-card{margin-top:0}
+  .brand-panel{padding:16px 18px}
+  .brand-heading{font-size:21px}
+  .brand-copy{font-size:10px;line-height:1.55}
+  .brand-points{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .brand-point{font-size:9px;padding:7px 6px;gap:5px}
+  .point-icon{width:24px;height:24px;min-width:24px}
+  .brand-bottom{font-size:9px}
+}
+@media(max-width:520px){
+  .form-panel{grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 9px 16px}
+  .access-card{padding:15px 13px;border-radius:15px}
+  .access-card-head{flex-direction:row;align-items:center;gap:9px}
+  .access-card .phone-row{grid-template-columns:112px minmax(0,1fr);gap:6px}
+  .access-card input,.access-card select{height:44px;font-size:12px}
+  .access-card .field label{font-size:9px}
+  .access-card h2{font-size:16px}
+  .access-card .access-subtitle{font-size:10px}
+  .access-card .primary-btn{height:46px;font-size:11px}
+  .access-foot{font-size:9px}
+}
+@media(max-width:370px){
+  .form-panel{padding:9px 7px 14px}
+  .access-card .phone-row{grid-template-columns:1fr}
+}
+/* Reduce animation work on mobile for quicker, smoother interaction. */
+@media(max-width:760px){
+  body{animation:none;background-size:100% 100%}
+  .page-shell{animation:none}
+  .brand-panel:before,.brand-panel:after{animation:none}
+  .brand-point{transition:none}
+}
+
 </style>
 </head>
 <body>
