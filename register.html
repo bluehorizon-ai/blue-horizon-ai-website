@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071a36">
 <title>Blue Horizon AI | Member Portal</title>
-<link rel="prefetch" href="dashboard.html" as="document">
-
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://rcgbrkiwjlgxtlejcjbm.supabase.co" crossorigin>
-<link rel="dns-prefetch" href="//cdn.jsdelivr.net">
-<link rel="dns-prefetch" href="//rcgbrkiwjlgxtlejcjbm.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -37,8 +31,8 @@ body{
     linear-gradient(135deg,#051226 0%,#082a52 46%,#075d8a 100%);
   background-size:140% 140%;
   animation:ambientShift 16s ease-in-out infinite alternate;
-  display:flex;justify-content:center;align-items:flex-start;
-  padding:28px 16px 42px;color:var(--ink);
+  display:flex;justify-content:center;align-items:center;
+  padding:34px 16px;color:var(--ink);
   position:relative;
   transition:filter .2s ease;
   -webkit-user-select:none;
@@ -63,8 +57,8 @@ body.privacy-blur{
 }
 .page-shell{
   position:relative;z-index:5;
-  width:100%;max-width:1280px;
-  display:flex;flex-direction:column;
+  width:100%;max-width:1060px;
+  display:grid;grid-template-columns:.88fr 1.12fr;
   background:rgba(255,255,255,.98);
   border:1px solid rgba(255,255,255,.5);
   border-radius:28px;overflow:hidden;
@@ -76,9 +70,9 @@ body.privacy-blur{
   to{opacity:1;transform:translateY(0) scale(1)}
 }
 .brand-panel{
-  position:relative;overflow:hidden;padding:25px 34px 22px;
+  position:relative;overflow:hidden;padding:48px 38px;
   background:linear-gradient(155deg,#051833 0%,#094575 52%,#09799e 82%,#4c1d95 130%);
-  color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:auto;
+  color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:720px;
 }
 .brand-panel:before,.brand-panel:after{
   content:"";position:absolute;border-radius:50%;pointer-events:none;
@@ -110,13 +104,13 @@ body.privacy-blur{
 .logo-mark:hover{transform:scale(1.05) rotate(-2deg)}
 .brand-name{font-size:22px;font-weight:900;letter-spacing:1.5px;margin-top:18px}
 .brand-tag{font-size:9px;letter-spacing:2px;color:#bde3f7;margin-top:8px}
-.brand-heading{font-size:27px;line-height:1.16;letter-spacing:-1px;margin-top:20px;max-width:560px}
+.brand-heading{font-size:35px;line-height:1.16;letter-spacing:-1px;margin-top:64px;max-width:390px}
 .brand-heading span{
   background:linear-gradient(90deg,#f5d78e,#67e8f9,#c4b5fd);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .brand-copy{font-size:13px;line-height:1.9;color:#cbe2f2;margin-top:18px;max-width:370px}
-.brand-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.brand-points{display:grid;gap:14px;margin-top:34px}
 .brand-point{
   display:flex;gap:12px;align-items:center;color:#e7f3fc;font-size:12px;
   padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06);
@@ -128,11 +122,13 @@ body.privacy-blur{
   background:linear-gradient(135deg,rgba(229,190,106,.28),rgba(6,182,212,.26));
   color:#f5d78e;flex-shrink:0;
 }
-.brand-bottom{font-size:10px;line-height:1.7;color:#b2cee4;border-top:1px solid rgba(255,255,255,.16);padding-top:12px;margin-top:16px;}
+.brand-bottom{
+  font-size:10px;line-height:1.8;color:#b2cee4;
+  border-top:1px solid rgba(255,255,255,.16);padding-top:18px;
+}
 
 .form-panel{
-  display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:start;gap:22px;
-  padding:28px 30px 34px;
+  padding:44px 50px 36px;
   background:
     radial-gradient(circle at 100% 0%,rgba(124,58,237,.06),transparent 42%),
     linear-gradient(180deg,#ffffff 0%,#f5faff 100%);
@@ -261,6 +257,13 @@ input::placeholder{color:#9fb0c2}
 }
 .primary-btn:active{transform:translateY(0)}
 .primary-btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.auth-action-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:10px;align-items:stretch;margin-top:6px}
+.auth-action-row .primary-btn{margin-top:0;min-width:0;padding:0 10px;font-size:11px;letter-spacing:.55px}
+.mode-switch-btn{height:52px;min-width:0;padding:0 10px;border:1px solid rgba(196,160,78,.72);border-radius:13px;background:linear-gradient(125deg,#fff8df 0%,#e7c875 48%,#b98932 100%);color:#172b43;font-size:11px;font-weight:950;letter-spacing:.65px;cursor:pointer;box-shadow:0 10px 23px rgba(160,119,36,.2),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .24s var(--ease-smooth),box-shadow .24s ease,filter .24s ease}
+.mode-switch-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(160,119,36,.28);filter:saturate(1.08)}
+.mode-switch-btn:active{transform:scale(.98)}
+.mode-switch-btn:focus-visible,.primary-btn:focus-visible{outline:3px solid rgba(6,182,212,.35);outline-offset:3px}
+@media(max-width:370px){.auth-action-row{grid-template-columns:1.1fr .9fr;gap:7px}.auth-action-row .primary-btn,.mode-switch-btn{font-size:10px;padding:0 6px;letter-spacing:.2px}}
 
 .loader{
   display:inline-block;width:16px;height:16px;
@@ -417,22 +420,22 @@ a:hover{text-decoration:underline}
 
 @media(max-width:760px){
   body{padding:14px 10px;align-items:flex-start}
-  .page-shell{max-width:790px;display:flex;flex-direction:column;border-radius:22px}
-  .brand-panel{min-height:auto;padding:23px 24px 20px}
-  .brand-heading{font-size:24px;margin-top:16px;max-width:100%}
+  .page-shell{max-width:510px;grid-template-columns:1fr;border-radius:22px}
+  .brand-panel{min-height:auto;padding:25px 25px 23px}
+  .brand-heading{font-size:25px;margin-top:28px;max-width:330px}
   .brand-copy{margin-top:10px;font-size:11px}
-  .brand-points{display:grid;grid-template-columns:1fr;gap:7px;margin-top:13px}
-  .brand-bottom{margin-top:14px;padding-top:10px}
+  .brand-points{display:none}
+  .brand-bottom{margin-top:22px;padding-top:12px}
   .logo-mark{width:51px;height:51px;border-radius:15px;font-size:20px}
   .brand-name{font-size:18px;margin-top:12px}
-  .form-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px;padding:14px 12px 18px}
+  .form-panel{padding:29px 23px 25px}
   .form-top{margin-bottom:23px}
   h1{font-size:27px}
 }
 @media(max-width:370px){
   .phone-row{grid-template-columns:1fr}
-  .form-panel{padding:20px 15px}
-  .brand-panel{padding:20px 18px}
+  .form-panel{padding:25px 17px}
+  .brand-panel{padding:22px 20px}
 }
 
 /* Premium gender picker */
@@ -458,27 +461,6 @@ a:hover{text-decoration:underline}
 .gender-option[aria-selected="true"]{background:#effaf8;border-color:#b8eee1}
 .gender-option[aria-selected="true"] .gender-option-check{opacity:1;transform:scale(1)}
 @media(max-width:520px){.gender-options{border-radius:15px}.gender-select-trigger{height:52px}}
-
-
-/* Two always-visible member access cards */
-.access-card{position:relative;background:linear-gradient(145deg,#ffffff 0%,#f5faff 100%);border:1px solid #dce9f6;border-radius:21px;padding:24px 25px;margin-bottom:0;box-shadow:0 12px 30px rgba(8,43,78,.075);overflow:hidden}
-.access-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#06b6d4,#2563eb,#7c3aed)}
-.access-card-head{display:flex;align-items:center;gap:12px;margin-bottom:17px}
-.access-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;color:#fff;font-size:20px;font-weight:900;background:linear-gradient(135deg,#0891b2,#2563eb 60%,#7c3aed);box-shadow:0 8px 18px rgba(37,99,235,.2);flex-shrink:0}
-.access-card h2{font-size:21px;letter-spacing:-.45px;color:#102f50}
-.access-card .access-subtitle{font-size:11px;color:#71849a;margin-top:4px;line-height:1.55}
-.access-card .field{margin-bottom:14px}
-.access-card .phone-row{grid-template-columns:minmax(112px,.72fr) 1.28fr}
-.access-card .primary-btn{margin-top:7px}
-.access-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:#71849a}
-.access-foot a{color:#087eae;font-weight:850;text-decoration:none}
-.access-foot a:hover{text-decoration:underline}
-.registration-heading{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.registration-heading .access-icon{background:linear-gradient(135deg,#0f766e,#0891b2,#2563eb)}
-#loginMessage{display:block;min-height:18px;margin-top:10px;font-size:11px;line-height:1.5;font-weight:700}
-#loginLine{display:none!important}
-@media(max-width:760px){.access-card+.access-card{margin-top:0}}
-@media(max-width:520px){.access-card{padding:14px 10px;border-radius:15px}.access-card-head{align-items:flex-start;gap:7px;flex-direction:column;margin-bottom:12px}.access-card .access-icon{width:32px;height:32px;min-width:32px}.access-card h2{font-size:15px;line-height:1.25}.access-card .access-subtitle{font-size:9px;line-height:1.4}.access-card .field{margin-bottom:10px}.access-card .field label{font-size:8px;letter-spacing:.45px}.access-card input,.access-card select{font-size:11px;min-width:0}.access-card .phone-row{grid-template-columns:1fr;gap:6px}.access-card .primary-btn{font-size:10px;padding:12px 6px}.access-card .row-actions{align-items:flex-start;flex-direction:column;gap:8px}.access-foot{font-size:9px;gap:6px}.brand-points{grid-template-columns:1fr}.form-top{margin-bottom:18px}}
 
 </style>
 </head>
@@ -527,35 +509,6 @@ a:hover{text-decoration:underline}
   </aside>
 
   <section class="form-panel">
-    <section class="access-card" aria-labelledby="loginHeading">
-      <div class="access-card-head">
-        <div class="access-icon" aria-hidden="true">↪</div>
-        <div><h2 id="loginHeading">Member Login</h2><p class="access-subtitle">Already have a Blue Horizon AI account? Sign in securely below.</p></div>
-      </div>
-      <form id="loginForm" novalidate>
-        <div class="field">
-          <label for="loginPhone">REGISTERED PHONE NUMBER</label>
-          <div class="phone-row">
-            <select id="loginCountryCode" aria-label="Login country calling code"></select>
-            <input type="tel" id="loginPhone" placeholder="Enter registered phone number" inputmode="tel" autocomplete="tel" maxlength="18" required>
-          </div>
-        </div>
-        <div class="field">
-          <label for="loginPassword">PASSWORD</label>
-          <div class="password-wrap"><input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required><button type="button" class="show-password" onclick="togglePassword('loginPassword',this)">SHOW</button></div>
-        </div>
-        <div class="row-actions">
-          <label class="remember-password" for="loginRemember"><input type="checkbox" id="loginRemember" checked><span>Save password on this device</span></label>
-          <button type="button" class="link-btn" id="forgotPasswordLink">Forgot Password?</button>
-        </div>
-        <button class="primary-btn" id="loginSubmitBtn" type="submit"><span class="btn-text">SECURE LOGIN&nbsp; →</span><span class="loader" hidden></span></button>
-        <p id="loginMessage" role="status" aria-live="polite"></p>
-      </form>
-      <div class="access-foot"><span><strong>Secure member access</strong> · Blue Horizon AI</span><span>New here? Create an account below ↓</span></div>
-    </section>
-
-    <div class="access-card registration-card">
-    <div class="registration-heading"><div class="access-icon" aria-hidden="true">✦</div><div><h2>Create Account</h2><p class="access-subtitle">New member registration · Invitation code required</p></div></div>
     <div class="form-top">
       <span class="form-kicker" id="formKicker">MEMBER REGISTRATION</span>
       <span class="secure-pill">● SECURE ACCESS</span>
@@ -563,7 +516,7 @@ a:hover{text-decoration:underline}
     <h1 id="formTitle">Create Account</h1>
     <p class="subtitle" id="formSubtitle">Join Blue Horizon AI today. Complete your details and enter a valid invitation code to get started.</p>
 
-    <form id="authForm">
+    <form id="authForm" autocomplete="on">
       <div class="field" id="fullNameField">
         <label for="fullName">FULL NAME</label>
         <input type="text" id="fullName" placeholder="Enter your full name" autocomplete="name" maxlength="100" required>
@@ -597,7 +550,7 @@ a:hover{text-decoration:underline}
             <span id="selectedCountryLabel">🇪🇹 Ethiopia (+251)</span>
             <span class="country-arrow">⌄</span>
           </button>
-          <input type="tel" id="phone" placeholder="Enter phone number" inputmode="tel" autocomplete="tel-national" maxlength="18" required>
+          <input type="tel" id="phone" name="username" placeholder="Enter phone number" inputmode="tel" autocomplete="tel-national" maxlength="18" required>
         </div>
         <p class="phone-note" id="phoneNote">Ethiopia (+251) is selected by default. Choose your country to use another calling code.</p>
       </div>
@@ -625,7 +578,7 @@ a:hover{text-decoration:underline}
       <div class="field" id="passwordField">
         <label for="password" id="passwordLabel">PASSWORD</label>
         <div class="password-wrap">
-          <input type="password" id="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required>
+          <input type="password" id="password" name="password" placeholder="Create a password" minlength="6" autocomplete="new-password" required>
           <button type="button" class="show-password" onclick="togglePassword('password',this)">SHOW</button>
         </div>
       </div>
@@ -641,18 +594,21 @@ a:hover{text-decoration:underline}
       <div class="row-actions" id="loginExtras" style="display:none">
         <label class="remember-password" for="rememberPassword">
           <input type="checkbox" id="rememberPassword" checked>
-          <span>Save password on this device</span>
+          <span>Remember my phone &amp; save password</span>
         </label>
         <button type="button" class="link-btn" onclick="showForgotPassword(event)">Forgot Password?</button>
       </div>
 
-      <button class="primary-btn" id="submitBtn" type="submit">
-        <span class="btn-text">CREATE MY ACCOUNT&nbsp; →</span>
-        <span class="loader" hidden></span>
-      </button>
+      <div class="auth-action-row" id="authActionRow">
+        <button class="primary-btn" id="submitBtn" type="submit">
+          <span class="btn-text">CREATE MY ACCOUNT&nbsp; →</span>
+          <span class="loader" hidden></span>
+        </button>
+        <button class="mode-switch-btn" id="modeSwitchBtn" type="button" onclick="showLogin(event)">LOG IN&nbsp; →</button>
+      </div>
 
       <p id="message" class="message" role="status"></p>
-      <p class="login-line" id="loginLine">Already have an account? <a href="#" onclick="showLogin(event)">Log In</a></p>
+      <p class="login-line" id="loginLine" hidden></p>
 
       <!-- Icon-only Telegram Button: opens Blue Horizon AI official customer service directly -->
       <div class="tg-only-wrap">
@@ -691,7 +647,6 @@ a:hover{text-decoration:underline}
       </div>
     </details>
     <div class="footer">By joining, you agree to our terms and conditions.<br><strong>Blue Horizon AI Company</strong><br>© 2026 All Rights Reserved.</div>
-    </div>
   </section>
 </main>
 
@@ -760,14 +715,24 @@ uniqueCountries.forEach(([iso,name,dial,flag])=>{
   option.textContent=`${flag} ${name} (${dial})`;
   option.dataset.iso=iso;
   countrySelect.appendChild(option);
-  const loginOption=document.createElement("option");
-  loginOption.value=dial;
-  loginOption.textContent=`${flag} ${dial}`;
-  loginOption.dataset.iso=iso;
-  document.getElementById("loginCountryCode").appendChild(loginOption);
 });
 countrySelect.value="+251";
-document.getElementById("loginCountryCode").value="+251";
+
+// Remember only the member's phone number locally. Passwords are never written to localStorage.
+const SAVED_LOGIN_PHONE_KEY="blue_horizon_saved_login_phone_v1";
+function restoreRememberedPhone(){
+  try{
+    const saved=localStorage.getItem(SAVED_LOGIN_PHONE_KEY);
+    if(!saved||!/^\+\d{7,15}$/.test(saved))return;
+    const match=uniqueCountries.find(([iso,name,dial])=>saved.startsWith(dial.replace(/\D/g,"")));
+    if(!match)return;
+    const [iso,name,dial,flag]=match;
+    countrySelect.value=dial;
+    document.getElementById("selectedCountryLabel").textContent=`${flag} ${name} (${dial})`;
+    document.getElementById("phone").value=saved.slice(dial.length);
+  }catch(error){console.info("Saved phone could not be restored on this browser.",error)}
+}
+restoreRememberedPhone();
 
 const countryTrigger=document.getElementById("countryTrigger");
 const selectedCountryLabel=document.getElementById("selectedCountryLabel");
@@ -833,9 +798,9 @@ if(invitedBy){
 let currentMode="register";
 let notifTimer=null;
 
-function getInternationalPhone(inputId="phone",selectId="countryCode"){
-  const raw=document.getElementById(inputId).value.trim();
-  const dial=document.getElementById(selectId).value.replace(/\D/g,"");
+function getInternationalPhone(){
+  const raw=document.getElementById("phone").value.trim();
+  const dial=countrySelect.value.replace(/\D/g,"");
   let digits=raw.replace(/\D/g,"");
   if(raw.startsWith("+")||raw.startsWith("00")){
     if(raw.startsWith("00"))digits=digits.slice(2);
@@ -883,7 +848,7 @@ function openDashboardSmoothly(){
   const transition=document.getElementById("dashboardTransition");
   transition.classList.add("show");
   transition.setAttribute("aria-hidden","false");
-  setTimeout(()=>{window.location.href="dashboard.html";},120);
+  setTimeout(()=>{window.location.href="dashboard.html";},900);
 }
 
 function animateFormSwap(){
@@ -911,7 +876,15 @@ async function createMemberRecord(user,fullName,referralCode,gender){
   };
   const {error}=await supabaseClient.from("Members").insert(memberRecord);
   if(error){console.error("Member profile error:",error);throw new Error(error.message);}
-  return true;
+  // The database trigger credits the welcome bonus atomically with the new Members row.
+  // This optional read is only for the success message; it never performs the credit.
+  const {data:bonusRow,error:bonusReadError}=await supabaseClient
+    .from("member_signup_bonus_ledger")
+    .select("amount")
+    .eq("user_id",session.user.id)
+    .maybeSingle();
+  if(bonusReadError)console.warn("Welcome bonus confirmation could not be loaded:",bonusReadError);
+  return {bonusAmount:bonusReadError?0:Number(bonusRow?.amount||0)};
 }
 
 function showRegister(event){
@@ -943,16 +916,48 @@ function showRegister(event){
   document.getElementById("confirmPassword").placeholder="Enter your password again";
   document.getElementById("confirmPassword").autocomplete="new-password";
 
-  submitBtn.querySelector(".btn-text").innerHTML="CREATE MY ACCOUNT&nbsp; →";
-  document.getElementById("loginLine").innerHTML='Already have an account? <a href="#" onclick="showLogin(event)">Log In</a>';
+  submitBtn.querySelector(".btn-text").innerHTML="CREATE ACCOUNT&nbsp; →";
+  const modeSwitch=document.getElementById("modeSwitchBtn");
+  modeSwitch.textContent="LOG IN →";
+  modeSwitch.onclick=showLogin;
+  document.getElementById("phone").autocomplete="tel-national";
+  document.getElementById("loginLine").hidden=true;
   animateFormSwap();
 }
 
 function showLogin(event){
   if(event)event.preventDefault();
-  showRegister();
-  showMessage("Password updated. Use the Member Login form above to sign in.",false);
-  document.getElementById("loginPhone").focus({preventScroll:true});
+  currentMode="login";
+  document.getElementById("formKicker").textContent="MEMBER SIGN IN";
+  document.getElementById("formTitle").textContent="Welcome Back";
+  document.getElementById("formSubtitle").textContent="Sign in to continue to your Blue Horizon AI Company account.";
+
+  document.getElementById("fullNameField").style.display="none";
+  document.getElementById("genderField").style.display="none";
+  document.getElementById("memberGenderRegister").required=false;
+  document.getElementById("referralField").style.display="none";
+  document.getElementById("csResetCodeField").style.display="none";
+  document.getElementById("passwordField").style.display="";
+  document.getElementById("confirmField").style.display="none";
+  document.getElementById("loginExtras").style.display="flex";
+
+  document.getElementById("fullName").required=false;
+  document.getElementById("referralCode").required=false;
+  document.getElementById("csResetCode").required=false;
+  document.getElementById("password").required=true;
+  document.getElementById("confirmPassword").required=false;
+
+  document.getElementById("passwordLabel").textContent="PASSWORD";
+  document.getElementById("password").placeholder="Enter your password";
+  document.getElementById("password").autocomplete="current-password";
+
+  submitBtn.querySelector(".btn-text").innerHTML="LOG IN&nbsp; →";
+  const modeSwitch=document.getElementById("modeSwitchBtn");
+  modeSwitch.textContent="CREATE ACCOUNT →";
+  modeSwitch.onclick=showRegister;
+  document.getElementById("phone").autocomplete="username";
+  document.getElementById("loginLine").hidden=true;
+  animateFormSwap();
 }
 
 function showForgotPassword(event){
@@ -985,53 +990,18 @@ function showForgotPassword(event){
   document.getElementById("confirmPassword").autocomplete="new-password";
 
   submitBtn.querySelector(".btn-text").innerHTML="UPDATE PASSWORD&nbsp; →";
-  document.getElementById("loginLine").innerHTML='Remembered your password? <a href="#" onclick="showLogin(event)">Back to Log In</a>';
+  const modeSwitch=document.getElementById("modeSwitchBtn");
+  modeSwitch.textContent="BACK TO LOG IN";
+  modeSwitch.onclick=showLogin;
+  document.getElementById("phone").autocomplete="username";
+  document.getElementById("loginLine").hidden=true;
   animateFormSwap();
 }
 
-// Independent login card: login and registration remain visible at the same time.
-const loginForm=document.getElementById("loginForm");
-const loginSubmitBtn=document.getElementById("loginSubmitBtn");
-const loginMessage=document.getElementById("loginMessage");
-function setLoginLoading(loading){
-  loginSubmitBtn.disabled=loading;
-  loginSubmitBtn.querySelector(".btn-text").textContent=loading?"VERIFYING ACCOUNT...":"SECURE LOGIN →";
-  loginSubmitBtn.querySelector(".loader").hidden=!loading;
-}
-function showLoginMessage(text,isError=false){
-  loginMessage.textContent=text;
-  loginMessage.style.color=isError?"#dc2626":"#047857";
-}
-loginForm.addEventListener("submit",async event=>{
-  event.preventDefault();
-  setLoginLoading(true);
-  showLoginMessage("");
-  try{
-    const phone=getInternationalPhone("loginPhone","loginCountryCode");
-    const password=document.getElementById("loginPassword").value;
-    if(!password)throw new Error("Please enter your password.");
-    const {data:loginData,error:loginError}=await supabaseClient.auth.signInWithPassword({phone,password});
-    if(loginError)throw loginError;
-    if(!loginData.user){await supabaseClient.auth.signOut();throw new Error("Sign-in could not be verified. Please try again.");}
-    const {data:accessRows,error:accessError}=await supabaseClient.rpc("check_my_member_access");
-    if(accessError){console.error("Member access RPC failed:",accessError);await supabaseClient.auth.signOut();throw new Error("Account verification is temporarily unavailable. Please contact customer support.");}
-    const member=Array.isArray(accessRows)?accessRows[0]:accessRows;
-    if(!member){await supabaseClient.auth.signOut();throw new Error("Your member profile could not be found. Please contact customer support.");}
-    const role=String(member.app_role||"").trim().toLowerCase();
-    const hasPrivilegedRole=["owner","admin","supervisor"].includes(role);
-    if(!hasPrivilegedRole && member.is_active!==true){await supabaseClient.auth.signOut();throw new Error("Your account has been deactivated. Please contact customer support.");}
-    if(document.getElementById("loginRemember").checked){
-      try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store){await navigator.credentials.store(new PasswordCredential({id:phone,password,name:phone}));}}catch(credentialError){console.info("Browser password saving is unavailable.",credentialError);}
-    }
-    showLoginMessage("Login successful. Opening your member dashboard...");
-    showNotification("Successfully logged in to Blue Horizon AI Company",3000);
-    setTimeout(openDashboardSmoothly,80);
-  }catch(error){showLoginMessage(error.message||"Login failed. Please try again.",true);}
-  finally{setLoginLoading(false);}
-});
-document.getElementById("forgotPasswordLink").addEventListener("click",event=>{
-  showForgotPassword(event);
-  document.querySelector(".registration-card").scrollIntoView({behavior:"smooth",block:"start"});
+document.getElementById("rememberPassword").addEventListener("change",event=>{
+  if(!event.target.checked){
+    try{localStorage.removeItem(SAVED_LOGIN_PHONE_KEY)}catch(error){console.info("Saved phone could not be cleared.",error)}
+  }
 });
 
 form.onsubmit=async function(event){
@@ -1061,11 +1031,14 @@ form.onsubmit=async function(event){
         showMessage("Your account was created. Complete the phone verification step if prompted, then sign in to finish setting up your member profile.",false);
         return;
       }
-      await createMemberRecord(data.user,fullName,referralCode,gender);
-      const successMsg="You are successfully registered to Blue Horizon AI Company successfully";
+      const memberSetup=await createMemberRecord(data.user,fullName,referralCode,gender);
+      const bonusAmount=Number(memberSetup?.bonusAmount||0);
+      const successMsg=bonusAmount>0
+        ?"Registration successful! Your one-time welcome bonus of "+bonusAmount.toFixed(2)+" ETB has been credited to your account."
+        :"Your registration was successful. Welcome to Blue Horizon AI Company.";
       showNotification(successMsg,4200);
       showMessage(successMsg,false);
-      setTimeout(openDashboardSmoothly,80);
+      setTimeout(openDashboardSmoothly,950);
     }catch(error){
       console.error("Registration error:",error);
       showMessage(error.message||"Registration failed. Please try again.",true);
@@ -1111,6 +1084,8 @@ form.onsubmit=async function(event){
 
       const savePasswordChoice=document.getElementById("rememberPassword");
       if(savePasswordChoice && savePasswordChoice.checked){
+        // Save the phone number only; let the browser's password manager handle the password securely.
+        try{localStorage.setItem(SAVED_LOGIN_PHONE_KEY,phone)}catch(storageError){console.info("Phone remembering is unavailable in this browser.",storageError)}
         // Uses the device/browser credential manager when supported; never writes passwords to localStorage.
         try{
           if(window.PasswordCredential && navigator.credentials && navigator.credentials.store){
@@ -1126,7 +1101,7 @@ form.onsubmit=async function(event){
         }
       }
       showNotification("Successfully logged in to Blue Horizon AI Company",3000);
-      setTimeout(openDashboardSmoothly,80);
+      setTimeout(openDashboardSmoothly,850);
     }catch(error){
       showMessage(error.message||"Login failed. Please try again.",true);
     }finally{
