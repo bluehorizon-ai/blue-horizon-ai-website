@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07172f">
-<title>Blue Horizon AI | CEO Dashboard</title>
+<title>Blue Horizon AI | Executive Command Center</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#07172f;--navy2:#102b50;--blue:#1769e0;--blue2:#3b82f6;--gold:#d8bd79;--gold2:#ebd394;--bg:#f3f6fb;--ink:#1c2b42;--muted:#8190a5;--line:#e6ebf3;--white:#fff;--green:#13845b;--red:#c33c4b;--amber:#a87516;--shadow:0 12px 35px rgba(12,35,69,.07)}
@@ -1017,7 +1017,412 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(min-width:761px){#adminNavigation{padding:2px 3px 10px 0}#adminNavigation button{min-height:44px}}
 @media(max-width:760px){.sidebar.mobile-nav-open #adminNavigation{scrollbar-width:thin;scrollbar-color:rgba(235,211,148,.45) transparent}.sidebar.mobile-nav-open #adminNavigation button{transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease}}
 @media(prefers-reduced-motion:reduce){#adminNavigation,#adminNavigation button{scroll-behavior:auto;transition:none!important}}
+
+/* Animations are not frame-capped: the browser synchronizes them to the display's native refresh rate. */
+.announcement-support-shortcut{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px;padding:16px 18px;border:1px solid rgba(216,189,121,.48);border-radius:18px;background:linear-gradient(112deg,#07172f 0%,#10365e 58%,#07566b 100%);box-shadow:0 12px 28px rgba(7,23,47,.14);color:#fff;contain:layout paint}
+.announcement-support-copy{display:flex;align-items:center;gap:12px;min-width:0}
+.announcement-support-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:rgba(216,189,121,.16);border:1px solid rgba(235,211,148,.48);font-size:21px}
+.announcement-support-copy strong{display:block;color:#f0d99e;font-size:12px;letter-spacing:1.1px;font-weight:850}
+.announcement-support-copy small{display:block;margin-top:4px;color:#d8e6f5;font-size:12px;line-height:1.45}
+.announcement-support-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;min-height:43px;padding:0 15px;border:1px solid rgba(235,211,148,.75);border-radius:12px;background:linear-gradient(120deg,#e4c77f,#c6a85c);color:#102747;font-size:11px;font-weight:900;letter-spacing:.55px;box-shadow:0 5px 14px rgba(0,0,0,.15);transition:transform .14s ease,filter .14s ease,box-shadow .14s ease}
+.announcement-support-button:active{transform:scale(.97)}
+.announcement-support-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#c72f52;color:#fff;font-size:11px}
+@media (hover:hover){.announcement-support-button:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.2)}}
+@media(max-width:560px){.announcement-support-shortcut{align-items:flex-start;flex-direction:column}.announcement-support-button{width:100%}}
+@media (update:fast) and (prefers-reduced-motion:no-preference){.announcement-support-button,.btn,.nav button,.panel,.lux-record,.member-notify-card{transition-duration:.12s}}
+@media(prefers-reduced-motion:reduce){.announcement-support-button{transition:none}}
+
+
+/* Task payment percentage allocation */
+/* Task payment allocation — match the clean white, pale-blue and soft pastel task-table theme */
+#taskPaymentAllocationPanel{border:1px solid #e3eaf4;background:#fff;color:#1c2b42}
+#taskPaymentAllocationPanel .panel-head h3{color:#102b50}
+#taskPaymentAllocationPanel .panel-head .sub{color:#7b8797}
+#taskPaymentAllocationPanel .notice{background:#f1f5ff;border:1px solid #dce6fa;color:#52637b;border-radius:12px}
+.task-allocation-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.task-allocation-stat{padding:13px;border:1px solid #e3eaf4;border-radius:14px;background:linear-gradient(150deg,#fff9eb,#fffdf8);min-width:0}
+.task-allocation-stat:nth-child(2){background:linear-gradient(150deg,#e9f8f3,#f8fffc);border-color:#bfe8da}
+.task-allocation-stat:nth-child(3){background:linear-gradient(150deg,#fff0f3,#fffafb);border-color:#f0cbd5}
+.task-allocation-stat span{display:block;font-size:9px;font-weight:800;letter-spacing:.7px;color:#66758b;line-height:1.4}
+.task-allocation-stat strong{display:block;margin-top:7px;font-size:21px;color:#102b50}
+.task-allocation-stat.remaining strong{color:#a34b61}
+#taskAllocationList .table-wrap{overflow-x:auto;border:1px solid #e2e8f2;border-radius:14px;background:#fff}
+.task-allocation-table{width:100%;border-collapse:collapse;min-width:570px;background:#fff}
+.task-allocation-table th{padding:13px;text-align:left;background:linear-gradient(180deg,#f0f4ff,#eaf0fb);color:#405875;font-size:10px;letter-spacing:.55px}
+.task-allocation-table td{padding:15px 13px;border-bottom:1px solid #e9eef5;font-size:12px;vertical-align:middle;color:#34445a;background:#fff}
+.task-allocation-table tr:nth-child(even) td{background:#fbfcff}
+.task-allocation-table tr:last-child td{border-bottom:0}
+.task-allocation-table td strong{color:#1b304d;font-weight:750}
+.task-allocation-input{width:105px;max-width:100%;padding:10px 11px;border:1px solid #d8c58f;border-radius:11px;background:#fff;color:#1b304d;font-size:14px;font-weight:700;outline:none}
+.task-allocation-input:focus{border-color:#1769e0;box-shadow:0 0 0 3px #1769e018}
+.task-allocation-help{font-size:10px;color:#8793a3;margin-top:5px}
+.task-allocation-status{padding:11px 13px;border-radius:11px;background:#f1f5ff;color:#52637b;font-size:11px;line-height:1.5;margin:12px 0;border:1px solid #e0e8f6}
+.task-allocation-status.good{background:#edf8f2;color:#13734f;border-color:#ccebd9}
+.task-allocation-status.bad{background:#fff3f2;color:#b33c48;border-color:#f3d4d1}
+@media(max-width:650px){.task-allocation-summary{gap:7px}.task-allocation-stat{padding:10px}.task-allocation-stat span{font-size:8px}.task-allocation-stat strong{font-size:18px}.task-allocation-panel{padding:14px}.task-allocation-input{width:82px}}
+
+/* Dedicated member ticker control center */
+.bh-ticker-admin{--ta:#07172f;--tb:#102b50;background:linear-gradient(145deg,#07172f,#102b50 58%,#0b2342);border:1px solid rgba(216,189,121,.28);border-radius:22px;padding:clamp(16px,3vw,28px);color:#eef5ff;box-shadow:0 18px 50px rgba(7,23,47,.16)}
+.bh-ticker-admin *{box-sizing:border-box}.bh-ticker-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap}.bh-ticker-kicker{font-size:10px;letter-spacing:1.7px;font-weight:900;color:#e8d39e}.bh-ticker-admin h2{margin:8px 0;color:#fff;font-size:clamp(22px,4vw,30px)}.bh-ticker-admin p{color:#b8c8dc;line-height:1.6;margin:0 0 16px;font-size:13px}
+.bh-ticker-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:16px;margin-top:18px}.bh-ticker-card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:17px;padding:17px;min-width:0}.bh-ticker-card h3{margin:0 0 14px;color:#f3dfad;font-size:15px}
+.bh-ticker-admin label{display:block;color:#c9d7e8;font-size:10px;font-weight:850;letter-spacing:1px;margin:12px 0 6px}.bh-ticker-admin input,.bh-ticker-admin select,.bh-ticker-admin textarea{width:100%;border:1px solid rgba(190,211,239,.2);border-radius:11px;background:#081a32;color:#f5f8ff;padding:12px;font:inherit;font-size:13px;outline:none}.bh-ticker-admin textarea{min-height:112px;resize:vertical}.bh-ticker-admin input:focus,.bh-ticker-admin select:focus,.bh-ticker-admin textarea:focus{border-color:#d8bd79;box-shadow:0 0 0 3px rgba(216,189,121,.12)}
+.bh-ticker-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.bh-ticker-btn{border:1px solid rgba(216,189,121,.45);border-radius:10px;padding:11px 15px;background:linear-gradient(135deg,#e8d39e,#c6a75d);color:#10213a;font-weight:900;font-size:11px;letter-spacing:.5px;cursor:pointer}.bh-ticker-btn.secondary{background:rgba(255,255,255,.07);color:#e6edf7;border-color:rgba(255,255,255,.17)}.bh-ticker-btn.danger{background:rgba(239,68,68,.12);color:#ffcaca;border-color:rgba(239,68,68,.3)}
+.bh-ticker-type-preview{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;margin-top:12px;background:rgba(0,0,0,.12)}.bh-ticker-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.09);font-size:19px;flex:0 0 auto}.bh-ticker-type-preview strong{display:block;font-size:12px}.bh-ticker-type-preview small{color:#aebed2;font-size:11px}
+.bh-ticker-member-results{display:none;max-height:190px;overflow:auto;margin-top:6px;border:1px solid rgba(255,255,255,.12);border-radius:10px}.bh-ticker-member-results button{display:block;width:100%;text-align:left;padding:10px;background:#102b50;color:#fff;border:0;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}.bh-ticker-member-results button small{display:block;color:#b8c8dc;margin-top:3px}
+.bh-ticker-history{display:grid;gap:9px}.bh-ticker-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);border-radius:13px}.bh-ticker-row-main{min-width:0}.bh-ticker-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bh-ticker-row-top strong{font-size:12px}.bh-ticker-row p{margin:7px 0 4px;color:#e1eaf5;overflow-wrap:anywhere}.bh-ticker-row small{font-size:10px;color:#aebed2}.bh-ticker-chip{font-size:9px;font-weight:900;letter-spacing:.7px;padding:4px 7px;border-radius:99px;background:rgba(255,255,255,.1);color:#e8d39e}.bh-ticker-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.bh-ticker-row-actions button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e9f0fa;border-radius:8px;padding:7px 9px;font-size:10px;cursor:pointer}
+@media(max-width:760px){.bh-ticker-grid{grid-template-columns:1fr}.bh-ticker-row{flex-direction:column}.bh-ticker-row-actions{justify-content:flex-start}}
+
 </style>
+
+<style id="bh-live-support-interaction-upgrade">
+#liveSupport .support-message{position:relative;max-width:min(86%,680px);padding:13px 15px 10px;border-radius:16px;box-shadow:0 7px 20px rgba(0,0,0,.16);animation:bhMsgIn .2s ease both}
+#liveSupport .support-message.admin{background:linear-gradient(135deg,#f1dfb2,#c9a45d 72%,#b58c45)!important;border:1px solid #f4dfa9!important;color:#14263d!important;border-radius:16px 16px 5px 16px!important}
+#liveSupport .support-message:not(.admin){border-radius:16px 16px 16px 5px!important}
+#liveSupport .support-message-time{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;font-size:9px!important;opacity:.86;margin-top:8px}
+#liveSupport .support-read-state{font-weight:900;letter-spacing:-2px;font-size:13px;color:#7b8797}
+#liveSupport .support-read-state.seen{color:#1769e0}
+#liveSupport .support-message-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:7px}
+#liveSupport .support-message-action{border:1px solid rgba(20,38,61,.2);background:rgba(255,255,255,.55);color:#253b58;border-radius:7px;padding:4px 8px;font-size:9px;font-weight:900;letter-spacing:.04em}
+#liveSupport .support-message-action:hover{background:#fff;border-color:#a8894b}
+#liveSupport .support-edited-tag{font-size:8px;opacity:.72;font-style:italic}
+#liveSupport .support-typing-indicator{display:flex;align-items:center;gap:8px;min-height:25px;padding:3px 12px;color:#1769e0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:.02em}
+#liveSupport .support-typing-dots{display:inline-flex;gap:3px}
+#liveSupport .support-typing-dots i{width:5px;height:5px;border-radius:50%;background:#b8954e;animation:bhTyping .85s infinite ease-in-out}
+#liveSupport .support-typing-dots i:nth-child(2){animation-delay:.12s}#liveSupport .support-typing-dots i:nth-child(3){animation-delay:.24s}
+@keyframes bhTyping{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+@keyframes bhMsgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:600px){#liveSupport .support-message{max-width:94%;padding:11px 12px}#liveSupport .support-message-actions{gap:5px}}
+</style>
+
+<style id="bh-support-premium-confirmations">
+#luxModal .support-edit-label{display:block;margin:2px 0 9px;color:#9a783c;font-size:10px;font-weight:900;letter-spacing:.14em}
+#luxModal .support-edit-textarea{display:block;width:100%;min-height:132px;max-height:38vh;resize:vertical;box-sizing:border-box;padding:14px 15px;border:1px solid #cbd5e1;border-radius:13px;background:linear-gradient(180deg,#fff,#f7f9fc);color:#14263d;font-family:inherit;font-size:15px;font-weight:500;line-height:1.55;outline:none;box-shadow:inset 0 1px 2px rgba(15,23,42,.04);transition:border-color .18s,box-shadow .18s}
+#luxModal .support-edit-textarea:focus{border-color:#b8954e;box-shadow:0 0 0 4px rgba(184,149,78,.14)}
+#luxModal.danger-mode .lux-modal{border:1px solid rgba(220,38,38,.22);border-radius:22px}
+#luxModal.danger-mode .lux-modal-summary{border-radius:13px;padding:12px 14px}
+#luxModal.danger-mode .lux-modal-actions{gap:10px}
+#luxModal.danger-mode #luxModalConfirm{min-width:155px;padding:12px 17px;border-radius:11px;font-size:11px;letter-spacing:.04em}
+#luxModal.danger-mode #luxModalCancel{border-radius:11px;padding:12px 17px}
+#supportAdminFeedback{border-radius:12px;padding:9px 12px;transition:all .2s ease}
+#supportAdminFeedback:not(:empty){background:linear-gradient(110deg,rgba(16,185,129,.09),rgba(59,130,246,.06));border:1px solid rgba(16,185,129,.16);color:#087653;font-weight:750}
+#supportAdminFeedback.err{background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.18);color:#b42318}
+@media(max-width:600px){#luxModal .lux-modal{width:calc(100% - 28px);max-width:460px}#luxModal.danger-mode #luxModalConfirm{min-width:0;flex:1}}
+</style>
+
+<style id="bh-member-typing-premium-placement">
+/* Full-width luxury typing status, positioned directly above the reply composer. */
+#liveSupport #supportAdminTyping.support-typing-indicator{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:11px;
+  width:calc(100% - 24px);
+  max-width:none;
+  min-height:48px;
+  box-sizing:border-box;
+  margin:12px 12px 9px;
+  padding:12px 17px;
+  overflow:hidden;
+  border:1px solid rgba(224,190,119,.58);
+  border-radius:15px;
+  background:
+    radial-gradient(ellipse at 5% 0%,rgba(224,190,119,.18),transparent 48%),
+    linear-gradient(115deg,#07182a 0%,#102b49 52%,#173b5c 100%);
+  color:#fff7df;
+  box-shadow:0 9px 24px rgba(4,17,31,.2),inset 0 1px 0 rgba(255,255,255,.1);
+  font-family:inherit;
+  font-size:14px;
+  font-weight:850;
+  letter-spacing:.035em;
+  line-height:1.35;
+  text-shadow:0 1px 1px rgba(0,0,0,.18);
+  animation:bhTypingPanelIn .28s cubic-bezier(.2,.75,.25,1) both;
+  transition:opacity .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+#liveSupport #supportAdminTyping.support-typing-indicator:empty{display:none}
+#liveSupport #supportAdminTyping.support-typing-indicator:not(:empty)::before{
+  content:"";
+  flex:0 0 8px;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#e8c879;
+  box-shadow:0 0 0 4px rgba(232,200,121,.13),0 0 13px rgba(232,200,121,.55);
+}
+#liveSupport #supportAdminTyping .support-typing-dots{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  margin-left:2px;
+  padding:5px 8px;
+  border:1px solid rgba(232,200,121,.2);
+  border-radius:999px;
+  background:rgba(255,255,255,.07);
+}
+#liveSupport #supportAdminTyping .support-typing-dots i{
+  display:block;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#f0d28a;
+  box-shadow:0 0 7px rgba(240,210,138,.38);
+  animation:bhMemberTypingPulse 1s infinite cubic-bezier(.4,0,.2,1);
+}
+#liveSupport #supportAdminTyping .support-typing-dots i:nth-child(2){animation-delay:.16s}
+#liveSupport #supportAdminTyping .support-typing-dots i:nth-child(3){animation-delay:.32s}
+@keyframes bhMemberTypingPulse{
+  0%,60%,100%{transform:translateY(0) scale(.82);opacity:.48}
+  30%{transform:translateY(-4px) scale(1.12);opacity:1}
+}
+@keyframes bhTypingPanelIn{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:600px){
+  #liveSupport #supportAdminTyping.support-typing-indicator{
+    width:calc(100% - 20px);
+    min-height:45px;
+    margin:9px 10px 8px;
+    padding:11px 13px;
+    border-radius:13px;
+    font-size:13px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #liveSupport #supportAdminTyping.support-typing-indicator,
+  #liveSupport #supportAdminTyping .support-typing-dots i{animation:none}
+}
+</style>
+
+
+<style id="bh-daily-typing-admin-style">
+#liveSupport .bh-daily-typing-card{margin-top:15px;padding:16px;border:1px solid rgba(190,158,91,.35);border-radius:15px;background:linear-gradient(145deg,#fffdf7,#f5f0e4);box-shadow:0 8px 22px rgba(22,39,61,.06)}
+#liveSupport .bh-daily-typing-heading{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+#liveSupport .bh-daily-typing-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#142943,#29496c);color:#f0d18a;font-size:17px}
+#liveSupport .bh-daily-typing-heading strong{display:block;color:#172b45;font-size:11px;font-weight:900;letter-spacing:.09em}
+#liveSupport .bh-daily-typing-heading small{display:block;margin-top:3px;color:#778397;font-size:10px}
+#liveSupport .bh-daily-typing-pill{margin-left:auto;padding:5px 9px;border-radius:30px;background:#efe2c4;color:#765b2d;font-size:9px;font-weight:900;letter-spacing:.06em}
+#liveSupport .bh-daily-typing-card>label{display:block;margin:0 0 6px;color:#59677b;font-size:9px;font-weight:900;letter-spacing:.08em}
+#liveSupport #bhAdminDailyTypingName{width:100%;padding:11px 12px;border:1px solid #ded4bd;border-radius:10px;background:#fff;color:#182c46;font-family:inherit;font-size:13px;font-weight:700;outline:none}
+#liveSupport #bhAdminDailyTypingName:focus{border-color:#b8954e;box-shadow:0 0 0 3px rgba(184,149,78,.13)}
+#liveSupport .bh-daily-typing-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+#liveSupport #bhAdminDailyTypingExpiry{color:#758196;font-size:10px;font-weight:700}
+#liveSupport .bh-daily-typing-card>p{margin:10px 0 0;color:#788397;font-size:10px;line-height:1.55}
+@media(max-width:600px){#liveSupport .bh-daily-typing-actions{align-items:stretch;flex-direction:column}#liveSupport #bhAdminDailyTypingSave{width:100%}}
+</style>
+<style>
+
+/* =========================================================
+   BLUE HORIZON AI — EXECUTIVE SIGNATURE THEME
+   Visual-only layer: existing markup, IDs and application logic
+   remain unchanged.
+   ========================================================= */
+:root{
+  --bh-midnight:#06152b;
+  --bh-deep:#0a2040;
+  --bh-ocean:#123b68;
+  --bh-blue:#1769e0;
+  --bh-cyan:#36c5e8;
+  --bh-gold:#d8bd79;
+  --bh-gold-light:#f0dda9;
+  --bh-paper:#f4f7fc;
+  --bh-ink:#142640;
+  --bh-line:#dce5f0;
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(54,197,232,.09),transparent 30%),
+    radial-gradient(ellipse at 100% 4%,rgba(216,189,121,.13),transparent 32%),
+    linear-gradient(145deg,#f5f8fd 0%,#eef3fa 100%);
+  color:var(--bh-ink);
+}
+.sidebar{
+  background:
+    radial-gradient(circle at 12% 4%,rgba(54,197,232,.16),transparent 34%),
+    radial-gradient(circle at 100% 78%,rgba(216,189,121,.12),transparent 35%),
+    linear-gradient(165deg,#041126 0%,#0a2040 55%,#123b68 100%);
+  border-right:1px solid rgba(240,221,169,.28);
+  box-shadow:12px 0 36px rgba(4,17,38,.2);
+}
+.brand{border-bottom-color:rgba(240,221,169,.2)}
+.brand-mark{
+  border-color:rgba(240,221,169,.85);
+  color:var(--bh-gold-light);
+  background:linear-gradient(145deg,rgba(54,197,232,.16),rgba(216,189,121,.13));
+  box-shadow:0 0 0 5px rgba(216,189,121,.055),0 12px 24px rgba(0,0,0,.22);
+}
+.brand p{color:var(--bh-gold-light);letter-spacing:2.2px}
+.nav button{
+  border-radius:12px;
+  border-color:transparent;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+}
+.nav button:hover,.nav button.active{
+  background:linear-gradient(105deg,rgba(54,197,232,.16),rgba(216,189,121,.17));
+  border-color:rgba(240,221,169,.48);
+  box-shadow:inset 3px 0 0 var(--bh-gold),0 7px 18px rgba(0,0,0,.13);
+  transform:translateX(2px);
+}
+.nav .ico{color:var(--bh-gold-light)}
+.role-chip{border-color:rgba(240,221,169,.2);background:rgba(255,255,255,.055)}
+.main{max-width:1920px}
+.topbar{
+  border-bottom:1px solid rgba(148,163,184,.24);
+  padding-bottom:17px;
+}
+.topbar h2{
+  background:linear-gradient(100deg,#07172f 0%,#155b9f 58%,#9a7939 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-weight:850;letter-spacing:-.7px;
+}
+.admin-chip{
+  border-color:#d9e3ef;
+  background:linear-gradient(145deg,#fff,#f7faff);
+  box-shadow:0 8px 22px rgba(10,35,68,.07);
+}
+.avatar{
+  background:linear-gradient(140deg,#06152b,#1769e0 70%,#36c5e8);
+  box-shadow:0 0 0 3px rgba(216,189,121,.14);
+}
+.hero,.lux-desk-banner{
+  background:
+    radial-gradient(circle at 87% 15%,rgba(216,189,121,.24),transparent 38%),
+    radial-gradient(circle at 8% 100%,rgba(54,197,232,.16),transparent 40%),
+    linear-gradient(120deg,#041126 0%,#0b2850 55%,#15518a 100%);
+  border:1px solid rgba(240,221,169,.5);
+  box-shadow:0 20px 44px rgba(7,23,47,.18),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.hero:before{background:radial-gradient(circle at 88% 18%,rgba(216,189,121,.2),transparent 46%)}
+.hero h1,.lux-desk-banner h2{letter-spacing:-.55px}
+.kicker,.hero-foot,.lux-badge{color:var(--bh-gold-light)}
+.grid{gap:15px}
+.stat{
+  position:relative;overflow:hidden;
+  border:1px solid #dce5f0;border-top:3px solid var(--bh-gold);
+  border-radius:17px;
+  background:linear-gradient(155deg,#fff 0%,#f8fbff 100%);
+  box-shadow:0 9px 25px rgba(12,35,69,.055),inset 0 1px 0 #fff;
+}
+.stat:after{
+  content:"";position:absolute;right:-28px;bottom:-40px;width:105px;height:105px;
+  border:1px solid rgba(23,105,224,.08);border-radius:50%;
+  box-shadow:0 0 0 14px rgba(216,189,121,.035);pointer-events:none;
+}
+.stat:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(12,35,69,.1)}
+.stat-top{color:#6f8097}
+.stat-icon{color:#a9853d}
+.stat-value{color:#0a2040;font-variant-numeric:tabular-nums}
+.panel{
+  border:1px solid rgba(207,219,235,.9);
+  border-radius:17px;
+  background:rgba(255,255,255,.94);
+  box-shadow:0 10px 28px rgba(12,35,69,.055),inset 0 1px 0 #fff;
+}
+.panel h3,.page-head h1{color:#0a2040;letter-spacing:-.25px}
+.page-head{margin-bottom:20px}
+.quick{
+  border-radius:13px;
+  border-color:#dce5f0;
+  background:linear-gradient(145deg,#fbfdff,#f0f6fc);
+}
+.quick:hover{border-color:#c9ad68;background:linear-gradient(145deg,#fff,#fffaf0);box-shadow:0 9px 20px rgba(12,35,69,.07)}
+.btn{
+  border-radius:11px;
+  background:linear-gradient(115deg,#0a2040,#1769e0);
+  box-shadow:0 7px 16px rgba(16,43,80,.13);
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 11px 22px rgba(16,43,80,.18)}
+.btn:focus-visible,.icon-btn:focus-visible,.nav button:focus-visible,
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{
+  outline:3px solid rgba(54,197,232,.42);outline-offset:2px;
+}
+.btn.gold,.btn.refresh-gold{
+  background:linear-gradient(115deg,#9b7837,#e0c47e);
+  color:#07172f;border:1px solid #f0dda9;
+}
+.toolbar{gap:10px}
+.field input,.field select,.field textarea,.search{
+  border-color:#d5e0ed;border-radius:11px;background:#fff;
+}
+.table-wrap{border-color:#dce5f0;border-radius:13px}
+th{
+  background:linear-gradient(180deg,#edf3fa,#e6eef8);
+  color:#49617e;letter-spacing:.8px;
+}
+td{border-top-color:#edf1f6}
+tbody tr:hover td{background:#f1f7fd}
+.record,.lux-record{
+  border-radius:16px;
+  box-shadow:0 9px 24px rgba(10,29,58,.055);
+}
+.record:hover,.lux-record:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(10,29,58,.09)}
+.lux-select-trigger{
+  background:linear-gradient(135deg,#07172f,#123b68);
+  border-color:rgba(216,189,121,.65);
+}
+.lux-select-menu{
+  background:linear-gradient(175deg,#06152b,#0d2a50);
+  border-color:rgba(240,221,169,.65);
+}
+.task-proof-preview{
+  border-color:#d8e4f1;
+  background:linear-gradient(145deg,#f8fbff,#edf4fb);
+}
+.task-proof-open{border-color:#d2deed}
+.lux-modal{border-color:rgba(216,189,121,.7)}
+.lux-toast{box-shadow:0 18px 42px rgba(4,15,34,.3)}
+.footer{color:#8493a8}
+@media(max-width:760px){
+  .sidebar{box-shadow:0 8px 25px rgba(7,23,47,.2)}
+  .mobile-nav-toggle{
+    border-color:rgba(240,221,169,.7);
+    background:linear-gradient(145deg,#123b68,#06152b);
+    color:var(--bh-gold-light);
+  }
+  .main{padding:15px 10px 28px}
+  .topbar{align-items:flex-start}
+  .hero{border-radius:16px}
+  .panel{border-radius:14px}
+  .grid{gap:9px}
+  .stat{border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+</style>
+
+<style id="bh-member-notification-photo-picker">
+.mnotif-photo-picker{
+ position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ min-height:66px;padding:10px 12px;border:1px solid #d9c98f;border-radius:16px;
+ background:linear-gradient(135deg,#fff 0%,#f7fbff 100%);
+ box-shadow:0 5px 16px rgba(7,20,38,.05);
+}
+.mnotif-photo-picker-button{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:44px;padding:0 18px;border-radius:11px;
+ background:linear-gradient(135deg,#0d528a,#087f91);color:#fff!important;
+ font-size:13px;font-weight:800;letter-spacing:.35px;cursor:pointer;
+ box-shadow:0 5px 12px rgba(13,82,138,.18);
+}
+.mnotif-photo-picker-button span{font-size:20px;line-height:1}
+.mnotif-photo-selection-status{color:#526477;font-size:13px;font-weight:700}
+#mnotifAttachment.mnotif-photo-input{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ opacity:0!important;display:block!important;visibility:visible!important;
+ pointer-events:auto!important;z-index:5!important;cursor:pointer!important;
+ clip:auto!important;clip-path:none!important;transform:none!important;
+}
+.mnotif-photo-picker:focus-within{outline:3px solid rgba(6,182,212,.22);outline-offset:2px}
+@media(max-width:520px){
+ .mnotif-photo-picker{align-items:flex-start;flex-direction:column;gap:9px}
+ .mnotif-photo-picker-button{width:100%;box-sizing:border-box}
+}
+</style>
+
 </head>
 <body>
 <div id="luxToast" class="lux-toast" role="status" aria-live="polite"><span class="lux-toast-dot"></span><span id="luxToastText"></span></div>
@@ -1075,6 +1480,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   <button data-page="levelBalance"><span class="ico">♛</span>Level & Balance</button>
   <button data-page="earnings"><span class="ico">▥</span>Member Earnings</button>
   <button data-page="memberNotifications"><span class="ico">📨</span>Member Notifications</button>
+  <button data-page="tickerManager"><span class="ico">〰</span>Member Ticker Control</button>
   <button data-page="photos"><span class="ico">▣</span>Member Photos</button>
   <button data-page="members"><span class="ico">♙</span>Members</button>
   <button data-page="nameChanges"><span class="ico">✎</span>Name & Phone Change Requests</button>
@@ -1134,6 +1540,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    <button type="button" class="mere-notif-close" id="dismissMereNotice" aria-label="Dismiss notification">×</button>
   </div>
 
+  <div class="announcement-support-shortcut" aria-label="Live customer support shortcut">
+   <div class="announcement-support-copy">
+    <span class="announcement-support-icon" aria-hidden="true">💬</span>
+    <div><strong>LIVE CUSTOMER SUPPORT</strong><small>Open member conversations and reply in real time.</small></div>
+   </div>
+   <button type="button" class="announcement-support-button" data-jump="liveSupport">
+    OPEN SUPPORT <span class="announcement-support-count" id="announcementSupportUnreadBadge" hidden>0</span> <span aria-hidden="true">↗</span>
+   </button>
+  </div>
+
   <div class="two-col">
    <div class="panel">
     <h3>Compose Broadcast</h3>
@@ -1152,10 +1568,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
      </div>
      <div class="field"><label>MESSAGE BODY</label><textarea id="notifMessage" maxlength="2000" required placeholder="Write a clear, helpful message for all Blue Horizon AI members..."></textarea></div>
      <div class="field">
-      <label for="notifAttachment">PHOTO ATTACHMENT (OPTIONAL · MAX 10 MB)</label>
-      <input id="notifAttachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="width:100%;padding:10px;border:1px solid #dce4ef;border-radius:10px;background:#fff">
-      <small style="display:block;color:#738096;margin-top:6px">Attach one JPG, PNG, WEBP, or GIF image to your official announcement.</small>
-      <div id="notifAttachmentPreview" style="display:none;margin-top:10px"><img id="notifAttachmentPreviewImage" alt="Announcement photo preview" style="max-width:100%;max-height:190px;border-radius:12px;border:1px solid #dce4ef;object-fit:contain"><button type="button" class="btn secondary" id="clearNotifAttachment" style="margin-top:7px">REMOVE PHOTO</button></div>
+      <label for="notifAttachment">PHOTO ATTACHMENTS (SELECT MULTIPLE · MAX 10 MB EACH)</label>
+      <input id="notifAttachment" type="file" multiple accept="image/*" style="display:block;width:100%;min-height:48px;padding:12px;border:1px solid #d4b66b;border-radius:12px;background:#fff;cursor:pointer;position:relative;z-index:2;pointer-events:auto">
+      <small style="display:block;color:#738096;margin-top:6px">Select as many JPG, PNG, WEBP, or GIF images as you want. Each image can be up to 10 MB.</small>
+      <div id="notifAttachmentPreview" style="display:none;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"></div>
      </div>
      <div class="field">
       <label class="pin-toggle">
@@ -1281,11 +1697,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <label>NOTIFICATION MESSAGE</label>
       <textarea id="mnotifMessage" maxlength="2000" required placeholder="Write a clear, engaging notification message for members..."></textarea>
      </div>
-     <div class="field">
-      <label for="mnotifAttachment">PHOTO ATTACHMENT (OPTIONAL · MAX 10 MB)</label>
-      <input id="mnotifAttachment" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="width:100%;padding:10px;border:1px solid #dce4ef;border-radius:10px;background:#fff">
-      <small style="display:block;color:#738096;margin-top:6px">A photo is optional. You can send a text-only notification or attach one JPG, PNG, WEBP, or GIF image.</small>
-      <div id="mnotifAttachmentPreview" style="display:none;margin-top:10px"><img id="mnotifAttachmentPreviewImage" alt="Notification photo preview" style="max-width:100%;max-height:190px;border-radius:12px;border:1px solid #dce4ef;object-fit:contain"><button type="button" class="btn secondary" id="clearMnotifAttachment" style="margin-top:7px">REMOVE PHOTO</button></div>
+     <div class="field mnotif-photo-field">
+      <label for="mnotifAttachment">PHOTO ATTACHMENTS (SELECT MULTIPLE · MAX 10 MB EACH)</label>
+      <div class="mnotif-photo-picker">
+       <label class="mnotif-photo-picker-button" for="mnotifAttachment" role="button" tabindex="0">
+        <span aria-hidden="true">＋</span> CHOOSE PHOTOS
+       </label>
+       <input id="mnotifAttachment" class="mnotif-photo-input" type="file" multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.avif,.bmp" aria-label="Choose notification photos">
+       <span id="mnotifPhotoSelectionStatus" class="mnotif-photo-selection-status" aria-live="polite">No photos selected</span>
+      </div>
+      <small style="display:block;color:#738096;margin-top:8px">Photos are optional. Choose one or more photos from Gallery or Files. Each photo can be up to 10 MB.</small>
+      <div id="mnotifAttachmentPreview" style="display:none;margin-top:10px;flex-wrap:wrap;gap:8px"></div>
      </div>
 
      <button class="btn rainbow-send" id="mnotifSubmitBtn" style="width:100%;padding:13px">📨 SEND NOTIFICATION TO MEMBERS</button>
@@ -1332,7 +1754,84 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  </section>
 
 
- <section class="page" id="members">
+ <section class="page" id="tickerManager">
+ <div class="bh-ticker-admin">
+  <div class="bh-ticker-head">
+   <div><div class="bh-ticker-kicker">✦ LIVE MEMBER DASHBOARD · MESSAGE CONTROL</div><h2>Member Ticker Control Center</h2><p>Create a compact scrolling message for the member dashboard. This control is separate from Official Announcements and Member Notifications.</p></div>
+   <button class="bh-ticker-btn secondary" type="button" id="bhTickerRefresh">↻ REFRESH HISTORY</button>
+  </div>
+  <div class="bh-ticker-grid">
+   <div class="bh-ticker-card">
+    <h3 id="bhTickerFormHeading">Compose ticker message</h3>
+    <form id="bhTickerAdminForm">
+     <input type="hidden" id="bhTickerEditId">
+     <label for="bhTickerAudience">RECIPIENT</label>
+     <select id="bhTickerAudience"><option value="all">🌐 All Members</option><option value="single">👤 Specific Member</option></select>
+     <div id="bhTickerMemberWrap" hidden>
+      <label for="bhTickerMemberSearch">SEARCH MEMBER BY NAME OR PHONE</label>
+      <input id="bhTickerMemberSearch" type="search" placeholder="Type member name or phone" autocomplete="off">
+      <div class="bh-ticker-member-results" id="bhTickerMemberResults"></div>
+      <input type="hidden" id="bhTickerTargetId">
+      <div class="bh-ticker-type-preview" id="bhTickerPickedMember" hidden><span class="bh-ticker-symbol">♙</span><div><strong id="bhTickerPickedName">No member selected</strong><small id="bhTickerPickedPhone"></small></div></div>
+     </div>
+     <label for="bhTickerCategory">MESSAGE CATEGORY</label>
+     <select id="bhTickerCategory">
+      <option value="general">◈ General</option><option value="danger">⛔ Danger</option><option value="important">❖ Important</option><option value="urgent">🚨 Urgent</option><option value="warning">⚠ Warning</option><option value="success">✓ Success</option>
+     </select>
+     <div class="bh-ticker-type-preview bh-preview-general" id="bhTickerCategoryPreview"><span class="bh-ticker-symbol" id="bhTickerCategoryIcon">◈</span><div><strong id="bhTickerCategoryName">GENERAL</strong><small id="bhTickerCategoryHint">Standard platform message</small></div></div>
+     <label for="bhTickerMessage">TICKER MESSAGE · MAX 500 CHARACTERS</label>
+     <textarea id="bhTickerMessage" maxlength="500" required placeholder="Write the short message members will see scrolling across their dashboard..."></textarea>
+     <div class="bh-ticker-actions"><button class="bh-ticker-btn" type="submit" id="bhTickerSubmit">✦ PUBLISH TICKER</button><button class="bh-ticker-btn secondary" type="button" id="bhTickerCancelEdit" hidden>CANCEL EDIT</button></div>
+     <small id="bhTickerFormStatus" style="display:block;color:#aebed2;margin-top:10px"></small>
+    </form>
+   </div>
+   <div class="bh-ticker-card">
+    <h3>Category symbol guide</h3>
+    <div class="bh-ticker-history">
+     <div class="bh-ticker-type-preview bh-preview-general" data-preview-type="general"><span class="bh-ticker-symbol">◈</span><div><strong>GENERAL</strong><small>Soft cyan shimmer · regular updates</small></div></div>
+     <div class="bh-ticker-type-preview bh-preview-danger" data-preview-type="danger"><span class="bh-ticker-symbol">⛔</span><div><strong>DANGER</strong><small>Compact premium red alert</small></div></div>
+     <div class="bh-ticker-type-preview bh-preview-important" data-preview-type="important"><span class="bh-ticker-symbol">❖</span><div><strong>IMPORTANT</strong><small>Blue and gold highlight animation</small></div></div>
+     <div class="bh-ticker-type-preview bh-preview-urgent" data-preview-type="urgent"><span class="bh-ticker-symbol">🚨</span><div><strong>URGENT</strong><small>Emergency red pulse animation</small></div></div>
+     <div class="bh-ticker-type-preview bh-preview-warning" data-preview-type="warning"><span class="bh-ticker-symbol">⚠</span><div><strong>WARNING</strong><small>Amber warning pulse animation</small></div></div>
+     <div class="bh-ticker-type-preview bh-preview-success" data-preview-type="success"><span class="bh-ticker-symbol">✓</span><div><strong>SUCCESS</strong><small>Emerald success glow animation</small></div></div>
+    </div>
+   </div>
+  </div>
+  <div class="bh-ticker-card bh-ticker-speed-card" style="margin-top:16px;border:1px solid rgba(231,202,130,.42);background:linear-gradient(135deg,rgba(12,38,70,.98),rgba(5,20,41,.98));box-shadow:0 16px 42px rgba(0,0,0,.2)">
+   <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+    <div><div class="bh-ticker-kicker">✦ LIVE DISPLAY CONTROL</div><h3 style="margin:6px 0;color:#f4dfa8;font-size:21px">Live ticker speed</h3><p style="margin:0;color:#b9cce2">Adjust the announcement flow for every member instantly.</p></div>
+    <div style="min-width:105px;text-align:center;padding:10px 14px;border-radius:14px;background:rgba(220,190,119,.13);border:1px solid rgba(220,190,119,.4)"><strong id="bhTickerSpeedValue" style="display:block;font-size:25px;color:#ffe4a0">26s</strong><small style="color:#c4d5e8">PER LOOP</small></div>
+   </div>
+   <label for="bhTickerSpeedRange" style="margin-top:20px">FLOW SPEED · FAST ← → SLOW</label>
+   <input id="bhTickerSpeedRange" type="range" min="6" max="90" step="1" value="26" style="width:100%;accent-color:#e4c477;cursor:pointer;padding:0;height:30px;background:transparent">
+   <div style="display:flex;justify-content:space-between;color:#aebfd3;font-size:11px;margin-top:2px"><span>⚡ 6 seconds · Very fast</span><span>90 seconds · Slow</span></div>
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px"><button class="bh-ticker-btn" type="button" id="bhTickerSpeedSave">✦ SAVE & APPLY SPEED</button><span id="bhTickerSpeedStatus" style="font-size:12px;color:#b8c8dc">Current saved speed will load here.</span></div>
+  </div>
+  <div class="bh-ticker-card" id="bhTickerAppearanceCard" style="margin-top:16px;border:1px solid rgba(231,202,130,.42);background:linear-gradient(135deg,rgba(12,38,70,.98),rgba(5,20,41,.98));box-shadow:0 16px 42px rgba(0,0,0,.2)">
+   <div class="bh-ticker-kicker">✦ PREMIUM LIVE DESIGN STUDIO</div>
+   <h3 style="margin:6px 0;color:#f4dfa8;font-size:21px">Ticker appearance & colours</h3>
+   <p style="margin:0 0 14px;color:#b9cce2">Customize the live ticker for every member. Changes apply immediately after saving.</p>
+   <div class="bh-ticker-colour-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px">
+    <label class="bh-ticker-colour-field">Ticker background <input id="bhTickerBgColor" type="color" value="#0b2b50"></label>
+    <label class="bh-ticker-colour-field">Border / line colour <input id="bhTickerBorderColor" type="color" value="#dcb869"></label>
+    <label class="bh-ticker-colour-field">Message text colour <input id="bhTickerTextColor" type="color" value="#ffffff"></label>
+    <label class="bh-ticker-colour-field">Category badge colour <input id="bhTickerBadgeBg" type="color" value="#ffe8a3"></label>
+    <label class="bh-ticker-colour-field">Category text colour <input id="bhTickerBadgeText" type="color" value="#102544"></label>
+    <label class="bh-ticker-colour-field">LIVE UPDATE text <input id="bhTickerLiveText" type="color" value="#102544"></label>
+   </div>
+   <label for="bhTickerBorderWidth" style="display:block;margin-top:16px">BORDER / LINE THICKNESS · <strong id="bhTickerBorderWidthValue">1.5px</strong></label>
+   <input id="bhTickerBorderWidth" type="range" min="0" max="5" step="0.5" value="1.5" style="width:100%;accent-color:#e4c477;cursor:pointer">
+   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px"><button class="bh-ticker-btn" type="button" id="bhTickerAppearanceSave">✦ SAVE & APPLY DESIGN</button><button class="bh-ticker-btn" type="button" id="bhTickerAppearanceReset" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)">RESET DEFAULT</button><span id="bhTickerAppearanceStatus" style="font-size:12px;color:#b8c8dc">Load saved ticker colours.</span></div>
+   <style>.bh-ticker-colour-field{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border:1px solid rgba(220,190,119,.25);border-radius:12px;background:rgba(255,255,255,.045);color:#dce8f5;font-size:12px;font-weight:750}.bh-ticker-colour-field input{width:38px;height:32px;padding:2px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:transparent;cursor:pointer}</style>
+  </div>
+  <div class="bh-ticker-card" style="margin-top:16px">
+   <h3>Published ticker messages</h3>
+   <div class="bh-ticker-history" id="bhTickerHistory"><div class="loading">Loading ticker messages...</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="members">
   <div class="page-head"><div><h1>Member Management</h1><p>Search registered accounts, inspect member balance/status/VIP level, or delete a member record.</p></div><button class="btn secondary" id="reloadMembers">↻ REFRESH MEMBERS</button></div>
   <div class="panel" id="directMemberProfilePanel" style="margin-top:18px">
    <div class="panel-head"><div><h3>✦ Direct Member Profile Editing</h3><p class="sub">Management-only editing. No member request or approval is required. Existing member-submitted change requests remain unchanged.</p></div><span class="status approved">ADMIN ONLY</span></div>
@@ -1346,6 +1845,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    <div class="notice warn">Phone changes update both the Members profile and the Supabase Authentication phone, so the member can sign in with the new number. This requires the secure Edge Function shown in the companion setup file.</div>
    <button type="button" class="btn gold" id="saveDirectMemberProfile" disabled>✦ SAVE DIRECT PROFILE CHANGES</button>
    <div class="feedback" id="directProfileFeedback" role="status"></div>
+  </div>
+  <div class="panel" id="bhMemberWithdrawalResetPanel" style="margin-top:16px;border:1px solid rgba(197,157,76,.42);background:linear-gradient(145deg,#fff 0%,#f8fbff 100%)">
+   <div class="panel-head"><div><h3>🔐 Withdrawal Password Reset</h3><p class="sub">Requests submitted from the member dashboard’s Password Security Center. Verify the member, approve or reject the request, then issue a temporary 8-digit PIN.</p></div><button type="button" class="btn secondary" id="bhMemberRefreshWithdrawalResets">↻ REFRESH REQUESTS</button></div>
+   <div class="notice warn" style="margin:10px 0">Security: confirm the member’s identity before approving. The temporary PIN is not displayed in request history. Share it privately through a verified channel.</div>
+   <div class="feedback" id="bhMemberWithdrawalResetFeedback" role="status"></div>
+   <div id="bhMemberWithdrawalResetList" class="loading">Loading withdrawal-password reset requests...</div>
   </div>
   <div class="panel"><div class="toolbar"><input class="search" id="memberSearch" placeholder="Search by name, phone, or member ID"><select class="search" id="memberStatusFilter"><option value="">All account statuses</option><option>Active</option><option>Pending</option><option>Suspended</option><option>Banned</option></select></div><div id="membersTable" class="loading">Loading member records...</div>
   <div class="panel" id="subordinatesPanel" style="display:none;margin-top:16px;border:1px solid #d8bd79">
@@ -1374,7 +1879,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <section class="page" id="membership">
   <div class="page-head"><div><h1>VIP Membership Management</h1><p>Update a member's membership level using their registered member ID.</p></div></div>
   <div class="panel" id="vipPlanEditorPanel">
-  <div class="panel-head"><div><h3>CEO VIP Plan Settings</h3><p class="sub">Edit official payment, daily income, duration, and availability. Saved changes publish to the member dashboard.</p></div><button type="button" class="btn secondary" id="reloadVipPlans">↻ REFRESH PLANS</button></div>
+  <div class="panel-head"><div><h3>CEO VIP Plan Settings</h3><p class="sub">Edit official payment, daily income, duration, and availability. Saved changes publish to the member dashboard.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="saveAllVipPlansBtn">✓ SAVE ALL VIP CHANGES</button><button type="button" class="btn secondary" id="reloadVipPlans">↻ REFRESH PLANS</button></div></div>
   <div id="vipPlanEditorList" class="loading">Loading VIP plan settings...</div>
   <div class="panel" style="margin-top:16px;padding:16px;border:1px solid rgba(80,150,255,.25)">
    <h4 style="margin:0 0 8px">Create a New Membership Level</h4>
@@ -1500,6 +2005,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
  <section class="page" id="tasks">
   <div class="page-head"><div><h1>Task Management</h1><p>Manage member task availability and create or publish tasks.</p></div><button class="btn secondary" id="reloadTasks">↻ REFRESH TASKS</button></div>
+  <div class="panel task-allocation-panel" id="taskPaymentAllocationPanel">
+   <div class="panel-head">
+    <div><h3>✦ Task Payment Percentage Allocation</h3><p class="sub">Set the percentage of a member's daily VIP income assigned to each task. All task shares in this allocation must total exactly 100%.</p></div>
+    <button class="btn secondary" type="button" id="reloadTaskAllocations">↻ REFRESH</button>
+   </div>
+   <div class="notice">Example: if a member's daily VIP income is 1,000 ETB and a task is set to 25%, that task's share is 250 ETB. The admin chooses each task percentage.</div>
+   <div class="task-allocation-summary">
+    <div class="task-allocation-stat"><span>ASSIGNED TASKS</span><strong id="taskAllocationCount">0</strong></div>
+    <div class="task-allocation-stat"><span>TOTAL ALLOCATION</span><strong id="taskAllocationTotal">0%</strong></div>
+    <div class="task-allocation-stat remaining"><span>REMAINING</span><strong id="taskAllocationRemaining">100%</strong></div>
+   </div>
+   <div id="taskAllocationStatus" class="task-allocation-status">Loading task allocation settings...</div>
+   <div id="taskAllocationList" class="loading">Loading assigned tasks...</div>
+   <div class="toolbar" style="margin-top:14px"><button class="btn" type="button" id="saveTaskAllocations">✓ SAVE PERCENTAGES</button></div>
+   <div class="feedback" id="taskAllocationFeedback" role="status"></div>
+   <p class="sub">These are the admin percentage settings. The task-credit database function must also apply these shares before real member payments are distributed.</p>
+  </div>
   <div class="panel" id="taskSchedulePanel">
    <div class="panel-head"><div><h3>Member Task Schedule</h3><p class="sub">Choose the days and Ethiopia-time hours when members can access published tasks. Changes apply when members refresh or reopen the Tasks page.</p></div></div>
    <form id="taskScheduleForm" style="margin-top:14px">
@@ -1517,10 +2039,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="field full"><label>INSTRUCTIONS</label><textarea id="taskInstructions" maxlength="5000" required placeholder="Explain the task clearly..."></textarea></div>
     <div class="field task-deadline-field"><label for="taskDeadlineOpen">TASK DEADLINE <span class="deadline-optional">OPTIONAL</span></label><div class="task-deadline-control"><span class="task-deadline-icon" aria-hidden="true">◷</span><button type="button" id="taskDeadlineOpen" class="task-deadline-open" aria-haspopup="dialog" aria-controls="bhDeadlineModal">Choose date &amp; time <span>⌄</span></button><input id="taskDeadline" class="task-deadline-input" type="hidden" aria-describedby="taskDeadlineHint"></div><small id="taskDeadlineHint" class="task-deadline-hint">Set a deadline for members, or leave it empty for no deadline.</small></div>
     <div class="field"><label>ASSIGN TASK TO VIP LEVEL</label><input id="taskRequiredLevel" type="number" min="1" step="1" value="1" required><small class="sub">Members at this level and higher can see this task. Example: Level 1 tasks are visible to Levels 1+; Level 2 tasks are visible to Levels 2+.</small></div>
-    <div class="field"><label>PUBLICATION</label><select id="taskPublish"><option value="PUBLISHED">Publish immediately</option><option value="DRAFT">Save as draft</option></select></div>
+    <div class="field"><label>PUBLICATION</label><select id="taskPublish"><option value="PUBLISHED">Publish / schedule</option><option value="DRAFT">Save as draft</option></select></div>
+    <div class="field"><label for="taskAssignAt">ASSIGNMENT DATE &amp; TIME (ETHIOPIA)</label><input id="taskAssignAt" type="datetime-local"><small class="sub">Leave empty to make the task available immediately. A future date keeps it hidden until that time.</small></div>
    </div><button class="btn">SAVE TASK</button><div class="feedback" id="taskFeedback"></div>
   </form></div>
   <div class="panel"><div class="panel-head"><h3>Existing Tasks</h3></div><div id="tasksList" class="loading">Loading tasks...</div></div>
+
  </section>
 
  <section class="page" id="submissions">
@@ -1557,7 +2081,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <section class="page" id="payments">
   <div class="page-head"><div><h1>Payment Review Center</h1><p>Review deposits and withdrawals. Approve or reject requests with a written management note.</p></div><button class="btn secondary" id="reloadPayments">↻ REFRESH</button></div>
   <div class="notice warn">Approval changes the request status in the database. It does not initiate a bank transfer. Verify the actual transfer independently before marking a withdrawal as approved.</div>
-  <div class="panel"><div class="toolbar"><input class="search" id="paymentSearch" placeholder="Search member name, phone number, ID, request type or transaction code" autocomplete="off"><select class="search" id="paymentFilter"><option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select></div><div id="paymentsList" class="loading">Loading payment requests...</div></div>
+  <style>
+   #payments .bh-payment-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+   #payments .bh-payment-shortcut{display:flex;align-items:center;gap:11px;min-width:0;padding:14px;border:1px solid rgba(76,145,230,.28);border-radius:14px;background:linear-gradient(145deg,rgba(12,34,66,.96),rgba(20,55,96,.92));color:#eef5ff;text-decoration:none;box-shadow:0 7px 20px rgba(7,24,49,.10);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+   #payments .bh-payment-shortcut:hover{transform:translateY(-2px);border-color:#55a5ff;box-shadow:0 10px 24px rgba(30,100,190,.18)}
+   #payments .bh-payment-shortcut:focus-visible{outline:3px solid #62b4ff;outline-offset:3px}
+   #payments .bh-payment-shortcut .bh-shortcut-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:rgba(77,157,255,.16);color:#83c1ff;font-size:20px}
+   #payments .bh-payment-shortcut strong{display:block;font-size:13px;font-weight:650;line-height:1.35}
+   #payments .bh-payment-shortcut small{display:block;margin-top:3px;color:#b9cce2;font-size:11px;line-height:1.4}
+   #payments .bh-payment-shortcut .bh-shortcut-arrow{margin-left:auto;color:#91bce9;font-size:18px}
+   #payments #bhPaymentRequestsPanel,#payments #bhWithdrawalResetAdminPanel{scroll-margin-top:22px}
+   #payments #bhWithdrawalResetAdminPanel{display:none;margin-top:0!important}
+   #payments.bh-reset-view>.page-head,#payments.bh-reset-view>.notice,#payments.bh-reset-view>.bh-payment-shortcuts,#payments.bh-reset-view>#bhPaymentRequestsPanel{display:none!important}
+   #payments.bh-reset-view #bhWithdrawalResetAdminPanel{display:block!important}
+   #bhWithdrawalResetBack{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:9px 14px;border:1px solid rgba(131,193,255,.38);border-radius:10px;background:rgba(77,157,255,.13);color:#d9ecff;font-size:13px;font-weight:600;cursor:pointer}
+   @media(max-width:520px){#payments .bh-payment-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#payments .bh-payment-shortcut{align-items:flex-start;flex-direction:column;padding:11px;gap:8px}#payments .bh-payment-shortcut .bh-shortcut-arrow{display:none}#payments .bh-payment-shortcut strong{font-size:12px}#payments .bh-payment-shortcut small{font-size:10px}}
+  </style>
+  <div class="panel" id="bhPaymentRequestsPanel"><div class="toolbar"><input class="search" id="paymentSearch" placeholder="Search member name, phone number, ID, request type or transaction code" autocomplete="off"><select class="search" id="paymentFilter"><option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select></div><div id="paymentsList" class="loading">Loading payment requests...</div></div>
  </section>
 
  <section class="page" id="complaints">
@@ -1671,6 +2211,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button class="btn gold" type="submit">SAVE INVITATION REWARD RATES</button>
     <div class="feedback" id="referralRatesFeedback"></div>
    </form>
+  </div>
+
+
+  <div class="panel bh-admin-bonus-panel" style="margin-top:18px" id="bhAdminInvitationBonusManager">
+   <div class="panel-head"><div><h3>✦ Invitation Investment Bonus Milestones</h3><p class="sub">Create and manage extra ETB bonuses based on approved deposits made by directly invited members. These rewards are separate from Team A/B/C commissions.</p></div><span class="bh-admin-bonus-pill">ADMIN CONTROL</span></div>
+   <form id="bhBonusMilestoneForm" class="bh-admin-bonus-form">
+    <input type="hidden" id="bhBonusMilestoneId">
+    <div class="split-form">
+     <div class="field"><label for="bhBonusMilestoneTitle">MILESTONE NAME</label><input id="bhBonusMilestoneTitle" maxlength="80" placeholder="Example: Silver Invitation Bonus" required></div>
+     <div class="field"><label for="bhBonusThreshold">REQUIRED INVITED-MEMBER DEPOSITS (ETB)</label><input id="bhBonusThreshold" type="number" min="0.01" step="0.01" placeholder="20000" required></div>
+     <div class="field"><label for="bhBonusAmount">BONUS REWARD (ETB)</label><input id="bhBonusAmount" type="number" min="0.01" step="0.01" placeholder="1000" required></div>
+     <div class="field"><label for="bhBonusActive">MILESTONE STATUS</label><select id="bhBonusActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn gold" type="submit" id="bhBonusSaveBtn">＋ SAVE MILESTONE</button><button class="btn secondary" type="button" id="bhBonusCancelBtn">CANCEL EDIT</button><button class="btn secondary" type="button" id="bhBonusRefreshBtn">↻ REFRESH MILESTONES</button></div>
+    <div class="feedback" id="bhBonusAdminFeedback"></div>
+   </form>
+   <div id="bhBonusAdminRows" class="loading">Loading invitation bonus milestones...</div>
+   <p class="sub" style="margin-top:12px">Milestones are cumulative: each milestone can pay once per referrer. For example, 1,000 ETB at 20,000 ETB and an additional 5,000 ETB at 100,000 ETB. Deleting a milestone does not reverse bonuses already paid.</p>
   </div>
 
   <div class="panel" style="margin-top:18px">
@@ -1881,25 +2439,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
      <label for="bhAdminSupportPhoto">PROFILE PHOTO</label><input id="bhAdminSupportPhoto" type="file" accept="image/jpeg,image/png,image/webp">
      <div class="bh-profile-actions"><label class="bh-profile-file-label" for="bhAdminSupportPhoto">CHOOSE PHOTO</label><button class="btn gold" type="button" id="bhAdminSupportSave">SAVE PROFILE</button></div>
      <label class="bh-profile-online-toggle"><input type="checkbox" id="bhAdminSupportOnline" checked> Show customer service as online</label>
+     <div class="bh-daily-typing-card">
+      <div class="bh-daily-typing-heading"><span class="bh-daily-typing-icon">✦</span><div><strong>DAILY TYPING NAME</strong><small>Set a special name members see while you are typing.</small></div><span class="bh-daily-typing-pill">24 HOURS</span></div>
+      <label for="bhAdminDailyTypingName">TODAY’S TYPING NAME</label>
+      <input id="bhAdminDailyTypingName" type="text" maxlength="60" placeholder="Example: Sophia">
+      <div class="bh-daily-typing-actions"><span id="bhAdminDailyTypingExpiry">No daily name is active.</span><button class="btn gold" type="button" id="bhAdminDailyTypingSave">SAVE DAILY NAME</button></div>
+      <p>After 24 hours, the special name expires automatically and your regular customer service display name is used again.</p>
+     </div>
      <div class="feedback" id="bhAdminSupportProfileFeedback" role="status"></div>
     </div>
    </div>
    <p class="bh-profile-note">Your saved changes are shared across all member dashboards automatically.</p>
-  </div>
-  <div class="panel" id="supportDeleteSettings" style="margin:16px 0">
-   <div class="panel-head"><div><h3>Member Message Deletion Settings</h3><p class="sub">Admins always have unlimited deletion access. Configure the time members have to delete messages.</p></div></div>
-   <div style="display:flex;gap:14px;align-items:end;flex-wrap:wrap">
-    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="supportMemberDeleteEnabled" checked> Allow members to delete messages</label>
-    <label style="display:grid;gap:6px;font-size:12px">Time limit
-     <input id="supportMemberDeleteTime" type="number" min="0" max="10080" value="5" style="width:120px;padding:10px;border-radius:9px;border:1px solid #506078;background:#101d30;color:#fff">
-    </label>
-    <label style="display:grid;gap:6px;font-size:12px">Unit
-     <select id="supportMemberDeleteUnit" style="padding:10px;border-radius:9px;border:1px solid #506078;background:#101d30;color:#fff"><option value="60">Minutes</option><option value="1">Seconds</option></select>
-    </label>
-    <button class="btn gold" type="button" id="supportSaveDeleteSettings">SAVE DELETION SETTINGS</button>
-   </div>
-   <p class="sub" style="margin-top:10px">Set the switch off to disable both deletion options for members. Set the time to 0 to allow no member deletion window.</p>
-   <div class="feedback" id="supportDeleteSettingsFeedback" role="status"></div>
   </div>
   <div class="support-admin-layout">
    <div class="panel support-admin-list-panel">
@@ -1992,6 +2542,15 @@ async function loadAdminActivityNotifications(){
   rows.push({key:q.kind+":"+String(r.id),kind:q.kind,page:q.page,icon:q.kind==="payment"?"◇":q.kind==="complaint"?"✉":q.kind==="name"?"✎":q.kind==="phone"?"☎":"📸",title:eventTitle,detail,created_at:eventTime});
  }));
  try{
+  const {data:resetRequests,error:resetError}=await supabaseClient.rpc("admin_list_withdrawal_password_resets");
+  if(resetError)throw resetError;
+  (Array.isArray(resetRequests)?resetRequests:[]).forEach(r=>{
+   const name=String(r.member_name||"Member"),phone=String(r.member_phone||"No phone");
+   const status=String(r.request_status||"PENDING").toUpperCase();
+   rows.push({key:"withdrawal-reset:"+String(r.request_id),kind:"withdrawal-reset",page:"payments",icon:"🔐",title:"Withdrawal password reset request",detail:name+" · "+phone+" · "+status,created_at:r.request_date||null});
+  });
+ }catch(error){console.warn("Withdrawal password reset notification source unavailable:",error.message)}
+ try{
   const {data:unreadSupport,error:supportError}=await supabaseClient.from("support_messages")
    .select("id,conversation_id,body,created_at,is_read")
    .eq("sender_role","member").eq("is_read",false).order("created_at",{ascending:false}).limit(150);
@@ -2013,14 +2572,19 @@ async function loadAdminActivityNotifications(){
 function setupRegistrationRealtime(){
  if(registrationRealtimeChannel)return;
  const channel=supabaseClient.channel("admin-all-member-activity-feed");
- ["Members","payment_requests","member_complaints","member_name_change_requests","member_phone_change_requests","task_submissions","support_messages"].forEach(table=>{
+ ["Members","payment_requests","member_complaints","member_name_change_requests","member_phone_change_requests","task_submissions","withdrawal_password_reset_requests","support_messages"].forEach(table=>{
   channel.on("postgres_changes",{event:"*",schema:"public",table},payload=>{
    if(table==="Members"&&payload.eventType==="INSERT"){
     const m=payload.new||{};if(m.id&&!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.unshift(m);
     void loadMembers().catch(()=>{});
    }
    void loadAdminActivityNotifications();
-   if(payload.eventType==="INSERT")showToast("New member activity received.","success");
+   if(table==="support_messages"&&payload.eventType==="INSERT"&&String(payload.new?.sender_role||"").toLowerCase()==="member"){
+    const msg=payload.new||{};
+    const conv=conversations.find(c=>String(c.id)===String(msg.conversation_id));
+    showToast("New customer support message from "+(conv?memberName(conv.member_id):"a member")+". Open Live Customer Support to reply.","success");
+    void loadAdminSupportInbox();
+   }else if(payload.eventType==="INSERT")showToast("New member activity received.","success");
   });
  });
  registrationRealtimeChannel=channel.subscribe();
@@ -2327,6 +2891,7 @@ function showPage(id){
   overview:"Administrator Overview",
   notifications:"Global Member Announcements",
   memberNotifications:"Member Notifications Studio",
+  tickerManager:"Member Ticker Control Center",
   members:"Member Management",
   membership:"VIP Membership Management",
   controls:"Balance & Withdrawal Bans",
@@ -2346,11 +2911,12 @@ function showPage(id){
   settings:"Recharge & Withdraw Summary + Settings"
  };
  $("topTitle").textContent=titles[id]||"Administration";
+ if(id==="tickerManager")loadBHTickerAdminHistory();
  if(id==="notifications")renderNotifications();
  if(id==="members")renderMembers();
  if(id==="membership"){updateVipMemberPreview();loadVipPurchaseDayAdjustments();}
  if(id==="controls"){updateBalMemberPreview();renderBannedAccounts();}
- if(id==="payments")renderPayments();
+ if(id==="payments"){renderPayments();if(window.bhLoadWithdrawalResetRequests)window.bhLoadWithdrawalResetRequests();}
  if(id==="complaints")renderComplaints();
  if(id==="liveSupport")loadAdminSupportInbox();
  if(id==="bank")renderBankRequests();
@@ -2579,11 +3145,11 @@ function updateMemberNotifPreview(){
  if($("mnotifPreviewTitle"))$("mnotifPreviewTitle").textContent=title;
  if($("mnotifPreviewBody"))$("mnotifPreviewBody").textContent=body;
  if(badge){badge.className="status "+type;badge.textContent=badgeLabels[type]||"INFO";}
- const photoFile=$("mnotifAttachment")?.files?.[0]||null;
+ const photoFiles=Array.from($("mnotifAttachment")?.files||[]);
  const photoWrap=$("mnotifPreviewPhotoWrap"),photoImg=$("mnotifPreviewPhoto");
  if(photoWrap&&photoImg){
-  if(photoFile){photoImg.src=URL.createObjectURL(photoFile);photoWrap.style.display="block";}
-  else{photoImg.removeAttribute("src");photoWrap.style.display="none";}
+  if(photoFiles.length){photoWrap.innerHTML=photoFiles.slice(0,6).map(f=>'<img src="'+URL.createObjectURL(f)+'" alt="'+esc(f.name)+'" style="max-width:100px;max-height:90px;object-fit:cover;border-radius:9px;margin:3px">').join("");photoWrap.style.display="flex";photoWrap.style.flexWrap="wrap";}
+  else{photoWrap.innerHTML="";photoWrap.style.display="none";}
  }
 
  if(memberNotifTargetMode==="SINGLE"){
@@ -2613,7 +3179,7 @@ function updateMemberNotifPreview(){
 async function loadMemberNotifications(){
  const {data,error}=await supabaseClient
   .from("member_notifications")
-  .select("id,user_id,target_user_id,title,body,message,type,is_read,created_by,created_at,attachment_url,attachment_name,attachment_type")
+  .select("id,user_id,target_user_id,title,body,message,type,is_read,created_by,created_at,attachment_url,attachment_name,attachment_type,attachments")
   .order("created_at",{ascending:false})
   .limit(120);
  if(error){
@@ -2622,13 +3188,9 @@ async function loadMemberNotifications(){
  }
  memberNotificationRows=data||[];
  await Promise.all(memberNotificationRows.map(async n=>{
-  n.attachment_signed_url="";
-  if(n.attachment_url && String(n.attachment_type||"").toLowerCase().startsWith("image/")){
-   try{
-    const {data:signed,error:signedError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(n.attachment_url,900);
-    if(!signedError&&signed?.signedUrl)n.attachment_signed_url=signed.signedUrl;
-   }catch(_e){}
-  }
+  n.attachment_signed_urls=[];
+  const entries=Array.isArray(n.attachments)&&n.attachments.length?n.attachments:(n.attachment_url?[{url:n.attachment_url,name:n.attachment_name,type:n.attachment_type}]:[]);
+  for(const a of entries){try{const {data:signed,error:signedError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(a.url,900);if(!signedError&&signed?.signedUrl)n.attachment_signed_urls.push({...a,signedUrl:signed.signedUrl});}catch(_e){}}
  }));
  renderMemberNotifications();
 }
@@ -2668,7 +3230,7 @@ function renderMemberNotifications(){
    '<div class="meta-time">Sent: '+dateFmt(n.created_at)+'</div></div>'+
    '<span class="status '+esc(t)+'">'+esc(typeLabels[t]||"INFO")+'</span></div>'+
    '<p style="margin-top:10px;padding:11px 13px;background:rgba(255,255,255,.85);border:1px solid #dce6f4;border-radius:11px;color:#1e293b;white-space:pre-line">'+esc(msgText)+'</p>'+
-   (n.attachment_signed_url?'<div style="margin-top:10px"><img src="'+esc(n.attachment_signed_url)+'" alt="Notification photo" loading="lazy" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;border:1px solid #e2e9f4"></div>':'')+
+   (n.attachment_signed_urls?.length?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+n.attachment_signed_urls.map(a=>'<img src="'+esc(a.signedUrl)+'" alt="'+esc(a.name||"Notification photo")+'" loading="lazy" style="max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;border:1px solid #e2e9f4">').join("")+'</div>':'')+
    '<div class="actions" style="margin-top:12px">'+
    '<button type="button" class="btn secondary" data-mnotif-resend="'+esc(id)+'">↻ RE-SEND</button>'+
    '<button type="button" class="btn decline-lux" data-mnotif-del="'+esc(id)+'" data-mnotif-title="'+esc(n.title||"Notification")+'">✕ DELETE</button>'+
@@ -2682,19 +3244,15 @@ function renderMemberNotifications(){
 async function sendMemberNotification(e){
  e.preventDefault();
  const btn=$("mnotifSubmitBtn");
- const file=$("mnotifAttachment")?.files?.[0]||null;
- let uploadedPath="";
+ const files=Array.from($("mnotifAttachment")?.files||[]);
+ const uploadedAttachments=[];
  try{
   requireManagement();
   const title=$("mnotifTitle").value.trim();
   const bodyText=$("mnotifMessage").value.trim();
   const type=$("mnotifType").value||"info";
   if(!title||!bodyText)return;
-  if(file){
-   const allowed=["image/jpeg","image/png","image/webp","image/gif"];
-   if(!allowed.includes(file.type))throw new Error("Choose a JPG, PNG, WEBP, or GIF image.");
-   if(file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE)throw new Error("Notification photo must be 10 MB or smaller.");
-  }
+  for(const file of files){if(!isSupportedAnnouncementImage(file))throw new Error(file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?file.name+" is over 10 MB.":"Please choose a valid image file.");}
 
   let targetUid=null;
   let recipientSummary="All Registered Members";
@@ -2714,7 +3272,7 @@ async function sendMemberNotification(e){
     {label:"Title",value:title},
     {label:"Recipient",value:recipientSummary},
     {label:"Style",value:type.toUpperCase()},
-    {label:"Photo attached",value:file?file.name:"No"}
+    {label:"Photos attached",value:files.length?files.length+" image(s)":"No"}
    ],
    confirmText:"📨 SEND NOW",
    danger:false
@@ -2722,11 +3280,12 @@ async function sendMemberNotification(e){
   if(!ok)return;
 
   if(btn){btn.disabled=true;btn.textContent="SENDING...";}
-  if(file){
-   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   uploadedPath=currentUser.id+"/notifications/"+Date.now()+"_"+safeName;
-   const {error:uploadError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
-   if(uploadError)throw uploadError;
+  for(let i=0;i<files.length;i++){
+   const file=files[i],safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path=currentUser.id+"/notifications/"+Date.now()+"_"+i+"_"+safeName;
+   const {error:uploadError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(path,file,{upsert:false,contentType:announcementImageMime(file),cacheControl:"3600"});
+   if(uploadError)throw uploadError;uploadedAttachments.push({url:path,name:file.name,type:file.type});
+   if(btn)btn.textContent="UPLOADING "+(i+1)+" / "+files.length+"...";
   }
   // Personal notifications need a recipient UUID so each member's
   // dashboard can find and count their own unread notification.
@@ -2738,7 +3297,7 @@ async function sendMemberNotification(e){
    is_read:false,
    created_by:currentUser.id
   };
-  if(uploadedPath){basePayload.attachment_url=uploadedPath;basePayload.attachment_name=file.name;basePayload.attachment_type=file.type;}
+  if(uploadedAttachments.length){basePayload.attachments=uploadedAttachments;basePayload.attachment_url=uploadedAttachments[0].url;basePayload.attachment_name=uploadedAttachments[0].name;basePayload.attachment_type=uploadedAttachments[0].type;}
 
   if(memberNotifTargetMode==="SINGLE"){
    const {error}=await supabaseClient.from("member_notifications").insert({
@@ -2787,7 +3346,7 @@ async function sendMemberNotification(e){
   showToast(doneMsg,"success");
   await loadMemberNotifications();
  }catch(err){
-  if(uploadedPath){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove([uploadedPath]);}catch(_e){}}
+  if(uploadedAttachments.length){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove(uploadedAttachments.map(a=>a.url));}catch(_e){}}
   const msg="Could not send notification: "+(err.message||"Error");
   feedback("mnotifFeedback",msg,true);
   showToast(msg,"error");
@@ -2796,26 +3355,36 @@ async function sendMemberNotification(e){
  }
 }
 
+function isSupportedAnnouncementImage(file){
+ if(!file) return false;
+ // Android photo/document providers may return blank MIME types or names
+ // without extensions. Keep the selection; reject only files over the limit.
+ return Number(file.size||0)<=MAX_ANNOUNCEMENT_PHOTO_SIZE;
+}
+function announcementImageMime(file){
+ const type=String(file?.type||"").toLowerCase();
+ if(type.startsWith("image/")) return type;
+ const ext=String(file?.name||"").toLowerCase().split(".").pop();
+ return ({jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",gif:"image/gif",heic:"image/heic",heif:"image/heif",avif:"image/avif",bmp:"image/bmp"})[ext]||"application/octet-stream";
+}
+
 function clearMnotifAttachmentPreview(){
- const input=$("mnotifAttachment"),wrap=$("mnotifAttachmentPreview"),img=$("mnotifAttachmentPreviewImage");
+ const input=$("mnotifAttachment"),wrap=$("mnotifAttachmentPreview"),status=$("mnotifPhotoSelectionStatus");
+ if(status)status.textContent="No photos selected";
  if(input)input.value="";
- if(img)img.removeAttribute("src");
- if(wrap)wrap.style.display="none";
- const previewImg=$("mnotifPreviewPhoto"),previewWrap=$("mnotifPreviewPhotoWrap");
- if(previewImg)previewImg.removeAttribute("src");
- if(previewWrap)previewWrap.style.display="none";
+ if(wrap){wrap.innerHTML="";wrap.style.display="none";}
+ const previewWrap=$("mnotifPreviewPhotoWrap");if(previewWrap){previewWrap.innerHTML="";previewWrap.style.display="none";}
 }
 function updateMnotifAttachmentPreview(){
- const input=$("mnotifAttachment"),file=input?.files?.[0]||null,wrap=$("mnotifAttachmentPreview"),img=$("mnotifAttachmentPreviewImage");
- if(!file){clearMnotifAttachmentPreview();updateMemberNotifPreview();return;}
- if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE){
-  clearMnotifAttachmentPreview();
-  feedback("mnotifFeedback",file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?"Photo must be 10 MB or smaller.":"Choose a JPG, PNG, WEBP, or GIF image.",true);
-  return;
- }
- if(img)img.src=URL.createObjectURL(file);
- if(wrap)wrap.style.display="block";
- updateMemberNotifPreview();
+ const status=$("mnotifPhotoSelectionStatus");
+ const selectedFiles=Array.from($("mnotifAttachment")?.files||[]);
+ if(status)status.textContent=selectedFiles.length?selectedFiles.length+" photo(s) selected":"No photos selected";
+ const input=$("mnotifAttachment"),files=Array.from(input?.files||[]),wrap=$("mnotifAttachmentPreview");
+ if(!wrap)return;
+ const invalid=files.find(f=>!isSupportedAnnouncementImage(f));
+ if(invalid){feedback("mnotifFeedback",invalid.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?invalid.name+" is over 10 MB.":"Choose an image file (JPG, PNG, WEBP, GIF, HEIC, or another supported image format).",true);clearMnotifAttachmentPreview();updateMemberNotifPreview();return;}
+ wrap.innerHTML=(files.length?'<span style="width:100%;font-size:12px;color:#64748b;font-weight:700">'+files.length+' photo(s) selected</span>':"")+files.map(f=>'<img src="'+URL.createObjectURL(f)+'" alt="'+esc(f.name)+'" title="'+esc(f.name)+'" style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #dce4ef">').join("");
+ wrap.style.display=files.length?"flex":"none";updateMemberNotifPreview();
 }
 
 async function resendMemberNotification(id){
@@ -2835,7 +3404,8 @@ async function resendMemberNotification(id){
    created_by:currentUser.id,
    attachment_url:item.attachment_url||null,
    attachment_name:item.attachment_name||null,
-   attachment_type:item.attachment_type||null
+   attachment_type:item.attachment_type||null,
+   attachments:Array.isArray(item.attachments)?item.attachments:null
   });
   if(error)throw error;
   showToast("Notification re-sent to members.","success");
@@ -2869,7 +3439,7 @@ async function deleteMemberNotification(id,title){
 async function loadNotifications(){
  const {data,error}=await supabaseClient
   .from("member_announcements")
-  .select("id,title,body,type,is_pinned,created_by,created_at,attachment_url,attachment_name,attachment_type")
+  .select("id,title,body,type,is_pinned,created_by,created_at,attachment_url,attachment_name,attachment_type,attachments")
   .order("is_pinned",{ascending:false})
   .order("created_at",{ascending:false})
   .limit(100);
@@ -2879,13 +3449,9 @@ async function loadNotifications(){
  }
  notificationRows=data||[];
  await Promise.all(notificationRows.map(async n=>{
-  n.attachment_signed_url="";
-  if(n.attachment_url && String(n.attachment_type||"").toLowerCase().startsWith("image/")){
-   try{
-    const {data:signed,error:signedError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(n.attachment_url,900);
-    if(!signedError&&signed?.signedUrl)n.attachment_signed_url=signed.signedUrl;
-   }catch(_e){}
-  }
+  n.attachment_signed_urls=[];
+  const entries=Array.isArray(n.attachments)&&n.attachments.length?n.attachments:(n.attachment_url?[{url:n.attachment_url,name:n.attachment_name,type:n.attachment_type}]:[]);
+  for(const a of entries){try{const {data:signed,error:signedError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).createSignedUrl(a.url,900);if(!signedError&&signed?.signedUrl)n.attachment_signed_urls.push({...a,signedUrl:signed.signedUrl});}catch(_e){}}
  }));
  renderNotifications();
  renderOverview();
@@ -2917,7 +3483,7 @@ function renderNotifications(){
    '<div class="meta-time">Broadcasted: '+dateFmt(n.created_at)+(pinned?' · <strong>Pinned to Top</strong>':'')+'</div></div>'+
    '<span class="status '+esc(t)+'">'+esc(typeLabels[t]||"INFO")+'</span></div>'+
    '<p style="margin-top:10px;padding:11px 13px;background:#f4f7fc;border:1px solid #e2e9f4;border-radius:10px;color:#27384f;white-space:pre-line">'+esc(n.body)+'</p>'+
-   (n.attachment_signed_url?'<div style="margin-top:10px"><img src="'+esc(n.attachment_signed_url)+'" alt="Announcement photo" loading="lazy" style="display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;border:1px solid #e2e9f4"></div>':'')+
+   (n.attachment_signed_urls?.length?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+n.attachment_signed_urls.map(a=>'<img src="'+esc(a.signedUrl)+'" alt="'+esc(a.name||"Announcement photo")+'" loading="lazy" style="max-width:100%;max-height:240px;object-fit:contain;border-radius:12px;border:1px solid #e2e9f4">').join("")+'</div>':'')+
    '<div class="actions" style="margin-top:12px">'+
    '<button type="button" class="btn secondary" data-notif-pin="'+esc(id)+'" data-pinned="'+(pinned?"1":"0")+'">'+(pinned?'☆ UNPIN':'★ PIN TO TOP')+'</button>'+
    '<button type="button" class="btn decline-lux" data-notif-del="'+esc(id)+'" data-notif-title="'+esc(n.title)+'">✕ DELETE</button>'+
@@ -2932,8 +3498,8 @@ async function publishNotification(e){
  e.preventDefault();
  const btn=$("notifSubmitBtn");
  const fileInput=$("notifAttachment");
- const file=fileInput?.files?.[0]||null;
- let uploadedPath="";
+ const files=Array.from(fileInput?.files||[]);
+ const uploadedAttachments=[];
  try{
   requireManagement();
   const title=$("notifTitle").value.trim();
@@ -2941,11 +3507,7 @@ async function publishNotification(e){
   const type=$("notifType").value||"info";
   const is_pinned=!!$("notifPinned").checked;
   if(!title||!message)return;
-  if(file){
-   const allowed=["image/jpeg","image/png","image/webp","image/gif"];
-   if(!allowed.includes(file.type))throw new Error("Choose a JPG, PNG, WEBP, or GIF image.");
-   if(file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE)throw new Error("Announcement photo must be 10 MB or smaller.");
-  }
+  for(const file of files){if(!isSupportedAnnouncementImage(file))throw new Error(file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?file.name+" is over 10 MB.":"Please choose a valid image file.");}
 
   const ok=await askConfirm({
    kicker:"GLOBAL BROADCAST · ALL MEMBERS",
@@ -2954,7 +3516,7 @@ async function publishNotification(e){
    rows:[
     {label:"Headline",value:title},
     {label:"Category",value:type.toUpperCase()},
-    {label:"Photo attached",value:file?file.name:"No"},
+    {label:"Photos attached",value:files.length?files.length+" image(s)":"No"},
     {label:"Pinned",value:is_pinned?"Yes (Top of Feed)":"No"}
    ],
    confirmText:"✦ PUBLISH NOW",
@@ -2963,14 +3525,15 @@ async function publishNotification(e){
   if(!ok)return;
 
   if(btn){btn.disabled=true;btn.textContent="PUBLISHING...";}
-  if(file){
-   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   uploadedPath=currentUser.id+"/"+Date.now()+"_"+safeName;
-   const {error:uploadError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(uploadedPath,file,{upsert:false,contentType:file.type,cacheControl:"3600"});
-   if(uploadError)throw uploadError;
+  for(let i=0;i<files.length;i++){
+   const file=files[i],safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const path=currentUser.id+"/"+Date.now()+"_"+i+"_"+safeName;
+   const {error:uploadError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).upload(path,file,{upsert:false,contentType:announcementImageMime(file),cacheControl:"3600"});
+   if(uploadError)throw uploadError;uploadedAttachments.push({url:path,name:file.name,type:file.type});
+   if(btn)btn.textContent="UPLOADING "+(i+1)+" / "+files.length+"...";
   }
   const payload={title,body:message,type,is_pinned,created_by:currentUser.id};
-  if(uploadedPath){payload.attachment_url=uploadedPath;payload.attachment_name=file.name;payload.attachment_type=file.type;}
+  if(uploadedAttachments.length){payload.attachments=uploadedAttachments;payload.attachment_url=uploadedAttachments[0].url;payload.attachment_name=uploadedAttachments[0].name;payload.attachment_type=uploadedAttachments[0].type;}
   const {error}=await supabaseClient.from("member_announcements").insert(payload);
   if(error)throw error;
 
@@ -2980,10 +3543,9 @@ async function publishNotification(e){
   updateNotifPreview();
   feedback("notifFeedback","✓ Announcement published to the Official Announcements feed.",false);
   showToast("Official announcement published for all members.","success");
-  uploadedPath="";
   await loadNotifications();
  }catch(err){
-  if(uploadedPath){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove([uploadedPath]);}catch(_e){}}
+  if(uploadedAttachments.length){try{await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove(uploadedAttachments.map(a=>a.url));}catch(_e){}}
   const msg="Failed to publish announcement: "+(err.message||"Error");
   feedback("notifFeedback",msg,true);
   showToast(msg,"error");
@@ -2992,25 +3554,9 @@ async function publishNotification(e){
  }
 }
 
-function clearNotifAttachmentPreview(){
- const input=$("notifAttachment"),wrap=$("notifAttachmentPreview"),img=$("notifAttachmentPreviewImage");
- if(input)input.value="";
- if(img)img.removeAttribute("src");
- if(wrap)wrap.style.display="none";
-}
+function clearNotifAttachmentPreview(){const input=$("notifAttachment"),wrap=$("notifAttachmentPreview");if(input)input.value="";if(wrap){wrap.innerHTML="";wrap.style.display="none";}}
 
-function updateNotifAttachmentPreview(){
- const input=$("notifAttachment"),file=input?.files?.[0],wrap=$("notifAttachmentPreview"),img=$("notifAttachmentPreviewImage");
- if(!wrap||!img)return;
- if(!file){clearNotifAttachmentPreview();return;}
- if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)||file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE){
-  clearNotifAttachmentPreview();
-  feedback("notifFeedback",file.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?"Photo must be 10 MB or smaller.":"Choose a JPG, PNG, WEBP, or GIF image.",true);
-  return;
- }
- img.src=URL.createObjectURL(file);
- wrap.style.display="block";
-}
+function updateNotifAttachmentPreview(){const input=$("notifAttachment"),files=Array.from(input?.files||[]),wrap=$("notifAttachmentPreview");if(!wrap)return;const bad=files.find(f=>!isSupportedAnnouncementImage(f));if(bad){feedback("notifFeedback",bad.size>MAX_ANNOUNCEMENT_PHOTO_SIZE?bad.name+" is over 10 MB.":"Choose an image file (JPG, PNG, WEBP, GIF, HEIC, or another supported image format).",true);clearNotifAttachmentPreview();return;}wrap.innerHTML=(files.length?'<span style="width:100%;font-size:12px;color:#64748b;font-weight:700">'+files.length+' photo(s) selected</span>':"")+files.map(f=>'<img src="'+URL.createObjectURL(f)+'" alt="'+esc(f.name)+'" title="'+esc(f.name)+'" style="width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #dce4ef">').join("");wrap.style.display=files.length?"flex":"none";}
 
 async function togglePinNotification(id,currentlyPinned,btn){
  try{
@@ -3042,9 +3588,13 @@ async function deleteNotification(id,title){
   const target=notificationRows.find(n=>String(n.id)===String(id));
   const {error}=await supabaseClient.from("member_announcements").delete().eq("id",id);
   if(error)throw error;
-  if(target?.attachment_url){
-   const {error:storageError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove([target.attachment_url]);
-   if(storageError)console.warn("Announcement deleted, but its photo could not be removed:",storageError.message);
+  const attachmentPaths=(Array.isArray(target?.attachments)?target.attachments:[])
+   .map(item=>typeof item==="string"?item:item?.url)
+   .filter(Boolean);
+  if(target?.attachment_url&&!attachmentPaths.includes(target.attachment_url))attachmentPaths.push(target.attachment_url);
+  if(attachmentPaths.length){
+   const {error:storageError}=await supabaseClient.storage.from(ANNOUNCEMENT_BUCKET).remove(attachmentPaths);
+   if(storageError)console.warn("Announcement deleted, but one or more attachments could not be removed:",storageError.message);
   }
   showToast("Announcement deleted.","info");
   await loadNotifications();
@@ -3928,7 +4478,15 @@ async function loadPayments(){
  }
  renderPayments();renderOverview();renderSummaryAndSettings();
 }
+function ethiopiaDateHeading(value){
+ const d=value?new Date(value):new Date();
+ return new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Addis_Ababa",weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(d);
+}
+function dailyActivityHeading(label){
+ return '<div class="daily-activity-heading" style="margin:14px 0 12px;padding:13px 16px;border:1px solid #d8c48b;border-radius:14px;background:linear-gradient(110deg,#fffdf5,#f1f6fc);color:#17385d"><div style="font-size:10px;letter-spacing:1.4px;font-weight:800;color:#9b792d">'+esc(label)+'</div><strong style="display:block;font-size:17px;margin-top:4px">'+esc(ethiopiaDateHeading())+'</strong></div>';
+}
 function renderPayments(){
+ const paymentsHeading=dailyActivityHeading("PAYMENT ACTIVITY · DEPOSITS & WITHDRAWALS");
  const q=($("paymentSearch")?.value||"").trim().toLowerCase(),f=$("paymentFilter")?.value||"";
  const memberMap=new Map(memberRows.map(m=>[String(m.id),getMemberDisplayName(m)]));
  const qPhone=normalizePhone(q);
@@ -3943,7 +4501,7 @@ function renderPayments(){
   const phoneMatch=!!(qPhone&&normalizePhone(memberPhone).includes(qPhone));
   return (!q||(searchable.includes(q)||phoneMatch))&&(!f||String(x.status).toUpperCase()===f);
  });
- $("paymentsList").innerHTML=rows.length?'<div class="card-list">'+rows.map(x=>{
+ $("paymentsList").innerHTML=paymentsHeading+(rows.length?'<div class="card-list">'+rows.map(x=>{
   const id=String(x.id);
   const key=domKey(id);
   const st=String(x.status||"").toUpperCase();
@@ -3966,7 +4524,7 @@ function renderPayments(){
   const receiptMarkup=hasReceipt?'<button type="button" class="receipt-preview-btn" data-view-payment-receipt="'+esc(id)+'">▧ VIEW PAYMENT RECEIPT · OPEN FULL SCREEN</button>':'<div class="receipt-missing">No payment receipt file is linked to this request.</div>';
   const managementReceiptMarkup=isWithdrawal?'<div class="management-receipt-upload-panel"><div class="management-receipt-heading">✦ MANAGEMENT PAYMENT CONFIRMATION</div>'+(x.management_receipt_path?'<div class="management-receipt-saved">✓ A payment receipt is attached to this withdrawal.</div>':'<div class="management-receipt-saved pending">No management payment receipt uploaded yet.</div>')+'<input type="file" accept="image/*,application/pdf" id="managementReceipt_'+esc(key)+'" class="management-receipt-input"><button type="button" class="btn approve-lux" data-upload-management-receipt="'+esc(id)+'">'+(x.management_receipt_path?'↻ REPLACE PAYMENT RECEIPT':'＋ UPLOAD PAYMENT RECEIPT')+'</button></div>':'';
   return '<article class="record '+cardCls+'"><div class="record-top"><div><h4>'+esc(x.request_type)+' · '+money(x.amount)+'</h4>'+memberBadge(x.user_id,memberMap)+'<div class="meta-time">Submitted: '+dateFmt(x.created_at)+'</div></div>'+statusPill(x.status)+'</div>'+memberIdentityMarkup+ftMarkup+telebirrMarkup+bankDetailsMarkup+receiptMarkup+managementReceiptMarkup+'<div class="bank-card-box"><div><span>METHOD</span><strong>'+esc(x.payment_method||"Registered bank")+'</strong></div><div><span>WITHDRAWAL FEE</span><strong>'+money(x.withdrawal_fee||0)+'</strong></div><div><span>NET PAYOUT</span><strong>'+money(x.net_amount??x.amount)+'</strong></div></div><div class="note-box-wrap"><div class="note-box-label">MESSAGE TO MEMBER <span>Shown under this payment record</span></div><textarea id="paymentNote_'+esc(key)+'" rows="2" placeholder="Write the message the member should see...">'+esc(x.reviewer_note||"")+'</textarea></div><div class="actions three"><button type="button" class="btn approve-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="APPROVED">✓ APPROVE</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"||st==="REJECTED"?"disabled":"")+' data-payment="'+esc(id)+'" data-status="REJECTED">✕ REJECT</button><button type="button" class="btn decline-lux" '+(st==="APPROVED"?"disabled title=\"Approved requests are protected from removal.\"":"")+' data-remove-payment="'+esc(id)+'">⌫ REMOVE</button></div></article>';
- }).join("")+'</div>':'<div class="empty">No payment requests match this filter.</div>';
+ }).join("")+'</div>':'<div class="empty">No payment requests match this filter.</div>');
  document.querySelectorAll("[data-payment]").forEach(b=>b.addEventListener("click",()=>reviewPayment(b.dataset.payment,b.dataset.status,b)));
  document.querySelectorAll("[data-remove-payment]").forEach(b=>b.addEventListener("click",()=>removePaymentRequest(b.dataset.removePayment,b)));
  document.querySelectorAll("[data-view-payment-receipt]").forEach(b=>b.addEventListener("click",()=>openPaymentReceipt(b.dataset.viewPaymentReceipt,b)));
@@ -4180,23 +4738,52 @@ async function reviewComplaint(id,status,btn){
  }
 }
 let bhImageZoom=1,bhImageOldOverflow="",bhImageDownloadUrl="",bhImageDownloadName="member-photo";
+function setBhImageZoom(next){
+ const img=$("bhImageViewerImg"),stage=$("bhImageStage");if(!img)return;
+ bhImageZoom=Math.max(.5,Math.min(5,Number(next)||1));
+ if(bhImageZoom<=1){img.style.maxWidth="min(96vw,1600px)";img.style.maxHeight="calc(100dvh - 150px)";img.style.width="auto";img.style.height="auto";}
+ else{img.style.maxWidth="none";img.style.maxHeight="none";img.style.width=img.naturalWidth?Math.min(img.naturalWidth,1600)+"px":"auto";img.style.height="auto";}
+ img.style.transform="translateZ(0) scale("+bhImageZoom+")";
+ if(stage){stage.style.justifyContent=bhImageZoom>1?"flex-start":"center";stage.style.alignItems=bhImageZoom>1?"flex-start":"center";}
+}
 function openBhImageViewer(url,title){
  const modal=$("bhImageViewer"),img=$("bhImageViewerImg");if(!modal||!img||!url)return;
  bhImageZoom=1;bhImageDownloadUrl=url;bhImageDownloadName=String(title||"member-photo").replace(/[^a-z0-9_-]+/gi,"-").toLowerCase()+".jpg";
- img.style.transform="translateZ(0) scale(1)";img.decoding="async";img.loading="eager";img.style.maxWidth="min(96vw,1600px)";img.style.maxHeight="calc(100dvh - 150px)";img.src=url;img.alt=title||"Expanded image";$("bhImageTitle").textContent=title||"IMAGE PREVIEW";
+ img.onload=()=>setBhImageZoom(1);img.onerror=()=>showToast("The original image could not be loaded. Check the image link or storage access.","error");
+ img.decoding="async";img.loading="eager";img.style.width="auto";img.style.height="auto";img.style.maxWidth="min(96vw,1600px)";img.style.maxHeight="calc(100dvh - 150px)";img.style.transform="translateZ(0) scale(1)";img.src=url;img.alt=title||"Expanded image";
+ $("bhImageTitle").textContent=title||"IMAGE PREVIEW";
+ const stage=$("bhImageStage");if(stage){stage.scrollTop=0;stage.scrollLeft=0;stage.style.justifyContent="center";stage.style.alignItems="center";}
  bhImageOldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";modal.classList.add("open");
 }
-function closeBhImageViewer(){const modal=$("bhImageViewer"),img=$("bhImageViewerImg");if(!modal)return;modal.classList.remove("open");if(img)img.removeAttribute("src");bhImageDownloadUrl="";document.body.style.overflow=bhImageOldOverflow;}
+function closeBhImageViewer(){const modal=$("bhImageViewer"),img=$("bhImageViewerImg"),stage=$("bhImageStage");if(!modal)return;modal.classList.remove("open");if(img){img.onload=null;img.onerror=null;img.removeAttribute("src");img.style.transform="none";}if(stage){stage.scrollTop=0;stage.scrollLeft=0;}bhImageDownloadUrl="";document.body.style.overflow=bhImageOldOverflow;}
 async function downloadBhImage(){
  if(!bhImageDownloadUrl){showToast("Open a photo first.","error");return;}
- const btn=$("bhImageDownload");try{if(btn){btn.disabled=true;btn.textContent="DOWNLOADING…";}const response=await fetch(bhImageDownloadUrl,{cache:"force-cache"});if(!response.ok)throw new Error("The image could not be downloaded.");const blob=await response.blob();const objectUrl=URL.createObjectURL(blob);const a=document.createElement("a");a.href=objectUrl;a.download=bhImageDownloadName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);showToast("Photo download started.","success");}catch(e){window.open(bhImageDownloadUrl,"_blank","noopener");showToast("Opened the original photo. Use your browser's download option.","info");}finally{if(btn){btn.disabled=false;btn.textContent="↓ DOWNLOAD";}}
+ const btn=$("bhImageDownload"),original=btn?.textContent;
+ try{
+  if(btn){btn.disabled=true;btn.textContent="DOWNLOADING…";}
+  const response=await fetch(bhImageDownloadUrl,{mode:"cors",cache:"force-cache"});if(!response.ok)throw new Error("HTTP "+response.status);
+  const blob=await response.blob();if(!blob.size)throw new Error("The image file is empty.");
+  const objectUrl=URL.createObjectURL(blob),a=document.createElement("a");a.href=objectUrl;a.download=bhImageDownloadName;a.style.display="none";document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+  showToast("Original proof download started.","success");
+ }catch(e){
+  const a=document.createElement("a");a.href=bhImageDownloadUrl;a.target="_blank";a.rel="noopener";a.download=bhImageDownloadName;document.body.appendChild(a);a.click();a.remove();
+  showToast("Opened the original image. If it displays in a new tab, use your browser menu to save it.","info");
+ }finally{if(btn){btn.disabled=false;btn.textContent=original||"↓ DOWNLOAD";}}
 }
-$("bhImageDownload")?.addEventListener("click",downloadBhImage);
-$("bhImageBack")?.addEventListener("click",closeBhImageViewer);
-$("bhImageClose")?.addEventListener("click",closeBhImageViewer);
-$("bhImageZoomIn")?.addEventListener("click",()=>{bhImageZoom=Math.min(5,bhImageZoom+.25);$("bhImageViewerImg").style.transform="scale("+bhImageZoom+")";});
-$("bhImageZoomOut")?.addEventListener("click",()=>{bhImageZoom=Math.max(.5,bhImageZoom-.25);$("bhImageViewerImg").style.transform="scale("+bhImageZoom+")";});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("bhImageViewer")?.classList.contains("open"))closeBhImageViewer();});
+function bindBhImageViewerControls(){
+ const download=$("bhImageDownload"),back=$("bhImageBack"),close=$("bhImageClose"),zoomIn=$("bhImageZoomIn"),zoomOut=$("bhImageZoomOut"),stage=$("bhImageStage"),img=$("bhImageViewerImg"),modal=$("bhImageViewer");
+ if(!modal)return;
+ if(download&&!download.dataset.bhBound){download.dataset.bhBound="1";download.addEventListener("click",downloadBhImage);}
+ if(back&&!back.dataset.bhBound){back.dataset.bhBound="1";back.addEventListener("click",closeBhImageViewer);}
+ if(close&&!close.dataset.bhBound){close.dataset.bhBound="1";close.addEventListener("click",closeBhImageViewer);}
+ if(zoomIn&&!zoomIn.dataset.bhBound){zoomIn.dataset.bhBound="1";zoomIn.addEventListener("click",()=>setBhImageZoom(bhImageZoom+.25));}
+ if(zoomOut&&!zoomOut.dataset.bhBound){zoomOut.dataset.bhBound="1";zoomOut.addEventListener("click",()=>setBhImageZoom(bhImageZoom-.25));}
+ if(stage&&!stage.dataset.bhBound){stage.dataset.bhBound="1";stage.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();setBhImageZoom(bhImageZoom+(e.deltaY<0?.15:-.15));}},{passive:false});}
+ if(img&&!img.dataset.bhBound){img.dataset.bhBound="1";img.addEventListener("dblclick",()=>setBhImageZoom(bhImageZoom>1?1:2));}
+ if(!modal.dataset.bhBound){modal.dataset.bhBound="1";modal.addEventListener("click",e=>{if(e.target===modal)closeBhImageViewer();});}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindBhImageViewerControls,{once:true});else bindBhImageViewerControls();
+document.addEventListener("keydown",e=>{if(!$("bhImageViewer")?.classList.contains("open"))return;if(e.key==="Escape"||e.key==="Backspace"){e.preventDefault();closeBhImageViewer();}else if(e.key==="+"||e.key==="="){e.preventDefault();setBhImageZoom(bhImageZoom+.25);}else if(e.key==="-"){e.preventDefault();setBhImageZoom(bhImageZoom-.25);}else if(e.key==="0"){e.preventDefault();setBhImageZoom(1);}});
 
 async function loadCommunityBoard(){
  const box=$("communityBoardList");
@@ -4240,7 +4827,7 @@ async function loadCommunityBoard(){
    const authorName=communityAuthors.get(member)||"Name unavailable";
    return '<article class="community-admin-card"><div class="community-admin-card-top"><span class="community-admin-type '+(isReceipt?'receipt':'blog')+'">'+kind+'</span><time>'+esc(dateFmt(post.created_at))+'</time></div><h3>'+esc(post.title|| (isReceipt?'Withdrawal Receipt':'Untitled Post'))+'</h3><p>'+esc(post.body||"")+'</p>'+media+'<div class="community-admin-member"><strong>POSTED BY · '+esc(authorName)+'</strong><br>MEMBER ID · '+esc(memberShort)+'</div><div class="community-admin-reason"><label for="communityRemoveReason_'+esc(String(post.id))+'">REASON FOR REMOVAL · MEMBER WILL BE NOTIFIED</label><textarea id="communityRemoveReason_'+esc(String(post.id))+'" rows="2" placeholder="Explain why this receipt or blog post is being removed..."></textarea></div><div class="community-admin-actions"><button type="button" class="community-admin-delete" data-delete-community-post="'+esc(String(post.id))+'" data-post-type="'+(isReceipt?'receipt':'blog')+'">REMOVE '+(isReceipt?'RECEIPT':'BLOG POST')+'</button></div></article>';
   }));
-  box.innerHTML=cards.join("");
+  box.innerHTML=taskCreditHeading+cards.join("");
   box.querySelectorAll("[data-delete-community-post]").forEach(btn=>btn.addEventListener("click",()=>removeCommunityPost(btn.dataset.deleteCommunityPost,btn.dataset.postType,btn)));
   box.querySelectorAll("[data-open-bh-image]").forEach(btn=>btn.addEventListener("click",()=>openBhImageViewer(btn.dataset.openBhImage,btn.dataset.imageTitle)));
  }catch(e){
@@ -4279,22 +4866,179 @@ async function removeCommunityPost(id,type,btn){
  }catch(e){showToast("Could not complete removal: "+(e.message||"Permission or connection error."),"error");if(btn){btn.disabled=false;btn.textContent=type==="receipt"?"REMOVE RECEIPT":"REMOVE BLOG POST";}}
 }
 
+let taskPaymentAllocationSettings={};
+let taskAllocationReady=false;
+function getTaskAllocationTotal(){
+ return taskRows.reduce((sum,t)=>sum+(Number(taskPaymentAllocationSettings[String(t.id)])||0),0);
+}
+function renderTaskPaymentAllocations(){
+ const box=$("taskAllocationList");if(!box)return;
+ const rows=taskRows.filter(t=>String(t.status||"").toUpperCase()==="PUBLISHED");
+ const total=rows.reduce((sum,t)=>sum+(Number(taskPaymentAllocationSettings[String(t.id)])||0),0);
+ const rounded=Number(total.toFixed(2));
+ const remaining=Number((100-rounded).toFixed(2));
+ if($("taskAllocationCount"))$("taskAllocationCount").textContent=String(rows.length);
+ if($("taskAllocationTotal"))$("taskAllocationTotal").textContent=rounded+"%";
+ if($("taskAllocationRemaining"))$("taskAllocationRemaining").textContent=remaining+"%";
+ const status=$("taskAllocationStatus");
+ if(status){
+  status.className="task-allocation-status "+(Math.abs(remaining)<0.001&&rows.length?"good":(remaining<0?"bad":""));
+  status.textContent=!rows.length?"No published tasks are available for allocation yet.":(Math.abs(remaining)<0.001?"✓ Allocation is complete. Total is 100%.":(remaining>0?remaining+"% remains to be allocated.":"Allocation exceeds 100% by "+Math.abs(remaining)+"%."));
+ }
+ if(!rows.length){box.innerHTML='<div class="empty">Publish and assign tasks to configure their payment shares.</div>';return;}
+ box.innerHTML='<div class="table-wrap"><table class="task-allocation-table"><thead><tr><th>ASSIGNED TASK</th><th>VIP ACCESS</th><th>STATUS</th><th>PAYMENT SHARE (%)</th></tr></thead><tbody>'+
+ rows.map(t=>{
+  const id=String(t.id),value=Number(taskPaymentAllocationSettings[id]||0);
+  return '<tr><td><strong>'+esc(t.title||"Untitled task")+'</strong><div class="task-allocation-help">Task ID · '+esc(id.slice(0,8))+'</div></td><td>LEVEL '+esc(t.required_level??1)+'+</td><td>'+statusPill(t.status)+'</td><td><input class="task-allocation-input" type="number" min="0" max="100" step="0.01" inputmode="decimal" aria-label="Payment percentage for '+esc(t.title||"task")+'" data-task-allocation="'+esc(id)+'" value="'+esc(value)+'"><div class="task-allocation-help">Individual task percentage</div></td></tr>';
+ }).join("")+'</tbody></table></div>';
+ box.querySelectorAll("[data-task-allocation]").forEach(input=>input.addEventListener("input",()=>{
+  const n=Number(input.value);
+  taskPaymentAllocationSettings[input.dataset.taskAllocation]=Number.isFinite(n)?n:0;
+  renderTaskAllocationSummaryOnly();
+ }));
+}
+function renderTaskAllocationSummaryOnly(){
+ const rows=taskRows.filter(t=>String(t.status||"").toUpperCase()==="PUBLISHED");
+ const total=Number(rows.reduce((sum,t)=>sum+(Number(taskPaymentAllocationSettings[String(t.id)])||0),0).toFixed(2));
+ const remaining=Number((100-total).toFixed(2));
+ if($("taskAllocationCount"))$("taskAllocationCount").textContent=String(rows.length);
+ if($("taskAllocationTotal"))$("taskAllocationTotal").textContent=total+"%";
+ if($("taskAllocationRemaining"))$("taskAllocationRemaining").textContent=remaining+"%";
+ const status=$("taskAllocationStatus");
+ if(status){
+  status.className="task-allocation-status "+(Math.abs(remaining)<0.001&&rows.length?"good":(remaining<0?"bad":""));
+  status.textContent=!rows.length?"No published tasks are available for allocation yet.":(Math.abs(remaining)<0.001?"✓ Allocation is complete. Total is 100%.":(remaining>0?remaining+"% remains to be allocated.":"Allocation exceeds 100% by "+Math.abs(remaining)+"%."));
+ }
+}
+async function loadTaskPaymentAllocations(){
+ const box=$("taskAllocationList");if(box)box.innerHTML='<div class="loading">Loading task allocation settings...</div>';
+ try{
+  requireManagement();
+  const {data,error}=await supabaseClient.from("platform_settings").select("value").eq("key","task_payment_allocations").maybeSingle();
+  if(error)throw error;
+  taskPaymentAllocationSettings=(data?.value&&typeof data.value==="object")?{...data.value}:{};
+  taskAllocationReady=true;
+  renderTaskPaymentAllocations();
+ }catch(err){
+  taskAllocationReady=false;
+  if(box)box.innerHTML='<div class="empty error">Could not load allocation settings: '+esc(err.message||"Please try again.")+'</div>';
+  feedback("taskAllocationFeedback","Allocation settings could not be loaded: "+(err.message||"Error"),true);
+ }
+}
+async function saveTaskPaymentAllocations(){
+ const btn=$("saveTaskAllocations");
+ try{
+  requireManagement();
+  if(!taskAllocationReady)throw new Error("Refresh and load the allocation settings before saving.");
+  const rows=taskRows.filter(t=>String(t.status||"").toUpperCase()==="PUBLISHED");
+  if(!rows.length)throw new Error("There are no published tasks to allocate.");
+  const values={};
+  let total=0;
+  for(const t of rows){
+   const input=document.querySelector('[data-task-allocation="'+CSS.escape(String(t.id))+'"]');
+   const value=Number(input?.value);
+   if(!Number.isFinite(value)||value<0||value>100)throw new Error("Each task percentage must be between 0 and 100.");
+   const pct=Number(value.toFixed(2));
+   values[String(t.id)]=pct;total+=pct;
+  }
+  total=Number(total.toFixed(2));
+  if(Math.abs(total-100)>0.001)throw new Error("The total must equal exactly 100%. Current total: "+total+"%.");
+  if(btn){btn.disabled=true;btn.textContent="SAVING...";}
+  const {error}=await supabaseClient.from("platform_settings").upsert({
+   key:"task_payment_allocations",
+   value:values,
+   updated_at:new Date().toISOString()
+  },{onConflict:"key"});
+  if(error)throw error;
+  taskPaymentAllocationSettings=values;
+  feedback("taskAllocationFeedback","✓ Task payment percentages saved. Total allocation: 100%.",false);
+  showToast("Task payment percentage settings saved.","success");
+  renderTaskPaymentAllocations();
+ }catch(err){
+  feedback("taskAllocationFeedback",err.message||"Could not save task percentages.",true);
+  showToast(err.message||"Could not save task percentages.","error");
+ }finally{if(btn){btn.disabled=false;btn.textContent="✓ SAVE PERCENTAGES";}}
+}
+$("saveTaskAllocations")?.addEventListener("click",saveTaskPaymentAllocations);
+$("reloadTaskAllocations")?.addEventListener("click",loadTaskPaymentAllocations);
+
 async function loadTasks(){
  const {data,error}=await supabaseClient.from("tasks").select("id,title,video_url,instructions,deadline,status,required_level,created_at,published_at").order("created_at",{ascending:false}).limit(150);
  if(error)throw error;taskRows=data||[];
- $("tasksList").innerHTML=taskRows.length?'<div class="table-wrap"><table><thead><tr><th>TASK</th><th>ACCESS LEVEL</th><th>DEADLINE</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody>'+taskRows.map(t=>'<tr><td><strong>'+esc(t.title)+'</strong><small>'+esc(t.instructions||"")+'</small></td><td><strong>LEVEL '+esc(t.required_level??1)+'+</strong></td><td>'+dateFmt(t.deadline)+'</td><td>'+statusPill(t.status)+'</td><td>'+dateFmt(t.created_at)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No tasks have been created.</div>';
+ const now=Date.now();
+ $("tasksList").innerHTML=taskRows.length?'<div class="table-wrap"><table><thead><tr><th>TASK</th><th>ACCESS LEVEL</th><th>ASSIGNMENT</th><th>DEADLINE</th><th>STATUS</th><th>MEMBER ASSIGNMENT</th><th>ACTION</th></tr></thead><tbody>'+taskRows.map(t=>{const at=t.published_at?new Date(t.published_at).getTime():0;const scheduled=at>now;const canAssign=t.status==="PUBLISHED"&&t.deadline&&new Date(t.deadline).getTime()>now;return '<tr><td><strong>'+esc(t.title)+'</strong><small>'+esc(t.instructions||"")+'</small></td><td><strong>LEVEL '+esc(t.required_level??1)+'+</strong></td><td>'+ (scheduled?'<strong style="color:#b58b35">SCHEDULED</strong><br>':'')+dateFmt(t.published_at||t.created_at)+'</td><td>'+dateFmt(t.deadline)+'</td><td>'+statusPill(t.status)+'</td><td>'+(canAssign?'<button class="btn gold" type="button" onclick="assignTaskMembers(\''+esc(t.id)+'\')">ASSIGN MEMBERS</button>':'<small>Publish task and set a future deadline to assign.</small>')+'</td><td><button class="btn danger" type="button" data-delete-task="'+esc(t.id)+'">DELETE</button></td></tr>'}).join("")+'</tbody></table></div>':'<div class="empty">No tasks have been created.</div>';
+ $("tasksList").querySelectorAll("[data-delete-task]").forEach(btn=>btn.addEventListener("click",()=>deleteTask(btn.dataset.deleteTask,btn)));
  renderOverview();
+ if(taskAllocationReady)renderTaskPaymentAllocations();else loadTaskPaymentAllocations();
+}
+async function deleteTask(taskId,button){
+ try{
+  requireManagement();
+  const task=taskRows.find(x=>String(x.id)===String(taskId));
+  if(!task){showToast("Task not found. Refresh the task list.","error");return;}
+  const confirmed=await askConfirm({
+   kicker:"BLUE HORIZON AI · TASK HISTORY",
+   title:"Delete this task?",
+   desc:"This removes the task from the task list. Existing submissions or payment records may prevent deletion.",
+   rows:[{label:"Task",value:task.title||"Untitled task"},{label:"Assigned / published",value:dateFmt(task.published_at||task.created_at)}],
+   confirmText:"DELETE TASK",
+   danger:true,
+   dangerMode:true
+  });
+  if(!confirmed)return;
+  if(button){button.disabled=true;button.textContent="DELETING...";}
+  const {error}=await supabaseClient.from("tasks").delete().eq("id",taskId);
+  if(error)throw error;
+  showToast("Task deleted from task history.","success");
+  await loadTasks();
+ }catch(error){
+  showToast("Could not delete task: "+(error.message||"Check database permissions or linked task submissions."),"error");
+  if(button){button.disabled=false;button.textContent="DELETE";}
+ }
+}
+async function assignTaskMembers(taskId){
+ try{
+  requireManagement();
+  const task=taskRows.find(x=>String(x.id)===String(taskId));
+  if(!task){showToast("Task not found. Refresh the task list.","error");return;}
+  if(!task.deadline||new Date(task.deadline).getTime()<=Date.now()){showToast("Set a future deadline before assigning this task.","error");return;}
+  const scopeRaw=prompt("Assign to which members? Enter ALL, LEVELS, or INDIVIDUAL.","ALL");
+  if(scopeRaw===null)return;
+  const scope=scopeRaw.trim().toUpperCase();
+  if(!["ALL","LEVELS","INDIVIDUAL"].includes(scope)){showToast("Choose ALL, LEVELS, or INDIVIDUAL.","error");return;}
+  let levels=null,userIds=null;
+  if(scope==="LEVELS"){
+   const raw=prompt("Enter VIP levels separated by commas. Example: 1,2,3");
+   if(raw===null)return;
+   levels=raw.split(",").map(x=>Number(x.trim()));
+   if(!levels.length||levels.some(x=>!Number.isInteger(x)||x<1)){showToast("Enter valid VIP level numbers.","error");return;}
+  }
+  if(scope==="INDIVIDUAL"){
+   const raw=prompt("Enter member UUIDs separated by commas.");
+   if(raw===null)return;
+   userIds=raw.split(",").map(x=>x.trim()).filter(Boolean);
+   const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+   if(!userIds.length||userIds.some(x=>!uuidPattern.test(x))){showToast("One or more member UUIDs are invalid.","error");return;}
+  }
+  const {data,error}=await supabaseClient.rpc("admin_assign_task",{p_task_id:taskId,p_scope:scope,p_levels:levels,p_user_ids:userIds});
+  if(error)throw error;
+  showToast("Task assigned to "+Number(data||0)+" eligible member(s).","success");
+  await loadTasks();
+ }catch(error){showToast("Assignment failed: "+(error.message||"Please try again."),"error");}
 }
 async function createTask(e){
  e.preventDefault();requireManagement();const status=$("taskPublish").value;
  const requiredLevel=Number($("taskRequiredLevel")?.value||1);
  if(!Number.isInteger(requiredLevel)||requiredLevel<1){feedback("taskFeedback","Choose a valid VIP level (1 or higher).",true);return;}
+ const scheduledInput=$("taskAssignAt")?.value||"";
+ const scheduledDate=scheduledInput?new Date(scheduledInput):new Date();
+ if(Number.isNaN(scheduledDate.getTime())){feedback("taskFeedback","Choose a valid assignment date and time.",true);return;}
  const payload={title:$("taskTitle").value.trim(),video_url:$("taskVideo").value.trim()||null,instructions:$("taskInstructions").value.trim(),deadline:$("taskDeadline").value?new Date($("taskDeadline").value).toISOString():null,status,required_level:requiredLevel};
  if(!payload.title||!payload.instructions)return;
- const now=new Date().toISOString();if(status==="PUBLISHED")payload.published_at=now;
+ if(status==="PUBLISHED")payload.published_at=scheduledDate.toISOString();
  const {error}=await supabaseClient.from("tasks").insert(payload);
  if(error){feedback("taskFeedback","Task could not be saved: "+error.message,true);return}
- $("taskForm").reset();syncCustomSelect($("taskPublish"));feedback("taskFeedback","Task saved successfully.");showToast("Task saved successfully.","success");await loadTasks();
+ $("taskForm").reset();syncCustomSelect($("taskPublish"));feedback("taskFeedback","Task saved successfully.");showToast(scheduledDate.getTime()>Date.now()&&status==="PUBLISHED"?"Task scheduled successfully.":"Task saved successfully.","success");await loadTasks();
 }
 const VIP_PLANS={};
 let vipPlanRows=[];
@@ -4333,6 +5077,46 @@ async function saveVipPlan(level,button){
  }catch(e){feedback("vipPlanFeedback","Could not save Level "+level+": "+(e.message||"Error"),true);}
  finally{if(button){button.disabled=false;button.textContent="SAVE LEVEL "+level;}}
 }
+async function saveAllVipPlans(){
+ const button=$("saveAllVipPlansBtn");
+ try{
+  requireManagement();
+  if(!vipPlanRows.length)throw new Error("There are no VIP levels to save.");
+  // Validate every row before sending any update.
+  const updates=vipPlanRows.map(p=>{
+   const level=Number(p.level);
+   const payment=Number($("vipPay_"+level)?.value);
+   const daily=Number($("vipDaily_"+level)?.value);
+   const days=Number($("vipDays_"+level)?.value);
+   const limit=Number($("vipLimit_"+level)?.value??0);
+   const active=$("vipActive_"+level)?.value==="true";
+   if(!Number.isInteger(level)||level<1||!Number.isFinite(payment)||payment<0||
+      !Number.isFinite(daily)||daily<0||!Number.isInteger(days)||days<1||
+      !Number.isInteger(limit)||limit<0){
+    throw new Error("Please check Level "+level+": payment and daily income must be 0 or more, duration must be a positive whole number, and purchase limit must be 0 or more.");
+   }
+   return {level,payment,daily,days,limit,active};
+  });
+  if(button){button.disabled=true;button.textContent="SAVING ALL...";}
+  let saved=0;
+  for(const plan of updates){
+   const {data,error}=await supabaseClient.rpc("admin_save_vip_plan",{
+    p_level:plan.level,p_payment:plan.payment,p_daily_income:plan.daily,
+    p_duration_days:plan.days,p_is_active:plan.active,p_max_purchases:plan.limit
+   });
+   if(error)throw new Error("Level "+plan.level+" could not be saved: "+error.message+" ("+saved+" of "+updates.length+" levels saved before the error).");
+   if(!data?.success)throw new Error("Database did not confirm Level "+plan.level+" ("+saved+" of "+updates.length+" levels saved before the error).");
+   saved++;
+   if(button)button.textContent="SAVING "+saved+"/"+updates.length+"...";
+  }
+  feedback("vipPlanFeedback","✓ All "+saved+" VIP levels saved. The member dashboard will use the updated settings.",false);
+  await loadVipPlanSettings();
+ }catch(e){
+  feedback("vipPlanFeedback","Could not complete Save All: "+(e.message||"Error"),true);
+ }finally{
+  if(button){button.disabled=false;button.textContent="✓ SAVE ALL VIP CHANGES";}
+ }
+}
 async function createVipPlan(){
  const level=Number($("vipNewLevel")?.value),payment=Number($("vipNewPay")?.value),daily=Number($("vipNewDaily")?.value),days=Number($("vipNewDays")?.value),limit=Number($("vipNewLimit")?.value||0),active=$("vipNewActive")?.value==="true";
  if(!Number.isInteger(level)||level<1||vipPlanRows.some(p=>Number(p.level)===level)){feedback("vipPlanFeedback","Enter a new, unused positive level number.",true);return;}
@@ -4343,6 +5127,7 @@ async function createVipPlan(){
  finally{if(b){b.disabled=false;b.textContent="＋ CREATE MEMBERSHIP LEVEL";}}
 }
 $("createVipPlanBtn")?.addEventListener("click",createVipPlan);
+$("saveAllVipPlansBtn")?.addEventListener("click",saveAllVipPlans);
 $("reloadVipPlans")?.addEventListener("click",loadVipPlanSettings);
 
 let vipPurchaseDayRows=[];
@@ -4666,12 +5451,13 @@ async function renderTaskSubmissions(){
  if($("subApprovedCount"))$("subApprovedCount").textContent=approved;
  if($("subRejectedCount"))$("subRejectedCount").textContent=rejected;
  const f=String(activeSubmissionFilter||"").toUpperCase();
+ const taskCreditHeading=dailyActivityHeading("TASK CREDIT ACTIVITY");
  const rows=submissionRows.filter(x=>!f||String(x.status||"PENDING").toUpperCase()===f);
  const memberObjMap=new Map(memberRows.map(m=>[String(m.id),m]));
  const memberNameMap=new Map(memberRows.map(m=>[String(m.id),m["Full name"]||"Member"]));
  const taskTitleMap=new Map(taskRows.map(t=>[String(t.id),t.title||("Task #"+t.id)]));
- if(!rows.length){box.innerHTML='<div class="empty">No task submissions match this filter.</div>';return;}
- box.innerHTML='<div class="loading">Preparing task proofs...</div>';
+ if(!rows.length){box.innerHTML=taskCreditHeading+'<div class="empty">No task submissions match this filter.</div>';return;}
+ box.innerHTML=taskCreditHeading+'<div class="loading">Preparing task proofs...</div>';
  try{
   // Resolve all member levels/settings in a small number of batched requests, not 3 requests per card.
   const levelLookup=await buildSubmissionLevelLookup(rows);
@@ -4993,7 +5779,7 @@ $("registrationBell")?.addEventListener("click",()=>{
  if(opening){renderRegistrationNotifications();void loadAdminActivityNotifications();}
 });
 $("markRegistrationsRead")?.addEventListener("click",markRegistrationNotificationsRead);
-$("registrationNotifList")?.addEventListener("click",e=>{const item=e.target.closest("[data-admin-notif-key]");if(!item)return;const reads=getRegistrationReads();reads.add(item.dataset.adminNotifKey);saveRegistrationReads(reads);renderRegistrationNotifications();const page=item.dataset.adminNotifPage;if(page)showPage(page);$("registrationNotifPanel").hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");});
+$("registrationNotifList")?.addEventListener("click",e=>{const item=e.target.closest("[data-admin-notif-key]");if(!item)return;const reads=getRegistrationReads();reads.add(item.dataset.adminNotifKey);saveRegistrationReads(reads);renderRegistrationNotifications();const page=item.dataset.adminNotifPage;if(page)showPage(page);if(page==="liveSupport")void loadAdminSupportInbox();$("registrationNotifPanel").hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");});
 document.addEventListener("click",e=>{
  const wrap=document.querySelector(".registration-notif-wrap");
  if(wrap&&!wrap.contains(e.target)){const panel=$("registrationNotifPanel");if(panel)panel.hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");}
@@ -5009,7 +5795,8 @@ $("mnotifTitle")?.addEventListener("input",updateMemberNotifPreview);
 $("mnotifMessage")?.addEventListener("input",updateMemberNotifPreview);
 $("mnotifType")?.addEventListener("change",updateMemberNotifPreview);
 $("mnotifAttachment")?.addEventListener("change",updateMnotifAttachmentPreview);
-$("clearMnotifAttachment")?.addEventListener("click",()=>{clearMnotifAttachmentPreview();updateMemberNotifPreview();});
+$("mnotifAttachment")?.addEventListener("input",updateMnotifAttachmentPreview);
+
 document.querySelectorAll("[data-mnotif-filter]").forEach(btn=>{
  btn.addEventListener("click",()=>{
   activeMemberNotifFilter=btn.dataset.mnotifFilter||"";
@@ -5024,7 +5811,8 @@ document.querySelectorAll("[data-mnotif-filter]").forEach(btn=>{
 $("reloadNotifications")?.addEventListener("click",loadNotifications);
 $("notifForm")?.addEventListener("submit",publishNotification);
 $("notifAttachment")?.addEventListener("change",updateNotifAttachmentPreview);
-$("clearNotifAttachment")?.addEventListener("click",clearNotifAttachmentPreview);
+$("notifAttachment")?.addEventListener("input",updateNotifAttachmentPreview);
+
 $("notifTitle")?.addEventListener("input",updateNotifPreview);
 $("notifMessage")?.addEventListener("input",updateNotifPreview);
 $("notifType")?.addEventListener("change",updateNotifPreview);
@@ -5323,7 +6111,173 @@ $("lbLogoutBtn")?.addEventListener("click",()=>$("logoutButton")?.click());
 
 initCustomSelects();
 loadSavedCredentials();
-supabaseClient.auth.onAuthStateChange((_event,session)=>{if(!session?.user){currentUser=null;$("app").hidden=true;$("app").classList.remove("enter");$("loginScreen").hidden=false;loadSavedCredentials();}});
+// Dedicated administration for the member dashboard ticker.
+const BH_TICKER_META={
+ general:{icon:"◈",label:"GENERAL",hint:"Standard platform message"},
+ danger:{icon:"⛔",label:"DANGER",hint:"High-priority notice · compact premium badge"},
+ important:{icon:"❖",label:"IMPORTANT",hint:"Key information members should read"},
+ urgent:{icon:"🚨",label:"URGENT",hint:"Time-sensitive critical message"},
+ warning:{icon:"⚠",label:"WARNING",hint:"Caution or important reminder"},
+ success:{icon:"✓",label:"SUCCESS",hint:"Positive update or completed action"}
+};
+function bhTickerMeta(type){return BH_TICKER_META[String(type||"general").toLowerCase()]||BH_TICKER_META.general}
+function bhTickerUpdateCategoryPreview(){
+ const type=String($("bhTickerCategory")?.value||"general").toLowerCase();
+ const meta=bhTickerMeta(type),preview=$("bhTickerCategoryPreview");
+ if($("bhTickerCategoryIcon"))$("bhTickerCategoryIcon").textContent=meta.icon;
+ if($("bhTickerCategoryName"))$("bhTickerCategoryName").textContent=meta.label;
+ if($("bhTickerCategoryHint"))$("bhTickerCategoryHint").textContent=meta.hint;
+ if(preview){
+  preview.className="bh-ticker-type-preview bh-preview-"+type;
+  preview.dataset.previewType=type;
+ }
+}
+function bhTickerSetAudience(){
+ const single=$("bhTickerAudience")?.value==="single";
+ $("bhTickerMemberWrap").hidden=!single;
+ if(!single){$("bhTickerTargetId").value="";$("bhTickerMemberSearch").value="";$("bhTickerMemberResults").style.display="none";$("bhTickerPickedMember").hidden=true;}
+}
+function bhTickerFindMembers(){
+ const q=$("bhTickerMemberSearch").value.trim().toLowerCase(),box=$("bhTickerMemberResults");
+ if(!q){box.style.display="none";box.innerHTML="";return}
+ const matches=(memberRows||[]).filter(m=>{
+  const name=String(m["Full name"]||m.full_name||"").toLowerCase(),phone=String(m.Phone||m.phone||"").toLowerCase(),id=String(m.id||"").toLowerCase();
+  return name.includes(q)||phone.includes(q)||id.includes(q);
+ }).slice(0,15);
+ box.style.display="block";
+ box.innerHTML=matches.length?matches.map(m=>'<button type="button" data-bh-ticker-member="'+esc(m.id)+'"><strong>'+esc(m["Full name"]||m.full_name||"Member")+'</strong><small>'+esc(m.Phone||m.phone||"No phone")+' · '+esc(String(m.id).slice(0,8))+'…</small></button>').join(""):'<div style="padding:12px;color:#c7d4e4;font-size:12px">No matching member found.</div>';
+ box.querySelectorAll("[data-bh-ticker-member]").forEach(btn=>btn.addEventListener("click",()=>{
+  const m=memberRows.find(x=>String(x.id)===String(btn.dataset.bhTickerMember));if(!m)return;
+  $("bhTickerTargetId").value=String(m.id);
+  $("bhTickerMemberSearch").value=m["Full name"]||m.full_name||"Member";
+  $("bhTickerPickedName").textContent=m["Full name"]||m.full_name||"Member";
+  $("bhTickerPickedPhone").textContent=(m.Phone||m.phone||"No phone")+" · "+String(m.id).slice(0,8)+"…";
+  $("bhTickerPickedMember").hidden=false;box.style.display="none";box.innerHTML="";
+ }));
+}
+function bhTickerResetForm(){
+ $("bhTickerAdminForm").reset();$("bhTickerEditId").value="";$("bhTickerFormHeading").textContent="Compose ticker message";
+ $("bhTickerSubmit").textContent="✦ PUBLISH TICKER";$("bhTickerCancelEdit").hidden=true;
+ $("bhTickerFormStatus").textContent="";bhTickerSetAudience();bhTickerUpdateCategoryPreview();
+}
+async function loadBHTickerAdminHistory(){
+ const box=$("bhTickerHistory");if(!box)return;
+ box.innerHTML='<div class="loading">Loading ticker messages...</div>';
+ const {data,error}=await supabaseClient.from("member_ticker_announcements").select("id,message,type,target_user_id,is_active,created_at,created_by").order("created_at",{ascending:false}).limit(100);
+ if(error){box.innerHTML='<div class="loading">Could not load ticker messages: '+esc(error.message)+'</div>';return}
+ const rows=data||[];
+ const ids=[...new Set(rows.map(r=>r.target_user_id).filter(Boolean))];
+ let names=new Map();
+ if(ids.length){
+  const {data:members}=await supabaseClient.from("Members").select('id,"Full name",Phone,phone').in("id",ids);
+  (members||[]).forEach(m=>names.set(String(m.id),{name:m["Full name"]||"Member",phone:m.Phone||m.phone||""}));
+ }
+ if(!rows.length){box.innerHTML='<div class="loading">No ticker messages have been published yet.</div>';return}
+ box.innerHTML=rows.map(r=>{
+  const meta=bhTickerMeta(r.type),recipient=r.target_user_id?(names.get(String(r.target_user_id))?.name||"Specific member"):"All Members";
+  const date=r.created_at?new Date(r.created_at).toLocaleString():"";
+  return '<article class="bh-ticker-row"><div class="bh-ticker-row-main"><div class="bh-ticker-row-top"><span class="bh-ticker-chip">'+meta.icon+' '+meta.label+'</span><span class="bh-ticker-chip">'+(r.is_active?"ACTIVE":"HIDDEN")+'</span><strong>'+esc(recipient)+'</strong></div><p>'+esc(r.message)+'</p><small>'+esc(date)+'</small></div><div class="bh-ticker-row-actions"><button type="button" data-bh-ticker-edit="'+esc(r.id)+'">EDIT</button><button type="button" data-bh-ticker-toggle="'+esc(r.id)+'" data-active="'+String(!!r.is_active)+'">'+(r.is_active?"HIDE":"ACTIVATE")+'</button><button type="button" data-bh-ticker-delete="'+esc(r.id)+'">DELETE</button></div></article>';
+ }).join("");
+ box.querySelectorAll("[data-bh-ticker-edit]").forEach(b=>b.addEventListener("click",()=>bhTickerEdit(rows.find(r=>String(r.id)===b.dataset.bhTickerEdit))));
+ box.querySelectorAll("[data-bh-ticker-toggle]").forEach(b=>b.addEventListener("click",()=>bhTickerToggle(b.dataset.bhTickerToggle,b.dataset.active==="true")));
+ box.querySelectorAll("[data-bh-ticker-delete]").forEach(b=>b.addEventListener("click",()=>bhTickerDelete(b.dataset.bhTickerDelete)));
+}
+function bhTickerEdit(row){
+ if(!row)return;
+ $("bhTickerEditId").value=row.id;$("bhTickerMessage").value=row.message||"";
+ $("bhTickerCategory").value=row.type||"general";
+ $("bhTickerAudience").value=row.target_user_id?"single":"all";bhTickerSetAudience();
+ if(row.target_user_id){
+  const m=memberRows.find(x=>String(x.id)===String(row.target_user_id));
+  $("bhTickerTargetId").value=row.target_user_id;
+  $("bhTickerMemberSearch").value=m?(m["Full name"]||m.full_name||"Member"):"Selected member";
+  $("bhTickerPickedName").textContent=m?(m["Full name"]||m.full_name||"Member"):"Selected member";
+  $("bhTickerPickedPhone").textContent=m?(m.Phone||m.phone||""):"";
+  $("bhTickerPickedMember").hidden=false;
+ }
+ $("bhTickerFormHeading").textContent="Edit ticker message";$("bhTickerSubmit").textContent="SAVE TICKER CHANGES";$("bhTickerCancelEdit").hidden=false;
+ bhTickerUpdateCategoryPreview();$("bhTickerAdminForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function bhTickerToggle(id,active){
+ try{const {error}=await supabaseClient.from("member_ticker_announcements").update({is_active:!active}).eq("id",id);if(error)throw error;showToast(active?"Ticker message hidden.":"Ticker message activated.","success");await loadBHTickerAdminHistory();}
+ catch(e){showToast("Could not update ticker: "+e.message,"error")}
+}
+async function bhTickerDelete(id){
+ const ok=await askConfirm({kicker:"MEMBER TICKER CONTROL",title:"Delete ticker message?",desc:"This permanently removes the selected ticker message.",confirmText:"DELETE",danger:true});
+ if(!ok)return;
+ try{const {error}=await supabaseClient.from("member_ticker_announcements").delete().eq("id",id);if(error)throw error;showToast("Ticker message deleted.","success");await loadBHTickerAdminHistory();}
+ catch(e){showToast("Could not delete ticker: "+e.message,"error")}
+}
+async function bhTickerSubmitForm(e){
+ e.preventDefault();
+ const message=$("bhTickerMessage").value.trim(),type=$("bhTickerCategory").value,editing=$("bhTickerEditId").value;
+ const target=$("bhTickerAudience").value==="single"?$("bhTickerTargetId").value:null;
+ if(!message){showToast("Enter a ticker message first.","error");return}
+ if($("bhTickerAudience").value==="single"&&!target){showToast("Select the member who should receive this ticker.","error");return}
+ const payload={message,type,target_user_id:target,created_by:currentUser.id,is_active:true};
+ const btn=$("bhTickerSubmit");btn.disabled=true;btn.textContent="SAVING...";
+ try{
+  const result=editing?await supabaseClient.from("member_ticker_announcements").update({message,type,target_user_id:target}).eq("id",editing):await supabaseClient.from("member_ticker_announcements").insert(payload);
+  if(result.error)throw result.error;
+  showToast(editing?"Ticker message updated.":"Ticker message published.","success");
+  bhTickerResetForm();await loadBHTickerAdminHistory();
+ }catch(err){$("bhTickerFormStatus").textContent="Could not save: "+(err.message||"Unknown error");showToast("Ticker save failed: "+(err.message||"Unknown error"),"error")}
+ finally{btn.disabled=false;btn.textContent=$("bhTickerEditId").value?"SAVE TICKER CHANGES":"✦ PUBLISH TICKER"}
+}
+async function bhTickerLoadSpeed(){
+ const range=$("bhTickerSpeedRange"),value=$("bhTickerSpeedValue"),status=$("bhTickerSpeedStatus");if(!range)return;
+ try{
+  const {data,error}=await supabaseClient.from("member_ticker_settings").select("*").eq("id",1).maybeSingle();
+  if(error)throw error;
+  const seconds=Math.max(6,Math.min(90,Number(data?.duration_seconds)||26));range.value=String(seconds);value.textContent=seconds+"s";status.textContent="Saved speed loaded.";
+  const colourMap={bhTickerBgColor:data?.background_color||"#0b2b50",bhTickerBorderColor:data?.border_color||"#dcb869",bhTickerTextColor:data?.text_color||"#ffffff",bhTickerBadgeBg:data?.badge_background_color||"#ffe8a3",bhTickerBadgeText:data?.badge_text_color||"#102544",bhTickerLiveText:data?.live_text_color||"#102544"};
+  Object.entries(colourMap).forEach(([id,v])=>{const el=$(id);if(el)el.value=v;});
+  const bw=Math.max(0,Math.min(5,data?.border_width===0?0:(Number(data?.border_width)||1.5)));if($("bhTickerBorderWidth"))$("bhTickerBorderWidth").value=String(bw);if($("bhTickerBorderWidthValue"))$("bhTickerBorderWidthValue").textContent=bw+"px";
+  if($("bhTickerAppearanceStatus"))$("bhTickerAppearanceStatus").textContent="Saved design loaded.";
+ }catch(e){status.textContent="Could not load saved speed: "+(e.message||"Check ticker settings table.");}
+}
+async function bhTickerSaveSpeed(){
+ const range=$("bhTickerSpeedRange"),value=$("bhTickerSpeedValue"),status=$("bhTickerSpeedStatus"),btn=$("bhTickerSpeedSave");if(!range||!btn)return;
+ const seconds=Math.max(6,Math.min(90,Number(range.value)||26));btn.disabled=true;btn.textContent="SAVING...";status.textContent="Applying new speed to all member dashboards…";
+ try{
+  const {data,error}=await supabaseClient.from("member_ticker_settings").update({duration_seconds:seconds,updated_by:currentUser.id,updated_at:new Date().toISOString()}).eq("id",1).select("id").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("Ticker settings row (id = 1) was not found. Create the settings row in Supabase first.");
+  value.textContent=seconds+"s";status.textContent="✓ Saved. Member tickers will change speed immediately when Realtime is connected.";
+  showToast("Live ticker speed updated to "+seconds+" seconds.","success");
+ }catch(e){status.textContent="Could not save speed: "+(e.message||"Unknown error");showToast("Ticker speed save failed: "+(e.message||"Unknown error"),"error");}
+ finally{btn.disabled=false;btn.textContent="✦ SAVE & APPLY SPEED";}
+}
+async function bhTickerSaveAppearance(){
+ const ids={background_color:"bhTickerBgColor",border_color:"bhTickerBorderColor",text_color:"bhTickerTextColor",badge_background_color:"bhTickerBadgeBg",badge_text_color:"bhTickerBadgeText",live_text_color:"bhTickerLiveText"};
+ const payload={};Object.entries(ids).forEach(([col,id])=>payload[col]=$(id)?.value||"#ffffff");
+ payload.border_width=Math.max(0,Math.min(5,Number($("bhTickerBorderWidth")?.value)||0));payload.updated_by=currentUser.id;payload.updated_at=new Date().toISOString();
+ const btn=$("bhTickerAppearanceSave"),status=$("bhTickerAppearanceStatus");if(btn){btn.disabled=true;btn.textContent="APPLYING...";}if(status)status.textContent="Applying premium design to all member dashboards…";
+ try{const {data,error}=await supabaseClient.from("member_ticker_settings").update(payload).eq("id",1).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("Ticker settings row (id = 1) was not found. Create the settings row in Supabase first.");if(status)status.textContent="✓ Design saved. Member dashboards receive the new design automatically.";showToast("Live ticker appearance updated.","success");}
+ catch(e){if(status)status.textContent="Could not save design: "+(e.message||"Unknown error");showToast("Ticker design save failed: "+(e.message||"Unknown error"),"error");}
+ finally{if(btn){btn.disabled=false;btn.textContent="✦ SAVE & APPLY DESIGN";}}
+}
+function bhTickerResetAppearance(){const defaults={bhTickerBgColor:"#0b2b50",bhTickerBorderColor:"#dcb869",bhTickerTextColor:"#ffffff",bhTickerBadgeBg:"#ffe8a3",bhTickerBadgeText:"#102544",bhTickerLiveText:"#102544",bhTickerBorderWidth:"1.5"};Object.entries(defaults).forEach(([id,v])=>{if($(id))$(id).value=v;});if($("bhTickerBorderWidthValue"))$("bhTickerBorderWidthValue").textContent="1.5px";}
+function initBHTickerAdmin(){
+ if(window.bhTickerAdminBound)return;window.bhTickerAdminBound=true;
+ $("bhTickerAudience")?.addEventListener("change",bhTickerSetAudience);
+ $("bhTickerCategory")?.addEventListener("change",bhTickerUpdateCategoryPreview);
+ $("bhTickerMemberSearch")?.addEventListener("input",bhTickerFindMembers);
+ $("bhTickerAdminForm")?.addEventListener("submit",bhTickerSubmitForm);
+ $("bhTickerRefresh")?.addEventListener("click",loadBHTickerAdminHistory);
+ $("bhTickerCancelEdit")?.addEventListener("click",bhTickerResetForm);
+ $("bhTickerSpeedRange")?.addEventListener("input",()=>{$("bhTickerSpeedValue").textContent=$("bhTickerSpeedRange").value+"s";});
+ $("bhTickerSpeedSave")?.addEventListener("click",bhTickerSaveSpeed);
+ $("bhTickerAppearanceSave")?.addEventListener("click",bhTickerSaveAppearance);
+ $("bhTickerAppearanceReset")?.addEventListener("click",bhTickerResetAppearance);
+ $("bhTickerBorderWidth")?.addEventListener("input",()=>{if($("bhTickerBorderWidthValue"))$("bhTickerBorderWidthValue").textContent=$("bhTickerBorderWidth").value+"px";});
+ void bhTickerLoadSpeed();
+ bhTickerUpdateCategoryPreview();bhTickerSetAudience();
+}
+initBHTickerAdmin();
+
+
+supabaseClient.auth.
+onAuthStateChange((_event,session)=>{if(!session?.user){currentUser=null;$("app").hidden=true;$("app").classList.remove("enter");$("loginScreen").hidden=false;loadSavedCredentials();}});
 checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unable to verify session",true)});
 </script>
 
@@ -5339,6 +6293,15 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
   <label for="memberNewPassword">NEW PASSWORD</label><input id="memberNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter new password">
   <label for="memberConfirmPassword">CONFIRM NEW PASSWORD</label><input id="memberConfirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter it again">
   <div class="bh-password-actions"><button type="button" class="bh-password-cancel" id="memberPasswordCancel">CANCEL</button><button type="button" class="bh-password-save" id="memberPasswordSave">UPDATE PASSWORD</button></div>
+ </div>
+</div>
+<div class="bh-password-modal" id="bhWithdrawalPinModal" role="dialog" aria-modal="true" aria-labelledby="bhWithdrawalPinHeading">
+ <div class="bh-password-card">
+  <h3 id="bhWithdrawalPinHeading">Set Temporary Withdrawal PIN</h3>
+  <p id="bhWithdrawalPinMember">Selected member</p>
+  <label for="bhWithdrawalPinNew">NEW 8-DIGIT WITHDRAWAL PIN</label><input id="bhWithdrawalPinNew" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{8}" placeholder="Enter 8-digit PIN">
+  <label for="bhWithdrawalPinConfirm">CONFIRM NEW 8-DIGIT PIN</label><input id="bhWithdrawalPinConfirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]{8}" placeholder="Enter PIN again">
+  <div class="bh-password-actions"><button type="button" class="bh-password-cancel" id="bhWithdrawalPinCancel">CANCEL</button><button type="button" class="bh-password-save" id="bhWithdrawalPinSave">SET TEMPORARY PIN</button></div>
  </div>
 </div>
 
@@ -5400,7 +6363,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 </script>
 
 <style id="bh-live-support-admin-css">
-.support-nav-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;margin-left:auto;border-radius:20px;background:#e34b5c;color:#fff;font-size:9px;font-weight:900}
+.support-nav-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:auto;border-radius:20px;background:linear-gradient(135deg,#f3dfaa,#c59a43 58%,#9b7129);border:1px solid #fff0c8;color:#241707;font-size:10px;font-weight:950;box-shadow:0 2px 10px #c59a4344}
 .support-admin-layout{display:grid;grid-template-columns:minmax(250px,.78fr) minmax(0,1.5fr);gap:14px;align-items:stretch}
 .support-admin-list-panel,.support-admin-chat-panel{min-width:0}
 .support-admin-conversations{display:grid;gap:7px;margin-top:12px;max-height:620px;overflow:auto}
@@ -5414,7 +6377,6 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 .support-message{max-width:84%;padding:10px 12px;border-radius:13px;color:#eaf1fb;background:#18243a;border:1px solid #2b3b54;align-self:flex-start;overflow-wrap:anywhere;font-size:12px;line-height:1.55}
 .support-message.admin{align-self:flex-end;background:linear-gradient(135deg,#087c52,#20b96d);border-color:#36d487;color:#062b1c}
 .support-message .support-message-time{display:block;margin-top:5px;font-size:9px;opacity:.72}
-.bh-delete-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.bh-delete-actions button{border:1px solid currentColor;border-radius:7px;padding:4px 7px;background:transparent;color:inherit;font-size:9px;cursor:pointer;opacity:.85}
 .support-message img{display:block;max-width:220px;max-height:180px;object-fit:contain;border-radius:8px;margin-top:7px;background:#fff}
 .support-chat-composer{border:1px solid #dce5ef;border-radius:13px;padding:10px;background:#f8faff}
 .support-chat-composer textarea{width:100%;border:0;outline:0;resize:vertical;min-height:54px;background:transparent;color:#203650;font-size:12px}
@@ -5428,7 +6390,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 (function(){
  "use strict";
  const BUCKET="support-attachments";
- let conversations=[], activeConversationId=null, supportRealtime=null, activeSupportChannel=null;
+ let conversations=[], activeConversationId=null, supportRealtime=null, activeSupportChannel=null, activeSupportChannelConversationId=null, activeSupportLoadToken=0, activeSupportRenderSignature="", memberLiveTypingChannel=null, memberLiveTypingReady=false;
  let selectedAttachment=null;
  const $s=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5437,15 +6399,20 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  let selectedProfilePhoto=null,profileChannel=null;
  function profileFeedback(message,error=false){const el=$s("bhAdminSupportProfileFeedback");if(el){el.textContent=message||"";el.classList.toggle("err",!!error)}}
  function previewSupportProfile(row){
+  window.bhAdminSupportProfileRow=row||{};
   const name=$s("bhAdminSupportName"),online=$s("bhAdminSupportOnline"),avatar=$s("bhAdminSupportAvatar"),fallback=$s("bhAdminSupportAvatarFallback");
   if(name&&row?.display_name)name.value=row.display_name;
   if(online)online.checked=row?.is_online!==false;
+  const dailyName=$s("bhAdminDailyTypingName"),expiry=$s("bhAdminDailyTypingExpiry");
+  const dailyActive=!!row?.daily_typing_name&&!!row?.daily_typing_expires_at&&new Date(row.daily_typing_expires_at).getTime()>Date.now();
+  if(dailyName&&document.activeElement!==dailyName)dailyName.value=dailyActive?row.daily_typing_name:"";
+  if(expiry)expiry.textContent=dailyActive?"Active until "+new Date(row.daily_typing_expires_at).toLocaleString():"No daily name is active.";
   const photo=String(row?.photo_url||"");
   if(avatar){avatar.style.backgroundImage=photo?"url(\""+photo.replace(/[\"\\]/g,"\\$&")+"\")":"";avatar.classList.toggle("has-photo",!!photo)}
   if(fallback)fallback.style.display=photo?"none":"grid";
  }
  async function loadAdminSupportProfile(){
-  const {data,error}=await supabaseClient.from(PROFILE_TABLE).select("id,display_name,photo_url,is_online,updated_at").eq("id","primary").maybeSingle();
+  const {data,error}=await supabaseClient.from(PROFILE_TABLE).select("id,display_name,photo_url,is_online,updated_at,daily_typing_name,daily_typing_expires_at").eq("id","primary").maybeSingle();
   if(error){profileFeedback("Profile settings could not be loaded: "+error.message,true);return}
   previewSupportProfile(data||{display_name:"Blue Horizon Customer Care",is_online:true});
   if(!profileChannel)profileChannel=supabaseClient.channel("bh-admin-support-profile")
@@ -5481,14 +6448,55 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
   finally{if(btn){btn.disabled=false;btn.textContent="SAVE PROFILE"}}
  }
 
+ async function saveDailyTypingName(){
+  if(!isAdmin())return;
+  const input=$s("bhAdminDailyTypingName"),btn=$s("bhAdminDailyTypingSave"),name=String(input?.value||"").trim();
+  if(name.length>60){profileFeedback("Daily typing name must be 60 characters or fewer.",true);return}
+  if(btn){btn.disabled=true;btn.textContent="SAVING…"}
+  try{
+   const expiresAt=name?new Date(Date.now()+24*60*60*1000).toISOString():null;
+   const {data,error}=await supabaseClient.from(PROFILE_TABLE).update({daily_typing_name:name||null,daily_typing_expires_at:expiresAt,updated_at:new Date().toISOString()}).eq("id","primary").select("id,display_name,photo_url,is_online,updated_at,daily_typing_name,daily_typing_expires_at").single();
+   if(error)throw error;
+   previewSupportProfile(data);
+   profileFeedback(name?"Daily typing name saved. Members will see it for the next 24 hours.":"Daily typing name cleared. Your regular support name will be shown.");
+  }catch(err){profileFeedback("Could not save daily typing name: "+(err.message||"Database error"),true)}
+  finally{if(btn){btn.disabled=false;btn.textContent="SAVE DAILY NAME"}}
+ }
+ async function ensureMemberLiveTypingChannel(){
+  if(memberLiveTypingChannel)return;
+  memberLiveTypingChannel=supabaseClient.channel("bh-member-support-live",{config:{broadcast:{self:false}}});
+  memberLiveTypingChannel.subscribe(status=>{memberLiveTypingReady=status==="SUBSCRIBED";});
+ }
+ function broadcastAdminTyping(active){
+  const c=conversations.find(x=>String(x.id)===String(activeConversationId));
+  if(!c)return;
+  const payload={role:"admin",active:!!active,conversation_id:c.id,member_id:c.member_id,display_name:activeAdminTypingName(),sent_at:new Date().toISOString()};
+  if(memberLiveTypingChannel&&memberLiveTypingReady){
+   void memberLiveTypingChannel.send({type:"broadcast",event:"typing",payload});
+  }
+  if(activeSupportChannel){
+   void activeSupportChannel.send({type:"broadcast",event:"typing",payload});
+  }
+ }
+ function activeAdminTypingName(){
+  const row=window.bhAdminSupportProfileRow||{};
+  return row.daily_typing_name&&row.daily_typing_expires_at&&new Date(row.daily_typing_expires_at).getTime()>Date.now()?String(row.daily_typing_name):String(row.display_name||$s("bhAdminSupportName")?.value||"Customer Support");
+ }
  const isAdmin=()=>!!currentUser&&["owner","supervisor","admin"].includes(roleOf(currentUser));
  function supportFeedback(message,error=false){const el=$s("supportAdminFeedback");if(el){el.textContent=message||"";el.classList.toggle("err",!!error)}}
  function memberFor(id){return (memberRows||[]).find(m=>String(m.id)===String(id))||{}}
  function memberName(id){const m=memberFor(id);return m["Full name"]||m.full_name||m.name||"Blue Horizon member"}
  function memberMeta(id){const m=memberFor(id);return m.phone||m.Phone||m.phone_number||id}
  function updateUnreadBadge(){
-  const n=conversations.filter(c=>c.status!=="closed"&&Number(c.unread_count||0)>0).length;
-  const b=$s("supportAdminUnreadBadge");if(b){b.textContent=n>99?"99+":String(n);b.hidden=n===0}
+  // Count every unread member message, not merely the number of conversations.
+  const n=conversations.reduce((total,c)=>total+(c.status!=="closed"?Math.max(0,Number(c.unread_count)||0):0),0);
+  const label=n>99?"99+":String(n);
+  const b=$s("supportAdminUnreadBadge");
+  if(b){b.textContent=label;b.hidden=n===0;b.setAttribute("aria-label",n+" unread customer support message"+(n===1?"":"s"));}
+  const shortcutBadge=$s("announcementSupportUnreadBadge");
+  if(shortcutBadge){shortcutBadge.textContent=label;shortcutBadge.hidden=n===0;shortcutBadge.setAttribute("aria-label",n+" unread customer support message"+(n===1?"":"s"));}
+  const persistentBadge=$s("bhAdminPersistentSupportBadge");
+  if(persistentBadge){persistentBadge.textContent=label;persistentBadge.hidden=n===0;persistentBadge.setAttribute("aria-label",n+" unread customer support message"+(n===1?"":"s"));}
  }
  async function signedAttachment(path){
   if(!path)return "";
@@ -5498,8 +6506,9 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  }
  async function loadAdminSupportInbox(){
   if(!isAdmin())return;
+  void ensureMemberLiveTypingChannel();
   const list=$s("supportAdminConversationList");
-  if(list)list.innerHTML='<div class="empty">Loading conversations…</div>';
+  if(list&&!conversations.length&&!list.children.length)list.innerHTML='<div class="empty">Loading conversations…</div>';
   try{
    const {data,error}=await supabaseClient.from("support_conversations")
     .select("id,member_id,status,is_blocked,blocked_reason,created_at,updated_at")
@@ -5509,7 +6518,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
    let latestByConversation=new Map(),unreadByConversation=new Map();
    if(ids.length){
     const {data:msgs,error:msgError}=await supabaseClient.from("support_messages")
-      .select("conversation_id,body,sender_role,created_at,is_read")
+      .select("id,conversation_id,body,sender_role,created_at,is_read")
       .in("conversation_id",ids).order("created_at",{ascending:false}).limit(2000);
     if(msgError)throw msgError;
     for(const m of msgs||[]){
@@ -5528,8 +6537,30 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
   }
   if(!supportRealtime){
    supportRealtime=supabaseClient.channel("bh-admin-live-support")
-    .on("postgres_changes",{event:"*",schema:"public",table:"support_messages"},()=>{if($s("liveSupport")?.classList.contains("active"))void loadAdminSupportInbox()})
-    .on("postgres_changes",{event:"*",schema:"public",table:"support_conversations"},()=>{if($s("liveSupport")?.classList.contains("active"))void loadAdminSupportInbox()})
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages"},payload=>{
+      const msg=payload?.new||{};
+      const conv=conversations.find(c=>String(c.id)===String(msg.conversation_id));
+      if(conv){
+       conv.latest={id:msg.id,conversation_id:msg.conversation_id,body:msg.body,sender_role:msg.sender_role,created_at:msg.created_at,is_read:msg.is_read};
+       if(String(msg.sender_role||"").toLowerCase()==="member"){
+        conv.unread_count=(conv.unread_count||0)+1;
+        showToast("New customer support message from "+memberName(conv.member_id)+".","success");
+       }
+       conversations.sort((a,b)=>new Date(b.updated_at||b.latest?.created_at||0)-new Date(a.updated_at||a.latest?.created_at||0));
+       renderAdminSupportList();updateUnreadBadge();
+      }else{
+       void loadAdminSupportInbox();
+      }
+      void loadAdminActivityNotifications();
+    })
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_messages"},payload=>{
+      const msg=payload?.new||{};
+      if(String(msg.conversation_id)===String(activeConversationId))return; // Active conversation channel handles its own refresh.
+      const conv=conversations.find(c=>String(c.id)===String(msg.conversation_id));
+      if(conv&&conv.latest?.id===msg.id){conv.latest={...conv.latest,...msg};renderAdminSupportList();}
+      void loadAdminActivityNotifications();
+    })
+    .on("postgres_changes",{event:"*",schema:"public",table:"support_conversations"},()=>{void loadAdminSupportInbox()})
     .subscribe(status=>{
       const summary=$s("supportAdminSummary");
       if(summary&&status!=="SUBSCRIBED"&&$s("liveSupport")?.classList.contains("active"))summary.textContent="Reconnecting to live inbox…";
@@ -5537,7 +6568,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
    if(!window.bhAdminSupportRefreshTimer){
     window.bhAdminSupportRefreshTimer=setInterval(()=>{
       if($s("liveSupport")?.classList.contains("active"))void loadAdminSupportInbox();
-    },9000);
+    },30000);
    }
   }
  }
@@ -5557,44 +6588,108 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  async function loadAdminSupportMessages(conversationId){
   if(!isAdmin())return;
   const c=conversations.find(x=>x.id===conversationId);if(!c)return;
+  const conversationChanged=activeConversationId!==conversationId;
   activeConversationId=conversationId;
+  if(conversationChanged)activeSupportRenderSignature="";
   $s("supportAdminMemberName").textContent=memberName(c.member_id);
   $s("supportAdminMemberMeta").textContent=memberMeta(c.member_id)+" · Conversation opened "+dateLabel(c.created_at);
   $s("supportAdminStatus").disabled=false;$s("supportAdminStatus").value=c.status||"open";
   const blockBtn=$s("supportAdminBlockToggle");if(blockBtn){blockBtn.disabled=false;blockBtn.textContent=c.is_blocked?"UNBLOCK MEMBER":"BLOCK MEMBER";blockBtn.style.background=c.is_blocked?"linear-gradient(135deg,#087f68,#0d9b7d)":"linear-gradient(135deg,#8f3340,#c34e5b)";}
   $s("supportAdminReplyText").disabled=!!c.is_blocked;$s("supportAdminSend").disabled=!!c.is_blocked;$s("supportAdminAttachment").disabled=!!c.is_blocked;
   $s("supportAdminReplyText").disabled=false;$s("supportAdminSend").disabled=false;$s("supportAdminAttachment").disabled=false;
-  const box=$s("supportAdminMessages");box.innerHTML='<div class="empty">Loading messages…</div>';
+  const box=$s("supportAdminMessages");
+  const loadToken=++activeSupportLoadToken;
+  if(conversationChanged||!box.children.length)box.innerHTML='<div class="empty">Loading messages…</div>';
   try{
    const {data,error}=await supabaseClient.from("support_messages")
-    .select("id,conversation_id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read,deleted_for_everyone")
+    .select("id,conversation_id,sender_id,sender_role,body,attachment_url,attachment_name,attachment_type,created_at,is_read")
     .eq("conversation_id",conversationId).order("created_at",{ascending:true}).limit(1000);
    if(error)throw error;
-   const {data:hiddenRows,error:hiddenError}=await supabaseClient.from("support_message_hidden").select("message_id").eq("user_id",currentUser.id);
-   if(hiddenError)throw hiddenError;
-   const hiddenIds=new Set((hiddenRows||[]).map(x=>String(x.message_id)));
-   const rows=(data||[]).filter(m=>!hiddenIds.has(String(m.id)));
+   if(loadToken!==activeSupportLoadToken||String(activeConversationId)!==String(conversationId))return;
+   const rows=data||[];
    const unread=rows.filter(m=>m.sender_role==="member"&&m.is_read===false).map(m=>m.id);
    if(unread.length){
     const {error:updateError}=await supabaseClient.from("support_messages").update({is_read:true}).in("id",unread);
     if(updateError)console.warn("Could not mark support messages read:",updateError.message);
    }
-   if(!rows.length){box.innerHTML='<div class="empty">Start the conversation by sending a reply.</div>';return}
+   if(!rows.length){if(activeSupportRenderSignature!=="empty"){box.innerHTML='<div class="empty">Start the conversation by sending a reply.</div>';activeSupportRenderSignature="empty";}return}
    const rendered=await Promise.all(rows.map(async m=>{
     const attachment=m.attachment_url?await signedAttachment(m.attachment_url):"";
     const image=attachment&&String(m.attachment_type||"").startsWith("image/")?'<a href="'+esc(attachment)+'" target="_blank" rel="noopener"><img src="'+esc(attachment)+'" alt="'+esc(m.attachment_name||"Support attachment")+'"></a>':(attachment?'<a href="'+esc(attachment)+'" target="_blank" rel="noopener">📎 '+esc(m.attachment_name||"Attachment")+'</a>':"");
-    const content=m.deleted_for_everyone?'<em>This message was deleted for everyone.</em>':((m.body?esc(m.body).replace(/\n/g,"<br>"):"")+image);
-    return '<div class="support-message '+(m.sender_role==="admin"?"admin":"")+'">'+content+'<span class="support-message-time">'+(m.sender_role==="admin"?"Support team":"Member")+' · '+esc(dateLabel(m.created_at))+'</span><div class="bh-delete-actions"><button type="button" data-support-delete="me" data-message-id="'+m.id+'">Delete for me</button><button type="button" data-support-delete="everyone" data-message-id="'+m.id+'">Delete for everyone</button></div></div>';
+    const isAdminMessage=String(m.sender_role||"").toLowerCase()==="admin";
+    const receipt=isAdminMessage?'<span class="support-read-state '+(m.is_read?"seen":"")+'" title="'+(m.is_read?"Seen by member":"Sent")+'">'+(m.is_read?"✓✓":"✓")+'</span>':"";
+    const actions='<div class="support-message-actions"><button type="button" class="support-message-action support-copy-action" data-support-copy="'+esc(m.id)+'" aria-label="Copy message">▢ COPY</button>'+(isAdminMessage?'<button type="button" class="support-message-action" data-support-edit="'+esc(m.id)+'">EDIT</button><button type="button" class="support-message-action" data-support-delete="'+esc(m.id)+'">DELETE FOR EVERYONE</button>':"")+'</div>';
+    return '<div class="support-message '+(isAdminMessage?"admin":"")+'" data-support-message="'+esc(m.id)+'">'+(m.body?esc(m.body).replace(/\\n/g,"<br>"):"")+'<span class="support-message-copy-source" hidden>'+esc(m.body||"")+'</span>'+image+'<span class="support-message-time">'+(isAdminMessage?"Customer Support":"Member")+' · '+esc(dateLabel(m.created_at))+(isAdminMessage?receipt:"")+'</span>'+actions+'</div>';
    }));
-   box.innerHTML=rendered.join("");box.scrollTop=box.scrollHeight;
+   const nextHtml=rendered.join("");
+   const signature=rows.map(m=>[m.id,m.is_read,m.body,m.attachment_url,m.attachment_name].join("|")).join("~");
+   if(signature!==activeSupportRenderSignature){
+    const firstRender=!activeSupportRenderSignature;
+    const nearBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<120;
+    const previousTop=box.scrollTop;
+    box.innerHTML=nextHtml;activeSupportRenderSignature=signature;
+    requestAnimationFrame(()=>{
+     const oldBehavior=box.style.scrollBehavior;box.style.scrollBehavior="auto";
+     if(firstRender||nearBottom)box.scrollTop=box.scrollHeight;else box.scrollTop=previousTop;
+     requestAnimationFrame(()=>{box.style.scrollBehavior=oldBehavior;});
+    });
+   }
    const conv=conversations.find(x=>x.id===conversationId);if(conv)conv.unread_count=0;updateUnreadBadge();renderAdminSupportList();
-   if(activeSupportChannel)supabaseClient.removeChannel(activeSupportChannel);
-   activeSupportChannel=supabaseClient.channel("bh-admin-support-"+conversationId)
-    .on("broadcast",{event:"typing"},({payload})=>{const el=$s("supportAdminTyping");if(el)el.textContent=payload?.role==="member"&&payload?.active?"Member is typing…":"";})
-    .on("postgres_changes",{event:"INSERT",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversationId},()=>{if(activeConversationId===conversationId)void loadAdminSupportMessages(conversationId)})
-    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversationId},()=>{if(activeConversationId===conversationId)void loadAdminSupportMessages(conversationId)})
-    .subscribe();
-  }catch(err){box.innerHTML='<div class="empty">Unable to load messages: '+esc(err.message||"Database error")+'</div>'}
+   if(!activeSupportChannel||activeSupportChannelConversationId!==conversationId){
+    if(activeSupportChannel)supabaseClient.removeChannel(activeSupportChannel);
+    activeSupportChannelConversationId=conversationId;
+    activeSupportChannel=supabaseClient.channel("bh-admin-support-"+conversationId)
+     .on("broadcast",{event:"typing"},({payload})=>{const el=$s("supportAdminTyping");const typingName=memberName(c.member_id)||"Member";if(el)el.innerHTML=payload?.role==="member"&&payload?.active?esc(typingName)+' is typing <span class="support-typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>':"";})
+     .on("postgres_changes",{event:"*",schema:"public",table:"support_messages",filter:"conversation_id=eq."+conversationId},()=>{if(activeConversationId===conversationId)void loadAdminSupportMessages(conversationId)})
+     .subscribe();
+   }
+  }catch(err){if(loadToken===activeSupportLoadToken&&String(activeConversationId)===String(conversationId))box.innerHTML='<div class="empty">Unable to load messages: '+esc(err.message||"Database error")+'</div>'}
+ }
+ async function editAdminSupportMessage(messageId){
+  if(!isAdmin())return;
+  try{
+   const {data,error}=await supabaseClient.from("support_messages").select("id,body,sender_role,conversation_id").eq("id",messageId).maybeSingle();
+   if(error)throw error;
+   if(!data||String(data.sender_role||"").toLowerCase()!=="admin")throw new Error("Only customer support messages can be edited here.");
+   const decision=askConfirm({
+    kicker:"BLUE HORIZON AI · MESSAGE EDITOR",
+    title:"Edit support message",
+    desc:"Update the message below. Your revised message will appear in the conversation for the member.",
+    confirmText:"SAVE CHANGES"
+   });
+   $("luxModalSummary").innerHTML='<label class="support-edit-label" for="supportMessageEditInput">MESSAGE CONTENT</label><textarea id="supportMessageEditInput" class="support-edit-textarea" maxlength="4000"></textarea>';
+   $("supportMessageEditInput").value=data.body||"";
+   const confirmed=await decision;
+   if(!confirmed)return;
+   const editor=$("supportMessageEditInput");
+   const body=String(editor?.value||"").trim();
+   if(!body){showToast("Message cannot be empty. No changes were saved.","error");return;}
+   const {error:updateError}=await supabaseClient.from("support_messages").update({body}).eq("id",messageId).eq("sender_role","admin");
+   if(updateError)throw updateError;
+   supportFeedback("Message updated successfully.");
+   showToast("Your support message has been updated.","success");
+   if(activeConversationId)await loadAdminSupportMessages(activeConversationId);
+  }catch(err){supportFeedback(err.message||"Unable to update message.",true);showToast(err.message||"Unable to update message.","error")}
+ }
+ async function deleteAdminSupportMessage(messageId){
+  if(!isAdmin())return;
+  try{
+   const confirmed=await askConfirm({
+    kicker:"BLUE HORIZON AI · DELETE MESSAGE",
+    title:"Delete this message?",
+    desc:"This message will be permanently removed from both the member and admin conversation. This action cannot be undone.",
+    rows:[{label:"Affects",value:"Both sides of this conversation"},{label:"Action",value:"Permanent deletion"}],
+    confirmText:"DELETE FOR EVERYONE",
+    danger:true,
+    dangerMode:true
+   });
+   if(!confirmed)return;
+   const {error}=await supabaseClient.from("support_messages").delete().eq("id",messageId).eq("sender_role","admin");
+   if(error)throw error;
+   supportFeedback("Message deleted successfully for everyone.");
+   showToast("Message deleted for everyone.","success");
+   if(activeConversationId)await loadAdminSupportMessages(activeConversationId);
+  }catch(err){supportFeedback(err.message||"Unable to delete message.",true);showToast(err.message||"Unable to delete message.","error")}
  }
  async function uploadSupportAttachment(file,conversationId){
   if(!file)return null;
@@ -5606,32 +6701,6 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
   if(error)throw error;
   return {path,name:file.name,type:file.type};
  }
- async function loadSupportDeleteSettings(){
-  const {data,error}=await supabaseClient.from("support_chat_settings").select("member_delete_enabled,member_delete_window_seconds").eq("id","primary").maybeSingle();
-  if(error)throw error;
-  const enabled=$s("supportMemberDeleteEnabled"),time=$s("supportMemberDeleteTime"),unit=$s("supportMemberDeleteUnit");
-  if(enabled)enabled.checked=data?.member_delete_enabled!==false;
-  const seconds=Number(data?.member_delete_window_seconds??300);
-  if(time)time.value=String(seconds%60===0?seconds/60:seconds);
-  if(unit)unit.value=String(seconds%60===0?60:1);
- }
- async function saveSupportDeleteSettings(){
-  const enabled=$s("supportMemberDeleteEnabled").checked;
-  const seconds=Math.max(0,Math.min(604800,Number($s("supportMemberDeleteTime").value||0)*Number($s("supportMemberDeleteUnit").value||60)));
-  const feedback=$s("supportDeleteSettingsFeedback"),btn=$s("supportSaveDeleteSettings");
-  btn.disabled=true;btn.textContent="SAVING…";
-  try{const {error}=await supabaseClient.rpc("support_update_delete_settings",{p_enabled:enabled,p_window_seconds:Math.round(seconds)});if(error)throw error;feedback.textContent="Deletion settings saved successfully.";feedback.style.color="#20b96d";}
-  catch(err){feedback.textContent=err.message||"Unable to save settings.";feedback.style.color="#e58b8b";}
-  finally{btn.disabled=false;btn.textContent="SAVE DELETION SETTINGS";}
- }
- async function deleteSupportMessage(messageId,scope){
-  const label=scope==="everyone"?"for everyone":"for me";
-  if(!confirm("Delete this message "+label+"?"))return;
-  const {error}=await supabaseClient.rpc("support_delete_message",{p_message_id:Number(messageId),p_scope:scope});
-  if(error){supportFeedback(error.message||"Unable to delete message.",true);return;}
-  if(activeConversationId)await loadAdminSupportMessages(activeConversationId);
-  supportFeedback("Message deleted "+label+".");
- }
  async function sendAdminSupportReply(e){
   e.preventDefault();if(!activeConversationId||!isAdmin())return;
   const body=$s("supportAdminReplyText").value.trim(),file=selectedAttachment;
@@ -5641,9 +6710,12 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
    let attachment=null;if(file)attachment=await uploadSupportAttachment(file,activeConversationId);
    const payload={conversation_id:activeConversationId,sender_id:currentUser.id,sender_role:"admin",body,attachment_url:attachment?.path||null,attachment_name:attachment?.name||null,attachment_type:attachment?.type||null};
    const {error}=await supabaseClient.from("support_messages").insert(payload);if(error)throw error;
+   clearTimeout(adminTypingStopTimer);broadcastAdminTyping(false);
    await supabaseClient.from("support_conversations").update({status:"open",updated_at:new Date().toISOString()}).eq("id",activeConversationId);
    $s("supportAdminReplyText").value="";selectedAttachment=null;$s("supportAdminAttachment").value="";$s("supportAdminAttachmentName").textContent="";
-   supportFeedback(attachment?"Photo sent successfully and delivered to the member support conversation.":"Reply sent successfully.");await loadAdminSupportInbox();
+   supportFeedback(attachment?"Photo sent successfully.":"Reply sent successfully.");
+   void loadAdminSupportMessages(activeConversationId);
+   void loadAdminSupportInbox();
   }catch(err){supportFeedback(err.message||"Could not send reply.",true)}
   finally{btn.disabled=false;btn.textContent="SEND REPLY"}
  }
@@ -5663,13 +6735,38 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  void loadAdminSupportProfile();
  $s("bhAdminSupportPhoto")?.addEventListener("change",e=>{selectedProfilePhoto=e.target.files?.[0]||null;if(selectedProfilePhoto){const u=URL.createObjectURL(selectedProfilePhoto);$s("bhAdminSupportAvatar").style.backgroundImage="url(\""+u+"\")";$s("bhAdminSupportAvatar").classList.add("has-photo");$s("bhAdminSupportAvatarFallback").style.display="none";}});
  $s("bhAdminSupportSave")?.addEventListener("click",saveAdminSupportProfile);
+ $s("bhAdminDailyTypingSave")?.addEventListener("click",saveDailyTypingName);
  $s("supportAdminConversationList")?.addEventListener("click",e=>{const b=e.target.closest("[data-support-conversation]");if(b)void loadAdminSupportMessages(b.dataset.supportConversation)});
  $s("supportAdminSearch")?.addEventListener("input",renderAdminSupportList);
  $s("supportAdminRefresh")?.addEventListener("click",()=>void loadAdminSupportInbox());
  $s("supportAdminReplyForm")?.addEventListener("submit",sendAdminSupportReply);
- $s("supportSaveDeleteSettings")?.addEventListener("click",saveSupportDeleteSettings);
- $s("supportAdminMessages")?.addEventListener("click",e=>{const b=e.target.closest("[data-support-delete]");if(b)void deleteSupportMessage(b.dataset.messageId,b.dataset.supportDelete)});
- void loadSupportDeleteSettings().catch(err=>{const f=$s("supportDeleteSettingsFeedback");if(f){f.textContent=err.message||"Unable to load deletion settings.";f.style.color="#e58b8b";}});
+ let adminTypingStopTimer=null,lastAdminTypingSent=0;
+ $s("supportAdminReplyText")?.addEventListener("input",()=>{
+  if(!activeConversationId)return;
+  const now=Date.now();
+  if(now-lastAdminTypingSent>900){
+   lastAdminTypingSent=now;
+   broadcastAdminTyping(true);
+  }
+  clearTimeout(adminTypingStopTimer);
+  adminTypingStopTimer=setTimeout(()=>broadcastAdminTyping(false),1400);
+ });
+ $s("supportAdminMessages")?.addEventListener("click",async e=>{
+  const edit=e.target.closest("[data-support-edit]");
+  const del=e.target.closest("[data-support-delete]");
+  const copy=e.target.closest("[data-support-copy]");
+  try{
+   if(copy){
+    const message=copy.closest(".support-message");
+    const source=message?.querySelector(".support-message-copy-source");
+    const value=source?.textContent||"";
+    if(!value.trim()){showToast("There is no text to copy.","error");return;}
+    try{await navigator.clipboard.writeText(value);}catch(_){const ta=document.createElement("textarea");ta.value=value;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();if(!ok)throw new Error("Copy is not available in this browser.");}
+    copy.textContent="✓ COPIED";copy.classList.add("copied");showToast("Message copied to clipboard.","success");setTimeout(()=>{if(copy.isConnected){copy.textContent="▢ COPY";copy.classList.remove("copied");}},1600);
+   }else if(edit)await editAdminSupportMessage(edit.dataset.supportEdit);
+   else if(del)await deleteAdminSupportMessage(del.dataset.supportDelete);
+  }catch(err){supportFeedback(err.message||"Unable to update this message.",true)}
+ });
  $s("supportAdminBlockToggle")?.addEventListener("click",()=>void toggleAdminSupportBlock());
  $s("supportAdminStatus")?.addEventListener("change",changeAdminSupportStatus);
  $s("supportAdminAttachment")?.addEventListener("change",e=>{selectedAttachment=e.target.files?.[0]||null;$s("supportAdminAttachmentName").textContent=selectedAttachment?selectedAttachment.name:""});
@@ -5720,7 +6817,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 #liveSupport .support-admin-chat-head{padding-bottom:15px;border-color:#e9e4d8}
 #liveSupport .support-admin-chat-head h3{font-size:15px;font-weight:800;color:#142943}
 #liveSupport .support-admin-chat-head select{border:1px solid #d9cfb8;background:#fffdf8;color:#263a54;font-family:inherit;font-weight:700;font-size:10px}
-#liveSupport .support-chat-messages{padding:16px;background:radial-gradient(ellipse at 90% 0%,rgba(39,94,77,.22),transparent 40%),linear-gradient(180deg,#091729,#0b1728);border:1px solid rgba(190,169,116,.25);border-radius:16px;scroll-behavior:smooth}
+#liveSupport .support-chat-messages{padding:16px;background:radial-gradient(ellipse at 90% 0%,rgba(39,94,77,.22),transparent 40%),linear-gradient(180deg,#091729,#0b1728);border:1px solid rgba(190,169,116,.25);border-radius:16px;scroll-behavior:auto;overflow-anchor:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #liveSupport .support-message{padding:11px 14px;border:1px solid rgba(190,205,222,.15);border-radius:15px 15px 15px 5px;background:linear-gradient(145deg,#1b2b40,#142338);font-size:11px;line-height:1.65;box-shadow:0 5px 16px #0002}
 #liveSupport .support-message.admin{border:1px solid rgba(235,213,160,.42);border-radius:15px 15px 5px 15px;background:linear-gradient(135deg,#e5d19b,#b99453);color:#18263a}
 #liveSupport .support-message .support-message-time{font-size:9px}
@@ -5730,6 +6827,97 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 #liveSupport .support-admin-layout .btn{font-family:inherit;font-size:10px;font-weight:800;letter-spacing:.035em}
 #liveSupport .support-nav-badge{background:#b58d45;border:1px solid #fff;color:#fff;box-shadow:0 3px 9px #0002}
 @media(prefers-reduced-motion:reduce){#liveSupport *{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+
+<style id="bh-support-aurora-copy-2026">
+#supportAdminMessages{scroll-behavior:smooth;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(183,151,83,.48) transparent;padding:clamp(12px,2vw,22px);background:radial-gradient(ellipse at 0 0,rgba(37,99,235,.055),transparent 42%),linear-gradient(180deg,#f8faff,#f2f6fc);border:1px solid #dce5f1;border-radius:18px}
+#supportAdminMessages .support-message{position:relative;max-width:min(88%,720px);padding:clamp(13px,2vw,19px);margin:0 0 13px;border-radius:19px;background:linear-gradient(145deg,#fff,#f6f9ff);border:1px solid #dce5f1;color:#172b47;box-shadow:0 9px 24px rgba(10,31,62,.075),inset 0 1px 0 #fff;line-height:1.72;overflow-wrap:anywhere;animation:bhSupportArrive .24s cubic-bezier(.2,.8,.2,1) both}
+#supportAdminMessages .support-message.admin{margin-left:auto;background:linear-gradient(135deg,#fff0c9 0%,#e6c77f 60%,#c9a45e 100%);border:1px solid rgba(169,132,55,.48);border-radius:19px 19px 6px 19px;color:#17263b;box-shadow:0 12px 28px rgba(117,85,29,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+#supportAdminMessages .support-message:not(.admin){border-radius:19px 19px 19px 6px}
+#supportAdminMessages .support-message-time{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid rgba(26,48,76,.12);font-size:10px;color:#4b5c73}
+#supportAdminMessages .support-message-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px}
+#supportAdminMessages .support-message-action{min-height:34px;padding:7px 11px;border-radius:10px;border:1px solid rgba(24,48,78,.16);background:rgba(255,255,255,.72);color:#203b5d;font-size:9px;font-weight:900;letter-spacing:.045em;box-shadow:0 3px 9px rgba(20,40,70,.06);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .18s ease}
+#supportAdminMessages .support-message-action:hover{transform:translateY(-2px);background:#fff;box-shadow:0 7px 16px rgba(20,40,70,.12)}
+#supportAdminMessages .support-message-action:active{transform:scale(.96)}
+#supportAdminMessages .support-message-action.copied{background:linear-gradient(120deg,#0c6651,#159a7b);border-color:#8be0c4;color:#fff}
+.support-admin-chat-panel{border:1px solid #d9e3f0!important;border-radius:21px!important;background:linear-gradient(145deg,#fff,#f9fbff)!important;box-shadow:0 18px 45px rgba(8,29,59,.09)!important}
+.support-admin-chat-head{gap:12px}
+#supportAdminReplyForm{border:1px solid #dce4ef;border-radius:18px;padding:13px;background:linear-gradient(145deg,#fff,#f7f9fd);box-shadow:0 8px 22px rgba(12,35,69,.055)}
+#supportAdminReplyText{min-height:94px;border:1px solid #dce4ef!important;border-radius:13px!important;padding:14px!important;background:#fff!important;line-height:1.65;transition:border-color .2s ease,box-shadow .2s ease}
+#supportAdminReplyText:focus{outline:0;border-color:#3b82f6!important;box-shadow:0 0 0 4px rgba(59,130,246,.11),0 8px 20px rgba(37,99,235,.07)!important}
+#supportAdminSend{min-height:46px;border-radius:13px;background:linear-gradient(115deg,#12508b,#147fa5 58%,#159c9a);box-shadow:0 9px 20px rgba(20,111,150,.2);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,filter .2s ease}
+#supportAdminSend:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 25px rgba(20,111,150,.25);filter:brightness(1.05)}
+.support-attach-label{border-radius:12px!important;transition:transform .18s ease,box-shadow .18s ease!important}
+.support-attach-label:active{transform:scale(.97)}
+@keyframes bhSupportArrive{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(max-width:600px){#supportAdminMessages{padding:10px;border-radius:15px}#supportAdminMessages .support-message{max-width:96%;padding:12px 13px;border-radius:15px}#supportAdminMessages .support-message-actions{gap:6px}#supportAdminMessages .support-message-action{min-height:36px;padding:8px 10px}.support-admin-chat-panel{padding:12px!important}}
+@media(prefers-reduced-motion:reduce){#supportAdminMessages,#supportAdminMessages *,#supportAdminReplyForm *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+
+<script id="bh-admin-invitation-bonus-manager">
+(function(){
+ const $=id=>document.getElementById(id); const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const money=v=>Number(v||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' ETB'; let rows=[];
+ function feedback(msg,bad=false){const el=$('bhBonusAdminFeedback');if(el){el.textContent=msg;el.className='feedback '+(bad?'error':'success');}}
+ function reset(){ $('bhBonusMilestoneId').value='';$('bhBonusMilestoneTitle').value='';$('bhBonusThreshold').value='';$('bhBonusAmount').value='';$('bhBonusActive').value='true';$('bhBonusSaveBtn').textContent='＋ SAVE MILESTONE'; }
+ async function load(){const box=$('bhBonusAdminRows');if(!box||!window.supabaseClient)return;box.textContent='Loading invitation bonus milestones...';try{const {data,error}=await supabaseClient.from('invitation_bonus_milestones').select('*').order('deposit_threshold',{ascending:true});if(error)throw error;rows=data||[];box.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Milestone</th><th>Required Deposits</th><th>Bonus</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(r=>'<tr><td><strong>'+esc(r.title)+'</strong></td><td>'+money(r.deposit_threshold)+'</td><td><strong>'+money(r.bonus_amount)+'</strong></td><td>'+(r.is_active?'<span class="status approved">ACTIVE</span>':'<span class="status">INACTIVE</span>')+'</td><td><button class="btn secondary" type="button" data-edit="'+esc(r.id)+'">EDIT</button> <button class="btn danger" type="button" data-delete="'+esc(r.id)+'">DELETE</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No invitation bonus milestones configured yet.</div>';
+ box.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{const r=rows.find(x=>String(x.id)===b.dataset.edit);if(!r)return;$('bhBonusMilestoneId').value=r.id;$('bhBonusMilestoneTitle').value=r.title||'';$('bhBonusThreshold').value=r.deposit_threshold;$('bhBonusAmount').value=r.bonus_amount;$('bhBonusActive').value=String(!!r.is_active);$('bhBonusSaveBtn').textContent='SAVE MILESTONE CHANGES';$('bhBonusMilestoneTitle').focus();}));
+ box.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',async()=>{const r=rows.find(x=>String(x.id)===b.dataset.delete);if(!r||!confirm('Delete this milestone? Previously paid bonuses will remain in the ledger.'))return;try{const {error}=await supabaseClient.from('invitation_bonus_milestones').delete().eq('id',r.id);if(error)throw error;feedback('Milestone deleted. Existing paid bonuses were not reversed.');await load();}catch(e){feedback(e.message||'Could not delete milestone.',true);}}));
+ }catch(e){box.innerHTML='<div class="empty">Could not load milestones. Run the Invitation Bonus SQL setup first. '+esc(e.message||'')+'</div>';}}
+ async function save(e){e.preventDefault();try{const id=$('bhBonusMilestoneId').value;const payload={title:$('bhBonusMilestoneTitle').value.trim(),deposit_threshold:Number($('bhBonusThreshold').value),bonus_amount:Number($('bhBonusAmount').value),is_active:$('bhBonusActive').value==='true',updated_at:new Date().toISOString()};if(!payload.title||!(payload.deposit_threshold>0)||!(payload.bonus_amount>0))throw new Error('Enter a milestone name and positive deposit and bonus amounts.');let q=id?supabaseClient.from('invitation_bonus_milestones').update(payload).eq('id',id):supabaseClient.from('invitation_bonus_milestones').insert(payload);const {error}=await q;if(error)throw error;const {error:evalError}=await supabaseClient.rpc('evaluate_all_invitation_bonuses');if(evalError)console.warn('Milestone saved; existing qualifying accounts will be evaluated on next approved deposit.',evalError);feedback(id?'Milestone updated successfully.':'New milestone created successfully.');reset();await load();}catch(e){feedback(e.message||'Could not save milestone.',true);}}
+ document.addEventListener('DOMContentLoaded',()=>{if(!$('bhAdminInvitationBonusManager'))return;$('bhBonusMilestoneForm').addEventListener('submit',save);$('bhBonusCancelBtn').addEventListener('click',reset);$('bhBonusRefreshBtn').addEventListener('click',load);setTimeout(load,900);});
+})();
+</script>
+
+<style id="bh-admin-bonus-premium">
+.bh-admin-bonus-panel{border:1px solid rgba(202,160,73,.45)!important;border-radius:18px!important;background:linear-gradient(145deg,#fff,#f7f9fd)!important;box-shadow:0 12px 28px rgba(12,35,70,.08)!important}.bh-admin-bonus-pill{padding:7px 10px;border-radius:99px;background:#102c50;color:#f2d28b;font-size:9px;font-weight:950;letter-spacing:1px;white-space:nowrap}.bh-admin-bonus-form{padding:15px;margin:14px 0;border-radius:15px;background:linear-gradient(135deg,#f5f8fd,#fff);border:1px solid rgba(197,157,76,.28)}#bhBonusAdminRows .table-wrap{overflow-x:auto}#bhBonusAdminRows table{width:100%;border-collapse:collapse}#bhBonusAdminRows th{background:#102c50;color:#f3d48c;padding:11px;text-align:left;font-size:10px}#bhBonusAdminRows td{padding:11px;border-bottom:1px solid #e6ebf2;font-size:12px;color:#183455}#bhBonusAdminRows .btn{padding:7px 10px;font-size:10px}
+</style>
+
+<!-- Persistent Live Customer Support shortcut: visible on every admin feature -->
+<button type="button" id="bhAdminPersistentSupport" class="bh-admin-persistent-support" aria-label="Open Live Customer Support">
+  <span class="bh-admin-persistent-support-icon" aria-hidden="true">💬</span>
+  <span class="bh-admin-persistent-support-label"><strong>LIVE CUSTOMER SUPPORT</strong><small>Open conversations</small></span>
+  <span id="bhAdminPersistentSupportBadge" class="bh-admin-persistent-support-badge" hidden>0</span>
+</button>
+<script id="bh-admin-persistent-support-action">
+(function(){
+  const button=document.getElementById('bhAdminPersistentSupport');
+  if(!button || button.dataset.bound==='1') return;
+  button.dataset.bound='1';
+  button.addEventListener('click',function(){
+    if(typeof window.showPage==='function') window.showPage('liveSupport');
+    else {
+      const support=document.getElementById('liveSupport');
+      if(support){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p===support));window.scrollTo({top:0,behavior:'smooth'});}
+    }
+  });
+})();
+</script>
+
+<style id="bh-ticker-category-preview-motion">
+/* Admin preview mirrors the exact category animation used by member ticker. */
+#tickerManager .bh-ticker-type-preview{position:relative;overflow:hidden;border-radius:14px;transition:filter .25s ease,box-shadow .25s ease}
+#tickerManager .bh-ticker-type-preview .bh-ticker-symbol{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:34px;border-radius:11px}
+#tickerManager .bh-preview-general{background:linear-gradient(110deg,rgba(12,54,86,.96),rgba(9,37,65,.96));border:1px solid rgba(65,205,218,.7);box-shadow:0 0 13px rgba(45,190,205,.14)}
+#tickerManager .bh-preview-general .bh-ticker-symbol{background:linear-gradient(145deg,#b9ffff,#16a5b7);color:#06334b;animation:bhAdminGeneralShimmer 2.8s ease-in-out infinite}
+#tickerManager .bh-preview-danger{background:linear-gradient(110deg,#4b1720,#24101b);border:1px solid #df5964;box-shadow:0 0 12px rgba(220,55,70,.2)}
+#tickerManager .bh-preview-danger .bh-ticker-symbol{background:linear-gradient(145deg,#fff0f0,#df727b);color:#791421;box-shadow:0 0 12px rgba(230,55,70,.22)}
+#tickerManager .bh-preview-warning{background:linear-gradient(110deg,#513811,#2d230f);border:1px solid #e9b54f;animation:bhAdminWarningPulse 1.8s ease-in-out infinite}
+#tickerManager .bh-preview-warning .bh-ticker-symbol{background:linear-gradient(145deg,#fff4d8,#e2aa3e);color:#65400c}
+#tickerManager .bh-preview-urgent{background:linear-gradient(110deg,#651724,#300d18);border:1px solid #ff8c96;animation:bhAdminUrgentPulse 1.05s ease-in-out infinite}
+#tickerManager .bh-preview-urgent .bh-ticker-symbol{background:linear-gradient(145deg,#fff,#ff7b86,#c91f32);color:#760b19;box-shadow:0 0 16px rgba(255,50,65,.65);animation:bhAdminUrgentIcon 1.05s ease-in-out infinite}
+#tickerManager .bh-preview-important{background:linear-gradient(110deg,#173c68,#111f3b);border:1px solid #d9bb72;box-shadow:0 0 14px rgba(72,139,220,.18);animation:bhAdminImportantSweep 3s ease-in-out infinite}
+#tickerManager .bh-preview-important .bh-ticker-symbol{background:linear-gradient(145deg,#fff0bb,#d8ad55);color:#19365a}
+#tickerManager .bh-preview-success{background:linear-gradient(110deg,#12483f,#102b31);border:1px solid #49c9a0;animation:bhAdminSuccessGlow 2.2s ease-in-out infinite}
+#tickerManager .bh-preview-success .bh-ticker-symbol{background:linear-gradient(145deg,#d9fff0,#39bd91);color:#07513c}
+@keyframes bhAdminGeneralShimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
+@keyframes bhAdminWarningPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,173,53,.12)}50%{box-shadow:0 0 16px 3px rgba(240,173,53,.32)}}
+@keyframes bhAdminUrgentPulse{0%,100%{box-shadow:0 0 8px rgba(255,50,65,.24)}50%{box-shadow:0 0 22px 5px rgba(255,35,55,.55)}}
+@keyframes bhAdminUrgentIcon{0%,100%{transform:scale(1)}50%{transform:scale(1.12) rotate(-7deg)}}
+@keyframes bhAdminImportantSweep{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+@keyframes bhAdminSuccessGlow{0%,100%{box-shadow:0 0 7px rgba(60,210,160,.12)}50%{box-shadow:0 0 17px rgba(60,210,160,.38)}}
+@media(prefers-reduced-motion:reduce){#tickerManager .bh-ticker-type-preview,#tickerManager .bh-ticker-type-preview *{animation:none!important;transition:none!important}}
 </style>
 
 </body>
@@ -5744,3 +6932,87 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 #liveSupport .support-message .support-message-time{font-size:10px!important}
 #liveSupport .support-nav-badge{background:#1769e0!important}
 </style>
+
+
+<style id="bh-admin-persistent-support-style">
+/* Fixed viewport shortcut: remains present while any admin page is active. */
+.bh-admin-persistent-support{
+ position:fixed!important;right:18px!important;bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
+ z-index:2147483000!important;display:flex!important;align-items:center!important;gap:11px!important;
+ min-height:62px!important;padding:10px 16px 10px 11px!important;border:1px solid rgba(235,211,148,.72)!important;
+ border-radius:19px!important;background:linear-gradient(120deg,#07172f 0%,#10365e 62%,#07566b 100%)!important;
+ color:#fff!important;box-shadow:0 12px 34px rgba(4,19,39,.34),0 0 0 1px rgba(255,255,255,.08) inset!important;
+ cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
+ transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important
+}
+.bh-admin-persistent-support:hover{transform:translateY(-3px)!important;filter:brightness(1.08)!important}
+.bh-admin-persistent-support:active{transform:scale(.97)!important}
+.bh-admin-persistent-support-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:rgba(216,189,121,.17);border:1px solid rgba(235,211,148,.48);font-size:20px;flex:0 0 39px}
+.bh-admin-persistent-support-label{display:grid;gap:3px;text-align:left;white-space:nowrap}
+.bh-admin-persistent-support-label strong{font-size:10px;letter-spacing:.8px;color:#f3d99e;font-weight:900}
+.bh-admin-persistent-support-label small{font-size:10px;color:#d6e4f4}
+.bh-admin-persistent-support-badge{position:absolute;top:-7px;right:-6px;min-width:22px;height:22px;padding:0 6px;border:2px solid #fff;border-radius:99px;background:#e33459;color:#fff;font-size:10px;font-weight:900;display:grid;place-items:center}
+.bh-admin-persistent-support-badge[hidden]{display:none!important}
+@media(max-width:560px){
+ .bh-admin-persistent-support{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;min-height:56px!important;padding:8px 13px 8px 9px!important;border-radius:17px!important}
+ .bh-admin-persistent-support-icon{width:36px;height:36px;flex-basis:36px}
+ .bh-admin-persistent-support-label strong,.bh-admin-persistent-support-label small{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.bh-admin-persistent-support{transition:none!important}}
+</style>
+
+
+<script id="bh-withdrawal-password-admin">
+(function(){
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const containers=["bhMemberWithdrawalResetList","bhWithdrawalResetList"];
+ function feedback(msg,bad=false){["bhMemberWithdrawalResetFeedback","bhWithdrawalResetFeedback"].forEach(id=>{const el=$(id);if(el){el.textContent=msg;el.className="feedback "+(bad?"error":"success");}});}
+ function pinModal(memberLabel){
+  return new Promise(resolve=>{
+   const modal=$("bhWithdrawalPinModal"),name=$("bhWithdrawalPinMember"),a=$("bhWithdrawalPinNew"),b=$("bhWithdrawalPinConfirm");
+   if(!modal||!a||!b){feedback("Withdrawal PIN form is unavailable. Refresh the admin dashboard.",true);resolve(null);return;}
+   name.textContent=memberLabel||"Verified member";a.value="";b.value="";modal.classList.add("open");document.body.style.overflow="hidden";setTimeout(()=>a.focus(),40);
+   let done=false;const finish=v=>{if(done)return;done=true;modal.classList.remove("open");document.body.style.overflow="";$("bhWithdrawalPinCancel").removeEventListener("click",cancel);$("bhWithdrawalPinSave").removeEventListener("click",save);modal.removeEventListener("click",outside);document.removeEventListener("keydown",key);resolve(v);};
+   const cancel=()=>finish(null);
+   const save=()=>{a.value=a.value.replace(/\D/g,"").slice(0,8);b.value=b.value.replace(/\D/g,"").slice(0,8);if(!/^\d{8}$/.test(a.value)){feedback("Enter exactly 8 digits for the temporary withdrawal PIN.",true);a.focus();return;}if(a.value!==b.value){feedback("The PINs do not match. Please check and try again.",true);b.focus();return;}finish(a.value);};
+   const outside=e=>{if(e.target===modal)cancel();};const key=e=>{if(e.key==="Escape")cancel();if(e.key==="Enter"&&modal.classList.contains("open"))save();};
+   [a,b].forEach(el=>el.addEventListener("input",()=>{el.value=el.value.replace(/\D/g,"").slice(0,8);}));
+   $("bhWithdrawalPinCancel").addEventListener("click",cancel);$("bhWithdrawalPinSave").addEventListener("click",save);modal.addEventListener("click",outside);document.addEventListener("keydown",key);
+  });
+ }
+ async function load(){
+  const boxes=containers.map($).filter(Boolean);if(!boxes.length||typeof supabaseClient === "undefined" || !supabaseClient)return;
+  boxes.forEach(box=>box.innerHTML='<div class="loading">Loading withdrawal-password reset requests...</div>');
+  try{
+   const {data,error}=await supabaseClient.rpc("admin_list_withdrawal_password_resets");if(error)throw error;
+   const rows=Array.isArray(data)?data:[];
+   if(!rows.length){boxes.forEach(box=>box.innerHTML='<div class="empty">No withdrawal-password reset requests found.</div>');return;}
+   const html='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>MEMBER</th><th>PHONE</th><th>REQUESTED</th><th>STATUS</th><th>MANAGEMENT NOTE</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(r=>{
+    const id=Number(r.request_id);const st=String(r.request_status||"").toUpperCase();const memberLabel=(r.member_name||"Member")+" · "+(r.member_phone||"No phone")+" · "+String(r.member_id||"");
+    let actions="—";if(st==="PENDING")actions='<button class="btn" type="button" data-bh-reset-approve="'+esc(id)+'">APPROVE</button> <button class="btn danger" type="button" data-bh-reset-reject="'+esc(id)+'">REJECT</button>';
+    else if(st==="APPROVED")actions='<button class="btn gold" type="button" data-bh-reset-set="'+esc(id)+'" data-bh-member-label="'+esc(memberLabel)+'">SET TEMPORARY 8-DIGIT PIN</button>';
+    return '<tr><td><strong>'+esc(r.member_name||"Member")+'</strong><br><small>'+esc(r.member_id||"")+'</small></td><td>'+esc(r.member_phone||"—")+'</td><td>'+esc(r.request_date?new Date(r.request_date).toLocaleString():"—")+'</td><td>'+esc(st||"—")+'</td><td>'+esc(r.admin_note||"—")+'</td><td style="min-width:180px">'+actions+'</td></tr>';
+   }).join("")+'</tbody></table></div>';
+   boxes.forEach(box=>{box.innerHTML=html;box.querySelectorAll("[data-bh-reset-approve]").forEach(b=>b.addEventListener("click",()=>review(b.dataset.bhResetApprove,true)));box.querySelectorAll("[data-bh-reset-reject]").forEach(b=>b.addEventListener("click",()=>review(b.dataset.bhResetReject,false)));box.querySelectorAll("[data-bh-reset-set]").forEach(b=>b.addEventListener("click",()=>setTemporaryPassword(b.dataset.bhResetSet,b.dataset.bhMemberLabel)));});
+  }catch(e){const msg='Could not load reset requests: '+esc(e.message||"Unknown error")+'. Check admin authorization and the SQL listing function.';boxes.forEach(box=>box.innerHTML='<div class="empty">'+msg+'</div>');}
+ }
+ async function setTemporaryPassword(id,label){
+  const pin=await pinModal(label);if(pin===null)return;
+  try{const {error}=await supabaseClient.rpc("admin_reset_member_withdrawal_password",{p_request_id:Number(id),p_new_password:pin});if(error)throw error;feedback("Temporary 8-digit withdrawal PIN was set successfully. Share it privately after verifying the member’s identity.");await load();}
+  catch(e){feedback(e.message||"Could not set the temporary PIN. Confirm that the secure admin reset SQL function is installed.",true);}
+ }
+ async function review(id,approve){
+  const note=prompt(approve?"Optional approval note:":"Reason for rejecting this reset request:");if(note===null)return;
+  try{const {error}=await supabaseClient.rpc("admin_review_withdrawal_password_reset",{p_request_id:Number(id),p_approve:approve,p_admin_note:note||null});if(error)throw error;feedback(approve?"Request approved. Verify the member, then set their temporary 8-digit PIN.":"Withdrawal PIN reset request rejected.");await load();}
+  catch(e){feedback(e.message||"Could not update the reset request.",true);}
+ }
+ window.bhLoadWithdrawalResetRequests=load;
+ document.addEventListener("DOMContentLoaded",()=>{
+  ["bhMemberRefreshWithdrawalResets","bhRefreshWithdrawalResets"].forEach(id=>$(id)?.addEventListener("click",load));
+  const open=$("bhOpenWithdrawalReset"),back=$("bhWithdrawalResetBack"),page=$("payments");
+  if(page&&open&&back&&!open.dataset.bound){open.dataset.bound="1";open.addEventListener("click",()=>{page.classList.add("bh-reset-view");$("bhWithdrawalResetAdminPanel")?.scrollIntoView({behavior:"smooth",block:"start"});});back.addEventListener("click",()=>{page.classList.remove("bh-reset-view");page.scrollIntoView({behavior:"smooth",block:"start"});});}
+  if(containers.some(id=>$(id)))setTimeout(load,1000);
+ });
+})();
+</script>
