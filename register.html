@@ -881,7 +881,11 @@ function openDashboardSmoothly(){
   const transition=document.getElementById("dashboardTransition");
   transition.classList.add("show");
   transition.setAttribute("aria-hidden","false");
-  setTimeout(()=>{window.location.href="dashboard.html";},900);
+
+  // Use the published GitHub Pages project path explicitly and avoid a cached 404.
+  const dashboardUrl=new URL("/blue-horizon-ai-website/dashboard.html",window.location.origin);
+  dashboardUrl.searchParams.set("_login",String(Date.now()));
+  setTimeout(()=>{window.location.replace(dashboardUrl.href);},900);
 }
 
 function animateFormSwap(){
