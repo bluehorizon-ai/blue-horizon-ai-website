@@ -828,23 +828,11 @@ function openOfficialTelegram(event){
 
 const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
-// Guard the page against a temporarily unavailable Supabase CDN and bound stalled requests.
+// Use Supabase's native fetch handling. A custom AbortController timeout can
+// cancel valid auth/registration requests on slower mobile connections.
 const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true },
-      global: {
-        fetch: (input, init = {}) => {
-          const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 20000);
-          const externalSignal = init.signal;
-          if (externalSignal) {
-            if (externalSignal.aborted) controller.abort();
-            else externalSignal.addEventListener("abort", () => controller.abort(), { once: true });
-          }
-          return fetch(input, { ...init, signal: controller.signal })
-            .finally(() => clearTimeout(timeout));
-        }
-      }
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
     })
   : null;
 
