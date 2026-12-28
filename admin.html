@@ -618,29 +618,96 @@ body{background:linear-gradient(180deg,#f7f9fc 0%,#f0f4f9 100%) !important;color
 .community-admin-image-link{display:block;background:#f5f8fb;border:1px solid #e2eaf2;border-radius:12px;padding:8px;margin:12px 0}
 .community-admin-image{display:block;width:100%;max-height:340px;object-fit:contain;border-radius:8px}
 .community-admin-media-note{font-size:12px;color:#8b6b42;background:#f8f5ed;border-radius:10px;padding:10px;margin:10px 0}
+
+/* Keep the activity bell in the mobile command header beside OUT and the menu. */
+@media(max-width:760px){
+ .brand{position:relative;display:flex;align-items:center;gap:9px;min-width:0}
+ .brand>div:nth-child(2){flex:1 1 auto;min-width:0}
+ .brand .top-logout-btn{flex:0 0 auto}
+ .brand .registration-notif-wrap{position:relative;z-index:10090;flex:0 0 44px;margin-left:0}
+ .brand .registration-bell{width:44px;height:44px;border-radius:14px}
+ .brand .registration-notif-panel{z-index:10100!important}
+ .brand .mobile-nav-toggle{flex:0 0 46px;margin-left:0}
+ .sidebar.mobile-nav-open .brand{position:sticky;top:0;z-index:10095;background:linear-gradient(110deg,#07345b,#075c70);}
+}
+
 /* Live new-member registration bell */
-.registration-notif-wrap{position:relative}
-.registration-bell{position:relative;display:grid;place-items:center;width:46px;height:46px;border:1px solid #d9b96e;border-radius:15px;background:linear-gradient(145deg,#183e68 0%,#0b2342 100%);color:#f7d98b;box-shadow:0 7px 20px #0b234238,inset 0 1px 0 #ffffff30;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-.registration-bell:hover{border-color:#f3d58d;transform:translateY(-2px);box-shadow:0 10px 25px #0b23424a,inset 0 1px 0 #ffffff40}
+.registration-notif-wrap{position:relative;z-index:120}
+.registration-bell{position:relative;display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(235,211,148,.75);border-radius:16px;background:linear-gradient(145deg,#1a4a7a 0%,#0b2342 55%,#0d3d4a 100%);color:#f7d98b;box-shadow:0 8px 22px rgba(11,35,66,.28),inset 0 1px 0 rgba(255,255,255,.22);cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .2s ease,filter .2s ease;touch-action:manipulation}
+.registration-bell:hover{border-color:#f3d58d;transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 12px 28px rgba(11,35,66,.34),inset 0 1px 0 rgba(255,255,255,.28)}
 .registration-bell:active{transform:scale(.96)}
-.registration-bell svg{width:23px;height:23px;display:block;filter:drop-shadow(0 2px 3px #0004)}
-.registration-unread-badge{position:absolute;right:-7px;top:-7px;min-width:21px;height:21px;padding:0 5px;border-radius:20px;background:linear-gradient(145deg,#ff5368,#d7193f);color:#fff;border:2px solid #fff;font-size:10px;font-weight:950;display:grid;place-items:center;box-shadow:0 3px 9px #a9122f55;line-height:1}
-.registration-unread-badge[hidden]{display:none}
-.registration-unread-badge.is-live{animation:bhAdminBellArrive .72s cubic-bezier(.2,.8,.2,1)}
-@keyframes bhAdminBellArrive{0%{transform:scale(.65);filter:brightness(1)}45%{transform:scale(1.28);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
-.registration-notif-panel{position:absolute;right:0;top:50px;width:min(360px,calc(100vw - 28px));max-height:440px;overflow:hidden;background:#fff;border:1px solid #dfe7f1;border-radius:17px;box-shadow:0 18px 50px #07172f2b;z-index:100}
-.registration-notif-panel[hidden]{display:none}
-.registration-notif-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border-bottom:1px solid #edf1f6;background:linear-gradient(120deg,#f8fbff,#fff)}
-.registration-notif-head strong{display:block;color:#102b50;font-size:13px}
-.registration-notif-head small{display:block;color:#8492a5;font-size:10px;margin-top:4px}
-.registration-notif-head button{border:0;background:transparent;color:#1769c2;font-size:10px;font-weight:800;white-space:nowrap}
-.registration-notif-list{max-height:355px;overflow:auto;padding:7px}
-.registration-notif-item{display:flex;gap:10px;padding:11px;border-radius:11px;border-bottom:1px solid #f0f3f7}
-.registration-notif-item.unread{background:#f0f6ff}
-.registration-notif-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,#102b50,#2879d4);color:#fff;font-weight:900}
-.registration-notif-item strong{display:block;font-size:11px;color:#1b3554}
-.registration-notif-item small{display:block;font-size:10px;color:#8190a5;margin-top:4px;line-height:1.45}
-@media(max-width:520px){.registration-notif-panel{right:-94px}.registration-bell{width:42px;height:42px}}
+.registration-bell.is-open{border-color:#f0d99e;box-shadow:0 0 0 3px rgba(216,189,121,.22),0 12px 28px rgba(11,35,66,.3)}
+.registration-bell.is-ringing{animation:bhBellRing .7s ease}
+.registration-bell svg{width:24px;height:24px;display:block;filter:drop-shadow(0 2px 3px #0004)}
+.registration-unread-badge{position:absolute;right:-7px;top:-7px;min-width:22px;height:22px;padding:0 6px;border-radius:20px;background:linear-gradient(145deg,#ff5368,#d7193f);color:#fff;border:2px solid #fff;font-size:10px;font-weight:950;display:grid;place-items:center;box-shadow:0 3px 10px rgba(169,18,47,.4);line-height:1;z-index:2}
+.registration-unread-badge[hidden]{display:none!important}
+.registration-unread-badge.is-live{animation:bhAdminBellArrive .65s cubic-bezier(.2,.8,.2,1)}
+@keyframes bhAdminBellArrive{0%{transform:scale(.55)}45%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes bhBellRing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+.registration-notif-panel{position:fixed;right:24px;top:86px;width:min(420px,calc(100vw - 20px));max-height:min(72vh,560px);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(165deg,#ffffff 0%,#f4f8ff 48%,#fff9f0 100%);border:1px solid rgba(216,189,121,.55);border-radius:22px;box-shadow:0 24px 60px rgba(7,23,47,.28),0 0 0 1px rgba(255,255,255,.5) inset;z-index:2147483000;opacity:0;transform:translateY(-10px) scale(.97);transform-origin:top center;pointer-events:none;transition:opacity .18s cubic-bezier(.2,.8,.2,1),transform .18s cubic-bezier(.2,.8,.2,1)}
+.registration-notif-panel.is-open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.registration-notif-panel[hidden]{display:none!important}
+.registration-notif-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 16px 12px;border-bottom:1px solid rgba(220,229,240,.9);background:linear-gradient(115deg,#07172f 0%,#12365e 50%,#0d5a66 100%);color:#fff}
+.registration-notif-head-main{min-width:0}
+.registration-notif-live{display:inline-flex;align-items:center;gap:6px;margin-bottom:7px;padding:4px 9px;border-radius:999px;background:rgba(16,185,129,.18);border:1px solid rgba(52,211,153,.45);color:#a7f3d0;font-size:9px;font-weight:900;letter-spacing:1.2px}
+.registration-notif-live i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.25);animation:bhLiveDot 1.4s ease-in-out infinite}
+@keyframes bhLiveDot{0%,100%{opacity:1}50%{opacity:.45}}
+.registration-notif-head strong{display:block;color:#fff;font-size:15px;font-weight:850;letter-spacing:-.2px}
+.registration-notif-head small{display:block;color:#c5d6ea;font-size:11px;margin-top:4px;line-height:1.4}
+.registration-notif-head-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.registration-notif-head-actions button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#f5e7c0;border-radius:10px;padding:8px 10px;font-size:10px;font-weight:850;cursor:pointer;white-space:nowrap;transition:background .15s ease}
+.registration-notif-head-actions button:hover{background:rgba(255,255,255,.18)}
+.registration-notif-filters{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(180deg,#f7faff,#eef4fb);border-bottom:1px solid #e6edf5}
+.registration-notif-filters::-webkit-scrollbar{display:none}
+.registration-notif-filter{flex:0 0 auto;border:1px solid #d7e2f0;background:#fff;color:#35506f;padding:7px 11px;border-radius:999px;font-size:10px;font-weight:850;cursor:pointer;transition:all .15s ease}
+.registration-notif-filter:hover{border-color:#c8ad6c}
+.registration-notif-filter.active{background:linear-gradient(120deg,#102b50,#1769e0);color:#fff;border-color:#1769e0;box-shadow:0 4px 12px rgba(23,105,224,.22)}
+.registration-notif-list{flex:1;min-height:180px;max-height:min(48vh,360px);overflow:auto;padding:10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.registration-notif-item{display:flex;gap:11px;align-items:flex-start;width:100%;padding:12px;margin-bottom:8px;border:1px solid #e4ecf6;border-radius:14px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 4px 12px rgba(15,41,82,.04);text-align:left;cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.registration-notif-item:hover{transform:translateY(-1px);border-color:#d8bd79;box-shadow:0 8px 18px rgba(15,41,82,.08)}
+.registration-notif-item.unread{background:linear-gradient(145deg,#f0f7ff,#e8f4ff);border-color:#b7d4f5;box-shadow:0 6px 16px rgba(23,105,224,.08)}
+.registration-notif-item.kind-payment{border-left:4px solid #10b981}
+.registration-notif-item.kind-support{border-left:4px solid #7c3aed}
+.registration-notif-item.kind-member{border-left:4px solid #1769e0}
+.registration-notif-item.kind-task{border-left:4px solid #f59e0b}
+.registration-notif-item.kind-complaint{border-left:4px solid #e11d48}
+.registration-notif-item.kind-name,.registration-notif-item.kind-phone{border-left:4px solid #0ea5e9}
+.registration-notif-item.kind-withdrawal-reset{border-left:4px solid #c33c4b}
+.registration-notif-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#102b50,#2879d4);color:#fff;font-weight:900;font-size:15px;box-shadow:0 4px 10px rgba(16,43,80,.15)}
+.registration-notif-item.kind-payment .registration-notif-avatar{background:linear-gradient(145deg,#047857,#10b981)}
+.registration-notif-item.kind-support .registration-notif-avatar{background:linear-gradient(145deg,#5b21b6,#8b5cf6)}
+.registration-notif-item.kind-task .registration-notif-avatar{background:linear-gradient(145deg,#b45309,#f59e0b)}
+.registration-notif-item.kind-complaint .registration-notif-avatar{background:linear-gradient(145deg,#9f1239,#e11d48)}
+.registration-notif-item strong{display:block;font-size:12px;color:#132b4a;font-weight:800}
+.registration-notif-item small{display:block;font-size:10px;color:#6b7c93;margin-top:4px;line-height:1.45}
+.registration-notif-item .notif-new-pill{display:inline-flex;margin-left:6px;padding:2px 7px;border-radius:999px;background:linear-gradient(120deg,#ff5368,#d7193f);color:#fff;font-size:8px;font-weight:900;letter-spacing:.4px;vertical-align:middle}
+.registration-notif-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-top:1px solid #e6edf5;background:linear-gradient(180deg,#f8faff,#eef4fb)}
+.registration-notif-foot span{font-size:10px;color:#7b8ba1;font-weight:650}
+.registration-notif-foot button{border:1px solid #d5e0ee;background:#fff;color:#35506f;border-radius:10px;padding:8px 12px;font-size:10px;font-weight:850;cursor:pointer}
+@media(max-width:760px){
+ /* Center notification panel on screen */
+ .registration-notif-panel{
+  position:fixed !important;
+  left:50% !important;
+  right:auto !important;
+  top:max(12px, env(safe-area-inset-top, 0px) + 10px) !important;
+  width:min(94vw, 400px) !important;
+  max-width:calc(100vw - 16px) !important;
+  max-height:min(78vh, 620px) !important;
+  transform:translateX(-50%) translateY(-8px) scale(.98) !important;
+  transform-origin:top center !important;
+  border-radius:18px !important;
+  z-index:2147483000 !important;
+ }
+ .registration-notif-panel.is-open{
+  transform:translateX(-50%) translateY(0) scale(1) !important;
+ }
+ .registration-bell{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .registration-bell.is-ringing,.registration-unread-badge.is-live,.registration-notif-live i{animation:none!important}
+ .registration-notif-panel{transition:none!important}
+}
 
 /* Full-screen image viewer for member photos and community receipt images. */
 .bh-image-viewer{position:fixed;inset:0;z-index:10060;display:none;flex-direction:column;background:rgba(4,13,27,.97);color:#fff}
@@ -808,7 +875,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:760px){
   .sidebar{
     position:sticky;
+    /* Reset the desktop fixed-position inset:0 auto 0 0.
+       Keeping its bottom inset on mobile stretches the sticky header
+       toward the viewport bottom and creates a large blank region. */
+    inset:auto;
     top:0;
+    bottom:auto;
+    height:auto;
+    min-height:0;
+    align-self:start;
     z-index:100;
     width:100%;
     min-height:0;
@@ -1466,7 +1541,83 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
 </style>
 <style id="bhTaskManagerStyles">
 #bhTaskAssignModal{display:none;position:fixed;inset:0;z-index:99999}.bh-task-modal-backdrop{position:absolute;inset:0;background:rgba(2,10,24,.78);display:flex;align-items:center;justify-content:center;padding:18px}.bh-task-modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#071b32;color:#eef5ff;border:1px solid rgba(65,205,220,.35);border-radius:18px;padding:22px;box-shadow:0 20px 70px #0009}.bh-task-modal h3{color:#e3c36e;margin:0 0 8px}.bh-task-modal p{color:#b9c9d9;font-size:13px;line-height:1.5}.bh-task-modal label{display:block;margin:14px 0 6px;font-size:10px;font-weight:800;letter-spacing:.8px;color:#d8bd72}.bh-task-modal input,.bh-task-modal select,.bh-task-modal textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:9px;border:1px solid #38536d;background:#102b46;color:white}.bh-task-modal-note{padding:10px;background:#102b46;border-radius:9px}.bh-task-modal [hidden]{display:none!important}
-</style></head>
+</style>
+<style id="bh-mobile-overview-spacing-final">
+/* Keep the overview hero directly beneath the page heading on phones.
+   Explicitly remove inherited desktop/sidebar spacing and any empty viewport-height
+   reservation from the overview section. */
+@media (max-width:760px){
+  .main{
+    display:block !important;
+    margin:0 !important;
+    padding:10px 10px 28px !important;
+    min-height:0 !important;
+    height:auto !important;
+  }
+  .topbar{
+    display:flex !important;
+    margin:0 0 12px !important;
+    padding:0 0 10px !important;
+    min-height:0 !important;
+    height:auto !important;
+  }
+  #overview.page,
+  #overview.page.active{
+    display:block !important;
+    position:relative !important;
+    margin:0 !important;
+    padding:0 !important;
+    min-height:0 !important;
+    height:auto !important;
+    transform:none;
+  }
+  #overview > .hero{
+    display:block !important;
+    margin:0 0 16px !important;
+    position:relative !important;
+    top:auto !important;
+  }
+}
+</style>
+
+
+<style id="bh-mobile-layout-flow-hard-fix">
+/* Final mobile layout correction: remove the sticky sidebar from normal-flow
+   sizing so it cannot reserve an oversized vertical area above the main content. */
+@media (max-width:760px){
+  html, body { width:100% !important; min-height:100% !important; overflow-x:hidden !important; }
+  #app.app { display:block !important; width:100% !important; min-height:0 !important; height:auto !important; }
+  #app > .sidebar {
+    position:relative !important; inset:auto !important; top:auto !important; bottom:auto !important;
+    display:block !important; width:100% !important; height:auto !important; min-height:0 !important;
+    max-height:none !important; margin:0 !important; transform:none !important;
+    align-self:auto !important; overflow:visible !important;
+  }
+  #app > main.main {
+    display:block !important; position:relative !important; float:none !important;
+    clear:both !important; width:100% !important; max-width:none !important;
+    height:auto !important; min-height:0 !important; margin:0 !important;
+    padding:8px 10px 28px !important; top:auto !important; transform:none !important;
+  }
+  #app > main.main > .topbar {
+    display:flex !important; position:relative !important; float:none !important;
+    width:100% !important; height:auto !important; min-height:0 !important;
+    margin:0 0 10px !important; padding:0 0 8px !important;
+  }
+  #app > main.main > #overview.page,
+  #app > main.main > #overview.page.active {
+    display:block !important; position:relative !important; float:none !important;
+    width:100% !important; height:auto !important; min-height:0 !important;
+    margin:0 !important; padding:0 !important; top:auto !important; transform:none !important;
+  }
+  #app > main.main > #overview > .hero {
+    position:relative !important; display:block !important;
+    width:100% !important; margin:0 0 16px !important; top:auto !important;
+  }
+}
+</style>
+
+</head>
 <body>
 <div id="luxToast" class="lux-toast" role="status" aria-live="polite"><span class="lux-toast-dot"></span><span id="luxToastText"></span></div>
 <div id="luxSelectMenu" class="lux-select-menu" role="listbox"></div>
@@ -1508,8 +1659,32 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
 </div>
 <div class="app" id="app" hidden>
 <aside class="sidebar">
- <div class="brand"><div class="brand-mark">BH</div><div><h1>BLUE HORIZON AI</h1><p>CEO COMMAND CENTER</p></div><button type="button" class="top-logout-btn" id="topLogoutButton" title="Log Out">↪ Out</button></div>
- <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="adminNavigation">☰</button>
+ <div class="brand"><div class="brand-mark">BH</div><div><h1>BLUE HORIZON AI</h1><p>CEO COMMAND CENTER</p></div><button type="button" class="top-logout-btn" id="topLogoutButton" title="Log Out">↪ Out</button><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="Member activity notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="currentColor"/><path d="M9.5 20a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden>
+  <div class="registration-notif-head">
+   <div class="registration-notif-head-main">
+    <div class="registration-notif-live"><i></i><span id="registrationNotifLiveLabel">LIVE</span></div>
+    <strong>Member Activity</strong>
+    <small id="registrationNotifSummary">Registrations, payments, support and profile requests</small>
+   </div>
+   <div class="registration-notif-head-actions">
+    <button type="button" id="registrationNotifRefresh" title="Refresh now">↻</button>
+    <button type="button" id="markRegistrationsRead">Mark all read</button>
+   </div>
+  </div>
+  <div class="registration-notif-filters" id="registrationNotifFilters" role="tablist">
+   <button type="button" class="registration-notif-filter active" data-notif-filter="all">All</button>
+   <button type="button" class="registration-notif-filter" data-notif-filter="unread">Unread</button>
+   <button type="button" class="registration-notif-filter" data-notif-filter="payment">Payments</button>
+   <button type="button" class="registration-notif-filter" data-notif-filter="support">Support</button>
+   <button type="button" class="registration-notif-filter" data-notif-filter="member">Members</button>
+   <button type="button" class="registration-notif-filter" data-notif-filter="task">Tasks</button>
+  </div>
+  <div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading activity…</div></div>
+  <div class="registration-notif-foot">
+   <span id="registrationNotifFootHint">Tap an item to open it</span>
+   <button type="button" id="registrationNotifClose">Close</button>
+  </div>
+ </div></div><button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="adminNavigation">☰</button></div>
  <div class="nav-label">MANAGEMENT WORKSPACE</div>
  <nav class="nav" id="adminNavigation" aria-label="CEO dashboard sections">
   <button data-page="notifications"><span class="ico">🔔</span>Announcements</button>
@@ -1537,7 +1712,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
  <div class="sidebar-bottom"><div class="role-chip">SIGNED IN AS<br><strong id="roleName">Management</strong><br><span id="adminEmail"></span></div><button class="logout" id="logoutButton">↪ Log Out</button></div>
 </aside>
 <main class="main">
- <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="bh-live-clock" id="adminLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div><div class="registration-notif-wrap"><button type="button" class="registration-bell" id="registrationBell" aria-label="Member activity notifications" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" fill="currentColor"/><path d="M9.5 20a2.7 2.7 0 0 0 5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="registrationUnreadBadge" class="registration-unread-badge" hidden>0</span></button><div class="registration-notif-panel" id="registrationNotifPanel" hidden><div class="registration-notif-head"><div><strong>Member Activity</strong><small id="registrationNotifSummary">Registrations, complaints, payments and profile requests</small></div><button type="button" id="markRegistrationsRead">Mark all read</button></div><div id="registrationNotifList" class="registration-notif-list"><div class="empty">Loading registrations...</div></div></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
+ <header class="topbar"><div><h2 id="topTitle">Administrator Overview</h2><p>Blue Horizon AI · Connecting Markets. Delivering Trust.</p></div><div class="top-actions"><div class="bh-live-clock" id="adminLiveClock" aria-label="Current Ethiopia time"><span class="bh-clock-label">ETHIOPIA TIME</span><strong class="bh-clock-time">--:--:--</strong><span class="bh-clock-date">---</span></div></div><button class="icon-btn" id="refreshAll">↻ Refresh</button><div class="admin-chip"><div class="avatar">BH</div><span>Authorized Admin</span></div></div></header>
 
  <section class="page active" id="overview">
   <div class="hero"><div class="kicker">✦ BLUE HORIZON AI · MANAGEMENT PORTAL</div><h1>Administration Command Center</h1><p>Monitor member accounts, review payment requests, manage VIP levels and tasks, and respond to member concerns from one secure workspace.</p><div class="hero-foot"><span>SECURE OPERATIONS</span><span>ACCOUNTABILITY · TRANSPARENCY</span></div></div>
@@ -2071,7 +2246,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
     <div class="field"><label>AVAILABLE DAYS</label><div class="schedule-days" style="display:flex;gap:10px;flex-wrap:wrap">
      <label><input type="checkbox" name="taskScheduleDay" value="1" checked> Monday</label><label><input type="checkbox" name="taskScheduleDay" value="2" checked> Tuesday</label><label><input type="checkbox" name="taskScheduleDay" value="3" checked> Wednesday</label><label><input type="checkbox" name="taskScheduleDay" value="4" checked> Thursday</label><label><input type="checkbox" name="taskScheduleDay" value="5" checked> Friday</label><label><input type="checkbox" name="taskScheduleDay" value="6"> Saturday</label><label><input type="checkbox" name="taskScheduleDay" value="7"> Sunday</label>
     </div></div>
-    <div class="split-form"><div class="field"><label for="taskScheduleStart">OPENING TIME (ETHIOPIA)</label><input id="taskScheduleStart" type="time" value="03:00" required></div><div class="field"><label for="taskScheduleEnd">CLOSING TIME (ETHIOPIA)</label><input id="taskScheduleEnd" type="time" value="22:00" required></div></div>
+    <div class="split-form"><div class="field"><label for="taskScheduleStart">OPENING TIME (ETHIOPIA)</label><input id="taskScheduleStart" type="time" value="09:00" required></div><div class="field"><label for="taskScheduleEnd">CLOSING TIME (ETHIOPIA)</label><input id="taskScheduleEnd" type="time" value="22:00" required></div></div>
     <button class="btn gold" type="submit">SAVE TASK SCHEDULE</button><div class="feedback" id="taskScheduleFeedback" role="status"></div>
    </form>
   </div>
@@ -2126,6 +2301,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
   <div class="page-head"><div><h1>Payment Review Center</h1><p>Review deposits and withdrawals. Approve or reject requests with a written management note.</p></div><button class="btn secondary" id="reloadPayments">↻ REFRESH</button></div>
   <div class="notice warn">Approval changes the request status in the database. It does not initiate a bank transfer. Verify the actual transfer independently before marking a withdrawal as approved.</div>
   <style>
+   #payments .bh-payment-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:7px;border:1px solid #d7e1ef;border-radius:16px;background:linear-gradient(135deg,#f5f8fd,#edf3fb);margin:14px 0 12px;box-shadow:0 8px 22px rgba(13,39,73,.07)}
+   #payments .bh-payment-switch button{border:1px solid transparent;border-radius:12px;padding:13px 10px;background:transparent;color:#52647d;font-weight:850;letter-spacing:.7px;cursor:pointer;transition:.2s}
+   #payments .bh-payment-switch button.active[data-payment-type=deposit]{background:linear-gradient(135deg,#0c315c,#1766a8);color:#fff;box-shadow:0 5px 14px #123c6833}
+   #payments .bh-payment-switch button.active[data-payment-type=withdrawal]{background:linear-gradient(135deg,#8b641e,#d2a84f);color:#fff;box-shadow:0 5px 14px #9b772b33}
+   #payments .bh-payment-switch button:not(.active):hover{background:#fff}
    #payments .bh-payment-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
    #payments .bh-payment-shortcut{display:flex;align-items:center;gap:11px;min-width:0;padding:14px;border:1px solid rgba(76,145,230,.28);border-radius:14px;background:linear-gradient(145deg,rgba(12,34,66,.96),rgba(20,55,96,.92));color:#eef5ff;text-decoration:none;box-shadow:0 7px 20px rgba(7,24,49,.10);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
    #payments .bh-payment-shortcut:hover{transform:translateY(-2px);border-color:#55a5ff;box-shadow:0 10px 24px rgba(30,100,190,.18)}
@@ -2141,6 +2321,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
    #bhWithdrawalResetBack{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:9px 14px;border:1px solid rgba(131,193,255,.38);border-radius:10px;background:rgba(77,157,255,.13);color:#d9ecff;font-size:13px;font-weight:600;cursor:pointer}
    @media(max-width:520px){#payments .bh-payment-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#payments .bh-payment-shortcut{align-items:flex-start;flex-direction:column;padding:11px;gap:8px}#payments .bh-payment-shortcut .bh-shortcut-arrow{display:none}#payments .bh-payment-shortcut strong{font-size:12px}#payments .bh-payment-shortcut small{font-size:10px}}
   </style>
+  <div class="bh-payment-switch" role="tablist" aria-label="Choose payment request type"><button type="button" class="active" data-payment-type="deposit" role="tab" aria-selected="true">⬇ DEPOSIT</button><button type="button" data-payment-type="withdrawal" role="tab" aria-selected="false">⬆ WITHDRAWAL</button></div>
   <div class="panel" id="bhPaymentRequestsPanel"><div class="toolbar"><input class="search" id="paymentSearch" placeholder="Search member name, phone number, ID, request type or transaction code" autocomplete="off"><select class="search" id="paymentFilter"><option value="">All statuses</option><option>PENDING</option><option>APPROVED</option><option>REJECTED</option></select></div><div id="paymentsList" class="loading">Loading payment requests...</div></div>
  </section>
 
@@ -2282,6 +2463,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
      <div class="field"><label for="limitMinDeposit">MINIMUM DEPOSIT (ETB)</label><input id="limitMinDeposit" type="number" min="0" step="0.01" value="500" required></div>
      <div class="field"><label for="limitMinWithdrawal">DEFAULT MINIMUM WITHDRAWAL (ETB)</label><input id="limitMinWithdrawal" type="number" min="0" step="0.01" value="400" required><small class="sub">Used for levels without a separate minimum.</small></div>
      <div class="field"><label for="limitDailyWithdrawal">MAXIMUM DAILY WITHDRAWAL (ETB)</label><input id="limitDailyWithdrawal" type="number" min="0" step="0.01" value="11250" required></div>
+     <div class="field"><label for="limitDailyWithdrawalCount">MAXIMUM WITHDRAWAL REQUESTS PER MEMBER / DAY</label><input id="limitDailyWithdrawalCount" type="number" min="1" max="50" step="1" value="1" required><small class="sub">Set 1 for once daily, 2 for twice daily, or enter 3–50 for more. Applies per member using Ethiopia calendar days.</small></div>
      <div class="field"><label for="limitWithdrawalTime">WITHDRAWAL PROCESSING TIME</label><input id="limitWithdrawalTime" type="text" maxlength="80" value="1–24 Hours" placeholder="e.g. 30 minutes–24 hours" required></div>
     </div>
     <div class="divider" style="height:1px;background:#e8edf4;margin:18px 0"></div>
@@ -2470,7 +2652,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
  </section>
 
  <section class="page" id="earnings">
-  <div class="page-head"><div><h1>Member Earnings & Income Sources</h1><p>Trace each credited amount to its referral deposit or approved task. Figures are read from the existing credit ledgers.</p></div><button type="button" class="btn secondary" id="earningsRefresh">↻ REFRESH EARNINGS</button></div>
+  <div class="page-head"><div><h1>Member Earnings & Income Sources</h1><p>Trace cumulative credited earnings and approved withdrawal payouts from the connected earning and payment ledgers.</p></div><button type="button" class="btn secondary" id="earningsRefresh">↻ REFRESH EARNINGS</button></div>
   <div class="grid">
    <div class="stat"><div class="stat-top">INVITATION REWARDS</div><div class="stat-value" id="earnReferralTotal">—</div><div class="stat-note" id="earnReferralCount">Credited referral records</div></div>
    <div class="stat"><div class="stat-top">TASK EARNINGS</div><div class="stat-value" id="earnTaskTotal">—</div><div class="stat-note" id="earnTaskCount">Applied task-income credits</div></div>
@@ -2478,6 +2660,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
    <div class="stat"><div class="stat-top">MEMBERS WITH EARNINGS</div><div class="stat-value" id="earnMemberCount">—</div><div class="stat-note">Unique earning members</div></div>
   </div>
   <div class="mere-notif"><div class="mere-notif-left"><span class="mere-notif-dot"></span><span><strong>Ledger note:</strong> Referral rewards shown here have already been credited. This page is a report only; it does not approve, reject, remove, or reverse payments.</span></div></div>
+  <div class="panel" id="lifetimeEarningsLookupPanel"><div class="panel-head"><div><h3>✦ Member Lifetime Earnings History</h3><p class="sub">Search every registered member by name, phone, or Member ID. Open a member to review their registration date and credited earning timeline.</p></div><span class="bh-admin-bonus-pill">LIFETIME VIEW</span></div><input class="search" id="lifetimeMemberSearch" placeholder="Search full name, phone number, or Member ID"><div class="sub" id="lifetimeMemberCount" style="margin:8px 0 12px">Registered member directory will load with the earnings report.</div><div id="lifetimeMemberResults" class="loading">Loading registered members...</div><div id="lifetimeMemberDetail" style="margin-top:16px" hidden></div></div>
   <div class="panel"><div class="panel-head"><div><h3>Earnings by Member</h3><p class="sub">Separate referral and task totals for each earner.</p></div></div><input class="search" id="earnMemberSearch" placeholder="Search member name or ID"><div id="earnMemberTable" class="loading">Load the earnings report to view member totals.</div></div>
   <div class="panel"><div class="panel-head"><div><h3>Invitation / Referral Rewards</h3><p class="sub">Who earned the reward, which invited member triggered it, their level, amount, and credited date.</p></div></div><input class="search" id="earnReferralSearch" placeholder="Search earner, invited member, or tier"><div id="earnReferralTable" class="loading">Referral reward records will appear here.</div></div>
   <div class="panel"><div class="panel-head"><div><h3>Task Earnings</h3><p class="sub">Member, task title, credited membership level, amount, and credit date.</p></div></div><input class="search" id="earnTaskSearch" placeholder="Search member, task, or level"><div id="earnTaskTable" class="loading">Applied task-income records will appear here.</div></div>
@@ -2550,11 +2733,51 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
     <div id="supportAdminTyping" class="support-typing-indicator" aria-live="polite"></div>
     <form id="supportAdminReplyForm" class="support-chat-composer">
      <textarea id="supportAdminReplyText" maxlength="4000" rows="2" placeholder="Write your reply…" disabled required></textarea>
-     <div class="support-composer-actions"><label class="support-attach-label">📎 Attach screenshot<input id="supportAdminAttachment" type="file" accept="image/*" hidden disabled></label><span id="supportAdminAttachmentName" class="support-attachment-name"></span><button class="btn" id="supportAdminSend" type="submit" disabled>SEND REPLY</button></div>
+     <div class="support-composer-actions">
+      <button type="button" class="btn secondary" id="supportSavedMessagesBtn" title="Open saved replies">📋 SAVED MESSAGES</button>
+      <label class="support-attach-label">📎 Attach screenshots<input id="supportAdminAttachment" type="file" accept="image/*" multiple hidden disabled></label>
+      <span id="supportAdminAttachmentName" class="support-attachment-name"></span>
+      <button class="btn" id="supportAdminSend" type="submit" disabled>SEND REPLY</button>
+     </div>
     </form>
     <div class="feedback" id="supportAdminFeedback" role="status"></div>
    </div>
   </div>
+
+<!-- Saved Messages modal for Live Customer Support -->
+<div class="bh-saved-msg-backdrop" id="bhSavedMessagesModal" role="dialog" aria-modal="true" aria-labelledby="bhSavedMsgTitle" hidden>
+ <div class="bh-saved-msg-panel">
+  <div class="bh-saved-msg-head">
+   <div>
+    <div class="bh-saved-msg-kicker">BLUE HORIZON AI · SUPPORT</div>
+    <h3 id="bhSavedMsgTitle">Saved Messages</h3>
+    <p>Tap a message to send it. Use Add or Edit to change replies in any category.</p>
+   </div>
+   <button type="button" class="bh-saved-msg-close" id="bhSavedMsgClose" aria-label="Close">✕</button>
+  </div>
+  <div class="bh-saved-msg-cats" id="bhSavedMsgCats" role="tablist"></div>
+  <div class="bh-saved-msg-list" id="bhSavedMsgList"></div>
+  <div class="bh-saved-msg-editor" id="bhSavedMsgEditor" hidden>
+   <div class="bh-saved-msg-editor-title" id="bhSavedMsgEditorHeading">Add message</div>
+   <label for="bhSavedMsgEditTitle">TITLE</label>
+   <input id="bhSavedMsgEditTitle" type="text" maxlength="80" placeholder="Short label for this reply">
+   <label for="bhSavedMsgEditBody">MESSAGE</label>
+   <textarea id="bhSavedMsgEditBody" maxlength="4000" rows="5" placeholder="Write the reply that will be sent to members…"></textarea>
+   <div class="bh-saved-msg-editor-actions">
+    <button type="button" class="btn secondary" id="bhSavedMsgEditCancel">CANCEL</button>
+    <button type="button" class="btn gold" id="bhSavedMsgEditSave">SAVE MESSAGE</button>
+   </div>
+  </div>
+  <div class="bh-saved-msg-foot">
+   <div class="bh-saved-msg-foot-left">
+    <button type="button" class="btn secondary" id="bhSavedMsgAddBtn">＋ ADD MESSAGE</button>
+    <button type="button" class="btn secondary" id="bhSavedMsgResetCat" title="Restore default messages for this category">↺ DEFAULTS</button>
+   </div>
+   <span class="bh-saved-msg-hint" id="bhSavedMsgHint">Choose a category · tap to send · edit or add anytime</span>
+  </div>
+ </div>
+</div>
+
  </section>
 
 <div class="footer">© 2026 Blue Horizon AI Company · Secure Administration Workspace</div>
@@ -2565,7 +2788,7 @@ const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
 const PROFILE_PHOTO_BUCKET="member-profile-photos";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let earningsReport=null, earningsLoading=false;
+let earningsReport=null, earningsLoading=false, lifetimeMembers=[], lifetimeWithdrawals=[], lifetimeCheckinClaims=[], lifetimeSelectedMemberId="";
 let currentUser=null, memberRows=[], memberPurchasedLevels=new Map(), paymentRows=[], complaintRows=[], taskRows=[], bankRows=[], submissionRows=[], bannedAccountRows=[], notificationRows=[], memberNotificationRows=[], activeSubmissionFilter="", activeNotifFilter="", activeMemberNotifFilter="", memberNotifTargetMode="ALL", toastTimer=null, modalResolver=null, activeSelectEl=null, activeTriggerEl=null;
 // Task-credit view caches: filters reuse resolved membership data and proof URLs instead of refetching on every tap.
 const submissionLevelLookupCache=new Map(), submissionProofUrlCache=new Map();
@@ -2589,87 +2812,160 @@ const REG_READ_KEY="bhai_admin_registration_reads_v1";
 let registrationRealtimeChannel=null,adminNotifRows=[],adminNotifPollTimer=null,adminNotifPollInFlight=false;
 let lastRenderedAdminUnreadCount=null;
 let adminNotifRefreshTimer=null,adminPaymentRefreshTimer=null,adminTaskRefreshTimer=null;
+let adminNotifLoadInFlight=null,adminNotifListSignature="";
+let adminNotifRaf=null;
 const ADMIN_NOTIF_READ_KEY="bhai_admin_activity_reads_v1";
 function getRegistrationReads(){try{return new Set(JSON.parse(localStorage.getItem(ADMIN_NOTIF_READ_KEY)||"[]").map(String));}catch(_e){return new Set();}}
 function saveRegistrationReads(ids){try{localStorage.setItem(ADMIN_NOTIF_READ_KEY,JSON.stringify(Array.from(ids)));}catch(_e){}}
 function registrationDate(m){return m.created_at||m.createdAt||m.registered_at||null;}
 function adminNotifMember(uid){return memberRows.find(m=>String(m.id)===String(uid))||{};}
+function scheduleAdminNotifPaint(){
+ if(adminNotifRaf)return;
+ adminNotifRaf=requestAnimationFrame(()=>{
+  adminNotifRaf=null;
+  renderRegistrationNotifications();
+ });
+}
 function renderRegistrationNotifications(){
  const list=$("registrationNotifList"),badge=$("registrationUnreadBadge");if(!list||!badge)return;
- const reads=getRegistrationReads(),rows=[...adminNotifRows].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
- const unread=rows.filter(n=>!reads.has(n.key));
- badge.textContent=unread.length>99?"99+":String(unread.length);badge.hidden=unread.length===0;
- if(lastRenderedAdminUnreadCount!==null&&unread.length>lastRenderedAdminUnreadCount){
-  badge.classList.remove("is-live");
-  requestAnimationFrame(()=>{badge.classList.add("is-live");});
- }
- lastRenderedAdminUnreadCount=unread.length;
- $("registrationNotifSummary").textContent=unread.length?unread.length+" unread · "+rows.length+" recent activities":"All caught up · "+rows.length+" recent activities";
- list.innerHTML=rows.length?rows.slice(0,150).map(n=>{
-  const fresh=!reads.has(n.key);
-  return '<button type="button" class="registration-notif-item '+(fresh?"unread":"")+'" data-admin-notif-key="'+esc(n.key)+'" data-admin-notif-page="'+esc(n.page)+'" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer"><span class="registration-notif-avatar">'+esc(n.icon)+'</span><span style="display:block;min-width:0;flex:1"><strong>'+esc(n.title)+(fresh?' · NEW':'')+'</strong><small>'+esc(n.detail)+'<br>'+esc(dateFmt(n.created_at))+'</small></span></button>';
- }).join(""):'<div class="empty">No recent member activity found.</div>';
-}
-function markRegistrationNotificationsRead(){const reads=getRegistrationReads();adminNotifRows.forEach(n=>reads.add(n.key));saveRegistrationReads(reads);renderRegistrationNotifications();}
-async function loadAdminActivityNotifications(){
- const queries=[
-  {table:"payment_requests",kind:"payment",page:"payments",label:"Payment submission",select:"id,user_id,member_id,request_type,amount,status,created_at"},
-  {table:"member_complaints",kind:"complaint",page:"complaints",label:"New complaint",select:"id,user_id,subject,category,status,created_at"},
-  {table:"member_name_change_requests",kind:"name",page:"nameChanges",label:"Name change request",select:"id,user_id,current_name,requested_name,status,created_at"},
-  {table:"member_phone_change_requests",kind:"phone",page:"nameChanges",label:"Phone number change request",select:"id,user_id,current_phone,requested_phone,status,created_at",orderBy:"created_at"},
-  {table:"task_submissions",kind:"task",page:"submissions",label:"Task completion screenshot",select:"id,user_id,task_id,status,submitted_at",orderBy:"submitted_at"}
- ];
- const results=await Promise.all(queries.map(async q=>{try{const {data,error}=await supabaseClient.from(q.table).select(q.select).order(q.orderBy||"created_at",{ascending:false}).limit(100);if(error)throw error;return {q,rows:data||[]};}catch(error){console.warn("Admin notification source unavailable: "+q.table,error.message);return {q,rows:[]};}}));
- const rows=[];
- memberRows.filter(m=>registrationDate(m)).slice(0,100).forEach(m=>{
-  const uid=String(m.id),name=m["Full name"]||m.full_name||m.name||"New member",phone=m.phone||m.Phone||m.phone_number||"";
-  rows.push({key:"member:"+uid,kind:"member",page:"members",icon:"✦",title:name+" registered",detail:"New member registration completed"+(phone?" · "+phone:""),created_at:registrationDate(m)});
+ const reads=getRegistrationReads();
+ const filter=window.bhAdminNotifFilter||"all";
+ const rows=(adminNotifRows||[]).slice().sort((a,b)=>(b._ts||0)-(a._ts||0)||(String(b.created_at||"").localeCompare(String(a.created_at||""))));
+ const filtered=rows.filter(n=>{
+  if(filter==="all")return true;
+  if(filter==="unread")return !reads.has(n.key);
+  if(filter==="payment")return n.kind==="payment"||n.kind==="withdrawal-reset";
+  if(filter==="support")return n.kind==="support";
+  if(filter==="member")return n.kind==="member"||n.kind==="name"||n.kind==="phone";
+  if(filter==="task")return n.kind==="task";
+  return true;
  });
- results.forEach(({q,rows:records})=>records.forEach(r=>{
-  const uid=String(r.user_id||r.member_id||""),m=adminNotifMember(uid),name=m["Full name"]||m.full_name||m.name||"Member";
-  let detail=name;
-  if(q.kind==="payment")detail+=" · "+String(r.request_type||"Payment")+" · "+Number(r.amount||0).toLocaleString()+" ETB · "+String(r.status||"PENDING");
-  if(q.kind==="complaint")detail+=" · "+String(r.subject||r.category||"Complaint")+" · "+String(r.status||"OPEN");
-  if(q.kind==="name")detail+=" · "+String(r.current_name||"Current name")+" → "+String(r.requested_name||"Requested name")+" · "+String(r.status||"PENDING");
-  if(q.kind==="phone")detail+=" · "+String(r.current_phone||"Current phone")+" → "+String(r.requested_phone||"Requested phone")+" · "+String(r.status||"PENDING");
-  if(q.kind==="task")detail+=" · Task ID "+String(r.task_id||"—")+" · "+String(r.status||"PENDING");
-  const paymentType=String(r.request_type||"").toLowerCase();
-  const eventTitle=q.kind==="payment"?(paymentType.includes("deposit")?"Deposit submission":paymentType.includes("withdraw")?"Withdrawal submission":q.label):q.kind==="task"?"Task completion screenshot submitted":q.label;
-  const eventTime=r[q.orderBy||"created_at"]||r.created_at||null;
-  rows.push({key:q.kind+":"+String(r.id),kind:q.kind,page:q.page,icon:q.kind==="payment"?"◇":q.kind==="complaint"?"✉":q.kind==="name"?"✎":q.kind==="phone"?"☎":"📸",title:eventTitle,detail,created_at:eventTime});
- }));
+ const view=filtered.slice(0,120);
+ const unreadAll=rows.filter(n=>!reads.has(n.key));
+ const unreadCount=unreadAll.length;
+ const badgeText=unreadCount>99?"99+":String(unreadCount);
+ if(badge.textContent!==badgeText)badge.textContent=badgeText;
+ badge.hidden=unreadCount===0;
+ if(lastRenderedAdminUnreadCount!==null&&unreadCount>lastRenderedAdminUnreadCount){
+  badge.classList.remove("is-live");
+  void badge.offsetWidth;
+  badge.classList.add("is-live");
+  const bell=$("registrationBell");
+  if(bell){bell.classList.remove("is-ringing");void bell.offsetWidth;bell.classList.add("is-ringing");}
+ }
+ lastRenderedAdminUnreadCount=unreadCount;
+ const summary=$("registrationNotifSummary");
+ if(summary){
+  const next=unreadCount?unreadCount+" unread · "+rows.length+" recent":"All caught up · "+rows.length+" recent";
+  if(summary.textContent!==next)summary.textContent=next;
+ }
+ const foot=$("registrationNotifFootHint");
+ if(foot)foot.textContent=view.length?(filter==="all"?"Tap an item to open it":"Showing "+view.length+" · "+filter):"No items in this filter";
+ const signature=filter+"|"+view.map(n=>(reads.has(n.key)?"0":"1")+n.key).join("|");
+ if(signature===adminNotifListSignature&&list.childElementCount)return;
+ adminNotifListSignature=signature;
+ if(!view.length){
+  list.innerHTML='<div class="empty">'+(rows.length?"No matches in this filter.":"No recent member activity yet.")+'</div>';
+  return;
+ }
+ const frag=document.createDocumentFragment();
+ const tpl=document.createElement("template");
+ tpl.innerHTML=view.map(n=>{
+  const fresh=!reads.has(n.key);
+  const kind=String(n.kind||"member");
+  return '<button type="button" class="registration-notif-item kind-'+esc(kind)+(fresh?" unread":"")+'" data-admin-notif-key="'+esc(n.key)+'" data-admin-notif-page="'+esc(n.page||"")+'"><span class="registration-notif-avatar">'+esc(n.icon||"•")+'</span><span style="display:block;min-width:0;flex:1"><strong>'+esc(n.title)+(fresh?'<span class="notif-new-pill">NEW</span>':'')+'</strong><small>'+esc(n.detail||"")+'<br>'+esc(dateFmt(n.created_at))+'</small></span></button>';
+ }).join("");
+ while(tpl.content.firstChild)frag.appendChild(tpl.content.firstChild);
+ list.replaceChildren(frag);
+}
+function announceAdminNotification(n){
+ if(!n)return;
+ const title=n.title||"New activity";
+ const detail=(n.detail||"").slice(0,90);
+ if(typeof showToast==="function")showToast("🔔 "+title+(detail?" — "+detail:""),"success");
+ // Soft chime (Web Audio) — non-blocking, fails silently if blocked
  try{
-  const {data:resetRequests,error:resetError}=await supabaseClient.rpc("admin_list_withdrawal_password_resets");
-  if(resetError)throw resetError;
-  (Array.isArray(resetRequests)?resetRequests:[]).forEach(r=>{
-   const name=String(r.member_name||"Member"),phone=String(r.member_phone||"No phone");
-   const status=String(r.request_status||"PENDING").toUpperCase();
-   rows.push({key:"withdrawal-reset:"+String(r.request_id),kind:"withdrawal-reset",page:"payments",icon:"🔐",title:"Withdrawal password reset request",detail:name+" · "+phone+" · "+status,created_at:r.request_date||null});
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!window.__bhNotifAudioCtx)window.__bhNotifAudioCtx=new AC();
+  const ctx=window.__bhNotifAudioCtx;
+  if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+  const now=ctx.currentTime;
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="sine";o.frequency.setValueAtTime(880,now);o.frequency.exponentialRampToValueAtTime(1320,now+.08);
+  g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(0.06,now+.02);g.gain.exponentialRampToValueAtTime(0.0001,now+.22);
+  o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+.25);
+ }catch(_e){}
+}
+function markRegistrationNotificationsRead(){
+ const reads=getRegistrationReads();
+ (adminNotifRows||[]).forEach(n=>reads.add(n.key));
+ saveRegistrationReads(reads);
+ adminNotifListSignature="";
+ scheduleAdminNotifPaint();
+}
+async function loadAdminActivityNotifications(){
+ // Coalesce concurrent loads into one in-flight promise
+ if(adminNotifLoadInFlight)return adminNotifLoadInFlight;
+ adminNotifLoadInFlight=(async()=>{
+  const queries=[
+   {table:"payment_requests",kind:"payment",page:"payments",label:"Payment submission",select:"id,user_id,member_id,request_type,amount,status,created_at"},
+   {table:"member_complaints",kind:"complaint",page:"complaints",label:"New complaint",select:"id,user_id,subject,category,status,created_at"},
+   {table:"member_name_change_requests",kind:"name",page:"nameChanges",label:"Name change request",select:"id,user_id,current_name,requested_name,status,created_at"},
+   {table:"member_phone_change_requests",kind:"phone",page:"nameChanges",label:"Phone number change request",select:"id,user_id,current_phone,requested_phone,status,created_at",orderBy:"created_at"},
+   {table:"task_submissions",kind:"task",page:"submissions",label:"Task completion screenshot",select:"id,user_id,task_id,status,submitted_at",orderBy:"submitted_at"}
+  ];
+  // Parallel reads with tight limits — speed over volume
+  const results=await Promise.all(queries.map(async q=>{
+   try{
+    const {data,error}=await supabaseClient.from(q.table).select(q.select).order(q.orderBy||"created_at",{ascending:false}).limit(60);
+    if(error)throw error;
+    return {q,rows:data||[]};
+   }catch(error){
+    console.warn("Admin notification source unavailable: "+q.table,error.message);
+    return {q,rows:[]};
+   }
+  }));
+  const rows=[];
+  // Members already in memory — no extra network
+  (memberRows||[]).filter(m=>registrationDate(m)).slice(0,80).forEach(m=>{
+   const uid=String(m.id),name=m["Full name"]||m.full_name||m.name||"New member",phone=m.phone||m.Phone||m.phone_number||"";
+   const created=registrationDate(m);
+   rows.push({key:"member:"+uid,kind:"member",page:"members",icon:"✦",title:name+" registered",detail:"New member registration completed"+(phone?" · "+phone:""),created_at:created,_ts:Date.parse(created)||0});
   });
- }catch(error){console.warn("Withdrawal password reset notification source unavailable:",error.message)}
- try{
-  const {data:unreadSupport,error:supportError}=await supabaseClient.from("support_messages")
-   .select("id,conversation_id,body,created_at,is_read")
-   .eq("sender_role","member").eq("is_read",false).order("created_at",{ascending:false}).limit(150);
-  if(supportError)throw supportError;
-  const convIds=[...new Set((unreadSupport||[]).map(x=>x.conversation_id).filter(Boolean))];
-  let convMap=new Map();
-  if(convIds.length){
-   const {data:convRows}=await supabaseClient.from("support_conversations").select("id,member_id").in("id",convIds);
-   (convRows||[]).forEach(c=>convMap.set(c.id,c.member_id));
-  }
-  (unreadSupport||[]).forEach(msg=>{
-   const uid=String(convMap.get(msg.conversation_id)||""),m=adminNotifMember(uid);
-   const name=m["Full name"]||m.full_name||m.name||"Member";
-   rows.push({key:"support:"+String(msg.id),kind:"support",page:"liveSupport",icon:"✉",title:"New customer service message",detail:name+" · "+String(msg.body||"Attachment").slice(0,130),created_at:msg.created_at});
-  });
- }catch(error){console.warn("Customer service notification source unavailable:",error.message)}
-  adminNotifRows=rows.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));renderRegistrationNotifications();
+  results.forEach(({q,rows:records})=>records.forEach(r=>{
+   const uid=String(r.user_id||r.member_id||""),m=adminNotifMember(uid),name=m["Full name"]||m.full_name||m.name||"Member";
+   let detail=name;
+   if(q.kind==="payment")detail+=" · "+String(r.request_type||"Payment")+" · "+Number(r.amount||0).toLocaleString()+" ETB · "+String(r.status||"PENDING");
+   if(q.kind==="complaint")detail+=" · "+String(r.subject||r.category||"Complaint")+" · "+String(r.status||"OPEN");
+   if(q.kind==="name")detail+=" · "+String(r.current_name||"Current name")+" → "+String(r.requested_name||"Requested name")+" · "+String(r.status||"PENDING");
+   if(q.kind==="phone")detail+=" · "+String(r.current_phone||"Current phone")+" → "+String(r.requested_phone||"Requested phone")+" · "+String(r.status||"PENDING");
+   if(q.kind==="task")detail+=" · Task ID "+String(r.task_id||"—")+" · "+String(r.status||"PENDING");
+   const created=r.created_at||r.submitted_at||null;
+   rows.push({
+    key:q.kind+":"+String(r.id),
+    kind:q.kind,
+    page:q.page,
+    icon:q.kind==="payment"?"◇":q.kind==="complaint"?"✉":q.kind==="name"?"✎":q.kind==="phone"?"☎":"📸",
+    title:q.label,
+    detail,
+    created_at:created,
+    _ts:Date.parse(created)||0
+   });
+  }));
+  // Merge realtime-pushed rows that may not be in the DB sample yet
+  const byKey=new Map();
+  rows.forEach(n=>byKey.set(n.key,n));
+  (adminNotifRows||[]).forEach(n=>{if(n&&n.key&&!byKey.has(n.key))byKey.set(n.key,n);});
+  adminNotifRows=Array.from(byKey.values()).sort((a,b)=>(b._ts||0)-(a._ts||0)).slice(0,250);
+  adminNotifListSignature="";
+  scheduleAdminNotifPaint();
+ })().finally(()=>{adminNotifLoadInFlight=null;});
+ return adminNotifLoadInFlight;
 }
 function pushAdminRealtimeNotification(table,payload){
- const row=payload?.new||{},eventType=payload?.eventType||"";
- if(eventType!=="INSERT")return;
- const id=String(row.id||row.request_id||"");
+ const row=payload?.new||payload?.old||{};
+ const id=row.id;
  if(!id)return;
  const map={
   Members:{kind:"member",page:"members",icon:"✦",title:(row["Full name"]||row.full_name||row.name||"A new member")+" registered"},
@@ -2698,71 +2994,92 @@ function pushAdminRealtimeNotification(table,payload){
  if(table==="withdrawal_password_reset_requests")detail+=" · "+String(row.status||row.request_status||"PENDING");
  if(table==="support_messages")detail+=" · "+String(row.body||"Attachment").slice(0,130);
  const key=(table==="Members"?"member":table==="payment_requests"?"payment":table==="member_complaints"?"complaint":table==="member_name_change_requests"?"name":table==="member_phone_change_requests"?"phone":table==="task_submissions"?"task":table==="withdrawal_password_reset_requests"?"withdrawal-reset":"support")+":"+id;
- if(adminNotifRows.some(n=>n.key===key))return;
- adminNotifRows.unshift({key,...cfg,detail,created_at:row.created_at||row.submitted_at||row.request_date||new Date().toISOString()});
- adminNotifRows=adminNotifRows.slice(0,250);
- renderRegistrationNotifications();
+ const created=row.created_at||row.submitted_at||row.request_date||new Date().toISOString();
+ const existing=adminNotifRows.find(n=>n.key===key);
+ if(existing){
+  existing.detail=detail;
+  existing.title=cfg.title;
+  existing.created_at=created;
+  existing._ts=Date.parse(created)||Date.now();
+ }else{
+  adminNotifRows.unshift({key,...cfg,detail,created_at:created,_ts:Date.parse(created)||Date.now()});
+  adminNotifRows=adminNotifRows.slice(0,250);
+ }
+ adminNotifListSignature="";
+ // Instant UI paint from Realtime payload — no waiting for DB round-trip
+ scheduleAdminNotifPaint();
+ if(!existing){
+  // Announce only for brand-new activity (not updates to the same key)
+  if(!window.__bhAdminNotifAnnounceAt||Date.now()-window.__bhAdminNotifAnnounceAt>350){
+   window.__bhAdminNotifAnnounceAt=Date.now();
+   announceAdminNotification({title:cfg.title,detail:detail});
+  }
+ }
 }
 function scheduleAdminRealtimeRefresh(kind){
  if(kind==="notifications"){
   clearTimeout(adminNotifRefreshTimer);
-  adminNotifRefreshTimer=setTimeout(()=>{void loadAdminActivityNotifications();},140);
+  // Micro-coalesce: next animation frame — feels instant on live events
+  adminNotifRefreshTimer=setTimeout(()=>{void loadAdminActivityNotifications();},0);
   return;
  }
  if(kind==="payments"){
   clearTimeout(adminPaymentRefreshTimer);
-  adminPaymentRefreshTimer=setTimeout(()=>{void loadPayments().catch(err=>showToast("Payment refresh failed: "+(err.message||"Network error"),"error"));},220);
+  adminPaymentRefreshTimer=setTimeout(()=>{void loadPayments().catch(err=>showToast("Payment refresh failed: "+(err.message||"Network error"),"error"));},120);
   return;
  }
  if(kind==="submissions"){
   clearTimeout(adminTaskRefreshTimer);
-  adminTaskRefreshTimer=setTimeout(()=>{void loadTaskSubmissions();},180);
+  adminTaskRefreshTimer=setTimeout(()=>{void loadTaskSubmissions();},100);
  }
 }
 function setupRegistrationRealtime(){
  if(registrationRealtimeChannel)return;
- const channel=supabaseClient.channel("admin-all-member-activity-feed");
+ const channel=supabaseClient.channel("admin-all-member-activity-feed-v2",{config:{broadcast:{self:false},presence:{key:"admin-notif"}}});
  ["Members","payment_requests","member_complaints","member_name_change_requests","member_phone_change_requests","task_submissions","withdrawal_password_reset_requests","support_messages"].forEach(table=>{
   channel.on("postgres_changes",{event:"*",schema:"public",table},payload=>{
-   const eventType=payload?.eventType||"";
-   if(table==="Members"&&eventType==="INSERT"){
+   const eventType=String(payload.eventType||payload.event||"").toUpperCase();
+   if(table==="Members"&&(eventType==="INSERT"||eventType==="UPDATE")){
     const m=payload.new||{};
     if(m.id&&!memberRows.some(x=>String(x.id)===String(m.id)))memberRows.unshift(m);
+    // Soft refresh members without blocking the bell
     void loadMembers().catch(()=>{});
    }
    // Paint the new bell item immediately from the Realtime payload, then
    // reconcile against the database in the background.
    pushAdminRealtimeNotification(table,payload);
-   // Supabase Realtime is the primary instant path. Debouncing coalesces bursts
-   // into one refresh instead of firing duplicate database reads.
    scheduleAdminRealtimeRefresh("notifications");
    if(table==="payment_requests")scheduleAdminRealtimeRefresh("payments");
    if(table==="task_submissions")scheduleAdminRealtimeRefresh("submissions");
    if(table==="support_messages"&&eventType==="INSERT"&&String(payload.new?.sender_role||"").toLowerCase()==="member"){
     const msg=payload.new||{};
-    const conv=conversations.find(c=>String(c.id)===String(msg.conversation_id));
-    showToast("New customer support message from "+(conv?memberName(conv.member_id):"a member")+". Open Live Customer Support to reply.","success");
-    void loadAdminSupportInbox();
-   }else if(eventType==="INSERT")showToast("New member activity received.","success");
+    const conv=(typeof conversations!=="undefined"?conversations:[]).find(c=>String(c.id)===String(msg.conversation_id));
+    const who=typeof memberName==="function"&&conv?memberName(conv.member_id):(adminNotifMember(msg.sender_id||msg.member_id)["Full name"]||"a member");
+    showToast("New customer support message from "+who+". Open Live Customer Support to reply.","success");
+    if(typeof loadAdminSupportInbox==="function")void loadAdminSupportInbox();
+   }else if(eventType==="INSERT"){
+    // Lightweight toast — avoid stacking when bursts arrive
+    if(!window.__bhAdminNotifToastAt||Date.now()-window.__bhAdminNotifToastAt>900){
+     window.__bhAdminNotifToastAt=Date.now();
+     showToast("New member activity received.","success");
+    }
+   }
   });
  });
  registrationRealtimeChannel=channel.subscribe(status=>{
   const liveBadge=$("registrationUnreadBadge");
   if(liveBadge){
    liveBadge.title=status==="SUBSCRIBED"?"Live updates connected":"Reconnecting to live updates…";
-   liveBadge.setAttribute("aria-label",liveBadge.title);
+   liveBadge.dataset.live=status==="SUBSCRIBED"?"1":"0";
   }
  });
- // Realtime is the instant path; this low-frequency poll is only a safety net.
+ // Safety net only while the panel is open — Realtime is the primary path
  if(!adminNotifPollTimer)adminNotifPollTimer=setInterval(()=>{
   if(document.visibilityState!=="visible")return;
-  // Realtime updates the bell immediately. Poll every second only while the
-  // admin has opened the notification panel; avoid constant background reads.
-  const panel=$("registrationNotifPanel");
-  if(!panel||panel.hidden||adminNotifPollInFlight)return;
-  adminNotifPollInFlight=true;
-  Promise.resolve(loadAdminActivityNotifications()).finally(()=>{adminNotifPollInFlight=false;});
- },1000);
+  if(adminNotifLoadInFlight)return;
+  // Always keep the bell in sync while the tab is visible (Realtime is primary; this is a tight safety net)
+  void loadAdminActivityNotifications();
+ },900);
  if(!window.bhAdminNotifVisibilityBound){
   window.bhAdminNotifVisibilityBound=true;
   document.addEventListener("visibilitychange",()=>{
@@ -2914,6 +3231,18 @@ function feedback(id,msg,isErr=false){
  $(id).textContent=msg;
  $(id).classList.toggle("err",!!isErr);
 }
+function bhActionFeedback(card,msg,type="info"){
+ if(!card)return;
+ let el=card.querySelector(":scope > .bh-action-feedback");
+ if(!el){el=document.createElement("div");el.className="bh-action-feedback";el.setAttribute("role","status");el.setAttribute("aria-live","polite");card.appendChild(el);}
+ const palette=type==="error"?{bg:"#fff0f0",border:"#efb4b4",color:"#9b2020"}:type==="success"?{bg:"#eafaf2",border:"#a8dfc2",color:"#087348"}:{bg:"#eef6ff",border:"#b9d5f2",color:"#164c7b"};
+ el.textContent=msg;el.style.cssText=`display:block;margin:12px 0 2px;padding:11px 14px;border:1px solid ${palette.border};border-radius:12px;background:${palette.bg};color:${palette.color};font-weight:800;font-size:13px;line-height:1.45;`;
+}
+function bhSetActionButtonsBusy(card,selector,label){
+ if(!card)return;
+ card.querySelectorAll(selector).forEach(b=>{b.disabled=true;if(label&&b.matches(selector))b.dataset.bhOriginalText=b.textContent;b.textContent=label||b.textContent;});
+}
+function bhClearActionFeedback(card){card?.querySelector?.(":scope > .bh-action-feedback")?.remove();}
 function statusPill(s){return '<span class="status '+esc(String(s||"").toLowerCase())+'">'+esc(s||"UNKNOWN")+'</span>'}
 function copyUid(uid,el){
  if(!uid)return;
@@ -3116,6 +3445,23 @@ function showPage(id){
  window.scrollTo({top:0,behavior:"instant"})
 }
 const mobileNavToggle=$("mobileNavToggle");
+(function keepAdminBellInHeader(){
+ const wrap=document.querySelector(".registration-notif-wrap");
+ const brand=document.querySelector(".sidebar .brand");
+ const actions=document.querySelector(".top-actions");
+ const clock=$("adminLiveClock");
+ if(!wrap||!brand||!actions)return;
+ const place=()=>{
+  if(window.matchMedia("(max-width:760px)").matches){
+   const logout=$("topLogoutButton");
+   if(logout&&wrap.parentElement!==brand)logout.insertAdjacentElement("afterend",wrap);
+  }else if(wrap.parentElement!==actions){
+   if(clock)clock.insertAdjacentElement("afterend",wrap);else actions.insertBefore(wrap,actions.firstChild);
+  }
+ };
+ place();
+ window.addEventListener("resize",place,{passive:true});
+})();
 if(mobileNavToggle){
  mobileNavToggle.addEventListener("click",()=>{
   const sidebar=mobileNavToggle.closest(".sidebar");
@@ -3189,14 +3535,15 @@ $("rememberPassword")?.addEventListener("change",()=>{
 
 async function signIn(){
  const identity=$("loginIdentity").value.trim(),password=$("loginPassword").value;
- $("loginButton").disabled=true;$("loginButton").textContent="VERIFYING...";
+ $("loginButton").disabled=true;$("loginButton").textContent="VERIFYING…";
  feedback("loginError","");
  try{
   let result;
   if(identity.includes("@")) result=await supabaseClient.auth.signInWithPassword({email:identity,password});
   else result=await supabaseClient.auth.signInWithPassword({phone:identity,password});
   if(result.error)throw result.error;
-  saveOrClearCredentials(identity,password);
+  // Paint dashboard immediately; persist credentials off the critical path
+  try{saveOrClearCredentials(identity,password);}catch(_){}
   await checkSession();
  }catch(e){feedback("loginError",e.message||"Sign-in failed.",true);}
  finally{$("loginButton").disabled=false;$("loginButton").textContent="SECURE SIGN IN →"}
@@ -3208,30 +3555,46 @@ async function checkSession(){
  if(!["owner","supervisor","admin"].includes(roleOf(currentUser))){
   await supabaseClient.auth.signOut();currentUser=null;feedback("loginError","Access denied. This account does not have an authorized management role.",true);$("loginScreen").hidden=false;$("app").hidden=true;$("app").classList.remove("enter");return;
  }
+ // Instant shell: hide login and paint the dashboard in the same frame — data loads in background
  $("loginScreen").hidden=true;
  $("app").hidden=false;
  $("app").classList.remove("enter");
  void $("app").offsetWidth;
  $("app").classList.add("enter");
- $("roleName").textContent=roleOf(currentUser).toUpperCase();$("adminEmail").textContent=currentUser.email||currentUser.phone||currentUser.id;
- await refreshAll();
+ $("roleName").textContent=roleOf(currentUser).toUpperCase();
+ $("adminEmail").textContent=currentUser.email||currentUser.phone||currentUser.id;
+ if($("connectionStatus")){$("connectionStatus").textContent="Connecting…";$("connectionStatus").className="status pending";}
+ // Fire-and-forget: never block the open transition on network
+ void refreshAll();
 }
 async function refreshAll(){
  try{
-  $("connectionStatus").textContent="Connecting...";
-  const refreshJobs=[loadVipPlanSettings(),loadMembers(),loadNotifications(),loadMemberNotifications(),loadPayments(),loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),loadPlatformSettings(),loadPlatformRules(),loadCommunityBoard(),loadWithdrawalFeeSettings(),loadNameChangeRequests(),loadPhoneChangeRequests()];
-  await Promise.allSettled(refreshJobs);
-  await loadAdminActivityNotifications();
+  if($("connectionStatus")){$("connectionStatus").textContent="Connecting…";$("connectionStatus").className="status pending";}
+  // Phase 1 — critical path only (members + bell). Shell already visible.
+  await Promise.allSettled([loadMembers(), loadAdminActivityNotifications()]);
   setupRegistrationRealtime();
-  // Render task proofs after member and task data are ready, so names and task titles are present.
-  await loadTaskSubmissions();
-  $("connectionStatus").textContent="Database connected";
-  $("connectionStatus").className="status active";
-  renderOverview();
-  renderSummaryAndSettings();
- }catch(e){$("connectionStatus").textContent="Connection issue";$("connectionStatus").className="status pending";console.error(e)}
+  if($("connectionStatus")){$("connectionStatus").textContent="Live · syncing panels";$("connectionStatus").className="status active";}
+  try{renderOverview();}catch(_){}
+  // Phase 2 — everything else in parallel, non-blocking for the open experience
+  const backgroundJobs=[
+    loadVipPlanSettings(),loadNotifications(),loadMemberNotifications(),loadPayments(),
+    loadComplaints(),loadTasks(),loadBankRequests(),loadPhotos(),loadBannedAccounts(),
+    loadPlatformSettings(),loadPlatformRules(),loadCommunityBoard(),loadWithdrawalFeeSettings(),
+    loadNameChangeRequests(),loadPhoneChangeRequests(),loadTaskSubmissions()
+  ];
+  await Promise.allSettled(backgroundJobs);
+  if($("connectionStatus")){$("connectionStatus").textContent="Database connected";$("connectionStatus").className="status active";}
+  try{renderOverview();renderSummaryAndSettings();}catch(_){}
+ }catch(e){
+  if($("connectionStatus")){$("connectionStatus").textContent="Connection issue";$("connectionStatus").className="status pending";}
+  console.error(e);
+ }
 }
 
+/* Compact admin lists: show three rows first, with an accessible expand/collapse control. */
+const bhAdminExpandedLists=new Set();
+function bhAdminListRows(items,key,renderRow){const expanded=bhAdminExpandedLists.has(key);const shown=expanded?items:items.slice(0,3);return shown.map(renderRow).join("")+(items.length>3?'<tr class="bh-list-expand-row"><td colspan="99" style="text-align:center;padding:12px"><button type="button" class="btn secondary" onclick="bhToggleAdminList(\''+key+'\')">'+(expanded?'SEE LESS ▲':'SEE MORE ('+(items.length-3)+' MORE) ▼')+'</button></td></tr>':'');}
+window.bhToggleAdminList=function(key){if(bhAdminExpandedLists.has(key))bhAdminExpandedLists.delete(key);else bhAdminExpandedLists.add(key);if(key==='lifetime')renderLifetimeMembers();else if(key==='earnMembers'||key==='earnReferrals'||key==='earnTasks')renderEarningsReport();};
 /* CEO earnings report: reads only credited referral rewards and applied task-income credits. */
 function earningsMoney(v){return money(Number(v||0));}
 function earningsDate(v){return v?dateFmt(v):"—";}
@@ -3249,21 +3612,50 @@ function renderEarningsReport(){
  $("earnReferralTotal").textContent=earningsMoney(referralTotal);$("earnTaskTotal").textContent=earningsMoney(taskTotal);$("earnCombinedTotal").textContent=earningsMoney(referralTotal+taskTotal);$("earnMemberCount").textContent=String(members.length);
  $("earnReferralCount").textContent=referrals.length+" credited records";$("earnTaskCount").textContent=tasks.length+" applied credits";
  const memberQ=( $("earnMemberSearch")?.value||"").trim().toLowerCase();
- const memberRowsHtml=members.filter(x=>(x.name+" "+x.id).toLowerCase().includes(memberQ)).map(x=>'<tr><td>'+esc(x.name)+'</td><td><small>'+esc(x.id)+'</small></td><td>'+earningsMoney(x.referral)+'</td><td>'+earningsMoney(x.task)+'</td><td><strong>'+earningsMoney(x.referral+x.task)+'</strong></td></tr>').join("");
+ const filteredMembers=members.filter(x=>(x.name+" "+x.id).toLowerCase().includes(memberQ));
+ const memberRowsHtml=bhAdminListRows(filteredMembers,"earnMembers",x=>'<tr><td>'+esc(x.name)+'</td><td><small>'+esc(x.id)+'</small></td><td>'+earningsMoney(x.referral)+'</td><td>'+earningsMoney(x.task)+'</td><td><strong>'+earningsMoney(x.referral+x.task)+'</strong></td></tr>');
  $("earnMemberTable").innerHTML=members.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>MEMBER ID</th><th>INVITATION</th><th>TASKS</th><th>TOTAL</th></tr></thead><tbody>'+memberRowsHtml+'</tbody></table></div>':'<div class="empty">No credited earnings found.</div>';
  const rq=($("earnReferralSearch")?.value||"").trim().toLowerCase();
- const referralHtml=referrals.filter(x=>([x.earner_name,x.invited_member,x.team_tier,x.earner_id,x.source_user_id].join(" ")).toLowerCase().includes(rq)).map(x=>'<tr><td>'+esc(x.earner_name||"Unknown member")+'</td><td>'+esc(x.invited_member||"Unknown invited member")+'</td><td>'+esc(x.invited_level==null?"—":"Level "+x.invited_level)+'</td><td>'+esc(x.team_tier||"—")+'</td><td><strong>'+earningsMoney(x.amount)+'</strong></td><td>'+esc(earningsDate(x.created_at))+'</td><td><small>'+esc(x.payment_request_id??"—")+'</small></td></tr>').join("");
+ const filteredReferrals=referrals.filter(x=>([x.earner_name,x.invited_member,x.team_tier,x.earner_id,x.source_user_id].join(" ")).toLowerCase().includes(rq));
+ const referralHtml=bhAdminListRows(filteredReferrals,"earnReferrals",x=>'<tr><td>'+esc(x.earner_name||"Unknown member")+'</td><td>'+esc(x.invited_member||"Unknown invited member")+'</td><td>'+esc(x.invited_level==null?"—":"Level "+x.invited_level)+'</td><td>'+esc(x.team_tier||"—")+'</td><td><strong>'+earningsMoney(x.amount)+'</strong></td><td>'+esc(earningsDate(x.created_at))+'</td><td><small>'+esc(x.payment_request_id??"—")+'</small></td></tr>');
  $("earnReferralTable").innerHTML=referrals.length?'<div class="table-wrap"><table><thead><tr><th>EARNER</th><th>INVITED MEMBER</th><th>INVITED LEVEL</th><th>TIER</th><th>REWARD</th><th>DATE CREDITED</th><th>PAYMENT ID</th></tr></thead><tbody>'+referralHtml+'</tbody></table></div>':'<div class="empty">No referral reward records found.</div>';
  const tq=($("earnTaskSearch")?.value||"").trim().toLowerCase();
- const taskHtml=tasks.filter(x=>([x.member_name,x.task_title,x.user_id,x.membership_level].join(" ")).toLowerCase().includes(tq)).map(x=>'<tr><td>'+esc(x.member_name||"Unknown member")+'</td><td>'+esc(x.task_title||"Task name unavailable")+'</td><td>'+esc(x.membership_level==null?"—":"Level "+x.membership_level)+'</td><td><strong>'+earningsMoney(x.amount)+'</strong></td><td>'+esc(earningsDate(x.applied_at))+'</td><td><small>'+esc(x.submission_id||"—")+'</small></td></tr>').join("");
+ const filteredTasks=tasks.filter(x=>([x.member_name,x.task_title,x.user_id,x.membership_level].join(" ")).toLowerCase().includes(tq));
+ const taskHtml=bhAdminListRows(filteredTasks,"earnTasks",x=>'<tr><td>'+esc(x.member_name||"Unknown member")+'</td><td>'+esc(x.task_title||"Task name unavailable")+'</td><td>'+esc(x.membership_level==null?"—":"Level "+x.membership_level)+'</td><td><strong>'+earningsMoney(x.amount)+'</strong></td><td>'+esc(earningsDate(x.applied_at))+'</td><td><small>'+esc(x.submission_id||"—")+'</small></td></tr>');
  $("earnTaskTable").innerHTML=tasks.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>TASK</th><th>LEVEL</th><th>INCOME</th><th>DATE CREDITED</th><th>SUBMISSION ID</th></tr></thead><tbody>'+taskHtml+'</tbody></table></div>':'<div class="empty">No applied task-income credits found.</div>';
 }
+function lifetimeMemberName(m){return m?.["Full name"]||m?.full_name||m?.username||"Registered Member";}
+function lifetimeMemberPhone(m){return m?.Phone||m?.phone||"";}
+function lifetimeMemberRecords(memberId){
+ const d=earningsReport||{};const refs=(Array.isArray(d.referral_rewards)?d.referral_rewards:[]).filter(x=>String(x.earner_id||"")===String(memberId));
+ const tasks=(Array.isArray(d.task_earnings)?d.task_earnings:[]).filter(x=>String(x.user_id||"")===String(memberId));
+ const withdrawals=lifetimeWithdrawals.filter(x=>String(x.user_id||"")===String(memberId)&&String(x.request_type||"").toLowerCase().includes("withdraw"));
+ const checkins=lifetimeCheckinClaims.filter(x=>String(x.member_id||x.user_id||"")===String(memberId));
+ const timeline=[...checkins.map(x=>({kind:"Daily check-in",detail:"Daily check-in reward"+(x.code?" · Code "+x.code:""),amount:Number(x.amount||0),date:x.claimed_at||x.created_at||x.claim_date,ref:x.code||x.id||"—",direction:"in"})),...refs.map(x=>({kind:"Invitation reward",detail:"Reward from "+(x.invited_member||"invited member")+(x.team_tier?" · "+x.team_tier:""),amount:Number(x.amount||0),date:x.created_at,ref:x.payment_request_id??"—",direction:"in"})),...tasks.map(x=>({kind:"Task earning",detail:x.task_title||"Task completion",amount:Number(x.amount||0),date:x.applied_at,ref:x.submission_id||"—",direction:"in"})),...withdrawals.map(x=>({kind:"Withdrawal",detail:"Withdrawal · "+String(x.status||"PENDING").toUpperCase()+" · net payout "+earningsMoney(Number(x.net_amount??x.amount??0)),amount:Number(x.amount||0),date:(String(x.status||"").toLowerCase()==="approved"?(x.reviewed_at||x.created_at):x.created_at),ref:x.id??"—",direction:"out",status:x.status,net_amount:Number(x.net_amount??x.amount??0)}))].sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
+ let cumulativeEarned=0;timeline.forEach(x=>{if(x.direction==="out"){x.totalEarningsBefore=cumulativeEarned;}else{cumulativeEarned+=Number(x.amount||0);}});return timeline;
+}
+function renderLifetimeMembers(){
+ const q=($("lifetimeMemberSearch")?.value||"").trim().toLowerCase();const list=lifetimeMembers.filter(m=>(lifetimeMemberName(m)+" "+lifetimeMemberPhone(m)+" "+String(m.id||"")).toLowerCase().includes(q));
+ $("lifetimeMemberCount").textContent=list.length+" of "+lifetimeMembers.length+" registered members";
+ $("lifetimeMemberResults").innerHTML=list.length?'<div class="table-wrap"><table><thead><tr><th>MEMBER</th><th>PHONE</th><th>REGISTERED</th><th>DETAIL</th></tr></thead><tbody>'+bhAdminListRows(list,"lifetime",m=>'<tr><td><strong>'+esc(lifetimeMemberName(m))+'</strong><br><small>'+esc(m.id)+'</small></td><td>'+esc(lifetimeMemberPhone(m)||"—")+'</td><td>'+esc(earningsDate(m.created_at))+'</td><td><button type="button" class="btn secondary lifetime-open-member" data-member-id="'+esc(m.id)+'">VIEW HISTORY</button></td></tr>')+'</tbody></table></div>':'<div class="empty">No registered members match that search.</div>';
+ if(lifetimeSelectedMemberId&&!list.some(m=>String(m.id)===String(lifetimeSelectedMemberId))){lifetimeSelectedMemberId="";$("lifetimeMemberDetail").hidden=true;}
+}
+function renderLifetimeMemberDetail(memberId){
+ const m=lifetimeMembers.find(x=>String(x.id)===String(memberId));if(!m)return; lifetimeSelectedMemberId=String(memberId);const records=lifetimeMemberRecords(memberId);const earnings=records.filter(x=>x.direction!=="out");const withdrawals=records.filter(x=>x.kind==="Withdrawal");const lastWithdrawal=withdrawals.length?withdrawals[withdrawals.length-1]:null;const approvedWithdrawals=withdrawals.filter(x=>String(x.status||"").toLowerCase()==="approved");const clearedGross=approvedWithdrawals.reduce((a,x)=>a+Number(x.amount||0),0);const clearedNet=approvedWithdrawals.reduce((a,x)=>a+Number(x.net_amount??x.amount??0),0);const total=earnings.reduce((a,x)=>a+x.amount,0);const referral=records.filter(x=>x.kind==="Invitation reward").reduce((a,x)=>a+x.amount,0);const task=records.filter(x=>x.kind==="Task earning").reduce((a,x)=>a+x.amount,0);const checkin=records.filter(x=>x.kind==="Daily check-in").reduce((a,x)=>a+x.amount,0);
+ const panel=$("lifetimeMemberDetail");panel.hidden=false;panel.innerHTML='<div class="panel-head"><div><h3>'+esc(lifetimeMemberName(m))+' · Lifetime record</h3><p class="sub">Member ID: '+esc(m.id)+' · Phone: '+esc(lifetimeMemberPhone(m)||"—")+'</p></div><button type="button" class="btn secondary" id="lifetimeCloseDetail">CLOSE</button></div><div class="grid"><div class="stat"><div class="stat-top">REGISTERED</div><div class="stat-value" style="font-size:16px">'+esc(earningsDate(m.created_at))+'</div><div class="stat-note">History start date</div></div><div class="stat"><div class="stat-top">INVITATION REWARDS</div><div class="stat-value">'+earningsMoney(referral)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Invitation reward").length+' credits</div></div><div class="stat"><div class="stat-top">TASK EARNINGS</div><div class="stat-value">'+earningsMoney(task)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Task earning").length+' credits</div></div><div class="stat"><div class="stat-top">DAILY CHECK-IN</div><div class="stat-value">'+earningsMoney(checkin)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Daily check-in").length+' claims returned</div></div><div class="stat"><div class="stat-top">TOTAL CUMULATIVE EARNINGS</div><div class="stat-value">'+earningsMoney(total)+'</div><div class="stat-note">All earning records currently connected</div></div><div class="stat"><div class="stat-top">TOTAL WITHDRAWAL CLEARED · NET PAID</div><div class="stat-value">'+earningsMoney(clearedNet)+'</div><div class="stat-note">'+approvedWithdrawals.length+' approved withdrawals · gross '+earningsMoney(clearedGross)+'</div></div><div class="stat"><div class="stat-top">LAST WITHDRAWAL</div><div class="stat-value">'+(lastWithdrawal?earningsMoney(lastWithdrawal.amount):'—')+'</div><div class="stat-note">'+(lastWithdrawal?esc(earningsDate(lastWithdrawal.date))+' · '+esc(String(lastWithdrawal.status||'PENDING').toUpperCase()):'No withdrawal record found')+'</div></div></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ACTIVITY</th><th>DETAIL / STATUS</th><th>AMOUNT</th><th>REFERENCE</th></tr></thead><tbody>'+(records.length?records.map(x=>'<tr><td>'+esc(earningsDate(x.date))+'</td><td>'+esc(x.kind)+'</td><td>'+esc(x.detail)+(x.direction==='out'?'<div style="margin-top:6px;font-size:11px;font-weight:800;color:#0b6d54">TOTAL EARNINGS BEFORE THIS WITHDRAWAL: '+earningsMoney(x.totalEarningsBefore||0)+'</div>':'')+'</td><td><strong style="color:'+(x.direction==='out'?'#d97757':'#16865d')+'">'+(x.direction==='out'?'−':'+')+earningsMoney(x.amount)+'</strong></td><td><small>'+esc(x.ref)+'</small></td></tr>').join(""):'<tr><td colspan="5">No earning or withdrawal records found for this member in the connected ledgers.</td></tr>')+'</tbody></table></div><div class="sub" style="margin-top:10px">For each withdrawal, TOTAL EARNINGS BEFORE THIS WITHDRAWAL is the cumulative sum of all recorded income entries dated before that withdrawal. Withdrawals do not reduce this earnings figure. New credited task, check-in and invitation rewards appear after refreshing the report. This view does not change balances or earning records.</div>';
+ $("lifetimeCloseDetail")?.addEventListener("click",()=>{panel.hidden=true;lifetimeSelectedMemberId="";});
+}
+async function loadLifetimeMembers(){
+ const all=[];const pageSize=1000;for(let start=0;start<50000;start+=pageSize){const {data,error}=await supabaseClient.from("Members").select("*").order("created_at",{ascending:true}).range(start,start+pageSize-1);if(error)throw error;const batch=data||[];all.push(...batch);if(batch.length<pageSize)break;}lifetimeMembers=all;renderLifetimeMembers();
+}
 async function loadEarningsReport(){
- if(earningsLoading)return;earningsLoading=true;feedback("earningsFeedback","Loading credited earnings...");
- try{requireManagement();const {data,error}=await supabaseClient.rpc("admin_get_earnings_report");if(error)throw error;earningsReport=data||{};renderEarningsReport();feedback("earningsFeedback","Earnings report updated successfully.");}
- catch(e){feedback("earningsFeedback","Could not load earnings. Run the supplied earnings-report SQL migration in Supabase first. Details: "+(e.message||"Unknown error"),true);["earnMemberTable","earnReferralTable","earnTaskTable"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty error">Earnings report unavailable. Check the SQL migration and administrator permissions.</div>';});}
+ if(earningsLoading)return;earningsLoading=true;feedback("earningsFeedback","Loading lifetime member directory, earnings and withdrawal history...");
+ try{requireManagement();const [reportResult]=await Promise.all([supabaseClient.rpc("admin_get_earnings_report"),loadLifetimeMembers(),(async()=>{const {data,error}=await supabaseClient.rpc("admin_list_daily_checkin_claims");if(error)throw error;lifetimeCheckinClaims=Array.isArray(data)?data:[];})(),(async()=>{const rows=[];const pageSize=1000;for(let start=0;start<50000;start+=pageSize){const {data,error}=await supabaseClient.from("payment_requests").select("id,user_id,request_type,amount,net_amount,status,created_at,reviewed_at").ilike("request_type","%withdraw%").order("created_at",{ascending:true}).range(start,start+pageSize-1);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<pageSize)break;}lifetimeWithdrawals=rows;})()]);if(reportResult.error)throw reportResult.error;earningsReport=reportResult.data||{};renderEarningsReport();renderLifetimeMembers();if(lifetimeSelectedMemberId)renderLifetimeMemberDetail(lifetimeSelectedMemberId);feedback("earningsFeedback","Earnings, check-in claims, registration and withdrawal history updated successfully. Daily check-in history is limited to the records returned by the existing claims report.");}
+ catch(e){feedback("earningsFeedback","Could not load the complete member earnings view: "+(e.message||"Unknown error"),true);["earnMemberTable","earnReferralTable","earnTaskTable","lifetimeMemberResults"].forEach(id=>{if($(id))$(id).innerHTML='<div class="empty error">Earnings history unavailable. Check administrator permissions and the existing earnings-report SQL function.</div>';});}
  finally{earningsLoading=false;}
 }
+$("lifetimeMemberSearch")?.addEventListener("input",renderLifetimeMembers);
+$("lifetimeMemberResults")?.addEventListener("click",e=>{const b=e.target.closest(".lifetime-open-member");if(b)renderLifetimeMemberDetail(b.dataset.memberId);});
 ["earnMemberSearch","earnReferralSearch","earnTaskSearch"].forEach(id=>$(id)?.addEventListener("input",()=>{if(earningsReport)renderEarningsReport();}));
 $("earningsRefresh")?.addEventListener("click",loadEarningsReport);
 
@@ -4435,6 +4827,7 @@ async function loadPlatformSettings(){
    if(field)field.value=perLevelMinimums[level]===undefined||perLevelMinimums[level]===null?"":String(perLevelMinimums[level]);
   }
   if($("limitDailyWithdrawal"))$("limitDailyWithdrawal").value=String(limits.daily_withdrawal_limit??11250);
+  if($("limitDailyWithdrawalCount"))$("limitDailyWithdrawalCount").value=String(limits.daily_withdrawal_request_limit??1);
   if($("limitWithdrawalTime"))$("limitWithdrawalTime").value=String(limits.withdrawal_processing_time??"1–24 Hours");
   const withdrawalSchedule={days:[0,1,2,3,4,5,6],start_time:"00:00",end_time:"23:59",timezone:"Africa/Addis_Ababa",...(limits.withdrawal_schedule||{})};
   document.querySelectorAll('input[name="withdrawalScheduleDay"]').forEach(input=>{input.checked=(withdrawalSchedule.days||[0,1,2,3,4,5,6]).map(Number).includes(Number(input.value));});
@@ -4499,6 +4892,7 @@ async function savePlatformLimits(e){
    withdrawal_level_access:{},
    withdrawal_block_note:$("bhWithdrawalBlockNote")?.value.trim()||"", 
    daily_withdrawal_limit:Number($("limitDailyWithdrawal").value),
+   daily_withdrawal_request_limit:Number($("limitDailyWithdrawalCount").value),
    withdrawal_processing_time:$("limitWithdrawalTime").value.trim(),
    withdrawal_schedule:{
     days:Array.from(document.querySelectorAll('input[name="withdrawalScheduleDay"]:checked')).map(input=>Number(input.value)).sort((a,b)=>a-b),
@@ -4511,6 +4905,9 @@ async function savePlatformLimits(e){
   if(!val.withdrawal_schedule.start_time||!val.withdrawal_schedule.end_time||val.withdrawal_schedule.start_time>=val.withdrawal_schedule.end_time)throw new Error("Withdrawal closing time must be later than opening time.");
   for(const [label,n] of [["Minimum deposit",val.min_deposit],["Default minimum withdrawal",val.min_withdrawal],["Daily withdrawal limit",val.daily_withdrawal_limit]]){
    if(!Number.isFinite(n)||n<0)throw new Error(label+" must be zero or greater.");
+  }
+  if(!Number.isInteger(val.daily_withdrawal_request_limit)||val.daily_withdrawal_request_limit<1||val.daily_withdrawal_request_limit>50){
+   throw new Error("Daily withdrawal requests per member must be a whole number from 1 to 50.");
   }
   for(let level=0;level<=10;level++){
    const toggle=$("bhWithdrawLevel"+level);
@@ -4571,7 +4968,7 @@ async function saveReferralRewardRates(e){
   showToast(msg,"error");
  }
 }
-const DEFAULT_TASK_SCHEDULE={days:[1,2,3,4,5],start_time:"03:00",end_time:"22:00",timezone:"Africa/Addis_Ababa"};
+const DEFAULT_TASK_SCHEDULE={days:[1,2,3,4,5],start_time:"09:00",end_time:"22:00",timezone:"Africa/Addis_Ababa"};
 async function loadTaskScheduleSettings(){
  try{
   requireManagement();
@@ -4579,7 +4976,7 @@ async function loadTaskScheduleSettings(){
   if(error)throw error;
   const schedule={...DEFAULT_TASK_SCHEDULE,...(data?.value||{})};
   document.querySelectorAll('input[name="taskScheduleDay"]').forEach(input=>{input.checked=(schedule.days||DEFAULT_TASK_SCHEDULE.days).map(Number).includes(Number(input.value));});
-  $("taskScheduleStart").value=schedule.start_time||"03:00";
+  $("taskScheduleStart").value=(schedule.start_time==="03:00"&&schedule.end_time==="22:00")?"09:00":(schedule.start_time||"09:00");
   $("taskScheduleEnd").value=schedule.end_time||"22:00";
   feedback("taskScheduleFeedback","Current member task schedule loaded.",false);
  }catch(err){
@@ -4699,6 +5096,8 @@ function ethiopiaDateHeading(value){
 function dailyActivityHeading(label){
  return '<div class="daily-activity-heading" style="margin:14px 0 12px;padding:13px 16px;border:1px solid #d8c48b;border-radius:14px;background:linear-gradient(110deg,#fffdf5,#f1f6fc);color:#17385d"><div style="font-size:10px;letter-spacing:1.4px;font-weight:800;color:#9b792d">'+esc(label)+'</div><strong style="display:block;font-size:17px;margin-top:4px">'+esc(ethiopiaDateHeading())+'</strong></div>';
 }
+let bhPaymentTypeFilter="deposit";
+document.querySelectorAll("#payments [data-payment-type]").forEach(btn=>btn.addEventListener("click",()=>{bhPaymentTypeFilter=btn.dataset.paymentType;document.querySelectorAll("#payments [data-payment-type]").forEach(b=>{const active=b===btn;b.classList.toggle("active",active);b.setAttribute("aria-selected",String(active));});renderPayments();}));
 function renderPayments(){
  const paymentsHeading=dailyActivityHeading("PAYMENT ACTIVITY · DEPOSITS & WITHDRAWALS");
  const q=($("paymentSearch")?.value||"").trim().toLowerCase(),f=$("paymentFilter")?.value||"";
@@ -4713,7 +5112,8 @@ function renderPayments(){
    isDeposit?[x.ft_transaction_code,x.telebirr_transaction_id].join(" "):""
   ].join(" ").toLowerCase();
   const phoneMatch=!!(qPhone&&normalizePhone(memberPhone).includes(qPhone));
-  return (!q||(searchable.includes(q)||phoneMatch))&&(!f||String(x.status).toUpperCase()===f);
+  const matchesType=bhPaymentTypeFilter==="deposit"?isDeposit:String(x.request_type||"").toLowerCase().includes("withdraw");
+  return matchesType&&(!q||(searchable.includes(q)||phoneMatch))&&(!f||String(x.status).toUpperCase()===f);
  });
  $("paymentsList").innerHTML=paymentsHeading+(rows.length?'<div class="card-list">'+rows.map(x=>{
   const id=String(x.id);
@@ -4869,10 +5269,15 @@ async function removePaymentRequest(id,btn){
 async function reviewPayment(id,status,btn){
  const __bhStablePosition=bhCaptureAdminPosition();
  const origText=btn?.textContent||(status==="APPROVED"?"✓ APPROVE":"✕ REJECT");
+ if(btn?.dataset.bhBusy==="1")return;
+ if(btn)btn.dataset.bhBusy="1";
  try{
   requireManagement();
   const item=paymentRows.find(r=>String(r.id)===String(id));
   const note=$("paymentNote_"+domKey(id))?.value.trim()||"";
+  const actionCard=btn?.closest?.(".record");
+  if(btn){btn.disabled=true;btn.textContent="PREPARING…";}
+  bhActionFeedback(actionCard,"Review started. Confirm the decision to save this payment securely…","info");
   const ok=await askConfirm({
    kicker:"PAYMENT REVIEW · #"+String(id).slice(0,8),
    title:status==="APPROVED"?"Approve Payment Request":"Reject Payment Request",
@@ -4886,12 +5291,28 @@ async function reviewPayment(id,status,btn){
    confirmText:status==="APPROVED"?"✓ APPROVE":"✕ REJECT",
    danger:status!=="APPROVED"
   });
-  if(!ok)return;
-  if(btn){btn.disabled=true;btn.textContent="SAVING...";}
+  if(!ok){bhClearActionFeedback(actionCard);return;}
+  if(btn){btn.disabled=true;btn.textContent=status==="APPROVED"?"APPROVING…":"REJECTING…";}
+  bhActionFeedback(actionCard,"⏳ Payment decision received. Saving securely…","info");
+  // Optimistic UI: update local row + card immediately; server response remains authoritative.
+  if(item){
+   item.status=status;
+   item.reviewer_note=note||item.reviewer_note||null;
+   item.reviewed_at=new Date().toISOString();
+  }
+  try{
+   const card=btn?.closest?.(".record");
+   if(card){
+    card.classList.toggle("approved",status==="APPROVED");
+    card.classList.toggle("rejected",status==="REJECTED");
+    const pill=card.querySelector(".status");
+    if(pill){pill.className="status "+(status==="APPROVED"?"approved":"rejected");pill.textContent=status;}
+    card.querySelectorAll("[data-payment],[data-remove-payment]").forEach(b=>{b.disabled=true;});
+   }
+  }catch(_){}
+  showToast("Payment "+status.toLowerCase()+" — saving…","success");
   const isWithdrawal=String(item?.request_type||"").toLowerCase().includes("withdraw");
   if(isWithdrawal){
-   // Withdrawal reviews MUST use the database function: it restores the exact
-   // gross balance and deposit-funded portion on rejection, atomically and once.
    const {data:reviewResult,error}=await supabaseClient.rpc("review_member_withdrawal",{
     p_request_id:String(id),
     p_new_status:status,
@@ -4900,19 +5321,23 @@ async function reviewPayment(id,status,btn){
    if(error)throw error;
    if(!reviewResult||reviewResult.success!==true)throw new Error(reviewResult?.message||"The withdrawal review was not confirmed by the database.");
   }else{
-   // Deposit approval remains a status update so the existing approval trigger
-   // credits the member exactly once.
    const {data:updatedPayment,error}=await supabaseClient.from("payment_requests").update({status,reviewer_note:note||null,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id).select("id,reviewer_note,status").single();
    if(error)throw error;
    if(!updatedPayment)throw new Error("The payment decision was not saved. Please refresh and try again.");
   }
-  await loadPayments();
-  await loadMembers();
-  showToast("Payment request updated to "+status+".","success");
+  // Soft background refresh — do not block the UI
+  void Promise.allSettled([loadPayments(),loadMembers()]);
+  const paymentSuccess="✓ Payment request updated to "+status+".";
+  bhActionFeedback(actionCard,paymentSuccess,"success");
+  showToast(paymentSuccess,"success");
  }catch(e){
-  showToast("Unable to update request: "+(e.message||"Error"),"error");
+  const paymentError="Unable to update request: "+(e.message||"Error");
+  bhActionFeedback(btn?.closest?.(".record"),"✕ "+paymentError,"error");
+  showToast(paymentError,"error");
+  // Re-sync on failure
+  void loadPayments().catch(()=>{});
  }finally{
-  if(btn){btn.disabled=false;btn.textContent=origText;}
+  if(btn){btn.disabled=false;btn.textContent=origText;delete btn.dataset.bhBusy;}
   bhRestoreAdminPosition(__bhStablePosition);
  }
 }
@@ -4983,7 +5408,7 @@ function openBhImageViewer(url,title){
  const modal=$("bhImageViewer"),img=$("bhImageViewerImg");if(!modal||!img||!url)return;
  bhImageZoom=1;bhImageDownloadUrl=url;bhImageDownloadName=String(title||"member-photo").replace(/[^a-z0-9_-]+/gi,"-").toLowerCase()+".jpg";
  img.onload=()=>setBhImageZoom(1);img.onerror=()=>showToast("The original image could not be loaded. Check the image link or storage access.","error");
- img.decoding="async";img.loading="eager";img.style.width="auto";img.style.height="auto";img.style.maxWidth="min(96vw,1600px)";img.style.maxHeight="calc(100dvh - 150px)";img.style.transform="translateZ(0) scale(1)";img.src=url;img.alt=title||"Expanded image";
+ img.decoding="async";img.loading="eager";img.fetchPriority="high";img.style.width="auto";img.style.height="auto";img.style.maxWidth="min(96vw,1600px)";img.style.maxHeight="calc(100dvh - 150px)";img.style.transform="translateZ(0) scale(1)";img.src=url;img.alt=title||"Expanded image";
  $("bhImageTitle").textContent=title||"IMAGE PREVIEW";
  const stage=$("bhImageStage");if(stage){stage.scrollTop=0;stage.scrollLeft=0;stage.style.justifyContent="center";stage.style.alignItems="center";}
  bhImageOldOverflow=document.body.style.overflow;document.body.style.overflow="hidden";modal.classList.add("open");
@@ -5853,7 +6278,7 @@ function renderTaskSubmissions(){
    const taskName=taskTitleMap.get(String(x.task_id))||("Task #"+(x.task_id||"—"));
    const proofUrl=submissionProofUrlCache.get(String(x.screenshot_path||"").trim());
    const proofHtml=proofUrl
-    ?'<div class="task-proof-preview"><div class="task-proof-preview-head"><span>SUBMITTED TASK PROOF</span><span>ORIGINAL IMAGE</span></div><button type="button" class="task-proof-open" data-open-bh-image="'+esc(proofUrl)+'" data-image-title="'+esc(taskName)+' · TASK COMPLETION PROOF"><img src="'+esc(proofUrl)+'" alt="Task completion screenshot proof" loading="lazy" decoding="async"></button><div class="task-proof-hint">Tap image to view full size · Original image is not cropped</div></div>'
+    ?'<div class="task-proof-preview"><div class="task-proof-preview-head"><span>SUBMITTED TASK PROOF</span><span>ORIGINAL IMAGE</span></div><button type="button" class="task-proof-open" data-open-bh-image="'+esc(proofUrl)+'" data-image-title="'+esc(taskName)+' · TASK COMPLETION PROOF"><img src="'+esc(proofUrl)+'" alt="Task completion screenshot proof" loading="eager" fetchpriority="high" decoding="async"></button><div class="task-proof-hint">Tap image to view full size · Original image is not cropped</div></div>'
     :'<p class="task-proof-hint">'+(x.screenshot_path?'Loading screenshot preview…':'No screenshot attached to this submission.')+'</p>';
    const canCredit=validSubmissionId&&st!=="APPROVED"&&dailyCredit>0;
    return '<article id="subCard_'+esc(key)+'" class="lux-record '+cardCls+'">'+
@@ -5873,19 +6298,21 @@ function renderTaskSubmissions(){
  // Resolve membership and image URLs in the background, then quietly enhance the same view.
  void (async()=>{
   try{
-   await buildSubmissionLevelLookup(rows);
+   // Resolve signed proof URLs first so screenshot previews become clickable as soon as possible.
    const missingProofs=[...new Set(rows.map(x=>String(x.screenshot_path||"").trim()).filter(path=>path&&!submissionProofUrlCache.has(path)))];
    if(missingProofs.length){
     try{
      const {data:signedRows,error:signedError}=await supabaseClient.storage.from(TASK_PROOF_BUCKET).createSignedUrls(missingProofs,600);
-     if(!signedError&&Array.isArray(signedRows))signedRows.forEach((item,i)=>{if(item?.signedUrl)submissionProofUrlCache.set(missingProofs[i],item.signedUrl);});
+     if(!signedError&&Array.isArray(signedRows))signedRows.forEach((item,i)=>{if(item?.signedUrl){submissionProofUrlCache.set(missingProofs[i],item.signedUrl);const warm=new Image();warm.decoding="async";warm.fetchPriority="high";warm.src=item.signedUrl;if(warm.decode)warm.decode().catch(()=>{});}});
     }catch(_e){}
     const stillMissing=missingProofs.filter(path=>!submissionProofUrlCache.has(path));
     if(stillMissing.length){
      const fallback=await Promise.all(stillMissing.map(async path=>{try{const {data,error}=await supabaseClient.storage.from(TASK_PROOF_BUCKET).createSignedUrl(path,600);return !error&&data?.signedUrl?[path,data.signedUrl]:null;}catch(_e){return null;}}));
-     fallback.filter(Boolean).forEach(([path,url])=>submissionProofUrlCache.set(path,url));
+     fallback.filter(Boolean).forEach(([path,url])=>{submissionProofUrlCache.set(path,url);const warm=new Image();warm.decoding="async";warm.fetchPriority="high";warm.src=url;if(warm.decode)warm.decode().catch(()=>{});});
     }
    }
+   drawCards();
+   await buildSubmissionLevelLookup(rows);
    drawCards();
   }catch(err){
    console.error("Task submission enrichment failed:",err);
@@ -5963,37 +6390,52 @@ async function creditTaskIncome(submissionId,btn){
  const __bhStablePosition=bhCaptureAdminPosition();
  const orig=btn?.textContent||"✓ CREDIT";
  const idStr=String(submissionId??"").trim();
+ const actionCard=btn?.closest?.(".record, .lux-record");
+ if(btn?.dataset.bhBusy==="1")return;
+ if(btn){btn.dataset.bhBusy="1";btn.disabled=true;btn.textContent="OPENING CONFIRMATION…";}
  try{
   requireManagement();
   if(!isUuid(idStr))throw new Error("This task submission has a missing or invalid UUID. Refresh submissions before crediting.");
   const sub=submissionRows.find(r=>String(r.id??"").trim()===idStr);
   if(!sub)throw new Error("Submission not found in the latest loaded list. Refresh submissions and try again.");
+  if(String(sub.status||"PENDING").toUpperCase()!=="PENDING")throw new Error("This task submission has already been reviewed. Refresh the list to see its latest status.");
 
-  const {data:member,error:memErr}=await supabaseClient.from("Members").select("*").eq("id",sub.user_id).maybeSingle();
-  if(memErr)throw memErr;
-  if(!member)throw new Error("Member record was not found. No credit was applied.");
+  // Read the already-rendered membership summary. Opening confirmation does not
+  // wait for extra network requests; the secure database function validates the
+  // real active purchases and credit amount when the administrator confirms.
+  const cached=submissionLevelLookupCache.get(String(sub.user_id))||{};
+  const summary=[...(actionCard?.querySelectorAll(".bank-card-box > div")||[])];
+  const levelLabel=cached.levelLabel||summary[0]?.querySelector("strong")?.textContent?.trim()||"Active VIP purchases";
+  const amountText=summary[1]?.querySelector("strong")?.textContent?.trim()||"Verified by database";
+  const creditAmount=Number(cached.dailyCredit)||0;
+  const note=$("subNote_"+domKey(idStr))?.value.trim()||("Credited daily income for "+levelLabel);
 
-  const {levels,levelLabel,dailyCredit:creditAmount}=await resolveSubmissionMemberLevels(sub.user_id,member);
-  const level=levels.length?levels[levels.length-1]:0;
-  if(creditAmount<=0)throw new Error("No daily income amount configured for "+levelLabel+".");
-
-  const note=$("subNote_"+domKey(idStr))?.value.trim()||("Credited "+money(creditAmount)+" daily income for "+levelLabel);
+  bhActionFeedback(actionCard,"Review the credit details, then confirm. No balance changes have been made yet.","info");
+  // The confirmation panel opens synchronously on the same tap.
   const ok=await askConfirm({
    kicker:"DAILY INCOME CREDIT · #"+idStr.slice(0,8),
    title:"Approve Task & Credit Daily Income",
-   desc:"Credit the member's level daily income directly to their dashboard balance. Existing credit records will be safely reconciled without paying twice.",
+   desc:"The database will verify the member's active purchases and safely prevent duplicate daily credits.",
    rows:[
     {label:"Member ID",value:sub.user_id},
     {label:"Active Purchases",value:levelLabel},
-    {label:"Daily Income Credit",value:money(creditAmount)},
+    {label:"Daily Income Credit",value:creditAmount>0?money(creditAmount):amountText},
     {label:"Note",value:note}
    ],
-   confirmText:"✓ CREDIT "+money(creditAmount),
+   confirmText:"✓ CREDIT "+(creditAmount>0?money(creditAmount):"DAILY INCOME"),
    danger:false
   });
-  if(!ok)return;
+  if(!ok){bhClearActionFeedback(actionCard);return;}
 
-  if(btn){btn.disabled=true;btn.textContent="PROCESSING...";}
+  if(btn)btn.textContent="PROCESSING CREDIT…";
+  bhActionFeedback(actionCard,"⏳ Credit confirmed. Applying the daily income securely…","info");
+  // Fast optimistic feedback only; final success is shown after Supabase confirms.
+  const card=actionCard;
+  if(card){
+   card.classList.add("is-processing");
+   card.querySelectorAll("[data-sub-credit],[data-sub-decline]").forEach(b=>{b.disabled=true;});
+  }
+  showToast("Credit confirmed — processing securely…","info",2600);
 
   const {error:finalizeErr}=await supabaseClient.rpc("finalize_member_daily_income_credit",{
    p_submission_id:idStr,
@@ -6010,18 +6452,26 @@ async function creditTaskIncome(submissionId,btn){
    :(/Monday-Friday/i.test(finalizedNote)
       ?"✓ Task approved. Daily income credits are processed Monday-Friday only; no weekend payment was added."
       :"✓ Task approved. The member's daily income was already credited today, so no second daily payment was added.");
+  if(sub){sub.status="APPROVED";sub.reviewer_note=finalizedRow?.reviewer_note||note;}
+  if(card){
+   card.classList.add("approved");card.classList.remove("rejected","is-processing");
+   const pill=card.querySelector(".status");
+   if(pill){pill.className="status approved";pill.textContent="APPROVED";}
+  }
   feedback("submissionFeedback",msg,false);
+  bhActionFeedback(actionCard,msg,"success");
   showToast(msg,"success");
-  // The database credit is confirmed. Refresh the proof queue and member balances
-  // together so the admin sees the result without waiting for sequential requests.
-  await Promise.allSettled([loadTaskSubmissions(),loadMembers()]);
+  void Promise.allSettled([loadTaskSubmissions(),loadMembers()]);
  }catch(e){
   console.error(e);
   const errMsg="Unable to credit daily income: "+(e.message||"Error");
+  if(actionCard)actionCard.classList.remove("is-processing");
   feedback("submissionFeedback",errMsg,true);
+  bhActionFeedback(actionCard,"✕ "+errMsg,"error");
   showToast(errMsg,"error");
+  void loadTaskSubmissions().catch(()=>{});
  }finally{
-  if(btn){btn.disabled=false;btn.textContent=orig;}
+  if(btn){btn.disabled=false;btn.textContent=orig;delete btn.dataset.bhBusy;}
   bhRestoreAdminPosition(__bhStablePosition);
  }
 }
@@ -6029,6 +6479,8 @@ async function creditTaskIncome(submissionId,btn){
 async function declineTaskSubmission(submissionId,btn){
  const __bhStablePosition=bhCaptureAdminPosition();
  const orig=btn?.textContent||"✕ DECLINE";
+ if(btn?.dataset.bhBusy==="1")return;
+ if(btn){btn.dataset.bhBusy="1";btn.disabled=true;btn.textContent="DECLINING…";}
  let idStr=String(submissionId??"").trim();
  try{
   requireManagement();
@@ -6037,7 +6489,20 @@ async function declineTaskSubmission(submissionId,btn){
   if(!isUuid(idStr))throw new Error("This task submission has a missing or invalid UUID. Refresh submissions and try again. No database change was made.");
   if(!sourceRow)throw new Error("Submission record was not found in the latest loaded list. Refresh submissions and try again.");
   const note=$("subNote_"+domKey(idStr))?.value.trim()||"Task proof not approved.";
-  if(btn){btn.disabled=true;btn.textContent="DECLINING...";}
+  const actionCard=btn?.closest?.(".record, .lux-record");
+  bhActionFeedback(actionCard,"⏳ Decline request received. Saving the decision…","info");
+  // Optimistic UI
+  try{
+   sourceRow.status="REJECTED";sourceRow.reviewer_note=note;
+   const card=btn?.closest?.(".record, .lux-record");
+   if(card){
+    card.classList.add("rejected");card.classList.remove("approved");
+    const pill=card.querySelector(".status");
+    if(pill){pill.className="status rejected";pill.textContent="REJECTED";}
+    card.querySelectorAll("[data-sub-credit],[data-sub-decline]").forEach(b=>{b.disabled=true;});
+   }
+  }catch(_){}
+  showToast("Declining task…","info");
   const {data,error}=await supabaseClient.from("task_submissions").update({
    status:"REJECTED",
    reviewer_note:note,
@@ -6048,14 +6513,17 @@ async function declineTaskSubmission(submissionId,btn){
   if(!data?.length)throw new Error("No submission was updated. Check the record and admin permissions.");
   const msg="✕ Task submission #"+idStr.slice(0,8)+" declined.";
   feedback("submissionFeedback",msg,false);
-  showToast(msg,"info");
-  await loadTaskSubmissions();
+  bhActionFeedback(actionCard,msg,"success");
+  showToast(msg,"success");
+  void loadTaskSubmissions();
  }catch(e){
   const errMsg="Unable to decline submission: "+(e.message||"Error");
   feedback("submissionFeedback",errMsg,true);
+  bhActionFeedback(btn?.closest?.(".record, .lux-record"),"✕ "+errMsg,"error");
   showToast(errMsg,"error");
+  void loadTaskSubmissions().catch(()=>{});
  }finally{
-  if(btn){btn.disabled=false;btn.textContent=orig;}
+  if(btn){btn.disabled=false;btn.textContent=orig;delete btn.dataset.bhBusy;}
   bhRestoreAdminPosition(__bhStablePosition);
  }
 }
@@ -6098,6 +6566,24 @@ function renderOverview(){
  const recent=paymentRows.slice(0,5);
  $("recentPayments").innerHTML=recent.length?'<div class="table-wrap"><table><thead><tr><th>TYPE</th><th>AMOUNT</th><th>MEMBER ID</th><th>STATUS</th><th>DATE</th></tr></thead><tbody>'+recent.map(x=>'<tr><td>'+esc(x.request_type)+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.user_id)+'</td><td>'+statusPill(x.status)+'</td><td>'+dateFmt(x.created_at)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">No payment records available.</div>';
 }
+
+function setDailyCheckinDefaultTimes(){
+ const starts=$("checkinStartsAt"),expires=$("checkinExpiresAt");
+ if(!starts||!expires)return;
+ // Keep the admin's chosen daily times on this device until they change them.
+ const readTime=(key,fallback)=>{try{const v=localStorage.getItem(key);return /^\d{2}:\d{2}$/.test(v||"")?v:fallback}catch(_){return fallback}};
+ // Build today's date in Ethiopia time, independent of the device timezone.
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Addis_Ababa",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const part=type=>parts.find(x=>x.type===type)?.value||"";
+ const today=part("year")+"-"+part("month")+"-"+part("day");
+ if(!starts.value)starts.value=today+"T"+readTime("bha_checkin_start_time","09:00");
+ if(!expires.value)expires.value=today+"T"+readTime("bha_checkin_end_time","22:00");
+ const saveStart=()=>{try{localStorage.setItem("bha_checkin_start_time",starts.value.slice(11,16))}catch(_){}};
+ const saveEnd=()=>{try{localStorage.setItem("bha_checkin_end_time",expires.value.slice(11,16))}catch(_){}};
+ if(!starts.dataset.defaultTimeBound){starts.addEventListener("change",saveStart);starts.dataset.defaultTimeBound="1"}
+ if(!expires.dataset.defaultTimeBound){expires.addEventListener("change",saveEnd);expires.dataset.defaultTimeBound="1"}
+}
+setDailyCheckinDefaultTimes();
 
 function checkinLocalIso(value){
  if(!value)throw new Error("Choose both activation and expiration times.");
@@ -6186,7 +6672,7 @@ async function deactivateDailyCheckinCode(id){
 $("saveCheckinLimit")?.addEventListener("click",saveDailyCheckinLimit);
 $("generateCheckinCode")?.addEventListener("click",createDailyCheckinCode);
 $("checkinRefresh")?.addEventListener("click",loadDailyCheckinAdmin);
-$("checkinClearForm")?.addEventListener("click",()=>{$("checkinStartsAt").value="";$("checkinExpiresAt").value="";$("checkinGeneratedCode").hidden=true;feedback("checkinAdminFeedback","");});
+$("checkinClearForm")?.addEventListener("click",()=>{$("checkinStartsAt").value="";$("checkinExpiresAt").value="";setDailyCheckinDefaultTimes();$("checkinGeneratedCode").hidden=true;feedback("checkinAdminFeedback","");});
 $("checkinCodesTable")?.addEventListener("click",e=>{const b=e.target.closest("[data-checkin-code-off]");if(b)deactivateDailyCheckinCode(b.dataset.checkinCodeOff);});
 
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();signIn()});
@@ -6203,16 +6689,63 @@ async function handleLogout(){
 $("logoutButton").addEventListener("click",handleLogout);
 $("topLogoutButton")?.addEventListener("click",handleLogout);
 $("refreshAll").addEventListener("click",refreshAll);
-$("registrationBell")?.addEventListener("click",()=>{
- const panel=$("registrationNotifPanel"),opening=panel.hidden;
- panel.hidden=!opening;$("registrationBell").setAttribute("aria-expanded",String(opening));
- if(opening){renderRegistrationNotifications();void loadAdminActivityNotifications();}
-});
+(function(){
+ // Keep the activity panel at document level so dashboard sections, transformed
+ // sidebar/header containers, and hero cards cannot create a lower stacking layer.
+ const activityPanel=$("registrationNotifPanel");
+ if(activityPanel && activityPanel.parentElement !== document.body){
+  document.body.appendChild(activityPanel);
+ }
+ function setNotifPanelOpen(open){
+  const panel=$("registrationNotifPanel"),bell=$("registrationBell");
+  if(!panel)return;
+  if(open){
+   panel.hidden=false;
+   // next frame so CSS transition runs
+   requestAnimationFrame(()=>panel.classList.add("is-open"));
+   if(bell){bell.setAttribute("aria-expanded","true");bell.classList.add("is-open");}
+   adminNotifListSignature="";
+   renderRegistrationNotifications();
+   void loadAdminActivityNotifications();
+  }else{
+   panel.classList.remove("is-open");
+   if(bell){bell.setAttribute("aria-expanded","false");bell.classList.remove("is-open");}
+   setTimeout(()=>{if(!panel.classList.contains("is-open"))panel.hidden=true;},220);
+  }
+ }
+ window.bhSetAdminNotifPanelOpen=setNotifPanelOpen;
+ $("registrationBell")?.addEventListener("click",e=>{
+  e.stopPropagation();
+  const panel=$("registrationNotifPanel");
+  const opening=panel.hidden||!panel.classList.contains("is-open");
+  setNotifPanelOpen(opening);
+ });
+ $("registrationNotifClose")?.addEventListener("click",()=>setNotifPanelOpen(false));
+ $("registrationNotifRefresh")?.addEventListener("click",()=>{
+  adminNotifListSignature="";
+  void loadAdminActivityNotifications();
+  if(typeof showToast==="function")showToast("Notifications refreshed.","success");
+ });
+ $("registrationNotifFilters")?.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-notif-filter]");
+  if(!btn)return;
+  window.bhAdminNotifFilter=btn.dataset.notifFilter||"all";
+  $("registrationNotifFilters").querySelectorAll(".registration-notif-filter").forEach(b=>b.classList.toggle("active",b===btn));
+  adminNotifListSignature="";
+  renderRegistrationNotifications();
+ });
+})();
+
 $("markRegistrationsRead")?.addEventListener("click",markRegistrationNotificationsRead);
-$("registrationNotifList")?.addEventListener("click",e=>{const item=e.target.closest("[data-admin-notif-key]");if(!item)return;const reads=getRegistrationReads();reads.add(item.dataset.adminNotifKey);saveRegistrationReads(reads);renderRegistrationNotifications();const page=item.dataset.adminNotifPage;if(page)showPage(page);if(page==="liveSupport")void loadAdminSupportInbox();$("registrationNotifPanel").hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");});
+$("registrationNotifList")?.addEventListener("click",e=>{const item=e.target.closest("[data-admin-notif-key]");if(!item)return;const reads=getRegistrationReads();reads.add(item.dataset.adminNotifKey);saveRegistrationReads(reads);renderRegistrationNotifications();const page=item.dataset.adminNotifPage;if(page)showPage(page);if(page==="liveSupport")void loadAdminSupportInbox();if(typeof window.bhSetAdminNotifPanelOpen==="function")window.bhSetAdminNotifPanelOpen(false);else{$("registrationNotifPanel").hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");}});
 document.addEventListener("click",e=>{
  const wrap=document.querySelector(".registration-notif-wrap");
- if(wrap&&!wrap.contains(e.target)){const panel=$("registrationNotifPanel");if(panel)panel.hidden=true;$("registrationBell")?.setAttribute("aria-expanded","false");}
+ const panel=$("registrationNotifPanel");
+ const bell=$("registrationBell");
+ if((!wrap||!wrap.contains(e.target)) && (!panel||!panel.contains(e.target)) && e.target!==bell){
+  if(typeof window.bhSetAdminNotifPanelOpen==="function")window.bhSetAdminNotifPanelOpen(false);
+  else{if(panel){panel.classList.remove("is-open");panel.hidden=true;}bell?.setAttribute("aria-expanded","false");bell?.classList.remove("is-open");}
+ }
 });
 $("reloadPhotos")?.addEventListener("click",loadPhotos);
 $("reloadMemberNotifications")?.addEventListener("click",loadMemberNotifications);
@@ -6800,13 +7333,21 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  function selectedDate(){const d=new Date(+year.value,+month.value,+day.value);let h=+hour.value%12;if(period.value==='PM')h+=12;d.setHours(h,+minute.value,0,0);return d}
  function formatDate(d,options){return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',...options}).format(d)}
  function refresh(){preview.textContent=formatDate(selectedDate(),{weekday:'short',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})+' · Ethiopia time'}
- function setDefaults(){let d=activeHidden.value?new Date(activeHidden.value):new Date();if(Number.isNaN(d.getTime()))d=new Date();if(!activeHidden.value)d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);if(![...year.options].some(o=>Number(o.value)===d.getFullYear()))add(year,d.getFullYear(),d.getFullYear());month.value=d.getMonth();year.value=d.getFullYear();updateDays();day.value=d.getDate();const h=d.getHours();period.value=h>=12?'PM':'AM';hour.value=h%12||12;minute.value=d.getMinutes();refresh()}
+ function savedClock(mode){try{const v=localStorage.getItem(mode==='assignment'?'bha_task_publish_time':'bha_task_deadline_time');return /^\d{2}:\d{2}$/.test(v||'')?v:(mode==='assignment'?'09:00':'22:00')}catch(_){return mode==='assignment'?'09:00':'22:00'}}
+ function setDefaults(){
+  let d=activeHidden.value?new Date(activeHidden.value):new Date();
+  if(Number.isNaN(d.getTime()))d=new Date();
+  if(!activeHidden.value){const [hh,mm]=savedClock(activeMode).split(':').map(Number);d.setHours(hh,mm,0,0)}
+  if(![...year.options].some(o=>Number(o.value)===d.getFullYear()))add(year,d.getFullYear(),d.getFullYear());
+  month.value=d.getMonth();year.value=d.getFullYear();updateDays();day.value=d.getDate();
+  const h=d.getHours();period.value=h>=12?'PM':'AM';hour.value=h%12||12;minute.value=d.getMinutes();refresh()
+ }
  function show(mode){activeMode=mode;activeHidden=mode==='assignment'?assignHidden:deadlineHidden;activeOpen=mode==='assignment'?assignOpen:deadlineOpen;$('bhDeadlineTitle').textContent=mode==='assignment'?'Schedule task publication':'Set task deadline';const intro=modal.querySelector('.bh-deadline-head p');if(intro)intro.textContent=mode==='assignment'?'Choose when this task becomes available to members.':'Choose when members must finish this task.';const label=modal.querySelector('.bh-deadline-preview strong');if(label)label.textContent=mode==='assignment'?'SELECTED ASSIGNMENT TIME':'SELECTED DEADLINE';$('bhDeadlineOk').innerHTML=mode==='assignment'?'✓ &nbsp; OK, SET SCHEDULE':'✓ &nbsp; OK, SET DEADLINE';setDefaults();modal.classList.add('is-open');document.body.style.overflow='hidden'}
  function close(){modal.classList.remove('is-open');document.body.style.overflow=''}
  deadlineOpen.addEventListener('click',()=>show('deadline'));assignOpen.addEventListener('click',()=>show('assignment'));
  $('bhDeadlineCancel').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close()});
  [month,day,year,hour,minute,period].forEach(el=>el.addEventListener('change',()=>{if(el===month||el===year)updateDays();refresh()}));
- $('bhDeadlineOk').addEventListener('click',()=>{const d=selectedDate(),pad=n=>String(n).padStart(2,'0');activeHidden.value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;activeOpen.innerHTML=(activeMode==='assignment'?'Scheduled: ':'')+formatDate(d,{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})+' <span>⌄</span>';close()});
+ $('bhDeadlineOk').addEventListener('click',()=>{const d=selectedDate(),pad=n=>String(n).padStart(2,'0');const clock=pad(d.getHours())+':'+pad(d.getMinutes());activeHidden.value=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${clock}`;try{localStorage.setItem(activeMode==='assignment'?'bha_task_publish_time':'bha_task_deadline_time',clock)}catch(_){}activeOpen.innerHTML=(activeMode==='assignment'?'Scheduled: ':'')+formatDate(d,{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})+' <span>⌄</span>';close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))close()});
 })();
 </script>
@@ -6852,7 +7393,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  "use strict";
  const BUCKET="support-attachments";
  let conversations=[], activeConversationId=null, supportRealtime=null, activeSupportChannel=null, activeSupportChannelConversationId=null, activeSupportLoadToken=0, activeSupportRenderSignature="", memberLiveTypingChannel=null, memberLiveTypingReady=false;
- let selectedAttachment=null;
+ let selectedAttachments=[];
  const $s=id=>document.getElementById(id);
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const dateLabel=v=>v?new Date(v).toLocaleString():"";
@@ -7164,21 +7705,27 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  }
  async function sendAdminSupportReply(e){
   e.preventDefault();if(!activeConversationId||!isAdmin())return;
-  const body=$s("supportAdminReplyText").value.trim(),file=selectedAttachment;
-  if(!body&&!file){supportFeedback("Write a reply or attach an image.",true);return}
-  const btn=$s("supportAdminSend");btn.disabled=true;btn.textContent="SENDING…";
+  const body=$s("supportAdminReplyText").value.trim(),files=[...selectedAttachments];
+  if(!body&&!files.length){supportFeedback("Write a reply or attach one or more screenshots.",true);return}
+  const oversized=files.find(file=>file.size>10*1024*1024);
+  if(oversized){supportFeedback(oversized.name+" is over 10 MB. Each screenshot must be 10 MB or smaller.",true);return}
+  const invalid=files.find(file=>!file.type.startsWith("image/"));
+  if(invalid){supportFeedback("Please select image files only.",true);return}
+  const btn=$s("supportAdminSend"),uploaded=[];btn.disabled=true;btn.textContent="SENDING…";
   try{
-   let attachment=null;if(file)attachment=await uploadSupportAttachment(file,activeConversationId);
-   const payload={conversation_id:activeConversationId,sender_id:currentUser.id,sender_role:"admin",body,attachment_url:attachment?.path||null,attachment_name:attachment?.name||null,attachment_type:attachment?.type||null};
-   const {error}=await supabaseClient.from("support_messages").insert(payload);if(error)throw error;
+   for(const file of files){uploaded.push(await uploadSupportAttachment(file,activeConversationId));}
+   const rows=uploaded.length?uploaded.map((attachment,index)=>({conversation_id:activeConversationId,sender_id:currentUser.id,sender_role:"admin",body:index===0?body:"",attachment_url:attachment.path,attachment_name:attachment.name,attachment_type:attachment.type})):[{conversation_id:activeConversationId,sender_id:currentUser.id,sender_role:"admin",body,attachment_url:null,attachment_name:null,attachment_type:null}];
+   const {error}=await supabaseClient.from("support_messages").insert(rows);if(error)throw error;
    clearTimeout(adminTypingStopTimer);broadcastAdminTyping(false);
    await supabaseClient.from("support_conversations").update({status:"open",updated_at:new Date().toISOString()}).eq("id",activeConversationId);
-   $s("supportAdminReplyText").value="";selectedAttachment=null;$s("supportAdminAttachment").value="";$s("supportAdminAttachmentName").textContent="";
-   supportFeedback(attachment?"Photo sent successfully.":"Reply sent successfully.");
+   $s("supportAdminReplyText").value="";selectedAttachments=[];$s("supportAdminAttachment").value="";$s("supportAdminAttachmentName").textContent="";
+   supportFeedback(uploaded.length?uploaded.length+" screenshot(s) sent successfully.":"Reply sent successfully.");
    void loadAdminSupportMessages(activeConversationId);
    void loadAdminSupportInbox();
-  }catch(err){supportFeedback(err.message||"Could not send reply.",true)}
-  finally{btn.disabled=false;btn.textContent="SEND REPLY"}
+  }catch(err){
+   if(uploaded.length){try{await supabaseClient.storage.from(BUCKET).remove(uploaded.map(item=>item.path));}catch(_cleanupError){}}
+   supportFeedback(err.message||"Could not send reply.",true)
+  }finally{btn.disabled=false;btn.textContent="SEND REPLY"}
  }
  async function toggleAdminSupportBlock(){
   const c=conversations.find(x=>x.id===activeConversationId);if(!c||!isAdmin())return;
@@ -7230,7 +7777,11 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  });
  $s("supportAdminBlockToggle")?.addEventListener("click",()=>void toggleAdminSupportBlock());
  $s("supportAdminStatus")?.addEventListener("change",changeAdminSupportStatus);
- $s("supportAdminAttachment")?.addEventListener("change",e=>{selectedAttachment=e.target.files?.[0]||null;$s("supportAdminAttachmentName").textContent=selectedAttachment?selectedAttachment.name:""});
+ $s("supportAdminAttachment")?.addEventListener("change",e=>{
+  selectedAttachments=Array.from(e.target.files||[]);
+  const names=$s("supportAdminAttachmentName");
+  if(names)names.textContent=selectedAttachments.length?selectedAttachments.length+" screenshot(s) selected: "+selectedAttachments.map(f=>f.name).join(", "):"";
+ });
  window.loadAdminSupportInbox=loadAdminSupportInbox;
 })();
 </script>
@@ -7381,6 +7932,373 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
 @media(prefers-reduced-motion:reduce){#tickerManager .bh-ticker-type-preview,#tickerManager .bh-ticker-type-preview *{animation:none!important;transition:none!important}}
 </style>
 
+<style id="bh-saved-messages-css">
+.bh-saved-msg-backdrop{position:fixed;inset:0;z-index:10140;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,14,30,.72);backdrop-filter:blur(8px)}
+.bh-saved-msg-backdrop.open{display:flex;animation:fade .16s ease}
+.bh-saved-msg-panel{width:min(740px,100%);max-height:min(90vh,860px);display:flex;flex-direction:column;border-radius:20px;border:1px solid rgba(216,189,121,.55);background:linear-gradient(160deg,#fff 0%,#f7f9fd 100%);box-shadow:0 28px 80px rgba(4,15,34,.4);overflow:hidden}
+.bh-saved-msg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 14px;background:linear-gradient(115deg,#07172f 0%,#12365e 55%,#0b4a5c 100%);color:#fff}
+.bh-saved-msg-kicker{font-size:9px;font-weight:900;letter-spacing:1.6px;color:#e8d39e}
+.bh-saved-msg-head h3{margin:6px 0 4px;font-size:18px;font-weight:850;letter-spacing:-.3px}
+.bh-saved-msg-head p{margin:0;font-size:12px;color:#c9d8ea;line-height:1.5;max-width:500px}
+.bh-saved-msg-close{flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(255,255,255,.25);border-radius:11px;background:rgba(255,255,255,.08);color:#fff;font-size:18px;cursor:pointer}
+.bh-saved-msg-close:hover{background:rgba(255,255,255,.16)}
+.bh-saved-msg-cats{display:flex;gap:7px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #e6edf5;background:#f8faff;overflow-x:auto}
+.bh-saved-msg-cat{border:1px solid #dce5f0;background:#fff;color:#2a4060;padding:8px 12px;border-radius:999px;font-size:10px;font-weight:850;letter-spacing:.4px;white-space:nowrap;cursor:pointer;transition:all .15s ease}
+.bh-saved-msg-cat:hover{border-color:#c8ad6c}
+.bh-saved-msg-cat.active{background:linear-gradient(120deg,#102b50,#1769e0);color:#fff;border-color:#1769e0;box-shadow:0 4px 12px rgba(23,105,224,.22)}
+.bh-saved-msg-list{flex:1;min-height:0;overflow:auto;padding:12px 14px;display:grid;gap:9px}
+.bh-saved-msg-item{width:100%;text-align:left;border:1px solid #e1e9f3;border-radius:14px;padding:13px 14px;background:linear-gradient(145deg,#fff,#f8fbff);transition:border-color .15s ease,box-shadow .15s ease}
+.bh-saved-msg-item:hover{border-color:#d8bd79;box-shadow:0 8px 20px rgba(15,41,82,.08)}
+.bh-saved-msg-item-main{width:100%;border:0;background:transparent;padding:0;text-align:left;cursor:pointer;color:inherit}
+.bh-saved-msg-item-main strong{display:block;font-size:12px;color:#102b50;font-weight:800;margin-bottom:5px}
+.bh-saved-msg-item-main p{margin:0;font-size:11px;color:#5b6d84;line-height:1.55;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.bh-saved-msg-item-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.bh-saved-msg-item-actions button{border:1px solid #e2e8f0;background:#fff;border-radius:8px;padding:6px 10px;font-size:9px;font-weight:800;color:#4a5d75;cursor:pointer}
+.bh-saved-msg-item-actions button.send{background:linear-gradient(115deg,#102b50,#1769e0);color:#fff;border-color:transparent}
+.bh-saved-msg-item-actions button.danger{color:#b42332;border-color:#f5c2c8}
+.bh-saved-msg-empty{padding:28px 16px;text-align:center;color:#8492a5;font-size:12px;line-height:1.6}
+.bh-saved-msg-editor{padding:14px;border-top:1px solid #e6edf5;display:grid;gap:6px;background:#fbfcff}
+.bh-saved-msg-editor-title{font-size:11px;font-weight:900;letter-spacing:.8px;color:#102b50;margin-bottom:4px}
+.bh-saved-msg-editor label{font-size:9px;font-weight:900;letter-spacing:.7px;color:#667892}
+.bh-saved-msg-editor input,.bh-saved-msg-editor textarea{width:100%;border:1px solid #dce4ef;border-radius:11px;padding:11px 12px;font:inherit;font-size:12px;color:#1c2b42;background:#fff}
+.bh-saved-msg-editor textarea{min-height:110px;resize:vertical;line-height:1.55}
+.bh-saved-msg-editor input:focus,.bh-saved-msg-editor textarea:focus{outline:0;border-color:#1769e0;box-shadow:0 0 0 3px rgba(23,105,224,.12)}
+.bh-saved-msg-editor-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.bh-saved-msg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px 16px;border-top:1px solid #e6edf5;background:#f8faff}
+.bh-saved-msg-foot-left{display:flex;gap:8px;flex-wrap:wrap}
+.bh-saved-msg-hint{font-size:11px;color:#7b8ba1}
+#supportSavedMessagesBtn{min-height:42px;font-size:10px;letter-spacing:.4px}
+@media(max-width:560px){
+ .bh-saved-msg-panel{max-height:94vh;border-radius:16px}
+ .bh-saved-msg-head{padding:14px}
+ .bh-saved-msg-foot{flex-direction:column;align-items:stretch}
+ .bh-saved-msg-foot-left{width:100%}
+ .bh-saved-msg-foot-left .btn{flex:1}
+}
+</style>
+<style id="bh-saved-messages-modal-layer-fix">
+/* Keep the Saved Messages dialog outside transformed/blurred dashboard sections. */
+#bhSavedMessagesModal[hidden]{display:none!important}
+#bhSavedMessagesModal.open{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))!important;background:rgba(4,14,30,.76)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);overflow:auto!important;box-sizing:border-box!important}
+#bhSavedMessagesModal.open>.bh-saved-msg-panel{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;width:min(740px,100%)!important;max-width:740px!important;height:auto!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;min-height:260px!important;flex:0 1 auto!important;overflow:hidden!important;visibility:visible!important;opacity:1!important;background:#f7f9fd!important;color:#172b45!important;border:1px solid #d8bd79!important;border-radius:18px!important;box-shadow:0 24px 70px rgba(0,0,0,.48)!important}
+#bhSavedMessagesModal .bh-saved-msg-head{flex:0 0 auto!important;display:flex!important;visibility:visible!important;opacity:1!important}
+#bhSavedMessagesModal .bh-saved-msg-cats,#bhSavedMessagesModal .bh-saved-msg-list,#bhSavedMessagesModal .bh-saved-msg-foot{visibility:visible!important;opacity:1!important}
+#bhSavedMessagesModal .bh-saved-msg-list{min-height:90px!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+#bhSavedMessagesModal .bh-saved-msg-foot{flex:0 0 auto!important}
+@media(max-width:560px){#bhSavedMessagesModal.open>.bh-saved-msg-panel{width:100%!important;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;border-radius:15px!important}#bhSavedMessagesModal .bh-saved-msg-head{padding:14px!important}}
+</style>
+
+
+<script id="bh-saved-messages-script">
+(function(){
+ "use strict";
+ const STORAGE_KEY="bh_admin_saved_messages_all_v2";
+ const CATEGORIES=[
+  {id:"vip",label:"VIP Membership",icon:"👑"},
+  {id:"tasks",label:"Daily Tasks / My Orders",icon:"📋"},
+  {id:"invite",label:"Invitation Commission",icon:"🔗"},
+  {id:"withdraw",label:"Withdrawal Password",icon:"🔐"},
+  {id:"tech",label:"Technical Support",icon:"🛠"},
+  {id:"custom",label:"Custom Messages",icon:"✎"}
+ ];
+ const DEFAULTS={
+  vip:[
+   {id:"vip-1",title:"VIP levels overview",body:"Hello! Blue Horizon AI VIP membership has several levels. Each level has its own investment amount, daily income and duration.\n\nPlease open VIP Membership in your dashboard to see the full plan list, benefits and upgrade options for your account.\n\nIf you tell me which level you are interested in, I can explain the details for you."},
+   {id:"vip-2",title:"How daily income works",body:"After you activate a VIP membership level, your daily income is credited according to the plan you purchased.\n\nIncome is calculated based on your active membership. Please check My Orders / Membership status in the app to confirm your current level and next credit schedule.\n\nIf anything looks incorrect, reply here with a screenshot and we will review it."},
+   {id:"vip-3",title:"How to upgrade level",body:"To upgrade your VIP level:\n1) Open VIP Membership\n2) Choose the level you want\n3) Complete the required deposit using the payment instructions shown\n4) Submit your payment proof if requested\n\nOnce management approves the payment, your new level will activate automatically.\n\nNeed help with a specific level? Tell me the level number."},
+   {id:"vip-4",title:"Membership still pending",body:"Thank you for your payment submission. Your VIP membership activation is currently under review by management.\n\nThis usually takes a short time during working hours. You will see the updated level and benefits in your dashboard as soon as it is approved.\n\nIf it has been longer than expected, please share your payment proof and the time you submitted it."}
+  ],
+  tasks:[
+   {id:"tasks-1",title:"How daily tasks work",body:"Daily Tasks / My Orders let you complete assigned tasks to earn rewards linked to your membership.\n\nPlease open My Orders, review each available task, complete the required steps, then submit any requested proof (for example a screenshot).\n\nAfter submission, management reviews the proof. Approved tasks are credited according to the task rules."},
+   {id:"tasks-2",title:"Task not showing",body:"If a task is not appearing in My Orders:\n• Confirm you are logged into the correct account\n• Refresh the page or reopen the app\n• Check whether the task has a scheduled start time or deadline\n• Make sure your membership level is eligible for that task\n\nReply with a screenshot of My Orders and we will check from the admin side."},
+   {id:"tasks-3",title:"Task submission rejected",body:"Your task submission was not approved. Common reasons include unclear screenshots, incomplete steps, or proof that does not match the task instructions.\n\nPlease review the task requirements carefully and submit a clear, complete proof.\n\nIf you need the exact reason for a specific submission, share the task name or a screenshot and we will assist."},
+   {id:"tasks-4",title:"When rewards are credited",body:"Task rewards are credited after management approves your submission.\n\nYou can track status in My Orders. Once approved, the reward is added according to the task and your membership rules.\n\nIf an approved task has not updated your balance, send the task details and we will investigate."}
+  ],
+  invite:[
+   {id:"invite-1",title:"How invitation commission works",body:"Invitation Commission rewards you when people you invite join and meet the required activity or deposit conditions.\n\nOpen the Invitation / Referral section in your dashboard to find your personal invite link or code, then share it with new members.\n\nCommission is calculated according to the current invitation rules. Qualifying activity from your invitees is what generates the commission."},
+   {id:"invite-2",title:"Where to find my invite link",body:"Your personal invitation link or code is available in the Invitation / Referral page of your member dashboard.\n\nCopy that link and share it only with people you trust. When they register through your link and complete the required steps, they are connected to your account for commission tracking."},
+   {id:"invite-3",title:"Commission not showing",body:"If invitation commission is missing:\n• Confirm the person registered with your invite link\n• Check whether they completed the required deposit or activity\n• Allow time for the system to evaluate milestones after approved deposits\n\nSend the invitee’s phone or name (if known) and we can help verify the referral connection."},
+   {id:"invite-4",title:"Invitation bonus milestones",body:"Invitation bonus milestones unlock extra rewards when the total qualifying deposits from your invitees reach specific targets.\n\nCheck the Invitation Bonus section for the current thresholds and bonus amounts.\n\nAfter qualifying deposits are approved, the system evaluates milestones automatically."}
+  ],
+  withdraw:[
+   {id:"withdraw-1",title:"Set withdrawal password",body:"For your security, withdrawals require a withdrawal password (PIN).\n\nPlease set it from the Withdrawal / Security section in your dashboard. Choose a strong PIN you will remember and do not share it with anyone.\n\nBlue Horizon staff will never ask you to send your withdrawal password in chat."},
+   {id:"withdraw-2",title:"Forgot withdrawal password",body:"If you forgot your withdrawal password, use the official Withdrawal Password Reset request in the app.\n\nAfter you submit the request:\n1) Management reviews and verifies your identity\n2) When approved, a temporary PIN can be set\n3) Log in and change it to a new PIN only you know\n\nReply here only after you have submitted the in-app reset request if you need status help."},
+   {id:"withdraw-3",title:"Temporary PIN instructions",body:"A temporary 8-digit withdrawal PIN can be issued only after your reset request is approved and your identity is verified.\n\nWhen you receive the temporary PIN:\n• Use it only in the official withdrawal password screen\n• Change it immediately to a new PIN\n• Do not share it in screenshots or with other people\n\nIf you did not request a reset, tell us right away."},
+   {id:"withdraw-4",title:"Withdrawal password safety",body:"Keep your withdrawal password private at all times.\n\n• Never send it to anyone claiming to be support\n• Do not save it in public chats\n• Change it if you suspect someone else saw it\n\nOfficial Blue Horizon support helps through this verified channel and will not ask for your PIN to “verify” your account."}
+  ],
+  tech:[
+   {id:"tech-1",title:"App not loading / refresh",body:"Please try these quick steps:\n1) Refresh the page or fully close and reopen the app\n2) Check your internet connection\n3) Clear the browser cache or try another browser\n4) Make sure you are using the official Blue Horizon link\n\nIf it still fails, send a screenshot of the error message and the device/browser you are using."},
+   {id:"tech-2",title:"Cannot log in",body:"If you cannot log in:\n• Confirm you are using the correct phone number and password\n• Check for typing errors and that Caps Lock is off\n• Try resetting your login password from the official login screen if available\n\nDo not share your password here. Tell us what error message appears and we will guide the next step."},
+   {id:"tech-3",title:"Balance or history mismatch",body:"Please send:\n• A screenshot of the balance or history page\n• The approximate time of the missing credit or transaction\n• Any related payment or task reference you have\n\nWe will check the records from the admin side and update you."},
+   {id:"tech-4",title:"Payment proof submitted",body:"Thank you. Your payment proof has been received and is queued for review.\n\nPlease keep your receipt until the status changes to approved. You do not need to resubmit unless we ask for a clearer image.\n\nWe will process submissions in order during working hours."},
+   {id:"tech-5",title:"Account security reminder",body:"For your protection:\n• Only use official Blue Horizon channels\n• Never share login or withdrawal passwords\n• Ignore anyone asking for fees outside the official payment process\n\nIf something looks suspicious, stop and message us here with details."}
+  ],
+  custom:[]
+ };
+
+ const $s=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const uid=()=>"m-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
+
+ let activeCat="vip";
+ let editingId=null;
+ let store=null;
+ let sending=false;
+
+ function cloneDefaults(){
+  const out={};
+  CATEGORIES.forEach(c=>{
+   out[c.id]=(DEFAULTS[c.id]||[]).map(m=>({id:m.id,title:m.title,body:m.body}));
+  });
+  return out;
+ }
+ function loadStore(){
+  try{
+   const raw=localStorage.getItem(STORAGE_KEY);
+   if(!raw)return cloneDefaults();
+   const parsed=JSON.parse(raw);
+   if(!parsed||typeof parsed!=="object")return cloneDefaults();
+   const out=cloneDefaults();
+   CATEGORIES.forEach(c=>{
+    if(Array.isArray(parsed[c.id])){
+     out[c.id]=parsed[c.id].filter(x=>x&&typeof x.body==="string").map(x=>({
+      id:String(x.id||uid()),
+      title:String(x.title||"Saved reply"),
+      body:String(x.body||"")
+     }));
+    }
+   });
+   return out;
+  }catch(_){return cloneDefaults()}
+ }
+ function persist(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(store))}catch(e){console.warn("Could not save messages",e)}
+ }
+ function ensureStore(){if(!store)store=loadStore()}
+ function listFor(cat){ensureStore();return store[cat]||[]}
+
+ function closeModal(){
+  const m=$s("bhSavedMessagesModal");
+  if(!m)return;
+  m.classList.remove("open");
+  m.style.display="none";
+  m.hidden=true;
+  document.body.style.overflow="";
+  hideEditor();
+ }
+ function openModal(){
+  // The library must remain accessible even when no conversation is selected.
+  // Sending a saved reply is validated separately inside sendSaved().
+  ensureStore();
+  const m=$s("bhSavedMessagesModal");
+  if(!m)return;
+  m.hidden=false;
+  m.style.display="flex";
+  m.classList.add("open");
+  document.body.style.overflow="hidden";
+  hideEditor();
+  renderCats();
+  renderList();
+ }
+ function renderCats(){
+  const box=$s("bhSavedMsgCats");
+  if(!box)return;
+  box.innerHTML=CATEGORIES.map(c=>'<button type="button" class="bh-saved-msg-cat'+(c.id===activeCat?' active':'')+'" data-cat="'+c.id+'">'+c.icon+' '+c.label+'</button>').join("");
+  box.querySelectorAll("[data-cat]").forEach(btn=>btn.addEventListener("click",()=>{
+   activeCat=btn.dataset.cat;
+   hideEditor();
+   renderCats();
+   renderList();
+  }));
+ }
+ function hideEditor(){
+  const ed=$s("bhSavedMsgEditor");
+  if(ed)ed.hidden=true;
+  editingId=null;
+ }
+ function showEditor(mode,row){
+  const ed=$s("bhSavedMsgEditor");
+  if(!ed)return;
+  ed.hidden=false;
+  editingId=row?.id||null;
+  $s("bhSavedMsgEditorHeading").textContent=mode==="edit"?"Edit message · "+(CATEGORIES.find(c=>c.id===activeCat)?.label||""):"Add message · "+(CATEGORIES.find(c=>c.id===activeCat)?.label||"");
+  $s("bhSavedMsgEditTitle").value=row?.title||"";
+  $s("bhSavedMsgEditBody").value=row?.body||($s("supportAdminReplyText")?.value||"");
+  $s("bhSavedMsgEditSave").textContent=mode==="edit"?"SAVE CHANGES":"SAVE MESSAGE";
+  $s("bhSavedMsgEditTitle").focus();
+  ed.scrollIntoView({behavior:"smooth",block:"nearest"});
+ }
+ function renderList(){
+  const box=$s("bhSavedMsgList");
+  if(!box)return;
+  const rows=listFor(activeCat);
+  if(!rows.length){
+   box.innerHTML='<div class="bh-saved-msg-empty">No messages in this category yet.<br>Tap <strong>＋ ADD MESSAGE</strong> to create one.</div>';
+   return;
+  }
+  box.innerHTML=rows.map(row=>'<article class="bh-saved-msg-item" data-id="'+esc(row.id)+'">'+
+   '<button type="button" class="bh-saved-msg-item-main" data-send="'+esc(row.id)+'">'+
+   '<strong>'+esc(row.title||"Saved reply")+'</strong>'+
+   '<p>'+esc(row.body||"")+'</p></button>'+
+   '<div class="bh-saved-msg-item-actions">'+
+   '<button type="button" class="send" data-send="'+esc(row.id)+'">SEND</button>'+
+   '<button type="button" data-edit="'+esc(row.id)+'">EDIT</button>'+
+   '<button type="button" class="danger" data-del="'+esc(row.id)+'">DELETE</button>'+
+   '</div></article>').join("");
+
+  box.querySelectorAll("[data-send]").forEach(btn=>btn.addEventListener("click",()=>{
+   const row=listFor(activeCat).find(x=>String(x.id)===String(btn.dataset.send));
+   if(row)void sendSaved(row.body);
+  }));
+  box.querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>{
+   const row=listFor(activeCat).find(x=>String(x.id)===String(btn.dataset.edit));
+   if(row)showEditor("edit",row);
+  }));
+  box.querySelectorAll("[data-del]").forEach(btn=>btn.addEventListener("click",()=>{
+   const id=btn.dataset.del;
+   const row=listFor(activeCat).find(x=>String(x.id)===String(id));
+   if(!row)return;
+   if(!confirm('Delete "'+(row.title||"this message")+'" from '+(CATEGORIES.find(c=>c.id===activeCat)?.label||"this category")+'?'))return;
+   store[activeCat]=listFor(activeCat).filter(x=>String(x.id)!==String(id));
+   persist();
+   if(editingId&&String(editingId)===String(id))hideEditor();
+   renderList();
+   if(typeof showToast==="function")showToast("Message deleted.","success");
+  }));
+ }
+
+ async function sendSaved(body){
+  const text=String(body||"").trim();
+  if(!text){if(typeof showToast==="function")showToast("This saved message is empty.","error");return;}
+  if(sending)return;
+  const ta=$s("supportAdminReplyText");
+  const form=$s("supportAdminReplyForm");
+  if(!ta||!form||ta.disabled){
+   if(typeof showToast==="function")showToast("Select an open conversation first.","error");
+   return;
+  }
+  sending=true;
+  const hint=$s("bhSavedMsgHint");
+  if(hint)hint.textContent="Sending message…";
+  try{
+   ta.value=text;
+   ta.dispatchEvent(new Event("input",{bubbles:true}));
+   if(typeof form.requestSubmit==="function")form.requestSubmit();
+   else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+   closeModal();
+   if(typeof showToast==="function")showToast("Saved message sent.","success");
+  }catch(err){
+   if(typeof showToast==="function")showToast(err.message||"Could not send saved message.","error");
+  }finally{
+   sending=false;
+   if(hint)hint.textContent="Choose a category · tap to send · edit or add anytime";
+  }
+ }
+
+ function saveEditor(){
+  const title=($s("bhSavedMsgEditTitle")?.value||"").trim()||"Saved reply";
+  const body=($s("bhSavedMsgEditBody")?.value||"").trim();
+  if(!body){if(typeof showToast==="function")showToast("Enter the message text first.","error");return;}
+  ensureStore();
+  const rows=listFor(activeCat);
+  if(editingId){
+   const idx=rows.findIndex(x=>String(x.id)===String(editingId));
+   if(idx>=0){rows[idx]={...rows[idx],title,body};}
+   else rows.unshift({id:uid(),title,body});
+  }else{
+   rows.unshift({id:uid(),title,body});
+  }
+  store[activeCat]=rows;
+  persist();
+  hideEditor();
+  renderList();
+  if(typeof showToast==="function")showToast(editingId?"Message updated.":"Message added to this category.","success");
+ }
+
+ function resetCategory(){
+  const label=CATEGORIES.find(c=>c.id===activeCat)?.label||"this category";
+  if(!confirm("Restore default messages for "+label+"?\n\nYour added or edited messages in this category will be replaced by the built-in defaults."))return;
+  ensureStore();
+  store[activeCat]=(DEFAULTS[activeCat]||[]).map(m=>({id:m.id||uid(),title:m.title,body:m.body}));
+  persist();
+  hideEditor();
+  renderList();
+  if(typeof showToast==="function")showToast("Defaults restored for "+label+".","success");
+ }
+
+ function bind(){
+  // Reparent the dialog directly under <body> so ancestor transforms, filters,
+  // overflow clipping and stacking contexts cannot hide the white dialog panel.
+  const modal=$s("bhSavedMessagesModal");
+  if(modal && modal.parentElement!==document.body)document.body.appendChild(modal);
+  $s("supportSavedMessagesBtn")?.addEventListener("click",openModal);
+  $s("bhSavedMsgClose")?.addEventListener("click",closeModal);
+  $s("bhSavedMessagesModal")?.addEventListener("click",e=>{if(e.target===$s("bhSavedMessagesModal"))closeModal();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$s("bhSavedMessagesModal")?.classList.contains("open"))closeModal();});
+  $s("bhSavedMsgAddBtn")?.addEventListener("click",()=>showEditor("add",null));
+  $s("bhSavedMsgResetCat")?.addEventListener("click",resetCategory);
+  $s("bhSavedMsgEditCancel")?.addEventListener("click",hideEditor);
+  $s("bhSavedMsgEditSave")?.addEventListener("click",saveEditor);
+  // Do not couple Saved Messages availability to the Send Reply button.
+  // Admins must be able to browse, add, edit and organize replies at any time.
+  const savedBtn=$s("supportSavedMessagesBtn");
+  if(savedBtn)savedBtn.disabled=false;
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);
+ else bind();
+})();
+</script>
+
+
+<style id="bh-admin-notif-live-speed">
+.registration-notif-wrap{isolation:isolate}
+.registration-bell{will-change:transform;touch-action:manipulation}
+.registration-unread-badge{will-change:transform;transform:translateZ(0)}
+.registration-notif-panel{will-change:transform,opacity;backface-visibility:hidden}
+.registration-notif-list{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.registration-notif-item{touch-action:manipulation}
+.registration-notif-item:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){
+  .registration-unread-badge.is-live,.registration-bell.is-ringing,.registration-notif-item{animation:none!important;transition:none!important}
+}
+</style>
+
+<style id="bh-speed-responsive-v2">
+/* SPEED + RESPONSIVE: payments, tasks, whole admin */
+#payments .record,#submissions .record,#taskSubmissions .record,.record,.lux-record{
+  transition:opacity .12s ease,transform .12s ease,border-color .12s ease;
+  will-change:auto;
+}
+#payments .actions .btn,#submissions .actions .btn,[data-sub-credit],[data-sub-decline],[data-payment]{
+  min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#payments .record.approved,#submissions .record.approved{opacity:.92}
+#payments .record.rejected,#submissions .record.rejected{opacity:.9}
+@media(max-width:760px){
+  #payments .bank-card-box{grid-template-columns:1fr 1fr!important}
+  #payments .actions.three{grid-template-columns:1fr 1fr!important;gap:8px}
+  #payments .actions.three [data-remove-payment]{grid-column:1/-1}
+  #payments .record{padding:12px}
+  .registration-notif-panel{max-height:min(78vh,620px)!important}
+  .registration-notif-list{max-height:min(52vh,420px)}
+}
+@media(max-width:420px){
+  #payments .bank-card-box{grid-template-columns:1fr!important}
+  #payments .actions.three{grid-template-columns:1fr!important}
+}
+/* Faster list paints */
+.card-list,.registration-notif-list{content-visibility:auto;contain-intrinsic-size:auto 400px}
+</style>
+
+<script id="bh-persistent-task-hours">
+(()=>{
+ const start=document.getElementById('taskScheduleStart'),end=document.getElementById('taskScheduleEnd');
+ if(!start||!end)return;
+ try{start.value=localStorage.getItem('bha_task_window_start')||start.value||'09:00';end.value=localStorage.getItem('bha_task_window_end')||end.value||'22:00'}catch(_){}
+ const save=()=>{try{localStorage.setItem('bha_task_window_start',start.value);localStorage.setItem('bha_task_window_end',end.value)}catch(_){}};
+ start.addEventListener('change',save);end.addEventListener('change',save);
+})();
+</script>
 </body>
 </html>
 
@@ -7420,6 +8338,31 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  .bh-admin-persistent-support-label strong,.bh-admin-persistent-support-label small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.bh-admin-persistent-support{transition:none!important}}
+
+/* Blue Horizon AI · instant action feedback and reliable mobile dialogs */
+button,.btn,[role="button"]{
+ transition:transform .12s ease,filter .12s ease,box-shadow .12s ease,opacity .12s ease;
+ touch-action:manipulation;
+}
+button:active,.btn:active,[role="button"]:active{transform:translateY(1px) scale(.985);filter:brightness(.97)}
+button:focus-visible,.btn:focus-visible{outline:3px solid rgba(14,165,233,.42);outline-offset:2px}
+button:disabled,.btn:disabled{cursor:wait!important;opacity:.68;filter:saturate(.72)}
+.lux-modal-backdrop{z-index:2147483001!important;padding:12px!important;overscroll-behavior:contain}
+.lux-modal{max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain}
+.bh-image-viewer{z-index:2147483002!important}
+.bh-image-viewer-stage{ -webkit-overflow-scrolling:touch; }
+.task-proof-preview{content-visibility:auto;contain-intrinsic-size:260px}
+.task-proof-open img{height:clamp(170px,42vw,320px);object-fit:contain}
+.lux-record.is-processing{border-color:#8ab8e8!important;box-shadow:0 0 0 3px rgba(38,121,190,.12),0 12px 28px rgba(15,45,80,.08)}
+.bh-action-feedback{animation:bhFeedbackIn .16s ease-out}
+@keyframes bhFeedbackIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+ .lux-modal-backdrop{align-items:center;padding:10px!important}
+ .lux-modal{width:100%;max-width:520px;padding:20px 16px;border-radius:18px}
+ .lux-modal-summary{overflow-wrap:anywhere}
+ .task-proof-preview{padding:10px}
+ .task-proof-open img{height:clamp(190px,54vw,340px)}
+}
 </style>
 
 
@@ -7449,13 +8392,13 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
    const {data,error}=await supabaseClient.rpc("admin_list_withdrawal_password_resets");if(error)throw error;
    const rows=Array.isArray(data)?data:[];
    if(!rows.length){boxes.forEach(box=>box.innerHTML='<div class="empty">No withdrawal-password reset requests found.</div>');return;}
-   const html='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>MEMBER</th><th>PHONE</th><th>REQUESTED</th><th>STATUS</th><th>MANAGEMENT NOTE</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(r=>{
+   const html='<div class="table-wrap" style="overflow-x:auto"><table><thead><tr><th>MEMBER</th><th>PHONE</th><th>REQUESTED</th><th>STATUS</th><th>MANAGEMENT NOTE</th><th>ACTIONS</th></tr></thead><tbody>'+(window.bhResetRowsExpanded?rows:rows.slice(0,3)).map(r=>{
     const id=Number(r.request_id);const st=String(r.request_status||"").toUpperCase();const memberLabel=(r.member_name||"Member")+" · "+(r.member_phone||"No phone")+" · "+String(r.member_id||"");
     let actions="—";if(st==="PENDING")actions='<button class="btn" type="button" data-bh-reset-approve="'+esc(id)+'">APPROVE</button> <button class="btn danger" type="button" data-bh-reset-reject="'+esc(id)+'">REJECT</button>';
     else if(st==="APPROVED")actions='<button class="btn gold" type="button" data-bh-reset-set="'+esc(id)+'" data-bh-member-label="'+esc(memberLabel)+'">SET TEMPORARY 8-DIGIT PIN</button>';
     return '<tr><td><strong>'+esc(r.member_name||"Member")+'</strong><br><small>'+esc(r.member_id||"")+'</small></td><td>'+esc(r.member_phone||"—")+'</td><td>'+esc(r.request_date?new Date(r.request_date).toLocaleString():"—")+'</td><td>'+esc(st||"—")+'</td><td>'+esc(r.admin_note||"—")+'</td><td style="min-width:180px">'+actions+'</td></tr>';
-   }).join("")+'</tbody></table></div>';
-   boxes.forEach(box=>{box.innerHTML=html;box.querySelectorAll("[data-bh-reset-approve]").forEach(b=>b.addEventListener("click",()=>review(b.dataset.bhResetApprove,true)));box.querySelectorAll("[data-bh-reset-reject]").forEach(b=>b.addEventListener("click",()=>review(b.dataset.bhResetReject,false)));box.querySelectorAll("[data-bh-reset-set]").forEach(b=>b.addEventListener("click",()=>setTemporaryPassword(b.dataset.bhResetSet,b.dataset.bhMemberLabel)));});
+   }).join("")+(rows.length>3?'<tr><td colspan="6" style="text-align:center;padding:12px"><button type="button" class="btn secondary" data-bh-reset-expand> '+(window.bhResetRowsExpanded?'SEE LESS ▲':'SEE MORE ('+(rows.length-3)+' MORE) ▼')+'</button></td></tr>':'')+'</tbody></table></div>';
+   boxes.forEach(box=>{box.innerHTML=html;box.querySelectorAll('[data-bh-reset-expand]').forEach(b=>b.addEventListener('click',()=>{window.bhResetRowsExpanded=!window.bhResetRowsExpanded;load();}));box.querySelectorAll("[data-bh-reset-approve]").forEach(b=>b.addEventListener("click",()=>review(b.dataset.bhResetApprove,true)));box.querySelectorAll("[data-bh-reset-reject]").forEach(b=>b.addEventListener("click",()=>review(b.dataset.bhResetReject,false)));box.querySelectorAll("[data-bh-reset-set]").forEach(b=>b.addEventListener("click",()=>setTemporaryPassword(b.dataset.bhResetSet,b.dataset.bhMemberLabel)));});
   }catch(e){const msg='Could not load reset requests: '+esc(e.message||"Unknown error")+'. Check admin authorization and the SQL listing function.';boxes.forEach(box=>box.innerHTML='<div class="empty">'+msg+'</div>');}
  }
  async function setTemporaryPassword(id,label){
