@@ -11,7 +11,9 @@
 <link rel="preconnect" href="https://rcgbrkiwjlgxtlejcjbm.supabase.co" crossorigin>
 <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="//rcgbrkiwjlgxtlejcjbm.supabase.co">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  onerror="this.onerror=null;document.write('<script src=\"https://unpkg.com/@supabase/supabase-js@2\">\x3c/script>')">
+</script>
 <style>
 :root{
   --navy:#06142b;
@@ -826,7 +828,32 @@ function openOfficialTelegram(event){
 
 const SUPABASE_URL="https://rcgbrkiwjlgxtlejcjbm.supabase.co";
 const SUPABASE_KEY="sb_publishable_Zm3I2DcH_2JrVtNCMhVtcQ_8aCTRx0A";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+// Guard the page against a temporarily unavailable Supabase CDN and bound stalled requests.
+const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true },
+      global: {
+        fetch: (input, init = {}) => {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 20000);
+          const externalSignal = init.signal;
+          if (externalSignal) {
+            if (externalSignal.aborted) controller.abort();
+            else externalSignal.addEventListener("abort", () => controller.abort(), { once: true });
+          }
+          return fetch(input, { ...init, signal: controller.signal })
+            .finally(() => clearTimeout(timeout));
+        }
+      }
+    })
+  : null;
+
+function ensureSupabaseClient() {
+  if (!supabaseClient) {
+    throw new Error("The secure service is still loading or unavailable. Check your internet connection, then refresh the page and try again.");
+  }
+  return supabaseClient;
+}
 
 const countries=[
 ["ET","Ethiopia","+251","🇪🇹"],["US","United States","+1","🇺🇸"],["CA","Canada","+1","🇨🇦"],["GB","United Kingdom","+44","🇬🇧"],["AE","United Arab Emirates","+971","🇦🇪"],["SA","Saudi Arabia","+966","🇸🇦"],["KE","Kenya","+254","🇰🇪"],["UG","Uganda","+256","🇺🇬"],["TZ","Tanzania","+255","🇹🇿"],["SO","Somalia","+252","🇸🇴"],["ER","Eritrea","+291","🇪🇷"],["DJ","Djibouti","+253","🇩🇯"],["SD","Sudan","+249","🇸🇩"],["SS","South Sudan","+211","🇸🇸"],["EG","Egypt","+20","🇪🇬"],["ZA","South Africa","+27","🇿🇦"],["NG","Nigeria","+234","🇳🇬"],["GH","Ghana","+233","🇬🇭"],["IN","India","+91","🇮🇳"],["PK","Pakistan","+92","🇵🇰"],["BD","Bangladesh","+880","🇧🇩"],["CN","China","+86","🇨🇳"],["JP","Japan","+81","🇯🇵"],["KR","South Korea","+82","🇰🇷"],["PH","Philippines","+63","🇵🇭"],["ID","Indonesia","+62","🇮🇩"],["MY","Malaysia","+60","🇲🇾"],["SG","Singapore","+65","🇸🇬"],["TH","Thailand","+66","🇹🇭"],["VN","Vietnam","+84","🇻🇳"],["TR","Türkiye","+90","🇹🇷"],["DE","Germany","+49","🇩🇪"],["FR","France","+33","🇫🇷"],["IT","Italy","+39","🇮🇹"],["ES","Spain","+34","🇪🇸"],["PT","Portugal","+351","🇵🇹"],["NL","Netherlands","+31","🇳🇱"],["BE","Belgium","+32","🇧🇪"],["CH","Switzerland","+41","🇨🇭"],["AT","Austria","+43","🇦🇹"],["SE","Sweden","+46","🇸🇪"],["NO","Norway","+47","🇳🇴"],["DK","Denmark","+45","🇩🇰"],["FI","Finland","+358","🇫🇮"],["IE","Ireland","+353","🇮🇪"],["GR","Greece","+30","🇬🇷"],["PL","Poland","+48","🇵🇱"],["RO","Romania","+40","🇷🇴"],["UA","Ukraine","+380","🇺🇦"],["RU","Russia","+7","🇷🇺"],["AU","Australia","+61","🇦🇺"],["NZ","New Zealand","+64","🇳🇿"],["BR","Brazil","+55","🇧🇷"],["MX","Mexico","+52","🇲🇽"],["AR","Argentina","+54","🇦🇷"],["CL","Chile","+56","🇨🇱"],["CO","Colombia","+57","🇨🇴"],["PE","Peru","+51","🇵🇪"],["VE","Venezuela","+58","🇻🇪"],["MA","Morocco","+212","🇲🇦"],["DZ","Algeria","+213","🇩🇿"],["TN","Tunisia","+216","🇹🇳"],["LY","Libya","+218","🇱🇾"],["SN","Senegal","+221","🇸🇳"],["CI","Côte d’Ivoire","+225","🇨🇮"],["CM","Cameroon","+237","🇨🇲"],["RW","Rwanda","+250","🇷🇼"],["BI","Burundi","+257","🇧🇮"],["ZM","Zambia","+260","🇿🇲"],["ZW","Zimbabwe","+263","🇿🇼"],["MW","Malawi","+265","🇲🇼"],["MZ","Mozambique","+258","🇲🇿"],["AO","Angola","+244","🇦🇴"],["BW","Botswana","+267","🇧🇼"],["NA","Namibia","+264","🇳🇦"],["GM","Gambia","+220","🇬🇲"],["SL","Sierra Leone","+232","🇸🇱"],["LR","Liberia","+231","🇱🇷"],["TG","Togo","+228","🇹🇬"],["BJ","Benin","+229","🇧🇯"],["NE","Niger","+227","🇳🇪"],["BF","Burkina Faso","+226","🇧🇫"],["GA","Gabon","+241","🇬🇦"],["CD","DR Congo","+243","🇨🇩"],["CG","Republic of the Congo","+242","🇨🇬"],["MR","Mauritania","+222","🇲🇷"],["ML","Mali","+223","🇲🇱"],["GW","Guinea-Bissau","+245","🇬🇼"],["GN","Guinea","+224","🇬🇳"],["GQ","Equatorial Guinea","+240","🇨🇶"],["CF","Central African Republic","+236","🇨🇫"],["TD","Chad","+235","🇹🇩"],["IL","Israel","+972","🇮🇱"],["PS","Palestine","+970","🇵🇸"],["JO","Jordan","+962","🇯🇴"],["LB","Lebanon","+961","🇱🇧"],["IQ","Iraq","+964","🇮🇶"],["IR","Iran","+98","🇮🇷"],["KW","Kuwait","+965","🇰🇼"],["QA","Qatar","+974","🇶🇦"],["BH","Bahrain","+973","🇧🇭"],["OM","Oman","+968","🇴🇲"],["YE","Yemen","+967","🇾🇪"],["AF","Afghanistan","+93","🇦🇫"],["NP","Nepal","+977","🇳🇵"],["LK","Sri Lanka","+94","🇱🇰"],["MV","Maldives","+960","🇲🇻"],["MM","Myanmar","+95","🇲🇲"],["KH","Cambodia","+855","🇰🇭"],["LA","Laos","+856","🇱🇦"],["BN","Brunei","+673","🇧🇳"],["TW","Taiwan","+886","🇹🇼"],["HK","Hong Kong","+852","🇭🇰"],["MO","Macao","+853","🇲🇴"],["KZ","Kazakhstan","+7","🇰🇿"],["UZ","Uzbekistan","+998","🇺🇿"],["KG","Kyrgyzstan","+996","🇰🇬"],["TJ","Tajikistan","+992","🇹🇯"],["TM","Turkmenistan","+993","🇹🇲"],["AZ","Azerbaijan","+994","🇦🇿"],["AM","Armenia","+374","🇦🇲"],["GE","Georgia","+995","🇬🇪"],["IS","Iceland","+354","🇮🇸"],["LU","Luxembourg","+352","🇱🇺"],["MT","Malta","+356","🇲🇹"],["CY","Cyprus","+357","🇨🇾"],["CZ","Czechia","+420","🇨🇿"],["SK","Slovakia","+421","🇸🇰"],["HU","Hungary","+36","🇭🇺"],["BG","Bulgaria","+359","🇧🇬"],["HR","Croatia","+385","🇭🇷"],["SI","Slovenia","+386","🇸🇮"],["RS","Serbia","+381","🇷🇸"],["ME","Montenegro","+382","🇲🇪"],["BA","Bosnia and Herzegovina","+387","🇧🇦"],["MK","North Macedonia","+389","🇲🇰"],["AL","Albania","+355","🇦🇱"],["MD","Moldova","+373","🇲🇩"],["BY","Belarus","+375","🇧🇾"],["LT","Lithuania","+370","🇱🇹"],["LV","Latvia","+371","🇱🇻"],["EE","Estonia","+372","🇪🇪"],["XK","Kosovo","+383","🇽🇰"],["AD","Andorra","+376","🇦🇩"],["MC","Monaco","+377","🇲🇨"],["SM","San Marino","+378","🇸🇲"],["LI","Liechtenstein","+423","🇱🇮"],["VA","Vatican City","+39","🇻🇦"],["JM","Jamaica","+1","🇯🇲"],["TT","Trinidad and Tobago","+1","🇹🇹"],["BB","Barbados","+1","🇧🇧"],["BS","Bahamas","+1","🇧🇸"],["BZ","Belize","+501","🇧🇿"],["CR","Costa Rica","+506","🇨🇷"],["PA","Panama","+507","🇵🇦"],["GT","Guatemala","+502","🇬🇹"],["HN","Honduras","+504","🇭🇳"],["SV","El Salvador","+503","🇸🇻"],["NI","Nicaragua","+505","🇳🇮"],["DO","Dominican Republic","+1","🇩🇴"],["HT","Haiti","+509","🇭🇹"],["CU","Cuba","+53","🇨🇺"],["PR","Puerto Rico","+1","🇵🇷"],["UY","Uruguay","+598","🇺🇾"],["PY","Paraguay","+595","🇵🇾"],["BO","Bolivia","+591","🇧🇴"],["EC","Ecuador","+593","🇪🇨"],["GY","Guyana","+592","🇬🇾"],["SR","Suriname","+597","🇸🇷"],["FJ","Fiji","+679","🇫🇯"],["PG","Papua New Guinea","+675","🇵🇬"],["WS","Samoa","+685","🇼🇸"],["TO","Tonga","+676","🇹🇴"],["VU","Vanuatu","+678","🇻🇺"],["SB","Solomon Islands","+677","🇸🇧"],["FM","Micronesia","+691","🇫🇲"],["MH","Marshall Islands","+692","🇲🇭"],["PW","Palau","+680","🇵🇼"],["KI","Kiribati","+686","🇰🇮"],["NR","Nauru","+674","🇳🇷"],["TV","Tuvalu","+688","🇹🇻"],["KM","Comoros","+269","🇰🇲"],["SC","Seychelles","+248","🇸🇨"],["MU","Mauritius","+230","🇲🇺"],["MG","Madagascar","+261","🇲🇬"],["CV","Cabo Verde","+238","🇨🇻"],["ST","São Tomé and Príncipe","+239","🇸🇹"],["RE","Réunion","+262","🇷🇪"]
@@ -1101,6 +1128,7 @@ function showLoginMessage(text,isError=false){
 }
 loginForm.addEventListener("submit",async event=>{
   event.preventDefault();
+  if(!supabaseClient){showLoginMessage("The secure service is unavailable. Check your connection and refresh the page.",true);return;}
   setLoginLoading(true);
   showLoginMessage("");
   try{
@@ -1135,6 +1163,7 @@ form.onsubmit=async function(event){
   event.preventDefault();
 
   if(currentMode==="register"){
+    if(!supabaseClient){showMessage("The secure service is unavailable. Check your connection and refresh the page.",true);return;}
     setLoading(true,"CREATING ACCOUNT...");
     showMessage("");
     try{
@@ -1173,6 +1202,7 @@ form.onsubmit=async function(event){
   }
 
   if(currentMode==="login"){
+    if(!supabaseClient){showMessage("The secure service is unavailable. Check your connection and refresh the page.",true);return;}
     setLoading(true,"LOGGING IN...");
     showMessage("");
     try{
@@ -1282,6 +1312,21 @@ form.onsubmit=async function(event){
   }
 };
 
+
+// Give members immediate feedback when their device loses or regains connectivity.
+window.addEventListener("offline",()=>{
+  const message=document.getElementById("message");
+  if(message)showMessage("Your internet connection was interrupted. Reconnect, then try again.",true);
+  const loginNotice=document.getElementById("loginMessage");
+  if(loginNotice)showLoginMessage("Your internet connection was interrupted. Reconnect, then try again.",true);
+});
+window.addEventListener("online",()=>{
+  const message=document.getElementById("message");
+  if(message && /internet connection was interrupted/i.test(message.textContent))showMessage("Connection restored. You can continue.",false);
+  const loginNotice=document.getElementById("loginMessage");
+  if(loginNotice && /internet connection was interrupted/i.test(loginNotice.textContent))showLoginMessage("Connection restored. You can continue.",false);
+});
+
 // Premium accessible gender dropdown; selected value remains in the existing form field.
 (()=>{
   const picker=document.getElementById("genderPicker");
@@ -1292,11 +1337,20 @@ form.onsubmit=async function(event){
   if(!picker||!trigger||!menu||!nativeSelect||!selectedText)return;
   const closeMenu=()=>{menu.hidden=true;trigger.setAttribute("aria-expanded","false")};
   const openMenu=()=>{menu.hidden=false;trigger.setAttribute("aria-expanded","true")};
-  trigger.addEventListener("click",()=>menu.hidden?openMenu():closeMenu());
+  trigger.type="button";
+  trigger.addEventListener("click",event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    menu.hidden?openMenu():closeMenu();
+  });
   menu.querySelectorAll("[data-gender]").forEach(option=>{
-    option.addEventListener("click",()=>{
+    option.type="button";
+    option.addEventListener("click",event=>{
+      event.preventDefault();
+      event.stopPropagation();
       const value=option.dataset.gender;
       nativeSelect.value=value;
+      nativeSelect.dispatchEvent(new Event("change",{bubbles:true}));
       selectedText.textContent=value;
       menu.querySelectorAll("[data-gender]").forEach(item=>item.setAttribute("aria-selected",String(item===option)));
       trigger.querySelector(".gender-trigger-icon").textContent=value==="Male"?"♂":"♀";
