@@ -7797,7 +7797,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
    const {error}=await supabaseClient.from("support_messages").insert(rows);if(error)throw error;
    clearTimeout(adminTypingStopTimer);broadcastAdminTyping(false);
    await supabaseClient.from("support_conversations").update({status:"open",updated_at:new Date().toISOString()}).eq("id",activeConversationId);
-   $s("supportAdminReplyText").value="";selectedAttachments=[];$s("supportAdminAttachment").value="";$s("supportAdminAttachmentName").textContent="";
+   $s("supportAdminReplyText").value="";selectedAttachments=[];$s("supportAdminAttachment").value="";$s("supportAdminAttachmentName").textContent="";$s("supportAdminAttachment").parentElement.firstChild.textContent="📎 Attach screenshots ";
    supportFeedback(uploaded.length?uploaded.length+" screenshot(s) sent successfully.":"Reply sent successfully.");
    void loadAdminSupportMessages(activeConversationId);
    void loadAdminSupportInbox();
@@ -7865,6 +7865,8 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
    chip.append(img,"✕");chip.onclick=()=>{selectedAttachments.splice(i,1);showSupportPreviews();};
    box.appendChild(chip);
   });
+  const label=$s("supportAdminAttachment")?.parentElement?.firstChild;
+  if(label)label.textContent=selectedAttachments.length?"📎 Add more ("+selectedAttachments.length+" selected) ":"📎 Attach screenshots ";
  }
  $s("supportAdminAttachment")?.addEventListener("change",e=>{
   selectedAttachments=selectedAttachments.concat(Array.from(e.target.files||[]));
@@ -8708,3 +8710,20 @@ html body #bhAdminPersistentSupport .bh-admin-persistent-support-icon{margin:0!i
  apply();
 })();
 </script>
+<style id="bh-support-elegant">
+#liveSupport #supportAdminMessages{background:linear-gradient(180deg,#f7f9fd,#eef2f9)!important;border:1px solid #e1e7f2!important;border-radius:22px!important;padding:16px 12px!important;gap:12px!important;scroll-behavior:smooth;overscroll-behavior:contain}
+#liveSupport #supportAdminMessages .support-message{max-width:88%!important;padding:13px 14px 8px!important;border-radius:20px 20px 20px 6px!important;background:#fff!important;color:#152b45!important;border:1px solid #e3e9f3!important;box-shadow:0 6px 18px rgba(14,35,66,.07)!important}
+#liveSupport #supportAdminMessages .support-message.admin{border-radius:20px 20px 6px 20px!important;background:linear-gradient(140deg,#0c2344,#1b4675)!important;color:#fff!important;border-color:#d8bd7966!important}
+#liveSupport #supportAdminMessages .support-message.admin *:not(a):not(button){color:inherit!important}
+#liveSupport .support-message-actions{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:4px!important;margin-top:6px!important}
+#liveSupport #supportAdminMessages .support-message-actions .support-message-action{width:auto!important;min-height:30px!important;padding:5px 10px!important;margin:0!important;border-radius:99px!important;border:1px solid #d9e1ee!important;background:#f5f7fb!important;color:#35506f!important;font-size:9px!important;box-shadow:none!important}
+#liveSupport #supportAdminMessages .support-message.admin .support-message-action{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.22)!important;color:#f4dfaa!important}
+#liveSupport #supportAdminReplyForm{background:#fff!important;border:1px solid #e1e7f2!important;border-radius:22px!important;box-shadow:0 12px 32px rgba(14,35,66,.1)!important;padding:12px!important}
+#liveSupport #supportAdminReplyText{border-radius:16px!important;background:#f6f8fc!important;border:1px solid #e1e7f2!important;font-size:15px!important}
+#liveSupport #supportAdminReplyText:focus{border-color:#d8bd79!important;box-shadow:0 0 0 3px rgba(216,189,121,.22)!important;outline:0}
+#liveSupport #supportAdminSend{border-radius:99px!important;background:linear-gradient(120deg,#0c2344,#1f5a8c)!important;color:#f7e2a8!important}
+#liveSupport .support-conversation-item{border-radius:18px!important}
+/* floating chat symbol must not cover Send, and is not needed inside support */
+body:has(#liveSupport.active) #bhAdminPersistentSupport{display:none!important}
+#liveSupport .support-admin-chat-head .lux-select, #liveSupport .support-admin-chat-head select, #liveSupport .support-admin-chat-head [class*="select"]{min-width:104px}
+</style>
