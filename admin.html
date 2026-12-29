@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="preconnect" href="https://rcgbrkiwjlgxtlejcjbm.supabase.co" crossorigin>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07172f">
@@ -1751,17 +1752,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
   <button data-page="bank"><span class="ico">▤</span>Bank Changes</button>
   <button data-page="community"><span class="ico">▤</span>Blog & Receipt Board</button>
   <button data-page="complaints"><span class="ico">✉</span>Complaints</button>
-  <button data-page="liveSupport"><span class="ico">💬</span>Live Customer Support <span id="supportAdminUnreadBadge" class="support-nav-badge" hidden>0</span></button>
   <button data-page="dailyCheckin"><span class="ico">🎁</span>Daily Check-in Codes</button>
-  <button data-page="rewardCodes"><span class="ico">✧</span>Reward Code Generator</button>
   <button data-page="levelBalance"><span class="ico">♛</span>Level & Balance</button>
+  <button data-page="liveSupport"><span class="ico">💬</span>Live Customer Support <span id="supportAdminUnreadBadge" class="support-nav-badge" hidden>0</span></button>
   <button data-page="earnings"><span class="ico">▥</span>Member Earnings</button>
   <button data-page="memberNotifications"><span class="ico">📨</span>Member Notifications</button>
-  <button data-page="tickerManager"><span class="ico">〰</span>Member Ticker Control</button>
   <button data-page="photos"><span class="ico">▣</span>Member Photos</button>
+  <button data-page="tickerManager"><span class="ico">〰</span>Member Ticker Control</button>
   <button data-page="members"><span class="ico">♙</span>Members</button>
   <button data-page="nameChanges"><span class="ico">✎</span>Name & Phone Change Requests</button>
   <button data-page="payments"><span class="ico">◇</span>Payments</button>
+  <button data-page="rewardCodes"><span class="ico">✧</span>Reward Code Generator</button>
   <button data-page="settings"><span class="ico">⚙</span>Summary & Settings</button>
   <button data-page="submissions"><span class="ico">✦</span>Task Credits</button>
   <button data-page="tasks"><span class="ico">✓</span>Tasks</button>
@@ -2768,11 +2769,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#8baedc!import
      <div class="bh-profile-actions"><label class="bh-profile-file-label" for="bhAdminSupportPhoto">CHOOSE PHOTO</label><button class="btn gold" type="button" id="bhAdminSupportSave">SAVE PROFILE</button></div>
      <label class="bh-profile-online-toggle"><input type="checkbox" id="bhAdminSupportOnline" checked> Show customer service as online</label>
      <div class="bh-daily-typing-card">
-      <div class="bh-daily-typing-heading"><span class="bh-daily-typing-icon">✦</span><div><strong>DAILY TYPING NAME</strong><small>Set a special name members see while you are typing.</small></div><span class="bh-daily-typing-pill">24 HOURS</span></div>
-      <label for="bhAdminDailyTypingName">TODAY’S TYPING NAME</label>
+      <div class="bh-daily-typing-heading"><span class="bh-daily-typing-icon">✦</span><div><strong>TYPING NAME</strong><small>Set a special name members see while you are typing.</small></div><span class="bh-daily-typing-pill">UNTIL CHANGED</span></div>
+      <label for="bhAdminDailyTypingName">TYPING NAME</label>
       <input id="bhAdminDailyTypingName" type="text" maxlength="60" placeholder="Example: Sophia">
-      <div class="bh-daily-typing-actions"><span id="bhAdminDailyTypingExpiry">No daily name is active.</span><button class="btn gold" type="button" id="bhAdminDailyTypingSave">SAVE DAILY NAME</button></div>
-      <p>After 24 hours, the special name expires automatically and your regular customer service display name is used again.</p>
+      <div class="bh-daily-typing-actions"><span id="bhAdminDailyTypingExpiry">No typing name is active.</span><button class="btn gold" type="button" id="bhAdminDailyTypingSave">SAVE TYPING NAME</button></div>
+      <p>This name stays until you change it. Clear the field and save to use your regular customer service display name.</p>
      </div>
      <div class="feedback" id="bhAdminSupportProfileFeedback" role="status"></div>
     </div>
@@ -3150,7 +3151,7 @@ function setupRegistrationRealtime(){
   if(adminNotifLoadInFlight)return;
   // Always keep the bell in sync while the tab is visible (Realtime is primary; this is a tight safety net)
   void loadAdminActivityNotifications();
- },900);
+ },10000);
  if(!window.bhAdminNotifVisibilityBound){
   window.bhAdminNotifVisibilityBound=true;
   document.addEventListener("visibilitychange",()=>{
@@ -3706,7 +3707,7 @@ function lifetimeMemberRecords(memberId){
  const withdrawals=lifetimeWithdrawals.filter(x=>String(x.user_id||"")===String(memberId)&&String(x.request_type||"").toLowerCase().includes("withdraw"));
  const checkins=lifetimeCheckinClaims.filter(x=>String(x.member_id||x.user_id||"")===String(memberId));
  const timeline=[...checkins.map(x=>({kind:"Daily check-in",detail:"Daily check-in reward"+(x.code?" · Code "+x.code:""),amount:Number(x.amount||0),date:x.claimed_at||x.created_at||x.claim_date,ref:x.code||x.id||"—",direction:"in"})),...refs.map(x=>({kind:"Invitation reward",detail:"Reward from "+(x.invited_member||"invited member")+(x.team_tier?" · "+x.team_tier:""),amount:Number(x.amount||0),date:x.created_at,ref:x.payment_request_id??"—",direction:"in"})),...tasks.map(x=>({kind:"Task earning",detail:x.task_title||"Task completion",amount:Number(x.amount||0),date:x.applied_at,ref:x.submission_id||"—",direction:"in"})),...withdrawals.map(x=>({kind:"Withdrawal",detail:"Withdrawal · "+String(x.status||"PENDING").toUpperCase()+" · net payout "+earningsMoney(Number(x.net_amount??x.amount??0)),amount:Number(x.amount||0),date:(String(x.status||"").toLowerCase()==="approved"?(x.reviewed_at||x.created_at):x.created_at),ref:x.id??"—",direction:"out",status:x.status,net_amount:Number(x.net_amount??x.amount??0)}))].sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
- let cumulativeEarned=0;timeline.forEach(x=>{if(x.direction==="out"){x.totalEarningsBefore=cumulativeEarned;}else{cumulativeEarned+=Number(x.amount||0);}});return timeline;
+ let cumulativeEarned=0,withdrawn=0;timeline.forEach(x=>{if(x.direction==="out"){x.totalEarningsBefore=cumulativeEarned;x.balanceBefore=cumulativeEarned-withdrawn;if(!/reject|declin|cancel|fail/i.test(String(x.status||"")))withdrawn+=Math.abs(Number(x.amount||0));}else{cumulativeEarned+=Number(x.amount||0);}});return timeline;
 }
 function renderLifetimeMembers(){
  const q=($("lifetimeMemberSearch")?.value||"").trim().toLowerCase();const list=lifetimeMembers.filter(m=>(lifetimeMemberName(m)+" "+lifetimeMemberPhone(m)+" "+String(m.id||"")).toLowerCase().includes(q));
@@ -3716,7 +3717,7 @@ function renderLifetimeMembers(){
 }
 function renderLifetimeMemberDetail(memberId){
  const m=lifetimeMembers.find(x=>String(x.id)===String(memberId));if(!m)return; lifetimeSelectedMemberId=String(memberId);const records=lifetimeMemberRecords(memberId);const earnings=records.filter(x=>x.direction!=="out");const withdrawals=records.filter(x=>x.kind==="Withdrawal");const lastWithdrawal=withdrawals.length?withdrawals[withdrawals.length-1]:null;const approvedWithdrawals=withdrawals.filter(x=>String(x.status||"").toLowerCase()==="approved");const clearedGross=approvedWithdrawals.reduce((a,x)=>a+Number(x.amount||0),0);const clearedNet=approvedWithdrawals.reduce((a,x)=>a+Number(x.net_amount??x.amount??0),0);const total=earnings.reduce((a,x)=>a+x.amount,0);const referral=records.filter(x=>x.kind==="Invitation reward").reduce((a,x)=>a+x.amount,0);const task=records.filter(x=>x.kind==="Task earning").reduce((a,x)=>a+x.amount,0);const checkin=records.filter(x=>x.kind==="Daily check-in").reduce((a,x)=>a+x.amount,0);
- const panel=$("lifetimeMemberDetail");panel.hidden=false;panel.innerHTML='<div class="panel-head"><div><h3>'+esc(lifetimeMemberName(m))+' · Lifetime record</h3><p class="sub">Member ID: '+esc(m.id)+' · Phone: '+esc(lifetimeMemberPhone(m)||"—")+'</p></div><button type="button" class="btn secondary" id="lifetimeCloseDetail">CLOSE</button></div><div class="grid"><div class="stat"><div class="stat-top">REGISTERED</div><div class="stat-value" style="font-size:16px">'+esc(earningsDate(m.created_at))+'</div><div class="stat-note">History start date</div></div><div class="stat"><div class="stat-top">INVITATION REWARDS</div><div class="stat-value">'+earningsMoney(referral)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Invitation reward").length+' credits</div></div><div class="stat"><div class="stat-top">TASK EARNINGS</div><div class="stat-value">'+earningsMoney(task)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Task earning").length+' credits</div></div><div class="stat"><div class="stat-top">DAILY CHECK-IN</div><div class="stat-value">'+earningsMoney(checkin)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Daily check-in").length+' claims returned</div></div><div class="stat"><div class="stat-top">TOTAL CUMULATIVE EARNINGS</div><div class="stat-value">'+earningsMoney(total)+'</div><div class="stat-note">All earning records currently connected</div></div><div class="stat"><div class="stat-top">TOTAL WITHDRAWAL CLEARED · NET PAID</div><div class="stat-value">'+earningsMoney(clearedNet)+'</div><div class="stat-note">'+approvedWithdrawals.length+' approved withdrawals · gross '+earningsMoney(clearedGross)+'</div></div><div class="stat"><div class="stat-top">LAST WITHDRAWAL</div><div class="stat-value">'+(lastWithdrawal?earningsMoney(lastWithdrawal.amount):'—')+'</div><div class="stat-note">'+(lastWithdrawal?esc(earningsDate(lastWithdrawal.date))+' · '+esc(String(lastWithdrawal.status||'PENDING').toUpperCase()):'No withdrawal record found')+'</div></div></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ACTIVITY</th><th>DETAIL / STATUS</th><th>AMOUNT</th><th>REFERENCE</th></tr></thead><tbody>'+(records.length?records.map(x=>'<tr><td>'+esc(earningsDate(x.date))+'</td><td>'+esc(x.kind)+'</td><td>'+esc(x.detail)+(x.direction==='out'?'<div style="margin-top:6px;font-size:11px;font-weight:800;color:#0b6d54">TOTAL EARNINGS BEFORE THIS WITHDRAWAL: '+earningsMoney(x.totalEarningsBefore||0)+'</div>':'')+'</td><td><strong style="color:'+(x.direction==='out'?'#d97757':'#16865d')+'">'+(x.direction==='out'?'−':'+')+earningsMoney(x.amount)+'</strong></td><td><small>'+esc(x.ref)+'</small></td></tr>').join(""):'<tr><td colspan="5">No earning or withdrawal records found for this member in the connected ledgers.</td></tr>')+'</tbody></table></div><div class="sub" style="margin-top:10px">For each withdrawal, TOTAL EARNINGS BEFORE THIS WITHDRAWAL is the cumulative sum of all recorded income entries dated before that withdrawal. Withdrawals do not reduce this earnings figure. New credited task, check-in and invitation rewards appear after refreshing the report. This view does not change balances or earning records.</div>';
+ const panel=$("lifetimeMemberDetail");panel.hidden=false;panel.innerHTML='<div class="panel-head"><div><h3>'+esc(lifetimeMemberName(m))+' · Lifetime record</h3><p class="sub">Member ID: '+esc(m.id)+' · Phone: '+esc(lifetimeMemberPhone(m)||"—")+'</p></div><button type="button" class="btn secondary" id="lifetimeCloseDetail">CLOSE</button></div><div class="grid"><div class="stat"><div class="stat-top">REGISTERED</div><div class="stat-value" style="font-size:16px">'+esc(earningsDate(m.created_at))+'</div><div class="stat-note">History start date</div></div><div class="stat"><div class="stat-top">INVITATION REWARDS</div><div class="stat-value">'+earningsMoney(referral)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Invitation reward").length+' credits</div></div><div class="stat"><div class="stat-top">TASK EARNINGS</div><div class="stat-value">'+earningsMoney(task)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Task earning").length+' credits</div></div><div class="stat"><div class="stat-top">DAILY CHECK-IN</div><div class="stat-value">'+earningsMoney(checkin)+'</div><div class="stat-note">'+records.filter(x=>x.kind==="Daily check-in").length+' claims returned</div></div><div class="stat"><div class="stat-top">TOTAL CUMULATIVE EARNINGS</div><div class="stat-value">'+earningsMoney(total)+'</div><div class="stat-note">All earning records currently connected</div></div><div class="stat"><div class="stat-top">TOTAL WITHDRAWAL CLEARED · NET PAID</div><div class="stat-value">'+earningsMoney(clearedNet)+'</div><div class="stat-note">'+approvedWithdrawals.length+' approved withdrawals · gross '+earningsMoney(clearedGross)+'</div></div><div class="stat"><div class="stat-top">LAST WITHDRAWAL</div><div class="stat-value">'+(lastWithdrawal?earningsMoney(lastWithdrawal.amount):'—')+'</div><div class="stat-note">'+(lastWithdrawal?esc(earningsDate(lastWithdrawal.date))+' · '+esc(String(lastWithdrawal.status||'PENDING').toUpperCase()):'No withdrawal record found')+'</div></div></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ACTIVITY</th><th>DETAIL / STATUS</th><th>AMOUNT</th><th>REFERENCE</th></tr></thead><tbody>'+(records.length?records.map(x=>'<tr><td>'+esc(earningsDate(x.date))+'</td><td>'+esc(x.kind)+'</td><td>'+esc(x.detail)+(x.direction==='out'?'<div style="margin-top:6px;font-size:11px;font-weight:800;color:#0b6d54">TOTAL EARNINGS BEFORE THIS WITHDRAWAL: '+earningsMoney(x.totalEarningsBefore||0)+'<br>ESTIMATED BALANCE BEFORE THIS WITHDRAWAL: '+earningsMoney(x.balanceBefore||0)+'<br>ESTIMATED BALANCE AFTER THIS WITHDRAWAL: '+earningsMoney((x.balanceBefore||0)-(/reject|declin|cancel|fail/i.test(String(x.status||""))?0:Math.abs(Number(x.amount||0))))+'</div>':'')+'</td><td><strong style="color:'+(x.direction==='out'?'#d97757':'#16865d')+'">'+(x.direction==='out'?'−':'+')+earningsMoney(x.amount)+'</strong></td><td><small>'+esc(x.ref)+'</small></td></tr>').join(""):'<tr><td colspan="5">No earning or withdrawal records found for this member in the connected ledgers.</td></tr>')+'</tbody></table></div><div class="sub" style="margin-top:10px">For each withdrawal, TOTAL EARNINGS BEFORE THIS WITHDRAWAL is the cumulative sum of all recorded income entries dated before that withdrawal. Withdrawals do not reduce this earnings figure. New credited task, check-in and invitation rewards appear after refreshing the report. This view does not change balances or earning records.</div>';
  $("lifetimeCloseDetail")?.addEventListener("click",()=>{panel.hidden=true;lifetimeSelectedMemberId="";});
 }
 async function loadLifetimeMembers(){
@@ -5559,7 +5560,7 @@ async function loadCommunityBoard(){
    const authorName=communityAuthors.get(member)||"Name unavailable";
    return '<article class="community-admin-card"><div class="community-admin-card-top"><span class="community-admin-type '+(isReceipt?'receipt':'blog')+'">'+kind+'</span><time>'+esc(dateFmt(post.created_at))+'</time></div><h3>'+esc(post.title|| (isReceipt?'Withdrawal Receipt':'Untitled Post'))+'</h3><p>'+esc(post.body||"")+'</p>'+media+'<div class="community-admin-member"><strong>POSTED BY · '+esc(authorName)+'</strong><br>MEMBER ID · '+esc(memberShort)+'</div><div class="community-admin-reason"><label for="communityRemoveReason_'+esc(String(post.id))+'">REASON FOR REMOVAL · MEMBER WILL BE NOTIFIED</label><textarea id="communityRemoveReason_'+esc(String(post.id))+'" rows="2" placeholder="Explain why this receipt or blog post is being removed..."></textarea></div><div class="community-admin-actions"><button type="button" class="community-admin-delete" data-delete-community-post="'+esc(String(post.id))+'" data-post-type="'+(isReceipt?'receipt':'blog')+'">REMOVE '+(isReceipt?'RECEIPT':'BLOG POST')+'</button></div></article>';
   }));
-  box.innerHTML=taskCreditHeading+cards.join("");
+  box.innerHTML=cards.join("");
   box.querySelectorAll("[data-delete-community-post]").forEach(btn=>btn.addEventListener("click",()=>removeCommunityPost(btn.dataset.deleteCommunityPost,btn.dataset.postType,btn)));
   box.querySelectorAll("[data-open-bh-image]").forEach(btn=>btn.addEventListener("click",()=>openBhImageViewer(btn.dataset.openBhImage,btn.dataset.imageTitle)));
  }catch(e){
@@ -7480,12 +7481,13 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  function previewSupportProfile(row){
   window.bhAdminSupportProfileRow=row||{};
   const name=$s("bhAdminSupportName"),online=$s("bhAdminSupportOnline"),avatar=$s("bhAdminSupportAvatar"),fallback=$s("bhAdminSupportAvatarFallback");
-  if(name&&row?.display_name)name.value=row.display_name;
+  if(name&&row?.display_name&&document.activeElement!==name&&!name.dataset.dirty)name.value=row.display_name;
+  if(name&&!name.dataset.bound){name.dataset.bound="1";name.addEventListener("input",()=>{name.dataset.dirty="1"})}
   if(online)online.checked=row?.is_online!==false;
   const dailyName=$s("bhAdminDailyTypingName"),expiry=$s("bhAdminDailyTypingExpiry");
   const dailyActive=!!row?.daily_typing_name&&!!row?.daily_typing_expires_at&&new Date(row.daily_typing_expires_at).getTime()>Date.now();
   if(dailyName&&document.activeElement!==dailyName)dailyName.value=dailyActive?row.daily_typing_name:"";
-  if(expiry)expiry.textContent=dailyActive?"Active until "+new Date(row.daily_typing_expires_at).toLocaleString():"No daily name is active.";
+  if(expiry)expiry.textContent=dailyActive?"Active until you change it.":"No typing name is active.";
   const photo=String(row?.photo_url||"");
   if(avatar){avatar.style.backgroundImage=photo?"url(\""+photo.replace(/[\"\\]/g,"\\$&")+"\")":"";avatar.classList.toggle("has-photo",!!photo)}
   if(fallback)fallback.style.display=photo?"none":"grid";
@@ -7521,7 +7523,7 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
    if(photoUrl)payload.photo_url=photoUrl;else if(current.data?.photo_url)payload.photo_url=current.data.photo_url;
    const {data,error}=await supabaseClient.from(PROFILE_TABLE).upsert(payload,{onConflict:"id"}).select().single();
    if(error)throw error;
-   previewSupportProfile(data);selectedProfilePhoto=null;$s("bhAdminSupportPhoto").value="";
+   delete $s("bhAdminSupportName").dataset.dirty;previewSupportProfile(data);selectedProfilePhoto=null;$s("bhAdminSupportPhoto").value="";
    profileFeedback("Customer service profile updated. All members will see the new details.");
   }catch(err){profileFeedback(err.message||"Unable to save customer service profile.",true)}
   finally{if(btn){btn.disabled=false;btn.textContent="SAVE PROFILE"}}
@@ -7530,16 +7532,16 @@ checkSession().catch(e=>{console.error(e);feedback("loginError",e.message||"Unab
  async function saveDailyTypingName(){
   if(!isAdmin())return;
   const input=$s("bhAdminDailyTypingName"),btn=$s("bhAdminDailyTypingSave"),name=String(input?.value||"").trim();
-  if(name.length>60){profileFeedback("Daily typing name must be 60 characters or fewer.",true);return}
+  if(name.length>60){profileFeedback("Typing name must be 60 characters or fewer.",true);return}
   if(btn){btn.disabled=true;btn.textContent="SAVING…"}
   try{
-   const expiresAt=name?new Date(Date.now()+24*60*60*1000).toISOString():null;
+   const expiresAt=name?"9999-12-31T00:00:00.000Z":null;
    const {data,error}=await supabaseClient.from(PROFILE_TABLE).update({daily_typing_name:name||null,daily_typing_expires_at:expiresAt,updated_at:new Date().toISOString()}).eq("id","primary").select("id,display_name,photo_url,is_online,updated_at,daily_typing_name,daily_typing_expires_at").single();
    if(error)throw error;
    previewSupportProfile(data);
-   profileFeedback(name?"Daily typing name saved. Members will see it for the next 24 hours.":"Daily typing name cleared. Your regular support name will be shown.");
-  }catch(err){profileFeedback("Could not save daily typing name: "+(err.message||"Database error"),true)}
-  finally{if(btn){btn.disabled=false;btn.textContent="SAVE DAILY NAME"}}
+   profileFeedback(name?"Typing name saved. Members will see it until you change it.":"Typing name cleared. Your regular support name will be shown.");
+  }catch(err){profileFeedback("Could not save typing name: "+(err.message||"Database error"),true)}
+  finally{if(btn){btn.disabled=false;btn.textContent="SAVE TYPING NAME"}}
  }
  async function ensureMemberLiveTypingChannel(){
   if(memberLiveTypingChannel)return;
@@ -8726,4 +8728,59 @@ html body #bhAdminPersistentSupport .bh-admin-persistent-support-icon{margin:0!i
 /* floating chat symbol must not cover Send, and is not needed inside support */
 body:has(#liveSupport.active) #bhAdminPersistentSupport{display:none!important}
 #liveSupport .support-admin-chat-head .lux-select, #liveSupport .support-admin-chat-head select, #liveSupport .support-admin-chat-head [class*="select"]{min-width:104px}
+</style>
+<style id="bh-mobile-header-speed">
+@media(max-width:760px){
+ #app > .sidebar,#app > .sidebar.mobile-nav-open .brand{background:linear-gradient(110deg,#07345b,#075c70)!important}
+ #app *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+button,a{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<style id="bh-unified-theme">
+:root{--navy:#082a45;--navy2:#07345b;--blue:#075c70;--blue2:#0d7488;--gold:#d8bd79;--gold2:#ebd394;--bg:#f2f6f8;--ink:#10283d;--muted:#5f7287;--line:#dce6ec;--shadow:0 10px 28px rgba(7,52,91,.08)}
+body,#app{background:var(--bg)!important;color:var(--ink)}
+#app > .sidebar{background:linear-gradient(110deg,#07345b,#075c70)!important}
+#app .panel,#app .stat,#app .lux-stat,#app .notify-stat{background:#fff!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
+#app .stat,#app .lux-stat,#app .notify-stat{border-top:3px solid var(--gold)!important}
+#app :is(.panel h2,.panel h3,.stat-value,.topbar h2){color:var(--navy)!important;-webkit-text-fill-color:var(--navy);background:none!important}
+#app :is(.stat-top,.stat-note,.stat-value):is(.lux-stat *,.stat *){-webkit-text-fill-color:currentColor}
+#app .btn:not(.danger):not(.decline-lux):not(.approve-lux),#app #bhAdminSupportSave,#app #bhAdminDailyTypingSave{background:linear-gradient(110deg,#07345b,#075c70)!important;color:#fff!important;border:1px solid rgba(216,189,121,.55)!important}
+#app .btn.gold:not(#bhAdminSupportSave):not(#bhAdminDailyTypingSave),#app .btn.refresh-gold{background:linear-gradient(135deg,#ebd394,#d8bd79)!important;color:#082a45!important}
+#app .btn.secondary{background:#fff!important;color:#07345b!important;border:1px solid #b9ccd8!important}
+#app .btn:disabled{opacity:.55}
+#app :is(input,select,textarea):focus{border-color:#075c70!important;box-shadow:0 0 0 3px rgba(7,92,112,.15)!important}
+</style>
+
+<style id="bh-final-polish">
+#app .page :is(.page-head h1,.panel-head h3){color:#082a45!important}
+#app .page :is(.sub,.subtle,.page-head p,.stat-note,.empty,.loading){color:#52677d!important}
+#app .table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border-color:#dce6ec}
+#app .page th{background:#e8f1f4!important;color:#07345b!important}
+#app .page td{color:#10283d}
+#app .bh-daily-typing-card{background:#f4f9fa!important;border-color:#dce6ec!important}
+#app .community-admin-card{content-visibility:auto;contain-intrinsic-size:auto 420px}
+#app :is(.page,.page.active,.panel,.stat){animation:none!important}
+#app :is(button,.btn){transition:transform .08s ease,opacity .08s ease!important}
+#app :is(button,.btn):active{transform:scale(.97)}
+#bhNetStatus{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100000;padding:12px;border-radius:12px;background:#082a45;color:#fff;text-align:center;font-weight:700}
+#bhNetStatus[hidden]{display:none}
+</style>
+<div id="bhNetStatus" role="status" hidden>No internet connection. Changes cannot be saved right now.</div>
+<script>
+(function(){
+ var el=document.getElementById("bhNetStatus");
+ function update(){el.hidden=navigator.onLine!==false}
+ window.addEventListener("online",update);window.addEventListener("offline",update);update();
+})();
+</script>
+
+<style id="bh-contrast-fixes">
+#app .page :is(.lux-stat,.notify-stat){background:linear-gradient(110deg,#07345b,#075c70)!important}
+#app .page :is(.lux-stat,.notify-stat) *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+#app #bhTickerAppearanceReset{background:#fff!important;color:#07345b!important;-webkit-text-fill-color:#07345b}
+#app #tickerManager .loading{color:#dce6ec!important}
+#app .stat-icon{color:#8a5a06!important}
+#loginScreen .login-card [class*="eyebrow"],#loginScreen .login-card [class*="kicker"]{color:#7a5b1e!important}
 </style>
